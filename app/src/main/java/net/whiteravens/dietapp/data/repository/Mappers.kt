@@ -77,6 +77,7 @@ import net.whiteravens.dietapp.domain.PlanWeek
 import net.whiteravens.dietapp.domain.Portion
 import net.whiteravens.dietapp.domain.SharedMeal
 import net.whiteravens.dietapp.domain.Profile
+import net.whiteravens.dietapp.domain.ProteinHeld
 import net.whiteravens.dietapp.domain.Rebalance
 import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.RecipeIngredient
@@ -183,6 +184,9 @@ fun CalorieCalculationDto.toDomain() = CalorieTarget(
     leastTypedTarget = leastTypedTarget,
     warnings = warnings,
     customSplitHeld = customSplitHeld,
+    proteinHeld = proteinHeld?.let {
+        ProteinHeld(lifted = it.held == "lifted", grams = it.grams, perKg = it.perKg, onRealWeight = it.onRealWeight)
+    },
 )
 
 fun RecipeIngredientDto.toDomain() = RecipeIngredient(

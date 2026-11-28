@@ -386,6 +386,17 @@ fun noteText(note: TargetNote, unit: WeightUnit = WeightUnit.KG): String = when 
     is TargetNote.PaceHeldForAge ->
         stringResource(R.string.target_note_pace_held_for_age, weightAmount(note.chosenKg, unit), weightAmount(OLDER_FASTEST_PACE_KG, unit))
     is TargetNote.CorrectionHeld -> stringResource(R.string.target_note_correction_held, note.target.roundToInt())
+    is TargetNote.Protein ->
+        stringResource(
+            when {
+                note.held.lifted && note.held.onRealWeight -> R.string.target_note_protein_lifted_own
+                note.held.lifted -> R.string.target_note_protein_lifted_reference
+                note.held.onRealWeight -> R.string.target_note_protein_cut_own
+                else -> R.string.target_note_protein_cut_reference
+            },
+            note.held.grams,
+            numberIn(LocalConfiguration.current.locales[0], note.held.perKg, 2),
+        )
     is TargetNote.BelowFloor -> stringResource(R.string.target_note_below_floor, note.floor.roundToInt())
     is TargetNote.BelowBmr -> stringResource(R.string.target_note_below_bmr, note.bmr.roundToInt())
     TargetNote.LowTarget -> stringResource(R.string.target_note_low_target)

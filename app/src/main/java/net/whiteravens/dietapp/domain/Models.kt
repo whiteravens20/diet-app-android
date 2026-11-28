@@ -349,6 +349,13 @@ sealed interface ModelPart {
     data object Changed : ModelPart
 }
 
+/**
+ * A named diet's protein held for the body, as the API's engine holds it: raised to the body's least ([lifted]) or held
+ * at its most, [grams] a day, [perKg] for each kilogram of the body's own weight ([onRealWeight]) or of the weight at a
+ * BMI of 25.
+ */
+data class ProteinHeld(val lifted: Boolean, val grams: Int, val perKg: Double, val onRealWeight: Boolean)
+
 data class CalorieTarget(
     val bmr: Double,
     val maintenance: Double,
@@ -381,6 +388,8 @@ data class CalorieTarget(
     val warnings: List<String>,
     /** The custom diet's protein per kilogram went past a limit of a split at this weight and target, and is held there. */
     val customSplitHeld: Boolean = false,
+    /** A named diet's protein held for the body; null where the diet's share stands, and on the custom diet. */
+    val proteinHeld: ProteinHeld? = null,
 ) {
     /**
      * Why the loss this target was asked for is a risk, of the API's warnings: under 18, underweight,

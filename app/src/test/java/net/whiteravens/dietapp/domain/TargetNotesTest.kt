@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.domain
 
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -23,14 +24,17 @@ class TargetNotesTest {
     private fun target(vararg changes: Pair<String, Any>): CalorieTarget {
         val captured = json.parseToJsonElement(fixture("profile-calories")).jsonObject
         val changed = captured + changes.associate { (key, value) ->
-            key to when (value) {
-                is List<*> -> JsonArray(value.map { JsonPrimitive(it as String) })
-                is Boolean -> JsonPrimitive(value)
-                is Number -> JsonPrimitive(value)
-                else -> JsonPrimitive(value.toString())
-            }
+            key to element(value)
         }
         return json.decodeFromJsonElement(CalorieCalculationDto.serializer(), JsonObject(changed)).toDomain()
+    }
+
+    private fun element(value: Any): JsonElement = when (value) {
+        is List<*> -> JsonArray(value.map { JsonPrimitive(it as String) })
+        is Map<*, *> -> JsonObject(value.entries.associate { (key, inner) -> key as String to element(inner!!) })
+        is Boolean -> JsonPrimitive(value)
+        is Number -> JsonPrimitive(value)
+        else -> JsonPrimitive(value.toString())
     }
 
     /** Nothing behind the target: no hold, no floor, no slowed pace, no warning. */
@@ -86,6 +90,20 @@ class TargetNotesTest {
         // Keeping the weight, the advice has nothing to say; a form that gives the body's warnings itself asks for none.
         assertEquals(emptyList<TargetNote>(), target(*plain, "warnings" to listOf("older"), "dailyDeficit" to 0).notes())
         assertEquals(emptyList<TargetNote>(), target(*plain, "warnings" to listOf("older"), "dailyDeficit" to 550).notes(risk = false))
+    }
+
+    @Test
+    fun `protein held for the body says it was raised or held, by its grams and per kilogram of which weight`() {
+        val lifted = target(
+            *plain,
+            "proteinHeld" to mapOf("held" to "lifted", "grams" to 77, "perKg" to 1.2, "onRealWeight" to false),
+        )
+        assertEquals(listOf(TargetNote.Protein(ProteinHeld(lifted = true, grams = 77, perKg = 1.2, onRealWeight = false))), lifted.notes())
+        val cut = target(*plain, "proteinHeld" to mapOf("held" to "cut", "grams" to 209, "perKg" to 3, "onRealWeight" to true))
+        assertEquals(listOf(TargetNote.Protein(ProteinHeld(lifted = false, grams = 209, perKg = 3.0, onRealWeight = true))), cut.notes())
+        // A form that gives the body's warnings itself still says it, and an answer that holds nothing says nothing.
+        assertEquals(lifted.notes(), lifted.notes(risk = false))
+        assertEquals(emptyList<TargetNote>(), target(*plain).notes())
     }
 
     @Test

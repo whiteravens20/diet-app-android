@@ -534,6 +534,24 @@ data class CalorieCalculationDto(
     val warnings: List<String>,
     /** The custom diet's protein per kilogram went past a limit of a split at this weight and target, and is held there. */
     val customSplitHeld: Boolean = false,
+    /** A named diet's protein held for the body; null where the diet's share stands, and on the custom diet. */
+    val proteinHeld: ProteinHeldDto? = null,
+)
+
+/**
+ * A named diet's protein held for the body: the diet's share of the target came under the body's least (`lifted`) or
+ * over its most (`cut`), and the targets hold it there.
+ */
+@Serializable
+data class ProteinHeldDto(
+    /** `lifted` | `cut`. */
+    val held: String,
+    /** Grams a day. */
+    val grams: Int,
+    /** The grams for each kilogram of the weight they are counted on. */
+    val perKg: Double,
+    /** Counted on the body's own weight; otherwise on the weight at a BMI of 25, under the body's. */
+    val onRealWeight: Boolean,
 )
 
 /** A figure of fibre, sugars, salt or saturated fat, in grams: [atLeast] where a part of what it sums gives none. */

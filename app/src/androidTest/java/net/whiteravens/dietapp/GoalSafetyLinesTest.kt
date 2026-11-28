@@ -9,6 +9,7 @@ import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.Expenditure
 import net.whiteravens.dietapp.domain.Nutrition
+import net.whiteravens.dietapp.domain.ProteinHeld
 import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.ui.components.ExpenditureProposal
 import net.whiteravens.dietapp.ui.screens.profiles.CaloriePreviewCard
@@ -27,8 +28,8 @@ import org.junit.runner.RunWith
 /**
  * What the goal's safety says on the phone: a body under 18 or underweight told that no loss is planned, with nothing
  * to tick; the paces from 65, a faster pace kept counted as the slower one, and what a slowed pace loses at first; the
- * least a target typed by hand may be; and the real expenditure's proposal stopped at the body's rest. In English,
- * then in Polish, each kept for the eye.
+ * least a target typed by hand may be; protein raised or held for the body; and the real expenditure's proposal stopped
+ * at the body's rest. In English, then in Polish, each kept for the eye.
  */
 @RunWith(AndroidJUnit4::class)
 class GoalSafetyLinesTest {
@@ -126,6 +127,48 @@ class GoalSafetyLinesTest {
             val caution = if (language == "en") "A diary with days written in part gives a figure too low." else "Dziennik z dniami zapisanymi tylko w części daje za niską liczbę."
             assertTrue(lines.toString(), held in lines)
             assertTrue(lines.toString(), lines.any { it.startsWith(caution) })
+        }
+    }
+
+    @Test
+    fun proteinHeldForTheBodySaysWhereItWasRaisedOrHeldAndPerKilogramOfWhichWeight() {
+        // As the API works them out: a woman of 40, 160 cm and 90 kg on the vegan diet, 1400 kcal typed, raised to 1.2 g
+        // for each of the 64 kg of a BMI of 25; and a man of 30, 178 cm and 69.7 kg, very active, on the high-protein
+        // diet, held at 3 g for each of his own kilograms.
+        fun target(bmr: Double, maintenance: Double, target: Double, macros: Triple<Double, Double, Double>, held: ProteinHeld) = CalorieTarget(
+            bmr = bmr,
+            maintenance = maintenance,
+            dailyDeficit = maintenance - target,
+            weeklyLossTarget = null,
+            requestedDeficit = 0.0,
+            dailyTarget = target,
+            targetMacros = Nutrition(calories = target, protein = macros.first, fat = macros.second, carbs = macros.third),
+            source = if (target < maintenance) "manual_override" else "calculated",
+            safetyFloor = if (target < maintenance) 1200.0 else 1500.0,
+            safetyFloorApplied = false,
+            deficitCapped = false,
+            maintenanceUnderFloor = false,
+            goalHeld = false,
+            warnings = emptyList(),
+            proteinHeld = held,
+        )
+        val raised = target(1539.0, 2155.0, 1400.0, Triple(77.0, 42.0, 178.0), ProteinHeld(lifted = true, grams = 77, perKg = 1.2, onRealWeight = false))
+        val held = target(1665.0, 3330.0, 3330.0, Triple(209.0, 128.0, 336.0), ProteinHeld(lifted = false, grams = 209, perKg = 3.0, onRealWeight = true))
+        eye.show {
+            CaloriePreviewCard(CaloriePreview(raised, listOf(raised)), behind = false, waiting = false, failed = false, refused = false)
+            CaloriePreviewCard(CaloriePreview(held, listOf(held)), behind = false, waiting = false, failed = false, refused = false)
+        }
+
+        eye.check("profiles-protein-held") { language, lines ->
+            val (up, down) = if (language == "en") {
+                "Protein was raised to 77 g a day, 1.2 g per kilogram of the weight at a BMI of 25: your diet's share of the target gave less than your body needs to keep its muscles." to
+                    "Protein was held at 209 g a day, 3 g per kilogram of your weight: your diet's share of the target gave more than the safe upper limit."
+            } else {
+                "Białko podniesiono do 77 g dziennie, czyli 1,2 g na kilogram masy przy BMI 25: udział twojej diety w celu dawał mniej, niż ciało potrzebuje, żeby chronić mięśnie." to
+                    "Białko ograniczono do 209 g dziennie, czyli 3 g na kilogram twojej masy ciała: udział twojej diety w celu dawał więcej niż bezpieczna górna granica."
+            }
+            assertTrue(lines.toString(), up in lines)
+            assertTrue(lines.toString(), down in lines)
         }
     }
 
