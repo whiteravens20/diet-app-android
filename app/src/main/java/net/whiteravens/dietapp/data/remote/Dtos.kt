@@ -742,7 +742,8 @@ data class ProfilePreferencesPatchDto(
     val maxMealsPerWeekSameKind: JsonElement? = null,
     val kindLimits: List<KindLimitDto>? = null,
     val inventoryBiasResetEvery: Int? = null,
-    val labelLimits: LabelLimitsDto? = null,
+    /** The limits from labels it names, each alone: a value, or null where it is turned off. */
+    val labelLimits: JsonObject? = null,
 )
 
 /**

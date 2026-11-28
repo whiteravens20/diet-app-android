@@ -94,11 +94,27 @@ class ProfileFormTest {
     fun `a limit from labels turned on starts where it starts for the target, and keeps grams typed before`() {
         val off = LabelLimitTyped.of(LabelLimit.SATURATED_FAT_AT_MOST, null)
         // A tenth of 2600 kcal is 260 kcal, 28.9 g of fat.
-        assertEquals(LabelLimitTyped(on = true, grams = "29"), off.turned(true, LabelLimit.SATURATED_FAT_AT_MOST.startFor(2600.0)))
-        assertEquals(LabelLimitTyped(on = true, grams = "5"), LabelLimitTyped.of(LabelLimit.SALT_AT_MOST, null).turned(true, 5.0))
+        assertEquals(LabelLimitTyped(on = true, grams = "29", touched = true), off.turned(true, LabelLimit.SATURATED_FAT_AT_MOST.startFor(2600.0)))
+        assertEquals(LabelLimitTyped(on = true, grams = "5", touched = true), LabelLimitTyped.of(LabelLimit.SALT_AT_MOST, null).turned(true, 5.0))
         val typed = LabelLimitTyped(on = false, grams = "18")
-        assertEquals(LabelLimitTyped(on = true, grams = "18"), typed.turned(true, 29.0))
-        assertEquals(LabelLimitTyped(on = false, grams = "18"), typed.copy(on = true).turned(false, 29.0))
+        assertEquals(LabelLimitTyped(on = true, grams = "18", touched = true), typed.turned(true, 29.0))
+        assertEquals(LabelLimitTyped(on = false, grams = "18", touched = true), typed.copy(on = true).turned(false, 29.0))
+    }
+
+    @Test
+    fun `a limit not turned or typed in the form follows the profile as it is kept, one turned or typed keeps what the form holds`() {
+        val turnedOff = filled.copy(
+            labels = filled.labels +
+                (LabelLimit.SALT_AT_MOST to LabelLimitTyped(on = false, grams = "5", touched = true)) +
+                (LabelLimit.SUGARS_AT_MOST to LabelLimitTyped.of(LabelLimit.SUGARS_AT_MOST, null).typed("60")),
+        )
+        val keptNow = kept(labelLimits = LabelLimits(saltAtMost = 5.0, fiberAtLeast = 25.0, saturatedFatAtMost = 22.0))
+
+        val labels = turnedOff.keptFrom(keptNow).labels
+        assertEquals(LabelLimitTyped(on = true, grams = "25"), labels.getValue(LabelLimit.FIBER_AT_LEAST))
+        assertEquals(LabelLimitTyped(on = true, grams = "22"), labels.getValue(LabelLimit.SATURATED_FAT_AT_MOST))
+        assertEquals(LabelLimitTyped(on = false, grams = "5", touched = true), labels.getValue(LabelLimit.SALT_AT_MOST))
+        assertEquals(LabelLimitTyped(on = false, grams = "60", touched = true), labels.getValue(LabelLimit.SUGARS_AT_MOST))
     }
 
     @Test

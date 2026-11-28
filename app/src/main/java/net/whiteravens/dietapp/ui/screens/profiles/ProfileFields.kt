@@ -698,7 +698,7 @@ internal fun LabelLimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: Fo
         if (typed.on) {
             FormField(
                 value = typed.grams,
-                onValueChange = { grams -> onEdit { it.copy(labels = it.labels + (limit to it.labels.getValue(limit).copy(grams = grams))) } },
+                onValueChange = { grams -> onEdit { it.copy(labels = it.labels + (limit to it.labels.getValue(limit).typed(grams))) } },
                 label = name,
                 hint = stringResource(R.string.profile_label_limit_unit),
                 problem = marks.of(limit.field, whole = false),

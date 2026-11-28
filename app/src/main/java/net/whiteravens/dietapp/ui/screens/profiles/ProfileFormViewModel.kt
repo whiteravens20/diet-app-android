@@ -25,6 +25,7 @@ import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.Profile
@@ -493,8 +494,7 @@ class ProfileFormViewModel @Inject constructor(
             "maxMealsPerDaySameKind" to setOf(ProfileField.KIND_PER_DAY),
             "maxMealsPerWeekSameKind" to setOf(ProfileField.KIND_PER_WEEK),
             "inventoryBiasResetEvery" to setOf(ProfileField.PANTRY_COOL_DOWN),
-            "labelLimits" to setOf(ProfileField.LABEL_SALT, ProfileField.LABEL_FIBER, ProfileField.LABEL_SATURATED_FAT, ProfileField.LABEL_SUGARS),
-        )
+        ) + LabelLimit.entries.associate { "labelLimits.${it.key}" to setOf(it.field) }
 
         /**
          * The parts of a profile [after] has otherwise than [before], each to be sent alone: the custom diet with its
@@ -540,7 +540,8 @@ class ProfileFormViewModel @Inject constructor(
                 if (before.maxMealsPerWeekSameKind != after.maxMealsPerWeekSameKind) add("maxMealsPerWeekSameKind")
                 if (before.kindLimits != after.kindLimits) add("kindLimits")
                 if (before.inventoryBiasResetEvery != after.inventoryBiasResetEvery) add("inventoryBiasResetEvery")
-                if (labelsBefore != labelsAfter) add("labelLimits")
+                // Each limit from labels alone: one a move into keto or low-carb switched on meanwhile is not sent back.
+                LabelLimit.entries.forEach { if (labelsBefore[it] != labelsAfter[it]) add("labelLimits.${it.key}") }
             }
 
         /** How long typing pauses before the figures are asked about. */

@@ -64,17 +64,17 @@ data class LabelLimits(
 }
 
 /**
- * A limit a profile can set, in the order the profile shows them: where a turned-on one starts for
+ * A limit a profile can set, in the order the profile shows them, by its name in the API ([key]): where a turned-on one starts for
  * everybody (salt of the WHO, fibre of the EFSA, saturated fat and sugars of the reference intakes
  * on EU labels) and the least and the most the API takes, as packages/shared `LABEL_LIMIT_STARTS`
  * and `LABEL_LIMIT_BOUNDS` say. Saturated fat starts at a tenth of the profile's target where it is
  * known ([startFor]).
  */
-enum class LabelLimit(private val start: Double, val min: Double, val max: Double) {
-    SALT_AT_MOST(start = 5.0, min = 1.0, max = 20.0),
-    FIBER_AT_LEAST(start = 25.0, min = 5.0, max = 80.0),
-    SATURATED_FAT_AT_MOST(start = 20.0, min = 5.0, max = 100.0),
-    SUGARS_AT_MOST(start = 90.0, min = 10.0, max = 300.0),
+enum class LabelLimit(val key: String, private val start: Double, val min: Double, val max: Double) {
+    SALT_AT_MOST(key = "saltAtMost", start = 5.0, min = 1.0, max = 20.0),
+    FIBER_AT_LEAST(key = "fiberAtLeast", start = 25.0, min = 5.0, max = 80.0),
+    SATURATED_FAT_AT_MOST(key = "saturatedFatAtMost", start = 20.0, min = 5.0, max = 100.0),
+    SUGARS_AT_MOST(key = "sugarsAtMost", start = 90.0, min = 10.0, max = 300.0),
     ;
 
     /**

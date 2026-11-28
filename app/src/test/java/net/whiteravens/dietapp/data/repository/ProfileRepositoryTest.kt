@@ -13,6 +13,7 @@ import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.data.remote.ProfileDto
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.KindLimit
@@ -196,6 +197,23 @@ class ProfileRepositoryTest {
         assertEquals(JsonNull, body.getValue("maxMealsPerDaySameKind"))
         assertEquals("7", body.getValue("maxMealsPerWeekSameKind").jsonPrimitive.content)
         assertEquals("""[{"kind":"eggs","perDay":null,"perWeek":3}]""", body.getValue("kindLimits").toString())
+    }
+
+    @Test
+    fun `a limit from labels is changed alone, one turned off sent as null and the others left out`() {
+        server.enqueue(answer(fixture("profile")))
+        server.enqueue(answer(fixture("profile")))
+        val kept = runBlocking { repository().profile("p") }
+        val labels = LabelLimits(saltAtMost = 5.0, fiberAtLeast = 25.0)
+
+        runBlocking {
+            repository().changeLimits(kept.id, kept.preferences.limits, labels, setOf("labelLimits.saltAtMost", "labelLimits.sugarsAtMost"))
+        }
+
+        server.takeRequest()
+        val body = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals(setOf("labelLimits"), body.keys)
+        assertEquals("""{"saltAtMost":5.0,"sugarsAtMost":null}""", body.getValue("labelLimits").toString())
     }
 
     @Test

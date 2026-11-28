@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import net.whiteravens.dietapp.data.remote.CaloriePreviewRequestDto
 import net.whiteravens.dietapp.data.remote.DietApiService
@@ -21,6 +22,7 @@ import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.KindLimit
+import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.PlanLimits
@@ -144,7 +146,9 @@ class ProfileRepository @Inject constructor(
                     maxMealsPerWeekSameKind = kind("maxMealsPerWeekSameKind", limits.maxMealsPerWeekSameKind),
                     kindLimits = part("kindLimits", limits.kindLimits.map { it.toDto() }),
                     inventoryBiasResetEvery = part("inventoryBiasResetEvery", limits.inventoryBiasResetEvery),
-                    labelLimits = part("labelLimits", labels.toDto()),
+                    labelLimits = LabelLimit.entries.filter { "labelLimits.${it.key}" in parts }.takeIf { it.isNotEmpty() }?.let { named ->
+                        buildJsonObject { named.forEach { limit -> put(limit.key, labels[limit]?.let(::JsonPrimitive) ?: JsonNull) } }
+                    },
                 ),
             )
         }.toDetails()

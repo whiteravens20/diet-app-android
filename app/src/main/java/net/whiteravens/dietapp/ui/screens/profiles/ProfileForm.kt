@@ -136,14 +136,20 @@ val LabelLimit.field: ProfileField
         LabelLimit.SUGARS_AT_MOST -> ProfileField.LABEL_SUGARS
     }
 
-/** A limit from labels as its field holds it: turned on or not, and the grams a day typed. */
-data class LabelLimitTyped(val on: Boolean, val grams: String) {
+/**
+ * A limit from labels as its field holds it: turned on or not, and the grams a day typed; [touched] once it was turned
+ * or typed in this form, until then it follows the profile as it is kept (`ProfileForm.keptFrom`).
+ */
+data class LabelLimitTyped(val on: Boolean, val grams: String, val touched: Boolean = false) {
     /**
      * The limit turned on or off: one turned on that holds no grams yet starts at [start], where the line under the
      * limits says (`LabelLimit.startFor`); what was typed stays.
      */
     fun turned(on: Boolean, start: Double): LabelLimitTyped =
-        copy(on = on, grams = if (on && grams.isBlank()) start.plain() else grams)
+        copy(on = on, grams = if (on && grams.isBlank()) start.plain() else grams, touched = true)
+
+    /** The grams typed in its field. */
+    fun typed(grams: String): LabelLimitTyped = copy(grams = grams, touched = true)
 
     companion object {
         /** The limit a profile sets, or one turned off with no grams, which start where it is turned on ([turned]). */
@@ -508,6 +514,10 @@ data class ProfileForm(
         keptPerKg = kept.figures.customProteinPerKg,
         keptWaterTargetMl = kept.figures.waterTargetMl,
         keptWaterReminders = kept.figures.waterReminders,
+        // A limit not turned or typed here shows what the profile keeps: one a move into keto or low-carb switched on.
+        labels = labels.mapValues { (limit, typed) ->
+            if (typed.touched) typed else LabelLimitTyped.of(limit, kept.preferences.labelLimits[limit])
+        },
     )
 
     /** What the field holds as typed: the split as a whole, or a part of it, or another field. */

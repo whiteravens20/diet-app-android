@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.data.remote
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -37,7 +38,10 @@ class RequestJsonTest {
             ProfilePreferencesPatchDto(
                 maxMealsPerDaySameKind = JsonNull,
                 kindLimits = listOf(KindLimitDto(kind = "fish", perDay = 1, perWeek = null)),
-                labelLimits = LabelLimitsDto(saltAtMost = 5.0, fiberAtLeast = null, saturatedFatAtMost = null, sugarsAtMost = null),
+                labelLimits = buildJsonObject {
+                    put("saltAtMost", JsonPrimitive(5.0))
+                    put("sugarsAtMost", JsonNull)
+                },
             ),
         )
 
@@ -47,9 +51,9 @@ class RequestJsonTest {
         val exception = body.getValue("kindLimits").jsonArray.single().jsonObject
         assertEquals(setOf("kind", "perDay", "perWeek"), exception.keys)
         assertEquals(JsonNull, exception["perWeek"])
-        // The API takes all four limits from labels: one the profile does not set is a null, never left out.
+        // The limits from labels named, each alone: one turned off is a null, one not named is left out.
         val labelLimits = body.getValue("labelLimits").jsonObject
-        assertEquals(setOf("saltAtMost", "fiberAtLeast", "saturatedFatAtMost", "sugarsAtMost"), labelLimits.keys)
+        assertEquals(setOf("saltAtMost", "sugarsAtMost"), labelLimits.keys)
         assertEquals(JsonNull, labelLimits["sugarsAtMost"])
     }
 

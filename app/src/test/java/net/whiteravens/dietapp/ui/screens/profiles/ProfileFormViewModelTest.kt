@@ -308,17 +308,39 @@ class ProfileFormViewModelTest {
         kept += first
         coEvery { profiles.profile(first.id) } returns first
         coEvery { profiles.preview(any()) } returns answer
-        // As the API does, the parts named and no other.
+        // As the API does, the parts named and no other; a move into keto or low-carb switches on the limits of fibre
+        // and saturated fat the profile has not set.
         coEvery { profiles.change(first.id, any(), any()) } answers {
-            kept.last().let { it.copy(figures = it.figures.withParts(secondArg(), thirdArg())) }.also { kept += it }
+            kept.last().let { before ->
+                val after = before.copy(figures = before.figures.withParts(secondArg(), thirdArg()))
+                val ceiling = { diet: String -> diet == "keto" || diet == "low_carb" }
+                if (!ceiling(after.figures.dietType) || ceiling(before.figures.dietType)) {
+                    after
+                } else {
+                    val held = after.preferences.labelLimits
+                    after.copy(
+                        preferences = after.preferences.copy(
+                            labelLimits = held.copy(
+                                fiberAtLeast = held.fiberAtLeast ?: 25.0,
+                                saturatedFatAtMost = held.saturatedFatAtMost ?: 22.0,
+                            ),
+                        ),
+                    )
+                }
+            }.also { kept += it }
         }
         coEvery { profiles.changeLimits(first.id, any(), any(), any()) } answers {
             kept.last().let { before ->
                 val parts = arg<Set<String>>(3)
+                val sent = arg<LabelLimits>(2)
                 before.copy(
                     preferences = before.preferences
                         .with(before.preferences.limits.withParts(secondArg(), parts))
-                        .copy(labelLimits = if ("labelLimits" in parts) thirdArg() else before.preferences.labelLimits),
+                        .copy(
+                            labelLimits = LabelLimit.entries.fold(before.preferences.labelLimits) { held, limit ->
+                                if ("labelLimits.${limit.key}" in parts) held.with(limit, sent[limit]) else held
+                            },
+                        ),
                 )
             }.also { kept += it }
         }
@@ -409,6 +431,42 @@ class ProfileFormViewModelTest {
         coVerify { profiles.changeLimits(first.id, match { it.maxMealsPerDaySameKind == 2 }, any(), setOf("maxMealsPerDaySameKind")) }
         coVerify { profiles.changeLimits(first.id, match { it.maxMealsPerDaySameKind == null }, any(), setOf("maxMealsPerDaySameKind")) }
         assertNull(kept.last().preferences.limits.maxMealsPerDaySameKind)
+    }
+
+    @Test
+    fun `a move into keto shows the limits the API switched on, and a limit turned on right after is sent alone`() = runTest(main) {
+        val kept = mutableListOf<ProfileDetails>()
+        val (model, first) = editing(kept)
+
+        model.edit { it.copy(dietType = "keto") }
+        model.edit { it.copy(labels = it.labels + (LabelLimit.SALT_AT_MOST to it.labels.getValue(LabelLimit.SALT_AT_MOST).turned(true, 5.0))) }
+        runCurrent()
+
+        coVerify(exactly = 1) { profiles.changeLimits(first.id, any(), any(), setOf("labelLimits.saltAtMost")) }
+        coVerify(exactly = 1) { profiles.changeLimits(any(), any(), any(), any()) }
+        assertEquals(LabelLimits(saltAtMost = 5.0, fiberAtLeast = 25.0, saturatedFatAtMost = 22.0), kept.last().preferences.labelLimits)
+        // The form shows the two the move switched on, as the profile keeps them.
+        val labels = model.state.value.form.labels
+        assertEquals(LabelLimitTyped(on = true, grams = "25"), labels.getValue(LabelLimit.FIBER_AT_LEAST))
+        assertEquals(LabelLimitTyped(on = true, grams = "22"), labels.getValue(LabelLimit.SATURATED_FAT_AT_MOST))
+    }
+
+    @Test
+    fun `a limit turned off here stays off, whatever an answer to a change of something else keeps`() = runTest(main) {
+        val kept = mutableListOf<ProfileDetails>()
+        val (model, first) = editing(kept)
+
+        model.edit { it.copy(dietType = "low_carb") }
+        runCurrent()
+        model.edit { it.copy(labels = it.labels + (LabelLimit.FIBER_AT_LEAST to it.labels.getValue(LabelLimit.FIBER_AT_LEAST).turned(false, 25.0))) }
+        model.edit { it.copy(weight = "71") }
+        model.keep()
+        runCurrent()
+
+        coVerify { profiles.changeLimits(first.id, any(), match { it.fiberAtLeast == null }, setOf("labelLimits.fiberAtLeast")) }
+        assertNull(kept.last().preferences.labelLimits.fiberAtLeast)
+        assertEquals(22.0, kept.last().preferences.labelLimits.saturatedFatAtMost)
+        assertFalse(model.state.value.form.labels.getValue(LabelLimit.FIBER_AT_LEAST).on)
     }
 
     @Test
