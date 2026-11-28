@@ -66,6 +66,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.OLDER_FASTEST_PACE_KG
 import net.whiteravens.dietapp.domain.SupplyLevel
@@ -517,6 +518,8 @@ internal fun DietFields(
             SupplyNote(rules, form.dietType, form.mealCount)
         }
     }
+    // What a day of the diet chosen aims at, what choosing it switches on, and its caution, under the choice.
+    DietAbout(form.dietType, rules?.dietSplits?.get(form.dietType), limitsOn = meals)
     if (form.dietType == "custom") {
         OwnTargetsFields(
             own = form.own,
@@ -623,6 +626,43 @@ internal fun labelLimitName(limit: LabelLimit): String = stringResource(
         LabelLimit.SUGARS_AT_MOST -> R.string.profile_label_limit_sugars_at_most
     },
 )
+
+/** The diets whose carbohydrate is a ceiling rather than an aim: choosing one switches on two limits from labels. */
+private val CARB_CEILING_DIETS = setOf("low_carb", "keto")
+
+/**
+ * What a day of [diet] aims at, in whole per cent of its energy ([split], as the instance says it), that choosing keto
+ * or low-carb switches on the limits of fibre and saturated fat where a profile is written ([limitsOn]), and the
+ * diet's caution, as the web application says them under the choice.
+ */
+@Composable
+internal fun DietAbout(diet: String, split: MacroSplit?, limitsOn: Boolean) {
+    val caution = when (diet) {
+        "low_carb", "keto" -> R.string.profile_diet_caution_low_carb
+        "vegan" -> R.string.profile_diet_caution_vegan
+        "high_protein" -> R.string.profile_diet_caution_high_protein
+        else -> null
+    }
+    val switchesOn = limitsOn && diet in CARB_CEILING_DIETS
+    if (split == null && caution == null && !switchesOn) return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val said = @Composable { text: String ->
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        split?.let {
+            said(
+                stringResource(
+                    if (diet in CARB_CEILING_DIETS) R.string.profile_diet_aims_ceiling else R.string.profile_diet_aims,
+                    it.protein,
+                    it.fat,
+                    it.carbs,
+                ),
+            )
+        }
+        if (switchesOn) said(stringResource(R.string.profile_diet_limits_on))
+        caution?.let { said(stringResource(it)) }
+    }
+}
 
 /**
  * The limits from labels a day of a plan or of the diary is noted against: each turned on with its

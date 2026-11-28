@@ -106,6 +106,8 @@ data class PlansConfigDto(
     /** What a plan that wastes nothing does on each diet with a split of its own. */
     val noWaste: Map<String, LessWasteEffectDto> = emptyMap(),
     val waste: WasteRulesDto? = null,
+    /** What a day of each named diet aims at, in whole per cent; none from an API that does not say. */
+    val splits: Map<String, MacroSplitDto> = emptyMap(),
 )
 
 /** A share in hundredths, as a plan has it without "less waste" ([now]) and with it ([less]). */

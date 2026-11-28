@@ -15,6 +15,7 @@ import net.whiteravens.dietapp.data.remote.LessWasteEffectDto
 import net.whiteravens.dietapp.data.remote.ServerAddress
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LessWasteEffect
+import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.OperatorAiTerms
 import net.whiteravens.dietapp.domain.Supply
 import net.whiteravens.dietapp.domain.SupplyLevel
@@ -128,6 +129,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 operatorAi = config.ai.operator?.let { OperatorAiTerms(it.dataPolicy, it.access, it.monthlyLimit, it.instanceMonthlyLimit) },
                 productsOffered = config.products.offered,
                 productLookups = config.products.lookups,
+                dietSplits = config.plans.splits.mapValues { (_, split) -> MacroSplit(split.protein, split.fat, split.carbs) },
                 catalogueSupply = config.catalogue.supply.mapValues { (_, byCount) ->
                     // A level this version does not know says nothing it could show.
                     byCount.mapNotNull { (count, supply) ->

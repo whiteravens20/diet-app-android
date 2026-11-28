@@ -9,9 +9,11 @@ import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.Expenditure
 import net.whiteravens.dietapp.domain.Nutrition
+import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.ProteinHeld
 import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.ui.components.ExpenditureProposal
+import net.whiteravens.dietapp.ui.screens.profiles.DietAbout
 import net.whiteravens.dietapp.ui.screens.profiles.CaloriePreviewCard
 import net.whiteravens.dietapp.ui.screens.profiles.OwnTargetField
 import net.whiteravens.dietapp.ui.screens.profiles.PaceChoice
@@ -169,6 +171,44 @@ class GoalSafetyLinesTest {
             }
             assertTrue(lines.toString(), up in lines)
             assertTrue(lines.toString(), down in lines)
+        }
+    }
+
+    @Test
+    fun theDietChosenSaysWhatItsDayAimsAtWhatKetoSwitchesOnAndItsCaution() {
+        eye.show {
+            DietAbout("keto", MacroSplit(25, 70, 5), limitsOn = true)
+            DietAbout("vegan", MacroSplit(20, 28, 52), limitsOn = true)
+            DietAbout("high_protein", MacroSplit(35, 30, 35), limitsOn = true)
+            // Where no profile is written, keto says nothing of the limits.
+            DietAbout("low_carb", MacroSplit(30, 50, 20), limitsOn = false)
+        }
+
+        eye.check("profiles-diet-about") { language, lines ->
+            val (keto, limits, vegan, kidney, lowCarb) = if (language == "en") {
+                listOf(
+                    "A day of this diet aims at 25% of its energy from protein, 70% from fat and at most 5% from carbohydrate.",
+                    "Choosing this diet turns on two limits from labels where they are not set: fibre at least 25 g and saturated fat at most a tenth of the day's energy.",
+                    "You need a reliable source of vitamin B12, such as a supplement or fortified foods. The application does not count vitamins.",
+                    "With kidney disease, do not follow this diet without a doctor's approval.",
+                    "A day of this diet aims at 30% of its energy from protein, 50% from fat and at most 20% from carbohydrate.",
+                )
+            } else {
+                listOf(
+                    "Dzień tej diety celuje w 25% energii z białka, 70% z tłuszczów i najwyżej 5% z węglowodanów.",
+                    "Wybranie tej diety włącza dwa limity z etykiet, jeśli nie są ustawione: błonnik co najmniej 25 g i tłuszcze nasycone najwyżej jedna dziesiąta energii dnia.",
+                    "Potrzebne jest pewne źródło witaminy B12, na przykład suplement albo produkty wzbogacane. Aplikacja nie liczy witamin.",
+                    "Przy chorobie nerek nie stosuj tej diety bez zgody lekarza.",
+                    "Dzień tej diety celuje w 30% energii z białka, 50% z tłuszczów i najwyżej 20% z węglowodanów.",
+                )
+            }
+            assertTrue(lines.toString(), keto in lines)
+            assertEquals(lines.toString(), 1, lines.count { it == limits })
+            assertTrue(lines.toString(), vegan in lines)
+            assertTrue(lines.toString(), kidney in lines)
+            assertTrue(lines.toString(), lowCarb in lines)
+            // Keto's and low-carb's caution, once each.
+            assertEquals(lines.toString(), 2, lines.count { it.startsWith(if (language == "en") "Before you start, ask a doctor" else "Zanim zaczniesz, porozmawiaj z lekarzem") })
         }
     }
 

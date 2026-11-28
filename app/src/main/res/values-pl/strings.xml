@@ -1496,6 +1496,12 @@
     <string name="profile_activity_hint_very_active">Praca fizyczna albo trening dwa razy dziennie.</string>
     <string name="profile_activity_week">Wybierz według przeciętnego tygodnia, razem z treningami. Dni treningowe i odpoczynku w planie tylko przesuwają kalorie między dniami tygodnia.</string>
     <string name="profile_diet_type">Typ diety</string>
+    <string name="profile_diet_aims">Dzień tej diety celuje w\u00A0%1$d%% energii z\u00A0białka, %2$d%% z\u00A0tłuszczów i\u00A0%3$d%% z\u00A0węglowodanów.</string>
+    <string name="profile_diet_aims_ceiling">Dzień tej diety celuje w\u00A0%1$d%% energii z\u00A0białka, %2$d%% z\u00A0tłuszczów i\u00A0najwyżej %3$d%% z\u00A0węglowodanów.</string>
+    <string name="profile_diet_limits_on">Wybranie tej diety włącza dwa limity z\u00A0etykiet, jeśli nie są ustawione: błonnik co najmniej 25\u00A0g i\u00A0tłuszcze nasycone najwyżej jedna dziesiąta energii dnia.</string>
+    <string name="profile_diet_caution_low_carb">Zanim zaczniesz, porozmawiaj z\u00A0lekarzem przy cukrzycy leczonej insuliną lub innymi lekami obniżającymi cukier, przy chorobie nerek, w\u00A0ciąży lub gdy ją planujesz i\u00A0przy zaburzeniach odżywiania, obecnych albo przebytych. Na tej diecie może wzrosnąć cholesterol LDL. Węglowodany liczone są razem z\u00A0błonnikiem.</string>
+    <string name="profile_diet_caution_vegan">Potrzebne jest pewne źródło witaminy B12, na przykład suplement albo produkty wzbogacane. Aplikacja nie liczy witamin.</string>
+    <string name="profile_diet_caution_high_protein">Przy chorobie nerek nie stosuj tej diety bez zgody lekarza.</string>
     <string name="profile_pace">Tempo</string>
     <string name="profile_pace_none">Utrzymać wagę</string>
     <string name="profile_pace_lose">Chudnąć %1$s na tydzień</string>
