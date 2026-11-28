@@ -262,6 +262,7 @@
     </plurals>
     <string name="plans_plan_meta">From %1$s · %2$s kcal/day avg · %3$s%% ingredient reuse</string>
     <string name="plans_plan_macros">A day of this plan holds on average: protein %1$s of %2$s g · fat %3$s of %4$s g · %5$s.</string>
+    <string name="plans_plan_label_average">On average fibre %1$s, saturated fat %2$s.</string>
     <string name="plans_may_give_way">This plan may go outside: %1$s.</string>
     <string name="plans_pantry_counted">The pantry counted in the choice of recipes.</string>
     <string name="plans_pantry_left_out">The pantry was left out of this plan for variety: the plans before it leaned on it.</string>

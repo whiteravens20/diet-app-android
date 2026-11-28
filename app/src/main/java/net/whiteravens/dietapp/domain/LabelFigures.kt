@@ -34,11 +34,11 @@ data class LabelTotals(
         LabelNutrient.SATURATED_FAT -> saturatedFat
     }
 
-    /** A figure sums parts some of which give none of it. */
-    val anyAtLeast: Boolean get() = LabelNutrient.entries.any { this[it]?.atLeast == true }
+    /** A figure of [nutrients] that is at least so much: a part of what it sums gives none. */
+    fun anyAtLeast(nutrients: List<LabelNutrient> = LabelNutrient.entries): Boolean = nutrients.any { this[it]?.atLeast == true }
 
-    /** A figure nothing of it gives. */
-    val anyUnknown: Boolean get() = LabelNutrient.entries.any { this[it] == null }
+    /** A figure of [nutrients] nothing of it gives. */
+    fun anyUnknown(nutrients: List<LabelNutrient> = LabelNutrient.entries): Boolean = nutrients.any { this[it] == null }
 }
 
 /** What a profile allows or aims at of them, in grams a day; null where it sets nothing. */

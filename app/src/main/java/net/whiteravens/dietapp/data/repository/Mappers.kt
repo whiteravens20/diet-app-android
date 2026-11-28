@@ -469,6 +469,7 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
     dietType = dietType,
     days = days.map { it.toDomain(report) },
     averageDailyNutrition = averageDailyNutrition.toDomain(),
+    averageLabel = averageDailyLabel?.toDomain(),
     weeks = weeks.map { PlanWeek(it.from, it.to, it.target, it.average, it.uneven, it.listOutOfDate) },
     syncedAt = syncedAt,
     targetMacros = targetMacros.toDomain(),

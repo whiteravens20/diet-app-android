@@ -263,6 +263,10 @@ class PlansTest {
         assertTrue(options.getBoolean("lessWaste"))
         assertTrue(options.getBoolean("respectInventory"))
         screen.onNode(hasText(text(R.string.plans_facts)) and hasClickAction()).performScrollTo().performClick()
+        // Its day on average of fibre and saturated fat, under its macronutrients.
+        val average = text(R.string.plans_plan_label_average, "\u0000", "\u0000").substringBefore("\u0000")
+        screen.onNode(hasText(average, substring = true)).performScrollTo().assertExists()
+        screen.keepScreenshot("plans-the-average-day-of-fibre-and-saturated-fat")
         screen.scrollToText(text(R.string.plans_no_waste_line))
         screen.keepScreenshot("plans-a-plan-that-wastes-nothing")
 

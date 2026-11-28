@@ -30,8 +30,8 @@ class LabelMappingTest {
         ).toDomain()
 
         assertEquals(LabelTotals(LabelFigure(12.0, false), LabelFigure(26.2, true), null, LabelFigure(0.0, false)), totals)
-        assertTrue(totals.anyAtLeast)
-        assertTrue(totals.anyUnknown)
+        assertTrue(totals.anyAtLeast())
+        assertTrue(totals.anyUnknown())
         assertEquals(LabelFigure(26.2, true), totals[LabelNutrient.SUGARS])
     }
 
@@ -39,8 +39,8 @@ class LabelMappingTest {
     fun `a sum every part of which is known says neither at least nor not known`() {
         val totals = LabelTotals(LabelFigure(1.0, false), LabelFigure(2.0, false), LabelFigure(0.3, false), LabelFigure(0.0, false))
 
-        assertFalse(totals.anyAtLeast)
-        assertFalse(totals.anyUnknown)
+        assertFalse(totals.anyAtLeast())
+        assertFalse(totals.anyUnknown())
     }
 
     @Test

@@ -93,6 +93,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.LabelNutrient
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
@@ -143,6 +144,7 @@ import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.LabelGrid
 import net.whiteravens.dietapp.ui.components.LabelLegend
+import net.whiteravens.dietapp.ui.components.labelFigureText
 import net.whiteravens.dietapp.ui.components.LabelLine
 import net.whiteravens.dietapp.ui.components.LabelNotes
 import net.whiteravens.dietapp.ui.components.AiOffNote
@@ -970,6 +972,17 @@ private fun PlanFacts(
                         carbsAgainst(average.carbs, target.carbs, target.carbsFloor),
                     ),
                 )
+                // What its day holds on average of fibre and saturated fat, at least so much where a day gives none.
+                plan.averageLabel?.let { label ->
+                    Fact(
+                        stringResource(
+                            R.string.plans_plan_label_average,
+                            labelFigureText(label[LabelNutrient.FIBER]),
+                            labelFigureText(label[LabelNutrient.SATURATED_FAT]),
+                        ),
+                    )
+                    LabelLegend(label, nutrients = listOf(LabelNutrient.FIBER, LabelNutrient.SATURATED_FAT))
+                }
                 if (plan.apart.isNotEmpty()) {
                     val locale = LocalConfiguration.current.locales[0]
                     Fact(stringResource(R.string.plans_joint_apart, formatList(plan.apart.map { mealTypeLabel(it).lowercase(locale) })))

@@ -91,12 +91,12 @@ fun held(figure: String): String = figure.replace(' ', NO_BREAK_SPACE)
 
 private const val NO_BREAK_SPACE = '\u00A0'
 
-/** What `≥` and `—` stand for, said once under the figures that use them; nothing where none does. */
+/** What `≥` and `—` stand for, said once under the figures of [nutrients] that use them; nothing where none does. */
 @Composable
-fun LabelLegend(totals: LabelTotals, modifier: Modifier = Modifier) {
+fun LabelLegend(totals: LabelTotals, modifier: Modifier = Modifier, nutrients: List<LabelNutrient> = LabelNutrient.entries) {
     val atLeast = stringResource(R.string.label_legend_at_least)
     val unknown = stringResource(R.string.label_legend_unknown)
-    val said = listOfNotNull(atLeast.takeIf { totals.anyAtLeast }, unknown.takeIf { totals.anyUnknown })
+    val said = listOfNotNull(atLeast.takeIf { totals.anyAtLeast(nutrients) }, unknown.takeIf { totals.anyUnknown(nutrients) })
     if (said.isEmpty()) return
     Text(
         said.joinToString(" "),

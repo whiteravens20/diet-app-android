@@ -781,6 +781,8 @@ data class MealPlan(
     val dietType: String,
     val days: List<PlanDay>,
     val averageDailyNutrition: Nutrition,
+    /** What a day of the plan holds on average of fibre, sugars, salt and saturated fat; null where the API does not say. */
+    val averageLabel: LabelTotals? = null,
     /** Its weeks, the first first. */
     val weeks: List<PlanWeek> = emptyList(),
     /** Epoch millis of the cache row this came from; null when fresh off the network. */

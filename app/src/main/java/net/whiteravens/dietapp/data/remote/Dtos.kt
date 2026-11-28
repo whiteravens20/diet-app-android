@@ -1645,6 +1645,8 @@ data class MealPlanDto(
     /** Its weeks, the first first; none from an API that does not say them. */
     val weeks: List<PlanWeekDto> = emptyList(),
     val averageDailyNutrition: NutritionDto,
+    /** What a day of the plan holds on average of fibre, sugars, salt and saturated fat; none from an API that does not say. */
+    val averageDailyLabel: LabelTotalsDto? = null,
     val targetMacros: MacrosDto,
     /** Where those averages stand against what the days of the plan aim at. */
     val averageOff: AverageOffDto? = null,
