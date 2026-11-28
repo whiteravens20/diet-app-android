@@ -64,17 +64,35 @@ data class LabelLimits(
 }
 
 /**
- * A limit a profile can set, in the order the profile shows them: where a turned-on one starts
- * (salt of the WHO, fibre of the EFSA, saturated fat and sugars of the reference intakes on EU
- * labels) and the least and the most the API takes, as packages/shared `LABEL_LIMIT_STARTS` and
- * `LABEL_LIMIT_BOUNDS` say.
+ * A limit a profile can set, in the order the profile shows them: where a turned-on one starts for
+ * everybody (salt of the WHO, fibre of the EFSA, saturated fat and sugars of the reference intakes
+ * on EU labels) and the least and the most the API takes, as packages/shared `LABEL_LIMIT_STARTS`
+ * and `LABEL_LIMIT_BOUNDS` say. Saturated fat starts at a tenth of the profile's target where it is
+ * known ([startFor]).
  */
-enum class LabelLimit(val start: Double, val min: Double, val max: Double) {
+enum class LabelLimit(private val start: Double, val min: Double, val max: Double) {
     SALT_AT_MOST(start = 5.0, min = 1.0, max = 20.0),
     FIBER_AT_LEAST(start = 25.0, min = 5.0, max = 80.0),
     SATURATED_FAT_AT_MOST(start = 20.0, min = 5.0, max = 100.0),
     SUGARS_AT_MOST(start = 90.0, min = 10.0, max = 300.0),
+    ;
+
+    /**
+     * Where this limit starts once turned on, for a profile whose daily target is [targetKcal], as
+     * packages/shared `labelLimitStart` says: saturated fat at a tenth of the target's energy, as the
+     * WHO advises, in whole grams inside its bounds; every other limit, and saturated fat where no
+     * target is known, where it starts for everybody.
+     */
+    fun startFor(targetKcal: Double?): Double =
+        if (this != SATURATED_FAT_AT_MOST || targetKcal == null || targetKcal <= 0) {
+            start
+        } else {
+            Math.round(targetKcal * SATURATED_FAT_SHARE / KCAL_FAT).toDouble().coerceIn(min, max)
+        }
 }
+
+/** The share of a day's energy the WHO advises saturated fat to stay under. */
+private const val SATURATED_FAT_SHARE = 0.1
 
 /** A limit of the profile that a day crosses: [atMost] for a most, else a least, and what the day comes to. */
 data class LabelLimitNote(val nutrient: LabelNutrient, val atMost: Boolean, val limit: Double, val figure: LabelFigure)

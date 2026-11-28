@@ -27,7 +27,7 @@ object ProteinPerKg {
 }
 
 private const val KCAL_PROTEIN = 4.0
-private const val KCAL_FAT = 9.0
+internal const val KCAL_FAT = 9.0
 private const val KCAL_CARBS = 4.0
 
 /** Grams of protein, fat and carbohydrate. */

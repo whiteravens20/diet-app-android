@@ -294,6 +294,12 @@ class ProfilesTest {
             R.string.profile_label_limit_saturated_fat_at_most,
             R.string.profile_label_limit_sugars_at_most,
         ).forEach { screen.onNode(hasText(text(it)) and isToggleable()).performScrollTo().assertHeightIsAtLeast(48.dp) }
+
+        // Saturated fat turned on starts at a tenth of the profile's target in whole grams, as the line under them says.
+        val grams = Math.round(Instance.profileTarget(account, profileId) * 0.1 / 9).toInt()
+        screen.waitForText(text(R.string.profile_label_limit_starts, grams))
+        screen.onNode(hasText(text(R.string.profile_label_limit_saturated_fat_at_most)) and isToggleable()).performScrollTo().performClick()
+        screen.onNode(hasSetTextAction() and hasText(grams.toString())).performScrollTo().assertExists()
     }
 
     @Test

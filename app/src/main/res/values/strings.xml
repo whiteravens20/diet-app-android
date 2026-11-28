@@ -1456,7 +1456,8 @@
     <string name="profile_label_limit_saturated_fat_at_most">Saturated fat at most</string>
     <string name="profile_label_limit_sugars_at_most">Sugars at most</string>
     <string name="profile_label_limit_unit">g a day</string>
-    <string name="profile_label_limit_starts">Turned on, a limit starts at 5 g of salt (WHO), 25 g of fibre (EFSA), 20 g of saturated fat and 90 g of sugars (the reference intakes on EU labels).</string>
+    <string name="profile_label_limit_starts" tools:ignore="PluralsCandidate">Turned on, a limit starts at 5 g of salt (WHO), 25 g of fibre (EFSA), 90 g of sugars (the reference intake on EU labels) and %1$d g of saturated fat, a tenth of your target (WHO).</string>
+    <string name="profile_label_limit_starts_no_target">Turned on, a limit starts at 5 g of salt (WHO), 25 g of fibre (EFSA), 90 g of sugars (the reference intake on EU labels) and a tenth of your target in saturated fat (WHO).</string>
     <string name="profile_same_as_above">as above</string>
     <string name="profile_add_kind_limit">Add an exception</string>
     <string name="profile_remove_kind_limit_short">Remove</string>

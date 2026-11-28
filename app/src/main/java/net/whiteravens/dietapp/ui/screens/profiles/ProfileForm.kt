@@ -138,9 +138,16 @@ val LabelLimit.field: ProfileField
 
 /** A limit from labels as its field holds it: turned on or not, and the grams a day typed. */
 data class LabelLimitTyped(val on: Boolean, val grams: String) {
+    /**
+     * The limit turned on or off: one turned on that holds no grams yet starts at [start], where the line under the
+     * limits says (`LabelLimit.startFor`); what was typed stays.
+     */
+    fun turned(on: Boolean, start: Double): LabelLimitTyped =
+        copy(on = on, grams = if (on && grams.isBlank()) start.plain() else grams)
+
     companion object {
-        /** The limit a profile sets, or one turned off that holds where it would start. */
-        fun of(limit: LabelLimit, grams: Double?) = LabelLimitTyped(on = grams != null, grams = (grams ?: limit.start).plain())
+        /** The limit a profile sets, or one turned off with no grams, which start where it is turned on ([turned]). */
+        fun of(limit: LabelLimit, grams: Double?) = LabelLimitTyped(on = grams != null, grams = grams?.plain() ?: "")
 
         /** Every limit turned off, as a new profile has them. */
         val NONE: Map<LabelLimit, LabelLimitTyped> = LabelLimit.entries.associateWith { of(it, null) }

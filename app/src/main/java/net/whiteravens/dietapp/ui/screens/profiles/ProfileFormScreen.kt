@@ -146,7 +146,9 @@ fun ProfileFormScreen(
                             section(ProfileSection.VARIETY, false)
                             if (ProfileSection.VARIETY in opened) LimitFields(form, marks, viewModel::edit)
                             section(ProfileSection.LABELS, false)
-                            if (ProfileSection.LABELS in opened) LabelLimitFields(form, marks, viewModel::edit)
+                            if (ProfileSection.LABELS in opened) {
+                                LabelLimitFields(form, marks, viewModel::edit, target = state.preview?.calculation?.dailyTarget)
+                            }
                         }
                     }
                 }

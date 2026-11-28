@@ -147,6 +147,10 @@ object Instance {
     /** A profile of [account], as the API keeps it. */
     fun profile(account: Account, profileId: String): JSONObject = call("GET", "profiles/$profileId", token = account.accessToken)
 
+    /** The daily target of a profile of [account], in kcal, as the API works it out. */
+    fun profileTarget(account: Account, profileId: String): Double =
+        call("GET", "profiles/$profileId/calories", token = account.accessToken).getDouble("dailyTarget")
+
     /** Changes the parts of a profile [parts] names, as the profile's form keeps a change. */
     fun changeProfile(account: Account, profileId: String, parts: JSONObject) {
         call("PATCH", "profiles/$profileId", parts, token = account.accessToken)

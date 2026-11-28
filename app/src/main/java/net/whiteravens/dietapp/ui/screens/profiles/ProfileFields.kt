@@ -626,10 +626,11 @@ internal fun labelLimitName(limit: LabelLimit): String = stringResource(
 
 /**
  * The limits from labels a day of a plan or of the diary is noted against: each turned on with its
- * box, and then its grams a day, which start where the line under them says.
+ * box, and then its grams a day, which start where the line under them says, saturated fat at a
+ * tenth of the daily [target] the form's figures come to (null while there are none).
  */
 @Composable
-internal fun LabelLimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: FormEdit) {
+internal fun LabelLimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: FormEdit, target: Double?) {
     Text(
         stringResource(R.string.profile_label_limits_hint),
         style = MaterialTheme.typography.bodySmall,
@@ -646,7 +647,9 @@ internal fun LabelLimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: Fo
                 .toggleable(
                     value = typed.on,
                     role = Role.Checkbox,
-                    onValueChange = { on -> onEdit { it.copy(labels = it.labels + (limit to it.labels.getValue(limit).copy(on = on))) } },
+                    onValueChange = { on ->
+                        onEdit { it.copy(labels = it.labels + (limit to it.labels.getValue(limit).turned(on, limit.startFor(target)))) }
+                    },
                 ),
         ) {
             Checkbox(checked = typed.on, onCheckedChange = null)
@@ -664,7 +667,11 @@ internal fun LabelLimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: Fo
         }
     }
     Text(
-        stringResource(R.string.profile_label_limit_starts),
+        if (target == null) {
+            stringResource(R.string.profile_label_limit_starts_no_target)
+        } else {
+            stringResource(R.string.profile_label_limit_starts, LabelLimit.SATURATED_FAT_AT_MOST.startFor(target).roundToInt())
+        },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

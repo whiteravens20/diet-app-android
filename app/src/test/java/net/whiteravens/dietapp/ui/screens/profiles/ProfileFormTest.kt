@@ -78,17 +78,42 @@ class ProfileFormTest {
     }
 
     @Test
-    fun `the limits from labels start turned off at the values they start from, and a kept profile's are those it set`() {
+    fun `the limits from labels start turned off with no grams, and a kept profile's are those it set`() {
         assertTrue(ProfileForm().labels.values.none { it.on })
         assertEquals(LabelLimits(), filled.labelLimits())
-        assertEquals("5", filled.labels.getValue(LabelLimit.SALT_AT_MOST).grams)
-        assertEquals("90", filled.labels.getValue(LabelLimit.SUGARS_AT_MOST).grams)
+        assertTrue(filled.labels.values.all { it.grams.isEmpty() })
 
         val form = ProfileForm.of(kept(labelLimits = LabelLimits(saltAtMost = 4.5, fiberAtLeast = 30.0)), WeightUnit.KG)
         assertEquals(LabelLimitTyped(on = true, grams = "4.5"), form.labels.getValue(LabelLimit.SALT_AT_MOST))
         assertEquals(LabelLimitTyped(on = true, grams = "30"), form.labels.getValue(LabelLimit.FIBER_AT_LEAST))
-        assertEquals(LabelLimitTyped(on = false, grams = "20"), form.labels.getValue(LabelLimit.SATURATED_FAT_AT_MOST))
+        assertEquals(LabelLimitTyped(on = false, grams = ""), form.labels.getValue(LabelLimit.SATURATED_FAT_AT_MOST))
         assertEquals(LabelLimits(saltAtMost = 4.5, fiberAtLeast = 30.0), form.labelLimits())
+    }
+
+    @Test
+    fun `a limit from labels turned on starts where it starts for the target, and keeps grams typed before`() {
+        val off = LabelLimitTyped.of(LabelLimit.SATURATED_FAT_AT_MOST, null)
+        // A tenth of 2600 kcal is 260 kcal, 28.9 g of fat.
+        assertEquals(LabelLimitTyped(on = true, grams = "29"), off.turned(true, LabelLimit.SATURATED_FAT_AT_MOST.startFor(2600.0)))
+        assertEquals(LabelLimitTyped(on = true, grams = "5"), LabelLimitTyped.of(LabelLimit.SALT_AT_MOST, null).turned(true, 5.0))
+        val typed = LabelLimitTyped(on = false, grams = "18")
+        assertEquals(LabelLimitTyped(on = true, grams = "18"), typed.turned(true, 29.0))
+        assertEquals(LabelLimitTyped(on = false, grams = "18"), typed.copy(on = true).turned(false, 29.0))
+    }
+
+    @Test
+    fun `saturated fat starts at a tenth of the target in whole grams inside its bounds, the others where they always start`() {
+        val fat = LabelLimit.SATURATED_FAT_AT_MOST
+        assertEquals(22.0, fat.startFor(2000.0), 0.0)
+        assertEquals(16.0, fat.startFor(1400.0), 0.0)
+        assertEquals(37.0, fat.startFor(3330.0), 0.0)
+        assertEquals(5.0, fat.startFor(300.0), 0.0)
+        assertEquals(100.0, fat.startFor(10_000.0), 0.0)
+        // No target known: the EU labels' reference intake.
+        assertEquals(20.0, fat.startFor(null), 0.0)
+        assertEquals(5.0, LabelLimit.SALT_AT_MOST.startFor(2600.0), 0.0)
+        assertEquals(25.0, LabelLimit.FIBER_AT_LEAST.startFor(2600.0), 0.0)
+        assertEquals(90.0, LabelLimit.SUGARS_AT_MOST.startFor(2600.0), 0.0)
     }
 
     @Test
