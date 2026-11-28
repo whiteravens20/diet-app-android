@@ -1660,7 +1660,10 @@ data class MealPlanDto(
     val revision: Int,
     /** A running plan whose profile's target moved since it was made, by 100 kcal or more: both targets; null otherwise. */
     val targetMoved: TargetMovedDto? = null,
-    /** A running plan on the custom diet whose profile's split or protein per kilogram moved since it was made. */
+    /**
+     * A running plan whose profile's split moved since it was made: on the custom diet its split or protein per
+     * kilogram, on a named diet the grams of protein held for the body, by five or more.
+     */
     val splitMoved: Boolean = false,
     /** A running plan made for a diet the profile has no more, none chosen for the plan itself: both diets; null otherwise. */
     val dietMoved: DietMovedDto? = null,

@@ -813,7 +813,10 @@ data class MealPlan(
     val ownDiet: String? = null,
     /** A running plan whose profile's target moved since it was made: both targets; null otherwise. */
     val targetMoved: TargetMoved? = null,
-    /** A running plan on the custom diet whose profile's split or protein per kilogram moved since it was made. */
+    /**
+     * A running plan whose profile's split moved since it was made: on the custom diet its split or protein per
+     * kilogram, on a named diet the grams of protein held for the body, by five or more.
+     */
     val splitMoved: Boolean = false,
     /** A running plan made for a diet its profile has no more: both diets; null otherwise. */
     val dietMoved: DietMoved? = null,
