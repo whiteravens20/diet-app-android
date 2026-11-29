@@ -102,6 +102,20 @@ class ProfileFormTest {
     }
 
     @Test
+    fun `a limit from labels is a change of its own only when its value changes, however it was boxed`() {
+        val limits = ProfileChoices.FIRST_LIMITS
+        val before = LabelLimits(saltAtMost = "5.5".toDouble(), fiberAtLeast = "25".toDouble())
+        val after = LabelLimits(saltAtMost = "5.5".toDouble(), fiberAtLeast = "25".toDouble())
+        assertNotSame(before.saltAtMost, after.saltAtMost)
+
+        assertEquals(emptyList<String>(), ProfileFormViewModel.limitPartsChanged(limits, limits, before, after))
+        assertEquals(
+            listOf("labelLimits.fiberAtLeast"),
+            ProfileFormViewModel.limitPartsChanged(limits, limits, before, after.copy(fiberAtLeast = "30".toDouble())),
+        )
+    }
+
+    @Test
     fun `a limit not turned or typed in the form follows the profile as it is kept, one turned or typed keeps what the form holds`() {
         val turnedOff = filled.copy(
             labels = filled.labels +
