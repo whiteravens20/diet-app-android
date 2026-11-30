@@ -633,6 +633,8 @@ data class PlanDay(
     val date: String,
     val meals: List<Meal>,
     val nutrition: Nutrition,
+    /** Its carbohydrate as its diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
+    val countedCarbs: Double? = null,
     val calorieTarget: Double,
     /** Signed; positive = over budget. */
     val calorieDelta: Double,
@@ -781,6 +783,8 @@ data class MealPlan(
     val dietType: String,
     val days: List<PlanDay>,
     val averageDailyNutrition: Nutrition,
+    /** The same day's carbohydrate as the plan's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
+    val averageCountedCarbs: Double? = null,
     /** What a day of the plan holds on average of fibre, sugars, salt and saturated fat; null where the API does not say. */
     val averageLabel: LabelTotals? = null,
     /** Its weeks, the first first. */
@@ -1013,7 +1017,15 @@ data class DayWays(
 )
 
 /** One other way to fill a day: its meals, what it holds, the packs the plan would then leave, a model's sentence on it, and the note that takes it. */
-data class DayWay(val meals: List<WayMeal>, val nutrition: Nutrition, val wasted: Int, val reason: String?, val offer: String)
+data class DayWay(
+    val meals: List<WayMeal>,
+    val nutrition: Nutrition,
+    val wasted: Int,
+    val reason: String?,
+    val offer: String,
+    /** Its carbohydrate as the day's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
+    val countedCarbs: Double? = null,
+)
 
 /** A meal of another way to fill a day; [stays] where it is on the day already: eaten, or the user's own. */
 data class WayMeal(val slot: String, val title: String, val calories: Double, val stays: Boolean)
@@ -1193,6 +1205,8 @@ data class SwapOffer(
     val after: Nutrition,
     val dayBefore: Nutrition,
     val dayAfter: Nutrition,
+    /** The carbohydrate of [dayAfter] as the plan's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
+    val dayAfterCountedCarbs: Double? = null,
     val calorieTarget: Double,
     val revision: Int,
     val seen: List<String>,
@@ -1240,6 +1254,8 @@ data class PlanOverview(
     val energyTarget: Double,
     val macros: Macros,
     val macrosTarget: Macros,
+    /** The carbohydrate of [macros] as the plan's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
+    val countedCarbs: Double? = null,
     val eaten: Share,
     val onDiet: Share,
     val favourites: Share,
