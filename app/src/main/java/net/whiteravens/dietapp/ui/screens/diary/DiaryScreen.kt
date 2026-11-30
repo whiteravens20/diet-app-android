@@ -66,6 +66,7 @@ import net.whiteravens.dietapp.domain.MOST_DIARY_ENTRIES
 import net.whiteravens.dietapp.domain.ProductSource
 import net.whiteravens.dietapp.ui.common.CarbsStanding
 import net.whiteravens.dietapp.ui.common.carbsAim
+import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.carbsAgainst
 import net.whiteravens.dietapp.ui.common.carbsStanding
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
@@ -513,13 +514,18 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true) 
             listOf(
                 Triple(R.string.diary_protein, day.eaten.protein, stringResource(R.string.diary_of_target, formatNumber(day.target.protein.roundToInt()))),
                 Triple(R.string.diary_fat, day.eaten.fat, stringResource(R.string.diary_of_target, formatNumber(day.target.fat.roundToInt()))),
-                Triple(R.string.diary_carbs, day.eaten.carbs, carbsAim(day.eaten.carbs, day.target.carbs, day.target.carbsFloor)),
+                // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so.
+                Triple(
+                    R.string.diary_carbs,
+                    day.eatenCountedCarbs ?: day.eaten.carbs,
+                    carbsAim(day.eaten.carbs, day.eatenCountedCarbs, day.target.carbs, day.target.carbsFloor),
+                ),
             ).forEach { (name, grams, aim) ->
                 // Over its band the day stays over: said in the colour of a warning, as its kcal over the target are. Under
-                // it, the day goes on.
+                // it, the day goes on. The figure shown is the one held against the band.
                 val over = name == R.string.diary_carbs && day.target.carbsFloor != null &&
-                    carbsStanding(day.eaten.carbs, day.target.carbs, day.target.carbsFloor) == CarbsStanding.OVER
-                val named = stringResource(name)
+                    carbsStanding(grams, day.target.carbs, day.target.carbsFloor) == CarbsStanding.OVER
+                val named = if (name == R.string.diary_carbs) carbsName(name, lessFibre = day.eatenCountedCarbs != null) else stringResource(name)
                 val figure = "${formatNumber(grams.roundToInt())}\u00A0${stringResource(R.string.unit_g)}"
                 // Read as one: its name, what was eaten of it and what the day aims at.
                 Column(

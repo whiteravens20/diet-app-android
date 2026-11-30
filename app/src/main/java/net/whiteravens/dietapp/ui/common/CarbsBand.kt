@@ -11,27 +11,45 @@ import kotlin.math.roundToInt
  * A day's [carbs] against what it aims at, as a line of its macronutrients says it: on a diet whose
  * carbohydrate is a ceiling (low-carb, keto; [floor] not null) against the diet's band, from [floor] up
  * to [ceiling], or below [ceiling] alone where the floor is none; elsewhere against its target [ceiling].
+ * Where the instance counts the day's carbohydrate less its fibre ([counted]), that figure is held against
+ * the band and named so; without it, as from an instance that does not say it, all of it under its own name.
  */
 @Composable
-internal fun carbsAgainst(carbs: Double, ceiling: Double, floor: Double?): String {
-    val grams = formatNumber(carbs.roundToInt())
+internal fun carbsAgainst(carbs: Double, counted: Double?, ceiling: Double, floor: Double?): String {
+    val shown = counted ?: carbs
+    val grams = formatNumber(shown.roundToInt())
     val most = formatNumber(ceiling.roundToInt())
-    val standing = carbsStanding(carbs, ceiling, floor)
+    val standing = carbsStanding(shown, ceiling, floor)
+    val lessFibre = counted != null
     return when {
         floor == null -> stringResource(R.string.macros_carbs_of, grams, most)
         floor > 0 -> stringResource(
             when (standing) {
-                CarbsStanding.OVER -> R.string.macros_carbs_band_over
-                CarbsStanding.UNDER -> R.string.macros_carbs_band_under
-                CarbsStanding.IN -> R.string.macros_carbs_band
+                CarbsStanding.OVER -> if (lessFibre) R.string.macros_carbs_less_fibre_band_over else R.string.macros_carbs_band_over
+                CarbsStanding.UNDER -> if (lessFibre) R.string.macros_carbs_less_fibre_band_under else R.string.macros_carbs_band_under
+                CarbsStanding.IN -> if (lessFibre) R.string.macros_carbs_less_fibre_band else R.string.macros_carbs_band
             },
             grams,
             formatNumber(floor.roundToInt()),
             most,
         )
-        else -> stringResource(if (standing == CarbsStanding.OVER) R.string.macros_carbs_ceiling_over else R.string.macros_carbs_ceiling, grams, most)
+        else -> stringResource(
+            when {
+                standing == CarbsStanding.OVER -> if (lessFibre) R.string.macros_carbs_less_fibre_ceiling_over else R.string.macros_carbs_ceiling_over
+                else -> if (lessFibre) R.string.macros_carbs_less_fibre_ceiling else R.string.macros_carbs_ceiling
+            },
+            grams,
+            most,
+        )
     }
 }
+
+/**
+ * The name of carbohydrate where its figure stands alone, in a grid or a legend: less its fibre where the figure
+ * is ([lessFibre]), else the [name] it has there.
+ */
+@Composable
+internal fun carbsName(name: Int, lessFibre: Boolean): String = stringResource(if (lessFibre) R.string.carbs_less_fibre else name)
 
 /** Where an amount of carbohydrate stands against the band of its diet, in the whole grams it is shown in. */
 internal enum class CarbsStanding { OVER, UNDER, IN }
@@ -50,25 +68,33 @@ internal fun carbsStanding(carbs: Double, ceiling: Double, floor: Double?): Carb
     }
 }
 
-/** What a day aims at of carbohydrate alone: the diet's band, or its ceiling, on a diet whose carbohydrate is one, else its grams. */
+/**
+ * What a day aims at of carbohydrate alone: the diet's band, or its ceiling, on a diet whose carbohydrate is one, else
+ * its grams. A target has no figure to tell how the instance counts it: [lessFibre] says the instance counts the
+ * diet's carbohydrate less its fibre (`InstanceRules.carbsLessFibre`), and the target is named so.
+ */
 @Composable
-internal fun carbsTarget(ceiling: Double, floor: Double?): String {
+internal fun carbsTarget(ceiling: Double, floor: Double?, lessFibre: Boolean): String {
     val most = formatNumber(ceiling.roundToInt())
     return when {
         floor == null -> stringResource(R.string.macros_carbs_target, most)
-        floor > 0 -> stringResource(R.string.macros_carbs_target_band, formatNumber(floor.roundToInt()), most)
-        else -> stringResource(R.string.macros_carbs_target_ceiling, most)
+        floor > 0 -> stringResource(
+            if (lessFibre) R.string.macros_carbs_less_fibre_target_band else R.string.macros_carbs_target_band,
+            formatNumber(floor.roundToInt()),
+            most,
+        )
+        else -> stringResource(if (lessFibre) R.string.macros_carbs_less_fibre_target_ceiling else R.string.macros_carbs_target_ceiling, most)
     }
 }
 
 /**
  * Under a figure of [carbs] in a grid, what it is held against and where it stands: the diet's band, or its ceiling,
- * else the target.
+ * else the target. The figure is [counted] where the instance counts it less its fibre, as [carbsAgainst] has it.
  */
 @Composable
-internal fun carbsAim(carbs: Double, ceiling: Double, floor: Double?): String {
+internal fun carbsAim(carbs: Double, counted: Double?, ceiling: Double, floor: Double?): String {
     val most = formatNumber(ceiling.roundToInt())
-    val standing = carbsStanding(carbs, ceiling, floor)
+    val standing = carbsStanding(counted ?: carbs, ceiling, floor)
     return when {
         floor == null -> stringResource(R.string.diary_of_target, most)
         floor > 0 -> stringResource(

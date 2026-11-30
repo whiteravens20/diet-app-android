@@ -152,7 +152,15 @@ fun ProfileFormScreen(
                         }
                     }
                 }
-                CaloriePreviewCard(state.preview, state.behind, state.waiting, state.previewFailed, state.previewRefused, unit = state.unit)
+                CaloriePreviewCard(
+                    state.preview,
+                    state.behind,
+                    state.waiting,
+                    state.previewFailed,
+                    state.previewRefused,
+                    carbsLessFibre = rules?.carbsLessFibre?.contains(form.dietType) == true,
+                    unit = state.unit,
+                )
                 state.error?.let { ErrorBanner(errorMessage(it)) }
                 if (keeping) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

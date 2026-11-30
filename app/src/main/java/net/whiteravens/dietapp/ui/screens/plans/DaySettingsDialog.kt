@@ -152,7 +152,7 @@ fun DaySettingsDialog(
                         preview == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                         else -> Column(Modifier.alpha(if (state.current) 1f else 0.6f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val spreading = state.spread && (preview.short?.days ?: 0) > 0
-                            Outcome(preview, skipped, state.week?.takeIf { it.uneven }, state.unit, spreading)
+                            Outcome(preview, skipped, state.week?.takeIf { it.uneven }, state.unit, spreading, carbsLessFibre = day.countedCarbs != null)
                             if (!preview.unchanged) CookingNote(preview.cooking, state.only, onOnly = viewModel::setOnly)
                             preview.short?.takeIf { it.days > 0 }?.let { short -> SpreadBox(short, state.spread, onSpread = viewModel::setSpread) }
                         }
@@ -207,7 +207,15 @@ fun DaySettingsDialog(
  * target; [spreading], the next days take what the day falls short of, so that the line that they stay is left out.
  */
 @Composable
-private fun Outcome(preview: DaySettingsPreview, skipped: Boolean, weekOff: PlanWeek?, unit: WeightUnit, spreading: Boolean) {
+private fun Outcome(
+    preview: DaySettingsPreview,
+    skipped: Boolean,
+    weekOff: PlanWeek?,
+    unit: WeightUnit,
+    spreading: Boolean,
+    /** The instance counts the day's carbohydrate less its fibre, as its own figure says (`PlanDay.countedCarbs`): its target is named so. */
+    carbsLessFibre: Boolean,
+) {
     if (preview.unchanged) {
         Note(stringResource(R.string.plans_settings_unchanged))
         val average = weekOff?.average
@@ -232,7 +240,7 @@ private fun Outcome(preview: DaySettingsPreview, skipped: Boolean, weekOff: Plan
                 R.string.plans_settings_target_macros,
                 formatNumber(preview.macrosThen.protein.roundToInt()),
                 formatNumber(preview.macrosThen.fat.roundToInt()),
-                carbsTarget(preview.macrosThen.carbs, preview.macrosThen.carbsFloor),
+                carbsTarget(preview.macrosThen.carbs, preview.macrosThen.carbsFloor, carbsLessFibre),
             ),
         )
         if (preview.belowSafetyFloor) Note(stringResource(R.string.plans_settings_below_floor), MaterialTheme.colorScheme.error)

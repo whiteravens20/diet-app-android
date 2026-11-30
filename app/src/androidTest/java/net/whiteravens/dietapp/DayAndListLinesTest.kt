@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,9 @@ import net.whiteravens.dietapp.domain.MacrosOffWhy
 import net.whiteravens.dietapp.domain.RowPantry
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.EachLanguage
+import net.whiteravens.dietapp.ui.common.carbsAgainst
+import net.whiteravens.dietapp.ui.common.carbsAim
+import net.whiteravens.dietapp.ui.common.carbsTarget
 import net.whiteravens.dietapp.ui.screens.diary.OtherPlanMealRow
 import net.whiteravens.dietapp.ui.screens.plans.DayChangeHelpDialog
 import net.whiteravens.dietapp.ui.screens.plans.MacrosOffWhyLines
@@ -46,13 +50,61 @@ class DayAndListLinesTest {
     private val eye = EachLanguage(compose)
 
     @Test
+    fun aDayOnKetoOrLowCarbOffItsMacrosNamesItsCarbohydrateAsItsLineOfFiguresDoes() {
+        eye.show { MacrosOffWhyLines(MacrosOffWhy(over = "carbs", under = "fat", causes = emptyList()), lessFibre = true) }
+
+        eye.check("plans-macros-off-less-fibre") { language, lines ->
+            val lean = if (language == "en") "Too much carbohydrate less fibre, too little fat." else "Za dużo węglowodanów bez błonnika, za mało tłuszczu."
+            assertTrue(lines.toString(), lean in lines)
+        }
+    }
+
+    @Test
+    fun aDietsBandHoldsTheCarbohydrateTheInstanceCountsAndNamesItByThatFigure() {
+        eye.show {
+            // Keto from an instance that counts less fibre, and from one that does not say it; low-carb under its band.
+            Text(carbsAgainst(carbs = 40.0, counted = 14.0, ceiling = 25.0, floor = 0.0))
+            Text(carbsAgainst(carbs = 40.0, counted = null, ceiling = 25.0, floor = 0.0))
+            Text(carbsAgainst(carbs = 70.0, counted = 40.0, ceiling = 100.0, floor = 50.0))
+            // Under a figure in a grid: where it stands, by the figure held against the band.
+            Text(carbsAim(carbs = 40.0, counted = 14.0, ceiling = 25.0, floor = 0.0))
+            // A target alone, by what the instance says it counts.
+            Text(carbsTarget(ceiling = 25.0, floor = 0.0, lessFibre = true))
+            Text(carbsTarget(ceiling = 25.0, floor = 0.0, lessFibre = false))
+        }
+
+        eye.check("carbs-band-lines") { language, lines ->
+            val said = if (language == "en") {
+                listOf(
+                    "carbs less fibre 14 g, at most 25 g",
+                    "carbs 40 g, above the limit of 25 g",
+                    "carbs less fibre 40 g, below the range 50–\u2060100 g",
+                    "at most 25 g",
+                    "carbs less fibre at most 25 g",
+                    "carbohydrate at most 25 g",
+                )
+            } else {
+                listOf(
+                    "węglowodany bez błonnika 14 g, w normie do 25 g",
+                    "węglowodany 40 g, ponad normę do 25 g",
+                    "węglowodany bez błonnika 40 g, poniżej normy 50–\u2060100 g",
+                    "w normie do 25 g",
+                    "węglowodany bez błonnika do 25 g",
+                    "węglowodany do 25 g",
+                )
+            }
+            for (line in said) assertTrue("$line in $lines", line in lines)
+        }
+    }
+
+    @Test
     fun aDayOffItsMacrosSaysWhatItHoldsTooMuchAndTooLittleOfAndEachThingThatMakesItSo() {
         val why = MacrosOffWhy(
             over = "fat",
             under = "protein",
             causes = listOf(MacrosOffCause.Fixed(26), MacrosOffCause.CookTime(15), MacrosOffCause.NoWaste, MacrosOffCause.Repeats(1), MacrosOffCause.ProteinKinds),
         )
-        eye.show { MacrosOffWhyLines(why) }
+        eye.show { MacrosOffWhyLines(why, lessFibre = false) }
 
         eye.check("plans-macros-off-why") { language, lines ->
             val lean = if (language == "en") "Too much fat, too little protein." else "Za dużo tłuszczu, za mało białka."

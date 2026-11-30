@@ -154,12 +154,13 @@ private fun Way(index: Int, way: DayWay, target: String, busy: Boolean, onTake: 
             }
             Note(
                 stringResource(
-                    R.string.plans_ways_day_line,
+                    // On keto and low-carb, the carbohydrate the day's line says once the way is taken: less its fibre.
+                    if (way.countedCarbs != null) R.string.plans_ways_day_line_less_fibre else R.string.plans_ways_day_line,
                     formatNumber(way.nutrition.calories.roundToInt()),
                     target,
                     formatNumber(way.nutrition.protein.roundToInt()),
                     formatNumber(way.nutrition.fat.roundToInt()),
-                    formatNumber(way.nutrition.carbs.roundToInt()),
+                    formatNumber((way.countedCarbs ?: way.nutrition.carbs).roundToInt()),
                 ),
             )
             Note(
