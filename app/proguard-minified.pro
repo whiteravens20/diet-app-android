@@ -12,6 +12,7 @@
 -keep class net.whiteravens.dietapp.ui.common.LabelsKt { *; }
 -keep class net.whiteravens.dietapp.ui.common.HeldLettersKt { *; }
 -keep class net.whiteravens.dietapp.ui.common.FieldRefusalsKt { *; }
+-keep class net.whiteravens.dietapp.ui.common.CarbsBandKt { *; }
 -keep class net.whiteravens.dietapp.ui.common.Bound { *; }
 -keep class net.whiteravens.dietapp.ui.common.Bound$* { *; }
 -keep class net.whiteravens.dietapp.domain.FieldRefusal { *; }
