@@ -1529,7 +1529,7 @@
     <string name="calorie_preview_held">The goal to lose weight is on hold: under 18\u00A0and when underweight the application plans no loss, so the target is your maintenance.</string>
     <string name="calorie_preview_under">%1$s kcal a day under your maintenance.</string>
     <string name="calorie_preview_over">%1$s kcal a day over your maintenance.</string>
-    <string name="calorie_preview_macros">Protein %1$s g · fat %2$s g · %3$s a day.</string>
+    <string name="calorie_preview_macros">Per day: protein %1$s g · fat %2$s g · %3$s.</string>
     <string name="calorie_preview_said">Daily target: %1$s kcal.</string>
     <string name="calorie_preview_not_advice">An approximation for a healthy adult, not medical advice. More in the %1$s.</string>
     <string name="calorie_preview_terms">terms</string>
@@ -1903,11 +1903,11 @@
     <string name="diary_eaten_title">Eaten</string>
     <string name="diary_eaten_line">%1$s of %2$s kcal</string>
     <string name="macros_carbs_of">carbs %1$s of %2$s g</string>
-    <string name="macros_carbs_band">carbs %1$s g, in range %2$s–\u2060%3$s g</string>
-    <string name="macros_carbs_band_over">carbs %1$s g, above the range %2$s–\u2060%3$s g</string>
-    <string name="macros_carbs_band_under">carbs %1$s g, below the range %2$s–\u2060%3$s g</string>
-    <string name="macros_carbs_ceiling">carbs %1$s g, at most %2$s g</string>
-    <string name="macros_carbs_ceiling_over">carbs %1$s g, above the limit of %2$s g</string>
+    <string name="macros_carbs_band">carbs %1$s g, in range %2$s–\u2060%3$s g</string>
+    <string name="macros_carbs_band_over">carbs %1$s g, above the range %2$s–\u2060%3$s g</string>
+    <string name="macros_carbs_band_under">carbs %1$s g, below the range %2$s–\u2060%3$s g</string>
+    <string name="macros_carbs_ceiling">carbs %1$s g, at most %2$s g</string>
+    <string name="macros_carbs_ceiling_over">carbs %1$s g, above the limit of %2$s g</string>
     <string name="macros_carbs_target">carbohydrate %1$s g</string>
     <string name="macros_carbs_target_band">carbohydrate %1$s–\u2060%2$s g</string>
     <string name="macros_carbs_target_ceiling">carbohydrate at most %1$s g</string>
