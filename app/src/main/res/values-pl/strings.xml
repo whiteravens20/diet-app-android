@@ -1590,7 +1590,7 @@
     <string name="profile_kind_limit_per_day">W jednym dniu</string>
     <string name="profile_kind_limit_per_week">W siedmiu dniach</string>
     <string name="profile_label_limits">Limity z etykiet</string>
-    <string name="profile_label_limits_hint">Dzień planu lub dziennika, który przekroczy limit, dostaje notatkę. Planer ich nie bierze pod uwagę.</string>
+    <string name="profile_label_limits_hint">Dzień planu lub dziennika, który przekroczy limit, dostaje notatkę. Planer układa dni tak, żeby mieściły się w\u00A0limitach, na ile pozwalają przepisy; bez ustawionego limitu trzyma się zaleceń.</string>
     <string name="profile_label_limit_salt_at_most">Sól najwyżej</string>
     <string name="profile_label_limit_fiber_at_least">Błonnik co najmniej</string>
     <string name="profile_label_limit_saturated_fat_at_most">Tłuszcze nasycone najwyżej</string>

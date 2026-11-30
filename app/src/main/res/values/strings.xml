@@ -1461,7 +1461,7 @@
     <string name="profile_kind_limit_per_day">In a day</string>
     <string name="profile_kind_limit_per_week">In seven days</string>
     <string name="profile_label_limits">Limits from labels</string>
-    <string name="profile_label_limits_hint">A day of a plan or of the diary that crosses one gets a note. The planner does not follow them.</string>
+    <string name="profile_label_limits_hint">A day of a plan or of the diary that crosses one gets a note. The planner makes days that keep to them as far as the recipes allow; with none set, it keeps to the usual advice.</string>
     <string name="profile_label_limit_salt_at_most">Salt at most</string>
     <string name="profile_label_limit_fiber_at_least">Fibre at least</string>
     <string name="profile_label_limit_saturated_fat_at_most">Saturated fat at most</string>
