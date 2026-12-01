@@ -38,6 +38,8 @@ data class InstanceRules(
     val operatorAi: OperatorAiTerms? = null,
     /** What a day of each named diet aims at, in whole per cent, as the API's engine has it; none where it does not say. */
     val dietSplits: Map<String, MacroSplit> = emptyMap(),
+    /** The named diets whose carbohydrate the instance counts less its fibre: a target of theirs is named so. None where it does not say. */
+    val carbsLessFibre: Set<String> = emptySet(),
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)

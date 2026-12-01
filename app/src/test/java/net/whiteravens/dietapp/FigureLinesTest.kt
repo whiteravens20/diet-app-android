@@ -100,34 +100,84 @@ class FigureLinesTest {
     }
 
     @Test
-    fun `a day's carbohydrate on low-carb or keto, said as the diet's band, breaks nowhere inside it`() {
+    fun `a day's carbohydrate on low-carb or keto, said as the diet's band, breaks only after its comma`() {
         val polish = texts("values-pl")
         val english = texts("values")
         assertEquals(
-            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 59 g, w normie 54–108 g"),
+            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 59 g,", "w normie 54–108 g"),
             pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band").format("59", "54", "108"))),
         )
         assertEquals(
-            listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 20 g, at most 27 g"),
+            listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 20 g,", "at most 27 g"),
             pieces(english.getValue("plans_day_macros_of").format("156", "163", "152", "142", english.getValue("macros_carbs_ceiling").format("20", "27"))),
         )
-        // Over or under the band, it says so, and breaks nowhere inside that either.
+        // Over or under the band, it says so, and breaks there only after its comma too.
         assertEquals(
-            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 140 g, ponad normę 54–108 g"),
+            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 140 g,", "ponad normę 54–108 g"),
             pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band_over").format("140", "54", "108"))),
         )
         assertEquals(
-            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 40 g, poniżej normy 54–108 g"),
+            listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 40 g,", "poniżej normy 54–108 g"),
             pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band_under").format("40", "54", "108"))),
         )
         assertEquals(
-            listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 35 g, above the limit of 27 g"),
+            listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 35 g,", "above the limit of 27 g"),
             pieces(english.getValue("plans_day_macros_of").format("156", "163", "152", "142", english.getValue("macros_carbs_ceiling_over").format("35", "27"))),
         )
     }
 
     /** A text as the app shows it: a no-break space written as `\u00A0` read as the space it is. */
     private fun shown(text: String): String = text.replace("\\u00A0", "\u00A0")
+
+    /**
+     * The widest figures a line that says carbohydrate against a diet's band may hold: grams of three digits, calories
+     * of four. A piece longer than [longest] would be cut inside a word on the emulator's 320 dp: on the web the
+     * narrowest box of such a line is 236 px of a 320 px screen at 12 px, the calculator's 254 px at 14 px (2026-11-30).
+     */
+    private val widest = "888"
+    private val longest = 36
+
+    /** The carbohydrate a line says, each way it can, filled with [widest] figures. */
+    private fun carbsParts(texts: Map<String, String>): Map<String, String> =
+        listOf("", "_less_fibre").flatMap { kind ->
+            listOf(
+                "macros_carbs${kind}_band" to 3, "macros_carbs${kind}_band_over" to 3, "macros_carbs${kind}_band_under" to 3,
+                "macros_carbs${kind}_ceiling" to 2, "macros_carbs${kind}_ceiling_over" to 2,
+                "macros_carbs${kind}_target_band" to 2, "macros_carbs${kind}_target_ceiling" to 1,
+            ).map { (key, figures) -> key to texts.getValue(key).format(*Array(figures) { widest }) }
+        }.toMap() + ("macros_carbs_of" to texts.getValue("macros_carbs_of").format(widest, widest))
+
+    @Test
+    fun `every piece of a line that says carbohydrate against a band is short enough for a narrow screen, a name with its figure`() {
+        val names = Regex("""(?i)(białko|tłuszcz|węglowodany|błonnika|protein|fat|carbs|fibre|carbohydrate)$""")
+        for (folder in folders) {
+            val texts = texts(folder)
+            val lines = carbsParts(texts).flatMap { (part, carbs) ->
+                listOf(
+                    "plans_day_macros_of" to texts.getValue("plans_day_macros_of").format(widest, widest, widest, widest, carbs),
+                    "plans_plan_macros" to texts.getValue("plans_plan_macros").format(widest, widest, widest, widest, carbs),
+                    "calorie_preview_macros" to texts.getValue("calorie_preview_macros").format(widest, widest, carbs),
+                ).map { (line, text) -> "$line with $part" to pieces(shown(text)) }
+            } + listOf("plans_ways_day_line", "plans_ways_day_line_less_fibre").map { key ->
+                key to pieces(shown(texts.getValue(key).format("8888", "8888", widest, widest, widest)))
+            }
+            assertEquals(folder, emptyList<String>(), lines.flatMap { (line, pieces) -> pieces.filter { it.length > longest }.map { "$line: $it" } })
+            // A name of a macronutrient never ends a piece: it goes to a line with its figure.
+            assertEquals(folder, emptyList<String>(), lines.flatMap { (line, pieces) -> pieces.filter { names.containsMatchIn(it) }.map { "$line: $it" } })
+        }
+    }
+
+    @Test
+    fun `the carbohydrate an instance counts less its fibre is named so in every language the app ships, and no other is`() {
+        for (folder in folders) {
+            val texts = texts(folder)
+            val lessFibre = if (folder == "values") "less fibre" else "bez błonnika"
+            val named = carbsParts(texts).mapValues { (_, carbs) -> lessFibre in shown(carbs).replace('\u00A0', ' ') }
+            assertEquals(folder, named.keys.filter { "_less_fibre" in it }.toSet(), named.filterValues { it }.keys)
+            assertTrue(folder, lessFibre in shown(texts.getValue("plans_ways_day_line_less_fibre")).replace('\u00A0', ' '))
+            assertFalse(folder, lessFibre in shown(texts.getValue("plans_ways_day_line")).replace('\u00A0', ' '))
+        }
+    }
 
     @Test
     fun `every line of figures of a language the app ships breaks only after a dot, its opening words aside`() {

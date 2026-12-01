@@ -30,15 +30,16 @@ import java.util.Locale
 
 /**
  * The diary's figures of a day on low-carb: carbohydrate said against the diet's band where it stands, over it in the
- * colour of a warning, in it and under it as a note, in Polish and in English, in the light and in the dark.
+ * colour of a warning, in it and under it as a note, in Polish and in English, in the light and in the dark. Where the
+ * instance counts it less its fibre, that figure is held against the band and named so; without it, all of it.
  */
 @RunWith(AndroidJUnit4::class)
 class DiaryCarbsTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** A day of low-carb whose band reaches from 59 g to 118 g, with [carbs] eaten. */
-    private fun day(carbs: Double) = DiaryDay(
+    /** A day of low-carb whose band reaches from 59 g to 118 g, with [carbs] eaten, [counted] of it less its fibre. */
+    private fun day(carbs: Double, counted: Double? = null) = DiaryDay(
         profileId = "6f1d2a40-0000-4000-8000-000000000002",
         date = "2026-11-24",
         target = Nutrition(2350.0, 176.0, 130.0, 118.0, carbsFloor = 59.0),
@@ -47,6 +48,7 @@ class DiaryCarbsTest {
         entries = emptyList(),
         eaten = Nutrition(1040.0, 30.0, 30.0, carbs),
         estimated = false,
+        eatenCountedCarbs = counted,
     )
 
     private fun show(dark: Boolean) {
@@ -54,7 +56,15 @@ class DiaryCarbsTest {
             DietAppTheme(darkTheme = dark) {
                 Surface {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                        listOf("pl" to 160.0, "pl" to 90.0, "pl" to 20.0, "en" to 160.0).forEach { (language, carbs) ->
+                        // The last two: all of it over the band, less its fibre inside it.
+                        listOf(
+                            Triple("pl", 160.0, null),
+                            Triple("pl", 90.0, null),
+                            Triple("pl", 20.0, null),
+                            Triple("en", 160.0, null),
+                            Triple("pl", 130.0, 100.0),
+                            Triple("en", 130.0, 100.0),
+                        ).forEach { (language, carbs, counted) ->
                             // In the language named, whatever language a test before it left the application in.
                             val configuration = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag(language)) }
                             val context = LocalContext.current.createConfigurationContext(configuration)
@@ -63,7 +73,7 @@ class DiaryCarbsTest {
                                 LocalConfiguration provides configuration,
                                 LocalResources provides context.resources,
                             ) {
-                                DayFigures(day(carbs), leftOut = 0, labelLine = false)
+                                DayFigures(day(carbs, counted), leftOut = 0, labelLine = false)
                             }
                         }
                     }
@@ -81,7 +91,10 @@ class DiaryCarbsTest {
         compose.onNodeWithContentDescription("Węglowodany, 90\u00A0g, w\u00A0normie 59–\u2060118\u00A0g").assertExists()
         compose.onNodeWithContentDescription("Węglowodany, 20\u00A0g, poniżej normy 59–\u2060118\u00A0g").assertExists()
         compose.onNodeWithContentDescription("Carbs, 160\u00A0g, above the range 59–\u2060118\u00A0g").assertExists()
-        compose.onAllNodesWithContentDescription("normie", substring = true).assertCountEquals(1)
+        // Less its fibre, the figure the band holds and the name it goes by.
+        compose.onNodeWithContentDescription("Węglowodany bez\u00A0błonnika, 100\u00A0g, w\u00A0normie 59–\u2060118\u00A0g").assertExists()
+        compose.onNodeWithContentDescription("Carbs less\u00A0fibre, 100\u00A0g, in range 59–\u2060118\u00A0g").assertExists()
+        compose.onAllNodesWithContentDescription("normie", substring = true).assertCountEquals(2)
         compose.keepScreenshot("diary-carbs-against-the-band")
     }
 

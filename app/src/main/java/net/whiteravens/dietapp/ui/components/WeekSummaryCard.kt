@@ -154,7 +154,7 @@ private fun WeekLines(week: WeekSummary, unit: WeightUnit) {
                 target.protein.roundToInt(),
                 eaten.fat.roundToInt(),
                 target.fat.roundToInt(),
-                carbsAgainst(eaten.carbs, target.carbs, target.carbsFloor),
+                carbsAgainst(eaten.carbs, week.eatenCountedCarbs, target.carbs, target.carbsFloor),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = muted,

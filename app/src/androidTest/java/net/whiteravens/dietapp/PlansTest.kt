@@ -707,7 +707,8 @@ class PlansTest {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account)
         val month = YearMonth.now()
-        val planId = Instance.newPlan(account, profileId, days = 3, start = month.atDay(10))
+        // The plan begins on the first of the month, which is never a day still to come: a meal of one cannot be eaten.
+        val planId = Instance.newPlan(account, profileId, days = 3, start = month.atDay(1))
         // A meal of the first day eaten: its cell says so on a line of its own.
         Instance.markEaten(account, planId, Instance.mealAt(account, planId, 0, "breakfast").first)
         screen.signIn(account)
@@ -716,7 +717,7 @@ class PlansTest {
         screen.scrollToText(text(R.string.plans_calendar_title))
 
         // The plan's second day says what it holds once the month is read, and opens the plan there.
-        val planned = month.atDay(11)
+        val planned = month.atDay(2)
         val free = text(R.string.plans_calendar_day_free, spoken(planned))
         screen.waitUntil(20_000) {
             screen.onAllNodes(dayCell(planned)).fetchSemanticsNodes().any { it.config[SemanticsProperties.ContentDescription].single() != free }
@@ -725,7 +726,7 @@ class PlansTest {
         screen.scrollTo(hasContentDescription(text(R.string.plans_calendar_marks_help)))
         screen.keepScreenshot("plans-the-calendar")
         // Every day of the month as tall as one that shows all its lines: one with a meal eaten, one of the plan, one free.
-        val heights = listOf(month.atDay(10), planned, month.atDay(20)).map { screen.onNode(dayCell(it)).fetchSemanticsNode().boundsInRoot.height }
+        val heights = listOf(month.atDay(1), planned, month.atDay(20)).map { screen.onNode(dayCell(it)).fetchSemanticsNode().boundsInRoot.height }
         assertEquals("the days of the calendar are as tall as each other: $heights", 1, heights.distinct().size)
         // The marks of a day stand in one row, each with its word; what they mean, in sentences, is behind the question mark.
         val marks = hasContentDescription(text(R.string.plans_calendar_marks_help))

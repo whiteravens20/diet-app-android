@@ -126,6 +126,7 @@ import net.whiteravens.dietapp.domain.UseUpSwap
 import net.whiteravens.dietapp.domain.fitsDiet
 import net.whiteravens.dietapp.ui.common.carbsAgainst
 import net.whiteravens.dietapp.ui.common.carbsAim
+import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.MARK
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
@@ -969,7 +970,7 @@ private fun PlanFacts(
                         formatNumber(target.protein.roundToInt()),
                         formatNumber(average.fat.roundToInt()),
                         formatNumber(target.fat.roundToInt()),
-                        carbsAgainst(average.carbs, target.carbs, target.carbsFloor),
+                        carbsAgainst(average.carbs, plan.averageCountedCarbs, target.carbs, target.carbsFloor),
                     ),
                 )
                 // What its day holds on average of fibre and saturated fat, at least so much where a day gives none.
@@ -1226,7 +1227,7 @@ private fun DaySummary(
             Row(Modifier.padding(top = 4.dp)) { CautionChip(stringResource(R.string.plans_macros_off_chip)) }
             val why = day.macrosOffWhy
             if (why == null) Fact(stringResource(R.string.plans_macros_off_hint), Modifier.padding(top = 4.dp))
-            else MacrosOffWhyLines(why, Modifier.padding(top = 4.dp))
+            else MacrosOffWhyLines(why, lessFibre = day.countedCarbs != null, Modifier.padding(top = 4.dp))
         }
         // Far less protein than the day aims at, which its split does not show.
         if (day.proteinShort && !day.skipped) ProteinShortLine(day.nutrition.protein, day.targetMacros.protein, Modifier.padding(top = 4.dp))
@@ -1412,11 +1413,15 @@ private fun DayLinks(onDiary: (() -> Unit)?, onHistory: () -> Unit) {
 private fun DayMacros(day: PlanDay) {
     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
-            Triple(R.string.macros_protein, day.nutrition.protein, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.protein.roundToInt()))),
-            Triple(R.string.macros_fat, day.nutrition.fat, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.fat.roundToInt()))),
-            Triple(R.string.macros_carbs, day.nutrition.carbs, carbsAim(day.nutrition.carbs, day.targetMacros.carbs, day.targetMacros.carbsFloor)),
-        ).forEach { (name, grams, aim) ->
-            val named = stringResource(name)
+            Triple(stringResource(R.string.macros_protein), day.nutrition.protein, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.protein.roundToInt()))),
+            Triple(stringResource(R.string.macros_fat), day.nutrition.fat, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.fat.roundToInt()))),
+            // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so.
+            Triple(
+                carbsName(R.string.macros_carbs, lessFibre = day.countedCarbs != null),
+                day.countedCarbs ?: day.nutrition.carbs,
+                carbsAim(day.nutrition.carbs, day.countedCarbs, day.targetMacros.carbs, day.targetMacros.carbsFloor),
+            ),
+        ).forEach { (named, grams, aim) ->
             val figure = "${formatNumber(grams.roundToInt())}\u00A0g"
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -2156,7 +2161,7 @@ private fun SwapOfferDialog(
                             formatNumber(target.protein.roundToInt()),
                             formatNumber(offer.dayAfter.fat.roundToInt()),
                             formatNumber(target.fat.roundToInt()),
-                            carbsAgainst(offer.dayAfter.carbs, target.carbs, target.carbsFloor),
+                            carbsAgainst(offer.dayAfter.carbs, offer.dayAfterCountedCarbs, target.carbs, target.carbsFloor),
                         ),
                     )
                 }
@@ -2550,20 +2555,26 @@ internal fun ProteinShortLine(protein: Double, target: Double, modifier: Modifie
 
 /** What a day off its split holds too much and too little of, and each thing that makes it so with what helps. */
 @Composable
-internal fun MacrosOffWhyLines(why: MacrosOffWhy, modifier: Modifier = Modifier) {
+internal fun MacrosOffWhyLines(why: MacrosOffWhy, lessFibre: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Fact(stringResource(R.string.plans_macros_lean, macroOf(why.over), macroOf(why.under)), color = MaterialTheme.colorScheme.onSurface)
+        Fact(
+            stringResource(R.string.plans_macros_lean, macroOf(why.over, lessFibre), macroOf(why.under, lessFibre)),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         why.causes.forEach { cause -> Fact("• ${causeOf(cause)}") }
     }
 }
 
-/** A macronutrient as the line of too much and too little names it. */
+/**
+ * A macronutrient as the line of too much and too little names it: carbohydrate less its fibre where the day's diet
+ * counts it so ([lessFibre]), as the day's figures name it.
+ */
 @Composable
-private fun macroOf(name: String): String = stringResource(
+private fun macroOf(name: String, lessFibre: Boolean): String = stringResource(
     when (name) {
         "protein" -> R.string.plans_macro_of_protein
         "fat" -> R.string.plans_macro_of_fat
-        else -> R.string.plans_macro_of_carbs
+        else -> if (lessFibre) R.string.plans_macro_of_carbs_less_fibre else R.string.plans_macro_of_carbs
     },
 )
 

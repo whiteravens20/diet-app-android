@@ -70,7 +70,7 @@ class GoalSafetyLinesTest {
         val form = ProfileForm(sex = "female", weeklyLossTarget = "1.0")
         eye.show {
             PaceChoice(form, WeightUnit.KG, paces) {}
-            CaloriePreviewCard(CaloriePreview(paces.last(), paces), behind = false, waiting = false, failed = false, refused = false)
+            CaloriePreviewCard(CaloriePreview(paces.last(), paces), behind = false, waiting = false, failed = false, refused = false, carbsLessFibre = false)
         }
 
         eye.check("profiles-paces-from-65") { language, lines ->
@@ -157,8 +157,8 @@ class GoalSafetyLinesTest {
         val raised = target(1539.0, 2155.0, 1400.0, Triple(77.0, 42.0, 178.0), ProteinHeld(lifted = true, grams = 77, perKg = 1.2, onRealWeight = false))
         val held = target(1665.0, 3330.0, 3330.0, Triple(209.0, 128.0, 336.0), ProteinHeld(lifted = false, grams = 209, perKg = 3.0, onRealWeight = true))
         eye.show {
-            CaloriePreviewCard(CaloriePreview(raised, listOf(raised)), behind = false, waiting = false, failed = false, refused = false)
-            CaloriePreviewCard(CaloriePreview(held, listOf(held)), behind = false, waiting = false, failed = false, refused = false)
+            CaloriePreviewCard(CaloriePreview(raised, listOf(raised)), behind = false, waiting = false, failed = false, refused = false, carbsLessFibre = false)
+            CaloriePreviewCard(CaloriePreview(held, listOf(held)), behind = false, waiting = false, failed = false, refused = false, carbsLessFibre = false)
         }
 
         eye.check("profiles-protein-held") { language, lines ->
@@ -175,19 +175,51 @@ class GoalSafetyLinesTest {
     }
 
     @Test
+    fun aDietWithACeilingOfCarbohydrateSaysOnceHowItIsCountedAsTheInstanceCountsItAndItsCautionSaysNothingOfIt() {
+        eye.show {
+            DietAbout("keto", MacroSplit(25, 70, 5), limitsOn = false, lessFibre = true)
+            DietAbout("low_carb", MacroSplit(30, 50, 20), limitsOn = false, lessFibre = false)
+            DietAbout("balanced", MacroSplit(25, 30, 45), limitsOn = false, lessFibre = false)
+        }
+
+        eye.check("profiles-diet-counts") { language, lines ->
+            val (lessFibre, withFibre, caution, fibre) = if (language == "en") {
+                listOf(
+                    "Carbohydrate is counted less its fibre, and a product with a barcode as its label gives it.",
+                    "Carbohydrate is counted with its fibre.",
+                    "Before you start, ask a doctor",
+                    "fibre",
+                )
+            } else {
+                listOf(
+                    "Węglowodany liczone są bez błonnika, a produkt z kodem kreskowym tak, jak podaje jego etykieta.",
+                    "Węglowodany liczone są razem z błonnikiem.",
+                    "Zanim zaczniesz, porozmawiaj z lekarzem",
+                    "błonni",
+                )
+            }
+            // Keto from an instance that counts less fibre, low-carb from one that does not say it; balanced says neither.
+            assertEquals(lines.toString(), 1, lines.count { it == lessFibre })
+            assertEquals(lines.toString(), 1, lines.count { it == withFibre })
+            assertTrue(lines.toString(), lines.filter { it.startsWith(caution) }.none { fibre in it })
+        }
+    }
+
+    @Test
     fun theDietChosenSaysWhatItsDayAimsAtWhatKetoSwitchesOnAndItsCaution() {
         eye.show {
-            DietAbout("keto", MacroSplit(25, 70, 5), limitsOn = true)
-            DietAbout("vegan", MacroSplit(20, 28, 52), limitsOn = true)
-            DietAbout("high_protein", MacroSplit(35, 30, 35), limitsOn = true)
-            // Where no profile is written, keto says nothing of the limits.
-            DietAbout("low_carb", MacroSplit(30, 50, 20), limitsOn = false)
+            // Keto from an instance that counts its carbohydrate less its fibre.
+            DietAbout("keto", MacroSplit(25, 70, 5), limitsOn = true, lessFibre = true)
+            DietAbout("vegan", MacroSplit(20, 28, 52), limitsOn = true, lessFibre = false)
+            DietAbout("high_protein", MacroSplit(35, 30, 35), limitsOn = true, lessFibre = false)
+            // Where no profile is written, keto says nothing of the limits; low-carb from an instance that does not say it counts less fibre.
+            DietAbout("low_carb", MacroSplit(30, 50, 20), limitsOn = false, lessFibre = false)
         }
 
         eye.check("profiles-diet-about") { language, lines ->
             val (keto, limits, vegan, kidney, lowCarb) = if (language == "en") {
                 listOf(
-                    "A day of this diet aims at 25% of its energy from protein, 70% from fat and at most 5% from carbohydrate.",
+                    "A day of this diet aims at 25% of its energy from protein, 70% from fat and at most 5% from carbohydrate less its fibre.",
                     "Choosing this diet turns on two limits from labels where they are not set: fibre at least 25 g and saturated fat at most a tenth of the day's energy.",
                     "You need a reliable source of vitamin B12, such as a supplement or fortified foods. The application does not count vitamins.",
                     "With kidney disease, do not follow this diet without a doctor's approval.",
@@ -195,7 +227,7 @@ class GoalSafetyLinesTest {
                 )
             } else {
                 listOf(
-                    "Dzień tej diety celuje w 25% energii z białka, 70% z tłuszczów i najwyżej 5% z węglowodanów.",
+                    "Dzień tej diety celuje w 25% energii z białka, 70% z tłuszczów i najwyżej 5% z węglowodanów bez błonnika.",
                     "Wybranie tej diety włącza dwa limity z etykiet, jeśli nie są ustawione: błonnik co najmniej 25 g i tłuszcze nasycone najwyżej jedna dziesiąta energii dnia.",
                     "Potrzebne jest pewne źródło witaminy B12, na przykład suplement albo produkty wzbogacane. Aplikacja nie liczy witamin.",
                     "Przy chorobie nerek nie stosuj tej diety bez zgody lekarza.",

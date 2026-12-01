@@ -108,6 +108,8 @@ data class PlansConfigDto(
     val waste: WasteRulesDto? = null,
     /** What a day of each named diet aims at, in whole per cent; none from an API that does not say. */
     val splits: Map<String, MacroSplitDto> = emptyMap(),
+    /** The named diets whose carbohydrate the instance counts less its fibre; none from an API that does not say. */
+    val carbsLessFibre: List<String> = emptyList(),
 )
 
 /** A share in hundredths, as a plan has it without "less waste" ([now]) and with it ([less]). */
@@ -450,7 +452,12 @@ data class PlannedTargetDto(val planned: Double, val target: Double)
 
 /** The grams of each macro a plan holds and aims at. */
 @Serializable
-data class PlannedTargetMacrosDto(val planned: MacrosDto, val target: MacrosDto)
+data class PlannedTargetMacrosDto(
+    val planned: MacrosDto,
+    val target: MacrosDto,
+    /** The carbohydrate of [planned] as the plan's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val countedCarbs: Double? = null,
+)
 
 /** A number of meals out of how many there are. */
 @Serializable
@@ -940,6 +947,8 @@ data class WeekSummaryDto(
     val counted: Int,
     val empty: Int,
     val eaten: NutritionDto?,
+    /** The same days' carbohydrate as their diet counts it, on average: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val eatenCountedCarbs: Double? = null,
     val target: NutritionDto?,
     val withinTarget: Int,
     /** What the days drank; null for a profile that does not track water. */
@@ -1468,6 +1477,8 @@ data class MealPlanDayDto(
     val meals: List<PlannedMealDto>,
     /** Sum of meal nutrition. */
     val dayNutrition: NutritionDto,
+    /** Its carbohydrate as its diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val countedCarbs: Double? = null,
     val calorieTarget: Double,
     /** What the day aims at of protein, fat and carbohydrate, in grams. */
     val targetMacros: MacrosDto,
@@ -1646,6 +1657,8 @@ data class MealPlanDto(
     /** Its weeks, the first first; none from an API that does not say them. */
     val weeks: List<PlanWeekDto> = emptyList(),
     val averageDailyNutrition: NutritionDto,
+    /** The same day's carbohydrate as the plan's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val averageCountedCarbs: Double? = null,
     /** What a day of the plan holds on average of fibre, sugars, salt and saturated fat; none from an API that does not say. */
     val averageDailyLabel: LabelTotalsDto? = null,
     val targetMacros: MacrosDto,
@@ -2014,6 +2027,10 @@ data class SwapOfferRequest(
     val forAll: Boolean = false,
 )
 
+/** The carbohydrate of a day now and with a swap's new meal, as the plan's diet counts it. */
+@Serializable
+data class CountedCarbsPairDto(val before: Double, val after: Double)
+
 /** A recipe offered in the place of a meal, with what the swap would do to the meal and to its day. */
 @Serializable
 data class MealSwapPreviewDto(
@@ -2025,6 +2042,8 @@ data class MealSwapPreviewDto(
     /** The day now and with the new meal, before its other meals are balanced around it. */
     val dayBefore: NutritionDto,
     val dayAfter: NutritionDto,
+    /** The carbohydrate of the two as the plan's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val dayCountedCarbs: CountedCarbsPairDto? = null,
     /** What the day aims at, in kilocalories. */
     val calorieTarget: Double,
     /** What the day aims at of protein, fat and carbohydrate. */
@@ -2094,6 +2113,7 @@ data class AiMealSwapPreviewDto(
     val after: NutritionDto,
     val dayBefore: NutritionDto,
     val dayAfter: NutritionDto,
+    val dayCountedCarbs: CountedCarbsPairDto? = null,
     val calorieTarget: Double,
     val revision: Int,
     val aiMeta: AiGenerationMetaDto,
@@ -2387,6 +2407,8 @@ data class DayVariationMealDto(
 data class DayVariationDto(
     val meals: List<DayVariationMealDto>,
     val dayNutrition: NutritionDto,
+    /** Its carbohydrate as its diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val countedCarbs: Double? = null,
     val packs: PackTallyDto,
     /** A model's sentence on this way, where one was asked and said one. */
     val reason: String? = null,
@@ -3023,6 +3045,8 @@ data class DiaryDayDto(
     val entries: List<DiaryEntryDto>,
     /** What was eaten: the plan's meals marked as eaten, and every entry. */
     val eaten: NutritionDto,
+    /** Its carbohydrate as the day's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
+    val eatenCountedCarbs: Double? = null,
     /** A figure of what was eaten is estimated. */
     val estimated: Boolean,
     /** Fibre, sugars, salt and saturated fat of what was eaten. */

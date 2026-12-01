@@ -40,6 +40,7 @@ import net.whiteravens.dietapp.domain.OverviewDay
 import net.whiteravens.dietapp.domain.PlanOverview
 import net.whiteravens.dietapp.domain.Share
 import net.whiteravens.dietapp.ui.common.CarbsStanding
+import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.carbsStanding
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
@@ -129,14 +130,19 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
     listOf(
         Triple(R.string.macro_protein, overview.macros.protein, overview.macrosTarget.protein),
         Triple(R.string.macro_fat, overview.macros.fat, overview.macrosTarget.fat),
-        Triple(R.string.macro_carbs, overview.macros.carbs, overview.macrosTarget.carbs),
+        // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so; its bar too.
+        Triple(R.string.macro_carbs, overview.countedCarbs ?: overview.macros.carbs, overview.macrosTarget.carbs),
     ).forEach { (name, planned, target) ->
         // On a diet whose carbohydrate is a ceiling, carbohydrate reads as the diet's band, its target as the ceiling.
         val floor = overview.macrosTarget.carbsFloor.takeIf { name == R.string.macro_carbs }
         val share = if (target <= 0.0) 0f else (planned / target).toFloat().coerceIn(0f, 1f)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row {
-                Text(stringResource(name), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Text(
+                    if (name == R.string.macro_carbs) carbsName(name, lessFibre = overview.countedCarbs != null) else stringResource(name),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
                 Text(
                     when {
                         floor == null -> stringResource(R.string.overview_macro_value, formatNumber(planned.roundToInt()), formatNumber(target.roundToInt()))

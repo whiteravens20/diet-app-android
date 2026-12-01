@@ -51,6 +51,7 @@ import java.time.LocalDate
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.notes
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
+import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.noteText
@@ -204,6 +205,7 @@ fun DashboardScreen(
                             onOpenPlan,
                             onNewPlan = { onNewPlan(stats.profile.id) },
                             onTargetChanged = { viewModel.targetChanged(stats.profile.id) },
+                            carbsLessFibre = rules?.carbsLessFibre?.contains(stats.profile.dietType) == true,
                             unit = state.unit,
                             // The pace changed with the choice: the profile and its target are read again.
                             onProfileChanged = { viewModel.shownAgain(cameToTheFront = false) },
@@ -263,6 +265,8 @@ private fun ProfileSummary(
     onOpenPlan: (planId: String) -> Unit,
     onNewPlan: () -> Unit,
     onTargetChanged: () -> Unit,
+    /** The instance counts the profile's carbohydrate less its fibre (`InstanceRules.carbsLessFibre`): its target is named so. */
+    carbsLessFibre: Boolean,
     unit: WeightUnit,
     onProfileChanged: () -> Unit,
     weight: @Composable () -> Unit,
@@ -339,7 +343,7 @@ private fun ProfileSummary(
                             labels = listOf(
                                 stringResource(R.string.macro_protein),
                                 stringResource(R.string.macro_fat),
-                                stringResource(R.string.macro_carbs),
+                                carbsName(R.string.macro_carbs, carbsLessFibre),
                             ),
                             grams = listOf(
                                 target.targetMacros.protein,
