@@ -26,6 +26,7 @@
             <trusting group="androidx.core"/>
             <trusting group="androidx.databinding"/>
             <trusting group="androidx.datastore"/>
+            <trusting group="androidx.emoji2" name="emoji2" version="1.7.0"/>
             <trusting group="androidx.hilt"/>
             <trusting group="androidx.lifecycle"/>
             <trusting group="androidx.navigation"/>
@@ -44,6 +45,7 @@
             <trusting group="androidx.core"/>
             <trusting group="androidx.databinding"/>
             <trusting group="androidx.exifinterface"/>
+            <trusting group="androidx.graphics" name="graphics-path" version="1.1.0"/>
             <trusting group="androidx.hilt"/>
             <trusting group="androidx.lifecycle"/>
             <trusting group="androidx.navigation"/>
