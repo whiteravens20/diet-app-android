@@ -8,7 +8,7 @@ ksp = "2.3.14"
 coreKtx = "1.19.1"
 lifecycle = "2.11.0"
 # A beta, the project's first: its launcher takes a plain ComponentActivity; the stable 1.1.0 of 2021 needs a FragmentActivity.
-biometric = "1.4.0-beta01"
+biometric = "1.4.0-rc01"
 activityCompose = "1.13.0"
 composeBom = "2026.11.01"
 hilt = "2.60.1"
