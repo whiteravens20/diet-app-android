@@ -6203,7 +6203,7 @@
           "meal-plans"
         ],
         "summary": "Other ways to fill a day: the engine makes them as it makes a day again, and a model puts them in order and says a sentence of each when the request asks for one.",
-        "description": "Other ways to fill a day: the engine makes them as it makes a day again, and a model puts them in order and says a sentence of each when the request asks for one. Nothing is written. One request makes the day up to eight times over, so it is held to half of what making a day again is.\n\nAsked by an account.\n\nLimited to 10 in a minute, for each sender.",
+        "description": "Other ways to fill a day: the engine makes them as it makes a day again, and a model puts them in order and says a sentence of each when the request asks for one. Nothing is written. One request makes the day five times over, so it is held to half of what making a day again is.\n\nAsked by an account.\n\nLimited to 10 in a minute, for each sender.",
         "security": [
           {
             "account": []
@@ -18061,6 +18061,9 @@
             "default": false,
             "type": "boolean"
           },
+          "meatlessBreakfasts": {
+            "type": "boolean"
+          },
           "maxRepeatsPerRecipe": {
             "type": "integer",
             "minimum": 1,
@@ -22930,6 +22933,10 @@
             "default": false,
             "type": "boolean"
           },
+          "meatlessBreakfasts": {
+            "default": false,
+            "type": "boolean"
+          },
           "maxRepeatsPerRecipe": {
             "anyOf": [
               {
@@ -22957,6 +22964,7 @@
           "respectInventory",
           "lessWaste",
           "noWaste",
+          "meatlessBreakfasts",
           "maxRepeatsPerRecipe",
           "allowRelaxations"
         ],
@@ -23447,7 +23455,8 @@
                 "allergen",
                 "excluded_ingredient",
                 "avoided",
-                "diet"
+                "diet",
+                "meat_at_breakfast"
               ]
             }
           },
@@ -24603,7 +24612,8 @@
                 "fiberAtLeast": null,
                 "saturatedFatAtMost": null,
                 "sugarsAtMost": null
-              }
+              },
+              "meatlessBreakfasts": false
             },
             "$ref": "#/components/schemas/ProfilePreferences"
           },
@@ -24833,7 +24843,8 @@
                 "fiberAtLeast": null,
                 "saturatedFatAtMost": null,
                 "sugarsAtMost": null
-              }
+              },
+              "meatlessBreakfasts": false
             },
             "$ref": "#/components/schemas/ProfilePreferencesInput"
           }
@@ -25081,6 +25092,10 @@
               "sugarsAtMost": null
             },
             "$ref": "#/components/schemas/LabelLimits"
+          },
+          "meatlessBreakfasts": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -25095,7 +25110,8 @@
           "maxMealsPerWeekSameKind",
           "kindLimits",
           "inventoryBiasResetEvery",
-          "labelLimits"
+          "labelLimits",
+          "meatlessBreakfasts"
         ],
         "additionalProperties": false
       },
@@ -25205,6 +25221,10 @@
               "sugarsAtMost": null
             },
             "$ref": "#/components/schemas/LabelLimitsInput"
+          },
+          "meatlessBreakfasts": {
+            "default": false,
+            "type": "boolean"
           }
         }
       },
@@ -25347,6 +25367,9 @@
                 ]
               }
             }
+          },
+          "meatlessBreakfasts": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -25565,6 +25588,9 @@
               },
               "labelLimits": {
                 "$ref": "#/components/schemas/LabelLimitsInput"
+              },
+              "meatlessBreakfasts": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -25893,6 +25919,40 @@
                 "items": {
                   "$ref": "#/components/schemas/NamedDiet"
                 }
+              },
+              "meatlessBreakfasts": {
+                "type": "object",
+                "properties": {
+                  "least": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "byDiet": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/components/schemas/DietType"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "required": [
+                      "balanced",
+                      "high_protein",
+                      "low_carb",
+                      "vegetarian",
+                      "vegan",
+                      "keto",
+                      "mediterranean",
+                      "custom"
+                    ]
+                  }
+                },
+                "required": [
+                  "least",
+                  "byDiet"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -25903,7 +25963,8 @@
               "noWaste",
               "waste",
               "splits",
-              "carbsLessFibre"
+              "carbsLessFibre",
+              "meatlessBreakfasts"
             ],
             "additionalProperties": false
           }
@@ -29027,7 +29088,8 @@
         "enum": [
           "off_diet",
           "allergen",
-          "excluded_ingredient"
+          "excluded_ingredient",
+          "meat_at_breakfast"
         ]
       },
       "Supply": {
