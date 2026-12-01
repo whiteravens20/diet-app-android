@@ -5,6 +5,7 @@ package net.whiteravens.dietapp
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -43,6 +44,7 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.ui.common.formatDate
 import org.junit.After
@@ -150,6 +152,39 @@ class DashboardTest {
         screen.keepScreenshot("dashboard-the-plan-under-way")
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun onKetoThePlanUnderWayTheWeekAndTheTargetSayTheCarbohydrateLessFibreTheInstanceCounts() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala", dietType = "keto")
+        Instance.newPlan(account, profileId)
+        // Yesterday written: a week to sum.
+        Instance.writeInTheDiary(account, profileId, "Day's meals", 1900, LocalDate.now().minusDays(1))
+        screen.signIn(account)
+
+        // The plan under way: its carbohydrate less fibre, named so, against keto's ceiling.
+        val lessFibre = text(R.string.carbs_less_fibre)
+        screen.waitForText(text(R.string.overview_title_active))
+        screen.scrollTo(hasText(lessFibre))
+        screen.onAllNodes(hasText(lessFibre))[0].performScrollTo().assertIsDisplayed()
+        screen.keepScreenshot("dashboard-keto-the-plan-under-way")
+
+        // The week in sum, said less its fibre against the band, and the target's split, its legend naming it so too.
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.week_title))
+        val counted = text(R.string.macros_carbs_less_fibre_ceiling, "\u0000", "\u0000").substringBefore("\u0000")
+        val week = SemanticsMatcher("the week's carbohydrate less fibre") { node ->
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { counted in it.text }
+        }
+        screen.scrollTo(week)
+        screen.onAllNodes(week)[0].performScrollTo().assertIsDisplayed()
+        screen.keepScreenshot("dashboard-keto-the-week")
+        screen.scrollToText(text(R.string.dashboard_macro_split))
+        // The legend says each part with its share of the energy, "Carbs less fibre · 5%": no other line of the screen
+        // has the name with the dot after it.
+        screen.onNode(hasText(lessFibre + DOT, substring = true)).performScrollTo().assertIsDisplayed()
+        screen.keepScreenshot("dashboard-keto-the-target")
     }
 
     @Test

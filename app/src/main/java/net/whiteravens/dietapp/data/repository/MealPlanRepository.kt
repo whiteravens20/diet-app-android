@@ -179,6 +179,7 @@ class MealPlanRepository @Inject constructor(
             energyTarget = it.energy.target,
             macros = it.macros.planned.toDomain(),
             macrosTarget = it.macros.target.toDomain(),
+            countedCarbs = it.macros.countedCarbs,
             eaten = Share(it.eaten.meals, it.eaten.of),
             onDiet = Share(it.onDiet.meals, it.onDiet.of),
             favourites = Share(it.favourites.meals, it.favourites.of),
@@ -374,6 +375,7 @@ class MealPlanRepository @Inject constructor(
                     wasted = way.packs.wasted,
                     reason = way.reason,
                     offer = way.offer,
+                    countedCarbs = way.countedCarbs,
                 )
             },
             weighed = answer.aiMeta != null && answer.aiMeta.fallbackReason == null,

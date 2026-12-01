@@ -18,8 +18,11 @@ val languages = listOf("en", "pl")
 
 android {
     namespace = "net.whiteravens.dietapp"
-    // androidx.core 1.19 / compose-bom 2026.05 require compileSdk >= 37.
-    compileSdk = 37
+    // Compose 1.13 asks for compileSdk 37.1 or later; 37.2 is the newest the Android Gradle plugin
+    // was tested with.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "net.whiteravens.dietapp"

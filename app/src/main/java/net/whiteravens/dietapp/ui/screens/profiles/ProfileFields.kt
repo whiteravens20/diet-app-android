@@ -519,7 +519,12 @@ internal fun DietFields(
         }
     }
     // What a day of the diet chosen aims at, what choosing it switches on, and its caution, under the choice.
-    DietAbout(form.dietType, rules?.dietSplits?.get(form.dietType), limitsOn = meals)
+    DietAbout(
+        form.dietType,
+        rules?.dietSplits?.get(form.dietType),
+        limitsOn = meals,
+        lessFibre = rules?.carbsLessFibre?.contains(form.dietType) == true,
+    )
     if (form.dietType == "custom") {
         OwnTargetsFields(
             own = form.own,
@@ -636,7 +641,7 @@ private val CARB_CEILING_DIETS = setOf("low_carb", "keto")
  * diet's caution, as the web application says them under the choice.
  */
 @Composable
-internal fun DietAbout(diet: String, split: MacroSplit?, limitsOn: Boolean) {
+internal fun DietAbout(diet: String, split: MacroSplit?, limitsOn: Boolean, lessFibre: Boolean) {
     val caution = when (diet) {
         "low_carb", "keto" -> R.string.profile_diet_caution_low_carb
         "vegan" -> R.string.profile_diet_caution_vegan
@@ -652,7 +657,12 @@ internal fun DietAbout(diet: String, split: MacroSplit?, limitsOn: Boolean) {
         split?.let {
             said(
                 stringResource(
-                    if (diet in CARB_CEILING_DIETS) R.string.profile_diet_aims_ceiling else R.string.profile_diet_aims,
+                    when {
+                        diet !in CARB_CEILING_DIETS -> R.string.profile_diet_aims
+                        // Where the instance counts the diet's carbohydrate less its fibre, its ceiling is of that.
+                        lessFibre -> R.string.profile_diet_aims_ceiling_less_fibre
+                        else -> R.string.profile_diet_aims_ceiling
+                    },
                     it.protein,
                     it.fat,
                     it.carbs,
@@ -661,6 +671,11 @@ internal fun DietAbout(diet: String, split: MacroSplit?, limitsOn: Boolean) {
         }
         if (switchesOn) said(stringResource(R.string.profile_diet_limits_on))
         caution?.let { said(stringResource(it)) }
+        // How the diet's carbohydrate is counted, as the instance counts it: less its fibre, or with it on an instance
+        // that does not say it counts so.
+        if (diet in CARB_CEILING_DIETS) {
+            said(stringResource(if (lessFibre) R.string.profile_diet_counts_less_fibre else R.string.profile_diet_counts_with_fibre))
+        }
     }
 }
 
@@ -856,6 +871,8 @@ internal fun CaloriePreviewCard(
     waiting: Boolean,
     failed: Boolean,
     refused: Boolean,
+    /** The instance counts the chosen diet's carbohydrate less its fibre (`InstanceRules.carbsLessFibre`): its target is named so. */
+    carbsLessFibre: Boolean,
     modifier: Modifier = Modifier,
     /** The account's weight unit: what a pace comes to is said in it. */
     unit: WeightUnit = WeightUnit.KG,
@@ -927,7 +944,7 @@ internal fun CaloriePreviewCard(
                             R.string.calorie_preview_macros,
                             formatNumber(c.targetMacros.protein, 3),
                             formatNumber(c.targetMacros.fat, 3),
-                            carbsTarget(c.targetMacros.carbs, c.targetMacros.carbsFloor),
+                            carbsTarget(c.targetMacros.carbs, c.targetMacros.carbsFloor, carbsLessFibre),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
