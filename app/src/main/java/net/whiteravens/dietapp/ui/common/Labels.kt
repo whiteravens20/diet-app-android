@@ -18,6 +18,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -416,7 +417,11 @@ private fun unfilledMeal(error: ApiException): String? {
     val ruledOut = details["ruledOut"]?.jsonPrimitive?.intOrNull ?: return null
     val meal = mealTypeLabel(slot)
     val dietName = dietTypeLabel(diet)
+    // A breakfast held to dishes without meat or fish: turning that off would help, which the text says.
+    val meatless = details["meatless"]?.jsonPrimitive?.booleanOrNull == true
     return when {
+        meatless && ruledOut > 0 -> stringResource(R.string.plans_no_meatless_left, dietName)
+        meatless -> stringResource(R.string.plans_no_meatless_in_catalogue, dietName)
         ruledOut > 0 -> pluralStringResource(R.plurals.plans_no_recipe_left, ruledOut, ruledOut, meal, dietName)
         // Fewer meals a day help only with a meal that the shortest day does not have.
         slot !in SHORTEST_DAY -> stringResource(R.string.plans_no_recipe_in_catalogue_fewer, meal, dietName)

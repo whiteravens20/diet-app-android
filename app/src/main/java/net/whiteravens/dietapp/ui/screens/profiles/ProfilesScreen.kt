@@ -60,6 +60,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.ScreenHeader
@@ -153,7 +154,7 @@ fun ProfilesScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        list.forEach { profile -> PreferencesCard(profile, state, viewModel) }
+                        list.forEach { profile -> PreferencesCard(profile, state, viewModel, rules) }
                     }
                 }
             }
@@ -264,6 +265,14 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
                         onChange = { chosen -> viewModel.edit { it.copy(allergens = chosen.toSet()) } },
                         enabled = !state.saving,
                     )
+                    MeatlessBreakfasts(
+                        diet = form.dietType,
+                        checked = form.meatless,
+                        hint = stringResource(R.string.meatless_profile_hint),
+                        offer = rules?.meatlessBreakfasts,
+                        enabled = !state.saving,
+                        onChange = { meatless -> viewModel.edit { it.copy(meatless = meatless) } },
+                    )
                 }
             }
             state.error?.let { ErrorBanner(errorMessage(it)) }
@@ -336,13 +345,27 @@ private fun MadeCard(made: Profile, onFirstPlan: () -> Unit) {
  * moment it is chosen, and the choices wait while one is on its way.
  */
 @Composable
-private fun PreferencesCard(profile: ProfileDetails, state: ProfilesViewModel.UiState, viewModel: ProfilesViewModel) {
+private fun PreferencesCard(
+    profile: ProfileDetails,
+    state: ProfilesViewModel.UiState,
+    viewModel: ProfilesViewModel,
+    /** What the instance says: of breakfasts without meat or fish, the diets it has too few of them for. */
+    rules: InstanceRules?,
+) {
     val shown = state.preferencesOf(profile)
     val enabled = state.sending == null
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(profile.figures.name, style = MaterialTheme.typography.titleMedium)
             AllergenChoice(selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
+            MeatlessBreakfasts(
+                diet = profile.figures.dietType,
+                checked = shown.meatless,
+                hint = stringResource(R.string.meatless_profile_hint),
+                offer = rules?.meatlessBreakfasts,
+                enabled = enabled,
+                onChange = { viewModel.changeMeatless(profile, it) },
+            )
             IngredientPicker(profile, IngredientList.FAVOURITE, R.string.profile_favourites, R.string.profile_favourites_hint, shown, state, enabled, viewModel)
             CuisineChoice(selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)
             IngredientPicker(profile, IngredientList.DISLIKED, R.string.profile_disliked, R.string.profile_disliked_hint, shown, state, enabled, viewModel)

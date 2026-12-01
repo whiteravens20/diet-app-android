@@ -284,6 +284,10 @@ class MealMappingTest {
         val offDiet = day.copy(meals = day.meals.mapIndexed { i, meal -> if (i < 2) meal.copy(restrictionConflicts = listOf("diet")) else meal })
         assertEquals(0, plan.copy(days = listOf(offDiet) + plan.days.drop(1)).toDomain().conflicts)
         assertEquals(listOf("diet"), plan.copy(days = listOf(offDiet) + plan.days.drop(1)).toDomain().days.first().meals.first().conflicts)
+        // A breakfast with meat chosen by hand in a plan whose breakfasts are without it is said, and nothing to check.
+        val byHand = day.copy(meals = day.meals.mapIndexed { i, meal -> if (i < 2) meal.copy(restrictionConflicts = listOf("meat_at_breakfast")) else meal })
+        assertEquals(0, plan.copy(days = listOf(byHand) + plan.days.drop(1)).toDomain().conflicts)
+        assertEquals(listOf("meat_at_breakfast"), plan.copy(days = listOf(byHand) + plan.days.drop(1)).toDomain().days.first().meals.first().conflicts)
         assertEquals(listOf("cook_time"), mapped.mayGiveWay)
         assertEquals(plan.targetMacros.protein, mapped.targetMacros.protein, 0.0)
         assertEquals(day.targetMacros.carbs, mapped.days.first().targetMacros.carbs, 0.0)

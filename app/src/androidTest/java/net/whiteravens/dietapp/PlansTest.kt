@@ -107,6 +107,12 @@ class PlansTest {
         // A box to tick is a finger high, whatever its label's length.
         screen.onNode(hasText(text(R.string.plans_honour_avoid)) and isToggleable()).performScrollTo().assertHeightIsAtLeast(48.dp)
         screen.keepScreenshot("plans-a-new-plan")
+        // Among the advanced options, breakfasts without meat or fish as the profile has them, off, to change for this
+        // plan alone.
+        screen.onNodeWithText(text(R.string.plans_advanced_toggle)).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performScrollTo()
+            .assertIsOff().assertIsEnabled().assert(hasText(text(R.string.meatless_plan_hint)))
+        screen.keepScreenshot("plans-a-new-plan-meatless")
         screen.onNode(hasText(text(R.string.plans_generate_button)) and hasClickAction()).performScrollTo().performClick()
 
         // The plan is made on the server with what the form chose, and opens in its place.

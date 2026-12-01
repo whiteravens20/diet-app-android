@@ -37,6 +37,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -100,6 +101,24 @@ class ProfilesViewModelTest {
         runCurrent()
         assertNull(model.state.value.sending)
         assertSame(saved, model.state.value.list.single())
+    }
+
+    @Test
+    fun `breakfasts without meat or fish are shown at once and sent alone`() = runTest(main) {
+        val answered = CompletableDeferred<ProfileDetails>()
+        val saved = kept.copy(preferences = kept.preferences.copy(meatlessBreakfasts = true))
+        coEvery { profiles.updatePreferences(kept.id, any()) } coAnswers { answered.await() }
+        val model = loaded()
+        runCurrent()
+
+        model.changeMeatless(kept, true)
+        runCurrent()
+        assertTrue(model.state.value.preferencesOf(kept).meatless)
+        coVerify { profiles.updatePreferences(kept.id, PreferencesChange(meatlessBreakfasts = true)) }
+
+        answered.complete(saved)
+        runCurrent()
+        assertTrue(model.state.value.preferencesOf(saved).meatless)
     }
 
     @Test

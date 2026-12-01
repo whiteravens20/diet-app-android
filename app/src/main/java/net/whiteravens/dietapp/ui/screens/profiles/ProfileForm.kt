@@ -264,6 +264,8 @@ data class ProfileForm(
     /** The custom diet's targets, shown while the diet is the custom one. */
     val own: OwnTargetsTyped = OwnTargetsTyped(),
     val allergens: Set<String> = emptySet(),
+    /** Breakfasts without meat or fish, as the first profile's steps set them; a profile's own are changed with its preferences. */
+    val meatless: Boolean = false,
     val weightReminderCadence: String = "weekly",
     /** The water a day in ml as typed; a new profile starts at the API's 2 l, and an empty one has no target. */
     val waterTarget: String = DEFAULT_WATER_TARGET_ML.toString(),

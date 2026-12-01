@@ -433,7 +433,7 @@ class ProfileFormViewModel @Inject constructor(
             return
         }
         val figures = current.form.figures(current.unit) ?: return
-        send(current.form) { profiles.create(figures, limits = null) }
+        send(current.form) { profiles.create(figures, limits = null, meatlessBreakfasts = current.form.meatless) }
     }
 
     /** Sends [form] as [request] asks; a field the API refuses is marked, on the step that shows it. */

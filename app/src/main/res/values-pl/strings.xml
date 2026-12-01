@@ -2839,4 +2839,16 @@
     <string name="eaten_pantry_remove_note">Ten wpis zdjął ze spiżarni to, co poniżej.</string>
     <string name="eaten_pantry_give_back_and_remove">Oddaj i\u00A0usuń</string>
     <string name="eaten_pantry_remove_only">Usuń bez oddawania</string>
+    <string name="meatless_label">Śniadania bez mięsa i ryb</string>
+    <string name="meatless_profile_hint">Plan daje na śniadanie tylko dania bez mięsa i ryb; jajka i nabiał mogą być. Drugie śniadanie i pozostałe posiłki bez zmian.</string>
+    <string name="meatless_plan_hint">Ustawione jak w profilu; zmiana tutaj dotyczy tylko tego planu.</string>
+    <string name="meatless_plan_hint_joint">Włączone, jeśli któryś profil tak woli; obowiązuje oba plany.</string>
+    <string name="meatless_already">Ta dieta i tak nie ma mięsa ani ryb.</string>
+    <string name="meatless_too_few">Dla tej diety jest za mało śniadań bez mięsa i ryb: %1$d, a potrzeba co najmniej %2$d.</string>
+    <string name="plans_advanced_legend_meatless">Śniadania bez mięsa i ryb: plan daje na śniadanie tylko takie dania (jajka i nabiał mogą być); posiłek przypięty ręcznie albo z zestawu ulubionych zostaje.</string>
+    <string name="plans_conflict_meat_at_breakfast">Śniadanie z mięsem</string>
+    <string name="plans_conflict_meat_at_breakfast_hint">To śniadanie ma mięso albo rybę: zostaje, bo wybrano je ręcznie. Pozostałe śniadania planu są bez mięsa i ryb.</string>
+    <string name="substitute_violation_meat_at_breakfast">Śniadania tego planu są bez mięsa i ryb.</string>
+    <string name="plans_no_meatless_left">Alergeny, pomijane składniki i przepisy oznaczone do unikania wykluczają w tym profilu wszystkie śniadania bez mięsa i ryb w diecie „%1$s”, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
+    <string name="plans_no_meatless_in_catalogue">W diecie „%1$s” nie ma śniadania bez mięsa i ryb, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
 </resources>

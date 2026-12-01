@@ -176,7 +176,7 @@ class ProfileFormViewModelTest {
     @Test
     fun `a form the API refuses is marked field by field, kinds of protein by their row, and a mark goes once its field changes`() = runTest(main) {
         coEvery { profiles.preview(any()) } returns answer
-        coEvery { profiles.create(any(), any(), any()) } throws refusal("profile-refused")
+        coEvery { profiles.create(any(), any(), any(), any()) } throws refusal("profile-refused")
         val model = model()
         runCurrent()
 
@@ -235,7 +235,7 @@ class ProfileFormViewModelTest {
     @Test
     fun `a new profile is sent with the limits from labels turned on, and not while one turned on holds no number`() = runTest(main) {
         coEvery { profiles.preview(any()) } returns preview("profile-calories-preview-minor-keeping")
-        coEvery { profiles.create(any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
+        coEvery { profiles.create(any(), any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
         val model = model()
         runCurrent()
 
@@ -253,10 +253,25 @@ class ProfileFormViewModelTest {
     }
 
     @Test
+    fun `the first profile is sent with breakfasts without meat or fish as its steps set them`() = runTest(main) {
+        coEvery { profiles.preview(any()) } returns preview("profile-calories-preview-minor-keeping")
+        coEvery { profiles.create(any(), any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
+        val model = model()
+        runCurrent()
+
+        model.type()
+        model.edit { it.copy(meatless = true) }
+        model.make()
+        runCurrent()
+
+        coVerify { profiles.create(any(), null, null, true) }
+    }
+
+    @Test
     fun `the risk of a loss is the API's to say, and a new profile is sent with no word about it`() = runTest(main) {
         coEvery { profiles.preview(match { it.weeklyLossTarget != null }) } returns preview("profile-calories-preview-minor-losing")
         coEvery { profiles.preview(match { it.weeklyLossTarget == null }) } returns preview("profile-calories-preview-minor-keeping")
-        coEvery { profiles.create(any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
+        coEvery { profiles.create(any(), any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
         val model = model()
         runCurrent()
 
@@ -551,8 +566,8 @@ class ProfileFormViewModelTest {
         coEvery { profiles.preview(any()) } returns answer
         val made = Profile("p", "Ala", "balanced", 3, 70.0, null)
         // As the API's answer had it: a name of 81 letters.
-        coEvery { profiles.create(match { it.name.length > 80 }, any(), any()) } throws refusal("profile-name-too-long")
-        coEvery { profiles.create(match { it.name == "Ala" }, any(), any()) } returns made
+        coEvery { profiles.create(match { it.name.length > 80 }, any(), any(), any()) } throws refusal("profile-name-too-long")
+        coEvery { profiles.create(match { it.name == "Ala" }, any(), any(), any()) } returns made
         val model = model()
         runCurrent()
 
@@ -583,8 +598,8 @@ class ProfileFormViewModelTest {
         model.make()
         runCurrent()
 
-        // The allergens chosen, and every other preference the API's own.
-        coVerify { profiles.create(match { it.allergens == listOf("peanuts") && it.weightReminderCadence == "weekly" }, null, null) }
+        // The allergens chosen, breakfasts without meat or fish as the steps left them, and every other preference the API's own.
+        coVerify { profiles.create(match { it.allergens == listOf("peanuts") && it.weightReminderCadence == "weekly" }, null, null, false) }
         assertEquals("p", model.state.value.saved?.id)
 
         model.startOver()

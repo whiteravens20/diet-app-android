@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.data.remote.ServerAddress
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LessWasteEffect
 import net.whiteravens.dietapp.domain.MacroSplit
+import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.OperatorAiTerms
 import net.whiteravens.dietapp.domain.Supply
 import net.whiteravens.dietapp.domain.SupplyLevel
@@ -131,6 +132,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 productLookups = config.products.lookups,
                 dietSplits = config.plans.splits.mapValues { (_, split) -> MacroSplit(split.protein, split.fat, split.carbs) },
                 carbsLessFibre = config.plans.carbsLessFibre.toSet(),
+                meatlessBreakfasts = config.plans.meatlessBreakfasts?.let { MeatlessOffer(it.least, it.byDiet) },
                 catalogueSupply = config.catalogue.supply.mapValues { (_, byCount) ->
                     // A level this version does not know says nothing it could show.
                     byCount.mapNotNull { (count, supply) ->

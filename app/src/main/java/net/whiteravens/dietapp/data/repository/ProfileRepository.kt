@@ -55,7 +55,13 @@ class ProfileRepository @Inject constructor(
     suspend fun putOffKeepingWeight(id: String): Profile = apiCall(json) { api.putOffKeepingWeight(id) }.toDomain()
 
     /** Makes a profile, with [limits] on how often its plans repeat themselves, or the API's own where they are null. */
-    suspend fun create(figures: ProfileFigures, limits: PlanLimits?, labelLimits: LabelLimits? = null): Profile =
+    suspend fun create(
+        figures: ProfileFigures,
+        limits: PlanLimits?,
+        labelLimits: LabelLimits? = null,
+        /** Breakfasts without meat or fish; left out, the API's own: off. */
+        meatlessBreakfasts: Boolean? = null,
+    ): Profile =
         apiCall(json) {
             api.createProfile(
                 NewProfileDto(
@@ -86,6 +92,7 @@ class ProfileRepository @Inject constructor(
                         kindLimits = limits?.kindLimits?.map { it.toDto() },
                         inventoryBiasResetEvery = limits?.inventoryBiasResetEvery,
                         labelLimits = labelLimits?.toDto(),
+                        meatlessBreakfasts = meatlessBreakfasts,
                     ),
                 ),
             )
@@ -164,6 +171,7 @@ class ProfileRepository @Inject constructor(
                     allergens = change.allergens,
                     dislikedIngredientIds = change.dislikedIngredientIds,
                     preferredCuisines = change.preferredCuisines,
+                    meatlessBreakfasts = change.meatlessBreakfasts,
                 ),
             )
         }.toDetails()
@@ -236,6 +244,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         kindLimits = preferences.kindLimits.map { KindLimit(it.kind, it.perDay, it.perWeek) },
         inventoryBiasResetEvery = preferences.inventoryBiasResetEvery,
         labelLimits = preferences.labelLimits.toDomain(),
+        meatlessBreakfasts = preferences.meatlessBreakfasts,
     ),
     expenditureCorrectionKcal = expenditureCorrectionKcal,
 )

@@ -2657,4 +2657,16 @@
     <string name="eaten_pantry_remove_note">This entry took what is below off the pantry.</string>
     <string name="eaten_pantry_give_back_and_remove">Give back and remove</string>
     <string name="eaten_pantry_remove_only">Remove without giving back</string>
+    <string name="meatless_label">Breakfasts without meat or fish</string>
+    <string name="meatless_profile_hint">A plan gives only dishes without meat or fish at breakfast; eggs and dairy are fine. The second breakfast and the other meals stay as they are.</string>
+    <string name="meatless_plan_hint">Set as in the profile; a change here applies to this plan alone.</string>
+    <string name="meatless_plan_hint_joint">Set where either profile prefers it; it holds for both plans.</string>
+    <string name="meatless_already">This diet has no meat or fish anyway.</string>
+    <string name="meatless_too_few">This diet has too few breakfasts without meat or fish: %1$d, and it needs at least %2$d.</string>
+    <string name="plans_advanced_legend_meatless">Breakfasts without meat or fish: the plan gives only such dishes at breakfast (eggs and dairy are fine); a meal pinned by hand or from a favourite set stays.</string>
+    <string name="plans_conflict_meat_at_breakfast">Breakfast with meat</string>
+    <string name="plans_conflict_meat_at_breakfast_hint">This breakfast has meat or fish: it stays because it was chosen by hand. The plan\'s other breakfasts are without meat or fish.</string>
+    <string name="substitute_violation_meat_at_breakfast">This plan\'s breakfasts are without meat or fish.</string>
+    <string name="plans_no_meatless_left">The profile\'s allergens, skipped ingredients and avoided recipes rule out every breakfast without meat or fish on the \"%1$s\" diet, so the plan could not be made. Turn off \"Breakfasts without meat or fish\" in the advanced options, or choose another diet.</string>
+    <string name="plans_no_meatless_in_catalogue">There is no breakfast without meat or fish on the \"%1$s\" diet, so the plan could not be made. Turn off \"Breakfasts without meat or fish\" in the advanced options, or choose another diet.</string>
 </resources>

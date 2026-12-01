@@ -240,6 +240,8 @@ data class ProfilePreferences(
     val inventoryBiasResetEvery: Int,
     /** The limits of fibre, sugars, salt and saturated fat a day of a plan or of the diary is noted against. */
     val labelLimits: LabelLimits = LabelLimits(),
+    /** Breakfasts without meat or fish: what the form of a new plan starts from. */
+    val meatlessBreakfasts: Boolean = false,
 ) {
     val limits: PlanLimits
         get() = PlanLimits(
@@ -274,6 +276,7 @@ data class PreferencesChange(
     val excludedIngredientIds: List<String>? = null,
     val dislikedIngredientIds: List<String>? = null,
     val preferredCuisines: List<String>? = null,
+    val meatlessBreakfasts: Boolean? = null,
 )
 
 /**
@@ -466,8 +469,9 @@ data class Meal(
     /** The allergens of the meal's recipe. */
     val allergens: List<String>,
     /**
-     * What the profile has ruled out since the meal was planned (`allergen` | `excluded_ingredient` | `avoided`), or that
-     * the dish does not fit the diet the profile has now (`diet`).
+     * What the profile has ruled out since the meal was planned (`allergen` | `excluded_ingredient` | `avoided`), that
+     * the dish does not fit the diet the profile has now (`diet`), or that a breakfast with meat or fish was chosen by
+     * hand in a plan of breakfasts without them (`meat_at_breakfast`, one of [CHOSEN_BY_HAND]).
      */
     val conflicts: List<String>,
     /** The names of the meal's ingredients the profile would rather not eat. */
@@ -838,9 +842,16 @@ data class MealPlan(
      */
     val effects: PlanEffects? = null,
 ) {
-    /** The meals that hold something the profile has ruled out since the plan was made. */
-    val conflicts: Int get() = days.sumOf { day -> day.meals.count { meal -> meal.conflicts.any { it != "diet" } } }
+    /** The meals that hold something the profile has ruled out since the plan was made; a meal chosen by hand is no fault. */
+    val conflicts: Int
+        get() = days.sumOf { day -> day.meals.count { meal -> meal.conflicts.any { it != "diet" && it !in CHOSEN_BY_HAND } } }
 }
+
+/**
+ * A conflict of a meal that is the user's own choice, not something ruled out since: a breakfast with meat or fish set
+ * by hand in a plan whose breakfasts are without them. It is said quietly, and counts for nothing to check.
+ */
+val CHOSEN_BY_HAND: Set<String> = setOf("meat_at_breakfast")
 
 /**
  * What a change of a plan did to the servings of its meals to keep the day, or the week, on its

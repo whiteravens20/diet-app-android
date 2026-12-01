@@ -24,6 +24,7 @@ import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MarkedRecipe
+import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.PerKgSplit
 import net.whiteravens.dietapp.domain.inGiveWayOrder
 import net.whiteravens.dietapp.domain.perKgSplit
@@ -80,6 +81,8 @@ class NewPlanViewModel @Inject constructor(
         val overlaps: Boolean = false,
         /** The account's other profiles, by id and name: whom a plan can be made together with. */
         val others: List<Pair<String, String>> = emptyList(),
+        /** Of [others], those that prefer breakfasts without meat or fish: a plan made together with one starts with them. */
+        val othersMeatless: Set<String> = emptySet(),
         /** The fields of the custom diet's targets the API refused when they were to be kept, until each is changed. */
         val ownRefusals: Map<ProfileField, FieldRefusal> = emptyMap(),
         /** The custom diet's targets could not be kept in the profile, so no plan was made. */
@@ -88,6 +91,13 @@ class NewPlanViewModel @Inject constructor(
         /** The diet and the number of meals the plan is made for: the form's, or the profile's. */
         val planDiet: String get() = form.dietType ?: profile?.figures?.dietType ?: "balanced"
         val planMealCount: Int get() = form.mealCount ?: profile?.figures?.mealCount ?: 3
+
+        /** Breakfasts without meat or fish as the form shows them: as chosen, else as the profile prefers; of a plan made together, either profile. */
+        val meatlessShown: Boolean
+            get() = form.meatless ?: (profile?.preferences?.meatlessBreakfasts == true || form.withProfileId in othersMeatless)
+
+        /** What the plan is asked for: as shown, and off on a diet whose catalogue holds too few such breakfasts for a week. */
+        fun meatlessSent(offer: MeatlessOffer?): Boolean = meatlessShown && offer?.tooFew(planDiet) == null
 
         /** The plan is made to the custom diet and the profile has no targets for it: the form asks for them. */
         val asksTargets: Boolean get() = form.dietType == "custom" && profile != null && profile.figures.customMacroSplit == null
@@ -147,9 +157,7 @@ class NewPlanViewModel @Inject constructor(
             val marked = async { attempt { favorites.marked(profileId) }.getOrDefault(emptyList()) }
             val sets = async { attempt { favorites.sets(profileId) }.getOrDefault(emptyList()) }
             // Whom the plan can be made together with: what fails to come leaves the field out.
-            val others = async {
-                attempt { profiles.profiles() }.getOrDefault(emptyList()).filter { it.id != profileId }.map { it.id to it.figures.name }
-            }
+            val others = async { attempt { profiles.profiles() }.getOrDefault(emptyList()).filter { it.id != profileId } }
             attempt { profiles.profile(profileId) }
                 .onSuccess { profile ->
                     _state.update {
@@ -160,7 +168,8 @@ class NewPlanViewModel @Inject constructor(
                             // What a profile marked to avoid is nothing to put into a plan: the API would refuse it.
                             liked = marked.await().filter { recipe -> recipe.sentiment != "avoid" },
                             sets = sets.await(),
-                            others = others.await(),
+                            others = others.await().map { other -> other.id to other.figures.name },
+                            othersMeatless = others.await().filter { other -> other.preferences.meatlessBreakfasts }.map { it.id }.toSet(),
                         )
                     }
                 }
@@ -216,7 +225,13 @@ class NewPlanViewModel @Inject constructor(
         viewModelScope.launch {
             // The meals of a day are the instance's to say: read where they have not been yet.
             if (server.rules.value == null) server.refresh()
-            val ask = current.form.ask(profileId, current.planMealCount, current.sets, server.rules.value?.mealSlots.orEmpty())
+            val ask = current.form.ask(
+                profileId,
+                current.planMealCount,
+                current.sets,
+                server.rules.value?.mealSlots.orEmpty(),
+                current.meatlessSent(server.rules.value?.meatlessBreakfasts),
+            )
             if (ask == null) {
                 _state.update { it.copy(generating = false, showProblems = true) }
                 return@launch

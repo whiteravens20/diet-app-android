@@ -40,6 +40,8 @@ data class InstanceRules(
     val dietSplits: Map<String, MacroSplit> = emptyMap(),
     /** The named diets whose carbohydrate the instance counts less its fibre: a target of theirs is named so. None where it does not say. */
     val carbsLessFibre: Set<String> = emptySet(),
+    /** The breakfasts without meat or fish of each diet, and the fewest it is offered the setting with; null where the instance does not say. */
+    val meatlessBreakfasts: MeatlessOffer? = null,
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)
@@ -89,3 +91,18 @@ data class WasteRules(
 
 /** `NONE`: a meal has no recipe, so no plan can be made from the catalogue. `THIN`: too few for a week. */
 enum class SupplyLevel { NONE, THIN, ENOUGH }
+
+/**
+ * Where breakfasts without meat or fish are offered: a diet with at least [least] of them in its catalogue ([byDiet]).
+ * The vegetarian and vegan diets hold neither at any meal.
+ */
+data class MeatlessOffer(val least: Int, val byDiet: Map<String, Int>) {
+    /** The diet's breakfasts without meat or fish, where it has too few of them to be offered the setting; null where it has enough. */
+    fun tooFew(diet: String): Int? = byDiet[diet]?.takeIf { it < least && !meatlessAlready(diet) }
+
+    companion object {
+        /** The diets whose breakfasts hold neither meat nor fish already: the setting is shown ticked there and does nothing. */
+        fun meatlessAlready(diet: String): Boolean = diet == "vegetarian" || diet == "vegan"
+    }
+}
+

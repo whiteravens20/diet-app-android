@@ -33,6 +33,7 @@ import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal.TooBig
 import net.whiteravens.dietapp.domain.FieldRefusal.TooSmall
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.MarkedRecipe
 import net.whiteravens.dietapp.domain.PlanAsk
@@ -120,6 +121,38 @@ class NewPlanViewModelTest {
         assertEquals(made.id, model.state.value.made)
         assertEquals(mapOf("breakfast" to "oats"), asked.single().days.single().locks)
         assertEquals(profile.id, asked.single().profileId)
+    }
+
+    @Test
+    fun `breakfasts without meat or fish start as the profile prefers and are sent as the form says`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(meatlessBreakfasts = true))
+        val model = model()
+
+        assertTrue(model.state.value.meatlessShown)
+        model.generate()
+        assertEquals(true, asked.last().meatlessBreakfasts)
+
+        model.edit { it.copy(meatless = false) }
+        assertFalse(model.state.value.meatlessShown)
+        model.generate()
+        assertEquals(false, asked.last().meatlessBreakfasts)
+    }
+
+    @Test
+    fun `breakfasts without meat or fish are sent off on a diet whose catalogue has too few of them`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(meatlessBreakfasts = true))
+        val rules = checkNotNull(server.rules.value)
+        every { server.rules } returns MutableStateFlow<InstanceRules?>(
+            rules.copy(meatlessBreakfasts = MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 3, "keto" to 3))),
+        )
+        val model = model()
+        model.edit { it.copy(dietType = "balanced") }
+
+        model.generate()
+
+        assertEquals(false, asked.last().meatlessBreakfasts)
     }
 
     @Test

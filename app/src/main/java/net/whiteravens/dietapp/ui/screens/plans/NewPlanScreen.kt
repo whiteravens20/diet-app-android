@@ -39,6 +39,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.MarkedRecipe
+import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.inGiveWayOrder
 import net.whiteravens.dietapp.domain.SupplyLevel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
@@ -52,6 +53,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.FieldRow
+import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -278,6 +280,7 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
                             relaxations = rules?.relaxations.orEmpty(),
                             onEdit = viewModel::edit,
                             onEditDay = viewModel::editDay,
+                            meatless = Meatless(state.planDiet, state.meatlessShown, rules?.meatlessBreakfasts),
                         )
                         SupplyNote(rules, state.planDiet, state.planMealCount)
                         state.error?.let { ErrorBanner(errorMessage(it)) }
@@ -318,6 +321,8 @@ private fun AdvancedOptions(
     relaxations: List<String>,
     onEdit: ((NewPlanForm) -> NewPlanForm) -> Unit,
     onEditDay: (LocalDate, (DayDraft) -> DayDraft) -> Unit,
+    /** Breakfasts without meat or fish for the whole plan, as the form shows them. */
+    meatless: Meatless,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     // A field inside that is marked keeps the options open.
@@ -360,12 +365,20 @@ private fun AdvancedOptions(
                                 R.string.plans_advanced_legend_lock,
                             ).forEach { line -> Legend(stringResource(line)) }
                         }
+                        if (meatless.offer != null) Legend(stringResource(R.string.plans_advanced_legend_meatless))
                         Legend(
                             defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_legend_variety_most, it.toString()) }
                                 ?: stringResource(R.string.plans_advanced_legend_variety_none),
                         )
                     }
                 }
+                MeatlessBreakfasts(
+                    diet = meatless.diet,
+                    checked = meatless.shown,
+                    hint = stringResource(if (withoutDays) R.string.meatless_plan_hint_joint else R.string.meatless_plan_hint),
+                    offer = meatless.offer,
+                    onChange = { ticked -> onEdit { it.copy(meatless = ticked) } },
+                )
                 FormField(
                     value = form.maxRepeats,
                     onValueChange = { typed -> onEdit { it.copy(maxRepeats = typed) } },
@@ -509,3 +522,7 @@ private fun DayOptions(
         }
     }
 }
+
+/** Breakfasts without meat or fish in the form of a plan: its diet, what the form shows, and where the instance offers them. */
+private data class Meatless(val diet: String, val shown: Boolean, val offer: MeatlessOffer?)
+

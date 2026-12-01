@@ -27,6 +27,8 @@ data class PlanAsk(
     val maxRepeatsPerRecipe: Int? = null,
     /** The limits that may give way when no recipe is left inside them, in the order they do. */
     val allowRelaxations: List<String> = emptyList(),
+    /** Breakfasts without meat or fish; null leaves it to the profile's preference (of a plan made together, either profile's). */
+    val meatlessBreakfasts: Boolean? = null,
     /** The days that differ from the plan; the others follow it. None for a plan made together with [withProfileId]. */
     val days: List<DayAsk> = emptyList(),
     /**

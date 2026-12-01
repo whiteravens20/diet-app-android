@@ -105,6 +105,8 @@ data class NewPlanForm(
     val cookApart: Boolean = true,
     /** The custom diet's targets, asked for where the plan is made to the custom diet and the profile has none. */
     val own: OwnTargetsTyped = OwnTargetsTyped(),
+    /** Breakfasts without meat or fish as chosen in the form; null while it follows the profile's preference. */
+    val meatless: Boolean? = null,
 ) {
     /** The plan's days, as many as the duration says, while that is a number of days the form draws. */
     val dates: List<LocalDate>
@@ -140,7 +142,14 @@ data class NewPlanForm(
      * plan has where the form leaves it to the profile; [sets] are the profile's favourite sets;
      * [mealSlots] the meals of a day at each number of meals, as the instance says them.
      */
-    fun ask(profileId: String, profileMealCount: Int, sets: List<FavoriteSet>, mealSlots: Map<Int, List<String>>): PlanAsk? {
+    fun ask(
+        profileId: String,
+        profileMealCount: Int,
+        sets: List<FavoriteSet>,
+        mealSlots: Map<Int, List<String>>,
+        /** Breakfasts without meat or fish, as the form shows them and the diet's catalogue allows (`UiState.meatlessSent`). */
+        meatlessBreakfasts: Boolean = false,
+    ): PlanAsk? {
         // The settings of days are not asked for a joint plan: what is wrong in them stands in nobody's way.
         if (problems().isNotEmpty() || (withProfileId == null && dayProblems().isNotEmpty())) return null
         val planMealCount = mealCount ?: profileMealCount
@@ -174,6 +183,7 @@ data class NewPlanForm(
             noWaste = wasteLevel.noWaste,
             maxRepeatsPerRecipe = maxRepeats.trim().toIntOrNull(),
             allowRelaxations = mayGiveWay,
+            meatlessBreakfasts = meatlessBreakfasts,
             days = asked.takeIf { withProfileId == null }.orEmpty(),
             withProfileId = withProfileId,
             cookApart = cookApart,

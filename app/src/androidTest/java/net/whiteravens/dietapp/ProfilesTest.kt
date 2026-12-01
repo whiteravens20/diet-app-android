@@ -271,11 +271,13 @@ class ProfilesTest {
         screen.onNode(hasSetTextAction() and hasText(text(R.string.profile_favourites)))
             .performScrollTo()
             .performTextInput(if (text(R.string.api_language) == "pl") "ser" else "cheese")
-        screen.waitUntil(20_000) { screen.onAllNodes(isToggleable()).fetchSemanticsNodes().size >= 2 }
+        // A result is a box to tick, as the preference of breakfasts without meat or fish above it is.
+        val result = isToggleable() and !hasText(text(R.string.meatless_label))
+        screen.waitUntil(20_000) { screen.onAllNodes(result).fetchSemanticsNodes().size >= 2 }
         screen.putKeyboardAway()
 
         // Every result is a row a finger can take, as tall as a button.
-        val results = screen.onAllNodes(isToggleable())
+        val results = screen.onAllNodes(result)
         results.fetchSemanticsNodes().indices.forEach { results[it].assertHeightIsAtLeast(48.dp) }
         results[0].performScrollTo().performClick()
         results[1].performScrollTo().performClick()

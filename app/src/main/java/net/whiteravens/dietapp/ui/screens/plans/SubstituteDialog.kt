@@ -247,6 +247,7 @@ private fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfac
 private fun violationText(violation: String): String = when (violation) {
     "off_diet" -> stringResource(R.string.substitute_violation_off_diet)
     "allergen" -> stringResource(R.string.substitute_violation_allergen)
+    "meat_at_breakfast" -> stringResource(R.string.substitute_violation_meat_at_breakfast)
     else -> stringResource(R.string.substitute_violation_excluded_ingredient)
 }
 

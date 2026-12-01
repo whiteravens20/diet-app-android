@@ -14,6 +14,7 @@ import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.LessWasteEffect
 import net.whiteravens.dietapp.domain.ServerProbe
 import net.whiteravens.dietapp.domain.ServerVersion
@@ -320,5 +321,23 @@ class ServerRepositoryTest {
     private companion object {
         const val HEALTH_UP = """{"status":"ok","db":"up","time":"2026-10-15T00:00:00.000Z"}"""
         const val HEALTH_DOWN = """{"status":"degraded","db":"down","time":"2026-10-15T00:00:00.000Z"}"""
+    }
+
+    @Test
+    fun `where breakfasts without meat or fish are offered is kept as the instance says it, and is unknown where it says nothing`() {
+        val captured = json.parseToJsonElement(fixture("config")).jsonObject
+        val plans = captured.getValue("plans").jsonObject
+        val offer = json.parseToJsonElement("""{"least":6,"byDiet":{"balanced":63,"keto":4,"vegan":20}}""")
+        server.enqueue(answer(JsonObject(captured + ("plans" to JsonObject(plans + ("meatlessBreakfasts" to offer)))).toString()))
+        server.enqueue(answer(fixture("config")))
+        val repository = repository()
+
+        runBlocking { repository.refresh() }
+        val said = checkNotNull(repository.rules.value).meatlessBreakfasts
+        runBlocking { repository.refresh() }
+        val unsaid = checkNotNull(repository.rules.value).meatlessBreakfasts
+
+        assertEquals(MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4, "vegan" to 20)), said)
+        assertNull(unsaid)
     }
 }

@@ -97,6 +97,7 @@ class ProfilesViewModel @Inject constructor(
                 disliked = change?.dislikedIngredientIds ?: kept.dislikedIngredientIds,
                 avoided = change?.excludedIngredientIds ?: kept.excludedIngredientIds,
                 cuisines = change?.preferredCuisines ?: kept.preferredCuisines,
+                meatless = change?.meatlessBreakfasts ?: kept.meatlessBreakfasts,
             )
         }
     }
@@ -108,6 +109,8 @@ class ProfilesViewModel @Inject constructor(
         val disliked: List<String>,
         val avoided: List<String>,
         val cuisines: List<String>,
+        /** Breakfasts without meat or fish. */
+        val meatless: Boolean = false,
     ) {
         fun ids(list: IngredientList): List<String> = when (list) {
             IngredientList.FAVOURITE -> favourite
@@ -192,6 +195,9 @@ class ProfilesViewModel @Inject constructor(
 
     fun changeAllergens(profile: ProfileDetails, allergens: List<String>) =
         change(profile, PreferencesChange(allergens = ProfileChoices.ALLERGENS.filter { it in allergens }))
+
+    fun changeMeatless(profile: ProfileDetails, meatless: Boolean) =
+        change(profile, PreferencesChange(meatlessBreakfasts = meatless))
 
     /** The cuisines in the order the application lists them, whatever order they were ticked in. */
     fun changeCuisines(profile: ProfileDetails, cuisines: List<String>) =

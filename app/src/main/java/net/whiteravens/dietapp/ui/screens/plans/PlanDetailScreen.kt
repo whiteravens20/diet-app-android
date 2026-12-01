@@ -93,6 +93,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.CHOSEN_BY_HAND
 import net.whiteravens.dietapp.domain.LabelNutrient
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
@@ -1522,7 +1523,9 @@ internal fun MealCard(
                     if (meal.custom) LabelChip(stringResource(R.string.plans_custom_chip))
                     if (meal.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
                     if (meal.offDiet) CautionChip(stringResource(R.string.plans_off_diet))
-                    meal.conflicts.forEach { conflict -> WarningChip(conflictLabel(conflict)) }
+                    meal.conflicts.forEach { conflict ->
+                        if (conflict in CHOSEN_BY_HAND) LabelChip(conflictLabel(conflict)) else WarningChip(conflictLabel(conflict))
+                    }
                     if (meal.disliked.isNotEmpty()) LabelChip(stringResource(R.string.plans_disliked))
                     if (meal.outsideLimits.isNotEmpty()) CautionChip(stringResource(R.string.plans_outside_limit_chip))
                     if (meal.onlyRecipe) LabelChip(stringResource(R.string.plans_only_recipe_chip))
@@ -2210,7 +2213,7 @@ private fun ForWhom(label: String, selected: Boolean, enabled: Boolean, onClick:
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MealDialog(
+internal fun MealDialog(
     meal: Meal,
     date: String,
     toCook: MealToCook,
@@ -2347,11 +2350,16 @@ private fun MealDialog(
                     }
                 }
                 meal.conflicts.forEach { conflict ->
-                    Text(
-                        conflictHint(conflict),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    // A meal chosen by hand says so quietly: nothing in it is to mend.
+                    if (conflict in CHOSEN_BY_HAND) {
+                        Hint(conflictHint(conflict))
+                    } else {
+                        Text(
+                            conflictHint(conflict),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
                 if (meal.offDiet) Hint(stringResource(R.string.plans_diet_override_hint, dietTypeLabel(dietType)), MaterialTheme.colorScheme.tertiary)
                 if (meal.disliked.isNotEmpty()) Hint(stringResource(R.string.plans_disliked_hint, formatList(meal.disliked)))
@@ -2623,6 +2631,7 @@ private fun conflictLabel(conflict: String): String = stringResource(
         "excluded_ingredient" -> R.string.plans_conflict_excluded_ingredient
         "avoided" -> R.string.plans_conflict_avoided
         "diet" -> R.string.plans_conflict_diet
+        "meat_at_breakfast" -> R.string.plans_conflict_meat_at_breakfast
         else -> R.string.plans_conflict_allergen
     },
 )
@@ -2633,6 +2642,7 @@ private fun conflictHint(conflict: String): String = stringResource(
         "excluded_ingredient" -> R.string.plans_conflict_excluded_ingredient_hint
         "avoided" -> R.string.plans_conflict_avoided_hint
         "diet" -> R.string.plans_conflict_diet_hint
+        "meat_at_breakfast" -> R.string.plans_conflict_meat_at_breakfast_hint
         else -> R.string.plans_conflict_allergen_hint
     },
 )
