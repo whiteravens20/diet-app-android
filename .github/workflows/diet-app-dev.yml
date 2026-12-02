@@ -93,18 +93,18 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Emulator 37.2.12 (build 16428233): 37.2.13, on the runners since 2026-10-29, crashes in its
-      # OpenGL ES emulation while it cleans up after an app process that ended, and the test
-      # orchestrator ends the app's process before every journey. 37.2.12 does not crash, but it
-      # never frees what that emulation held for the ended processes: one emulator running every
-      # journey filled the runner's memory, so the journeys run in three parts, each on an emulator
-      # started afresh.
+      # Emulator 37.3.10 (build 16970787), named so that a newer one on the runners is tried before
+      # it is taken. The test orchestrator ends the app's process before every journey, and two
+      # builds before this one failed at that: 37.2.12 never freed what its OpenGL ES emulation held
+      # for the ended processes, which filled the runner's memory, and 37.2.13 crashed while it
+      # cleaned up after them. The journeys run in three parts, each on an emulator started afresh,
+      # as test.yml runs them.
       - name: Run the screens' tests, part 1 of 3
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           PART: 1
         with:
-          emulator-build: 16428233
+          emulator-build: 16970787
           api-level: 34
           # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
           # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A
@@ -130,7 +130,7 @@ jobs:
         env:
           PART: 2
         with:
-          emulator-build: 16428233
+          emulator-build: 16970787
           api-level: 34
           # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
           # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A
@@ -156,7 +156,7 @@ jobs:
         env:
           PART: 3
         with:
-          emulator-build: 16428233
+          emulator-build: 16970787
           api-level: 34
           # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
           # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A

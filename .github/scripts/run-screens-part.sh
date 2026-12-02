@@ -21,7 +21,13 @@ stop_emulator() {
   echo "::warning::The emulator went on running after it was asked to stop: it is ended."
   pkill -9 -f 'qemu-syste[m]' || true
 }
-trap stop_emulator EXIT
+# What the part left of the runner's memory, while the emulator still runs: one that keeps what the ended
+# apps held shows here before it costs a part.
+finish() {
+  free -m
+  stop_emulator
+}
+trap finish EXIT
 
 .github/scripts/set-locale.sh "${LOCALE:-}"
 .github/scripts/keep-emulator-log.sh
