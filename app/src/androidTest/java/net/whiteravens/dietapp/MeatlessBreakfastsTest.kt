@@ -47,6 +47,7 @@ import net.whiteravens.dietapp.ui.screens.plans.MealDialog
 import net.whiteravens.dietapp.ui.screens.plans.MealToCook
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -59,7 +60,8 @@ import kotlin.math.abs
  * The box of breakfasts without meat or fish, as a profile's preferences and a plan's form show it: off and on on a diet
  * with meat, ticked and fixed on the vegetarian diet, off and fixed with the reason on a diet with too few such
  * breakfasts; in Polish and in English, in the light and in the dark. And a breakfast with meat chosen by hand in such a
- * plan, on its card and in its window: said quietly, where what the profile has ruled out is said as a warning.
+ * plan, on its card and in its window: said quietly, where what the profile has ruled out is said as a warning. And a
+ * reason this version of the app does not know, which a newer server can give: something to check, as a warning.
  */
 @RunWith(AndroidJUnit4::class)
 class MeatlessBreakfastsTest {
@@ -242,6 +244,22 @@ class MeatlessBreakfastsTest {
             // Not in the fill of a warning; the allergen's chip is, which shows the fill is found where it is drawn.
             assertEquals(0, pointsIn(says(meat), scheme.errorContainer))
             assertTrue(pointsIn(says(allergen), scheme.errorContainer) > 50)
+        }
+    }
+
+    @Test
+    fun aReasonTheAppDoesNotKnowIsMarkedOnItsCardAsSomethingToCheckAsAWarning() {
+        eye.show { language ->
+            scheme = MaterialTheme.colorScheme
+            // A reason a newer server gives, which this version of the app does not know.
+            Card(breakfast(language, "peanuts", listOf("a_reason_of_a_newer_server")))
+        }
+
+        eye.check("plans-unknown-conflict") { language, lines ->
+            val (check, allergen) = if (language == "en") "To check" to "Allergen" else "Do sprawdzenia" to "Alergen"
+            assertTrue(lines.toString(), check in lines)
+            assertFalse(lines.toString(), allergen in lines)
+            assertTrue(pointsIn(says(check), scheme.errorContainer) > 50)
         }
     }
 
