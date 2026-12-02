@@ -140,6 +140,21 @@ class NewPlanViewModelTest {
     }
 
     @Test
+    fun `breakfasts without meat or fish of a plan made together start on where the other profile prefers them`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        val other = profile.copy(id = "other-profile", preferences = profile.preferences.copy(meatlessBreakfasts = true))
+        coEvery { profiles.profiles() } returns listOf(profile, other)
+        val model = model()
+        assertFalse(model.state.value.meatlessShown)
+
+        model.edit { it.copy(withProfileId = other.id) }
+
+        assertTrue(model.state.value.meatlessShown)
+        model.generate()
+        assertEquals(true, asked.last().meatlessBreakfasts)
+    }
+
+    @Test
     fun `breakfasts without meat or fish are sent off on a diet whose catalogue has too few of them`() {
         coEvery { plans.generate(capture(asked)) } returns made
         coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(meatlessBreakfasts = true))

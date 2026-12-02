@@ -113,6 +113,8 @@ class PlansTest {
         screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performScrollTo()
             .assertIsOff().assertIsEnabled().assert(hasText(text(R.string.meatless_plan_hint)))
         screen.keepScreenshot("plans-a-new-plan-meatless")
+        // Ticked here, it goes with this plan alone.
+        screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performClick()
         screen.onNode(hasText(text(R.string.plans_generate_button)) and hasClickAction()).performScrollTo().performClick()
 
         // The plan is made on the server with what the form chose, and opens in its place.
@@ -121,6 +123,8 @@ class PlansTest {
         val options = Instance.planOptions(account, planId)
         assertEquals(4, options.getInt("mealCount"))
         assertTrue(options.getBoolean("mealPrepFriendly"))
+        assertTrue(options.getBoolean("meatlessBreakfasts"))
+        assertFalse(Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts"))
         assertEquals(3, Instance.planStart(account, planId).second)
         // The plan says what it is, on the profile's diet.
         screen.waitForText(plural(R.plurals.plans_plan_summary, 3, 3, text(R.string.diet_balanced)))

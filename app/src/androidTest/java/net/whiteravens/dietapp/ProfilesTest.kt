@@ -183,6 +183,8 @@ class ProfilesTest {
         screen.waitForText(text(R.string.profile_wizard_food_lead))
         press(text(R.string.allergen_peanuts))
         screen.keepScreenshot("profiles-first-food")
+        // Breakfasts without meat or fish ticked on the same step go with the profile it makes.
+        press(text(R.string.meatless_label))
         press(text(R.string.profile_create))
 
         screen.waitForText(text(R.string.profile_wizard_made, "Ala"))
@@ -192,6 +194,7 @@ class ProfilesTest {
         assertEquals(unit.toKilograms(weight.toDouble()), made.getDouble("weightKg"), 0.0)
         assertEquals("0.5", made.getString("weeklyLossTarget"))
         assertEquals("peanuts", made.getJSONObject("preferences").getJSONArray("allergens").getString(0))
+        assertEquals(true, made.getJSONObject("preferences").getBoolean("meatlessBreakfasts"))
 
         // The dashboard shows the target the profile now has, as the day's figure ("0 z 2298 kcal").
         val target = Instance.dailyTarget(account, made.getString("id"))
@@ -251,6 +254,8 @@ class ProfilesTest {
         screen.waitForTheApi(20_000) {
             Instance.profile(account, profileId).getJSONObject("preferences").getJSONArray("preferredCuisines").let { it.length() == 1 && it.getString(0) == "italian" }
         }
+        press(text(R.string.meatless_label))
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts") }
         screen.keepScreenshot("profiles-preferences")
 
         press(text(R.string.common_delete))
