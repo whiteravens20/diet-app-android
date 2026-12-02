@@ -29,6 +29,7 @@ trap stop_emulator EXIT
 .github/scripts/install-test-authority.sh
 .github/scripts/wait-for-installs.sh "app/build/outputs/apk/$build_type/app-$build_type.apk" net.whiteravens.dietapp
 .github/scripts/wait-for-play-services.sh
+.github/scripts/close-not-responding-window.sh
 free -m
 # The tests stop after 20 minutes (a part's take 7 to 15), so that a part that hangs ends within the job's limit.
 # shellcheck disable=SC2086 # each holds Gradle's arguments, one or more, or nothing.

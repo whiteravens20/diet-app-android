@@ -12,7 +12,8 @@ for _ in $(seq 1 60); do
     done
     # No dialog over the app for a crash or an app that stops answering: the launcher's, after a
     # slow boot, held the window focus through a whole run, and every test that asked Espresso
-    # for the focused window failed.
+    # for the focused window failed. One shown before this is written stays:
+    # close-not-responding-window.sh takes it away.
     adb shell settings put global hide_error_dialogs 1
     echo "The emulator's settings answer; animations and error dialogs are off."
     exit 0
