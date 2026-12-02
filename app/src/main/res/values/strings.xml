@@ -1294,6 +1294,8 @@
     <string name="plans_conflict_avoided_hint">This recipe is marked to avoid for the profile. Swap the meal.</string>
     <string name="plans_conflict_diet">Outside the diet</string>
     <string name="plans_conflict_diet_hint">This recipe does not fit the diet the profile has now. Swap the meal, or make the days from today again.</string>
+    <string name="plans_conflict_unknown">To check</string>
+    <string name="unknown_reason_hint">This version of the app does not know this reason. Update it to see it.</string>
     <string name="plans_disliked">Rather not</string>
     <string name="plans_disliked_hint">Holds %1$s, which this profile would rather not eat: nothing else fit the meal when it was planned, or the profile came to dislike it since. Swap the meal to change it.</string>
     <string name="shopping_stale">The plan\'s menu changed after this list was made, so it no longer matches what the plan needs.</string>

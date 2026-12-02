@@ -243,13 +243,19 @@ private fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfac
     Text(text, style = MaterialTheme.typography.bodySmall, color = color)
 }
 
+/** The words of each reason the API gives for a substitution that may not be made (`SubstitutionViolation`). */
+internal val VIOLATION_TEXTS: Map<String, Int> = mapOf(
+    "off_diet" to R.string.substitute_violation_off_diet,
+    "allergen" to R.string.substitute_violation_allergen,
+    "excluded_ingredient" to R.string.substitute_violation_excluded_ingredient,
+    "meat_at_breakfast" to R.string.substitute_violation_meat_at_breakfast,
+)
+
+/** The words of [violation]: its own, or that this version of the app does not know the reason, never another one's. */
+internal fun violationTextOf(violation: String): Int = VIOLATION_TEXTS[violation] ?: R.string.unknown_reason_hint
+
 @Composable
-private fun violationText(violation: String): String = when (violation) {
-    "off_diet" -> stringResource(R.string.substitute_violation_off_diet)
-    "allergen" -> stringResource(R.string.substitute_violation_allergen)
-    "meat_at_breakfast" -> stringResource(R.string.substitute_violation_meat_at_breakfast)
-    else -> stringResource(R.string.substitute_violation_excluded_ingredient)
-}
+private fun violationText(violation: String): String = stringResource(violationTextOf(violation))
 
 @Composable
 private fun movedName(nutrient: String): String = when (nutrient) {

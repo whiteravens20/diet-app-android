@@ -2625,27 +2625,28 @@ private fun WarningChip(text: String) {
     )
 }
 
-@Composable
-private fun conflictLabel(conflict: String): String = stringResource(
-    when (conflict) {
-        "excluded_ingredient" -> R.string.plans_conflict_excluded_ingredient
-        "avoided" -> R.string.plans_conflict_avoided
-        "diet" -> R.string.plans_conflict_diet
-        "meat_at_breakfast" -> R.string.plans_conflict_meat_at_breakfast
-        else -> R.string.plans_conflict_allergen
-    },
+/**
+ * The words of each reason the API gives for what stands against a meal (`restrictionConflicts`): its chip's and its
+ * hint's. A reason this version of the app does not know, which a newer server can give, is said as something to check
+ * ([conflictTexts]), never as another reason.
+ */
+internal val CONFLICT_TEXTS: Map<String, Pair<Int, Int>> = mapOf(
+    "allergen" to (R.string.plans_conflict_allergen to R.string.plans_conflict_allergen_hint),
+    "excluded_ingredient" to (R.string.plans_conflict_excluded_ingredient to R.string.plans_conflict_excluded_ingredient_hint),
+    "avoided" to (R.string.plans_conflict_avoided to R.string.plans_conflict_avoided_hint),
+    "diet" to (R.string.plans_conflict_diet to R.string.plans_conflict_diet_hint),
+    "meat_at_breakfast" to (R.string.plans_conflict_meat_at_breakfast to R.string.plans_conflict_meat_at_breakfast_hint),
 )
 
+/** The chip's and the hint's words of [conflict]: its own, or those of a reason this version of the app does not know. */
+internal fun conflictTexts(conflict: String): Pair<Int, Int> =
+    CONFLICT_TEXTS[conflict] ?: (R.string.plans_conflict_unknown to R.string.unknown_reason_hint)
+
 @Composable
-private fun conflictHint(conflict: String): String = stringResource(
-    when (conflict) {
-        "excluded_ingredient" -> R.string.plans_conflict_excluded_ingredient_hint
-        "avoided" -> R.string.plans_conflict_avoided_hint
-        "diet" -> R.string.plans_conflict_diet_hint
-        "meat_at_breakfast" -> R.string.plans_conflict_meat_at_breakfast_hint
-        else -> R.string.plans_conflict_allergen_hint
-    },
-)
+private fun conflictLabel(conflict: String): String = stringResource(conflictTexts(conflict).first)
+
+@Composable
+private fun conflictHint(conflict: String): String = stringResource(conflictTexts(conflict).second)
 
 /** The week of a plan that [date] is in. */
 private fun List<PlanWeek>.weekOf(date: String): PlanWeek? = firstOrNull { it.from <= date && date <= it.to }
