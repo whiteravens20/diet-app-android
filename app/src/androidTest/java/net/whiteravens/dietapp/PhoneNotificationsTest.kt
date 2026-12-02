@@ -118,8 +118,10 @@ class PhoneNotificationsTest {
         runCatching { screen.waitUntil(10_000) { shown() == three } }
         assertEquals(three, shown())
 
-        // Each is shown once: put away, the next run does not show them again.
+        // Each is shown once: put away, the next run does not show them again. The system takes them
+        // away a moment after it is asked to.
         context.getSystemService(NotificationManager::class.java).cancelAll()
+        screen.waitUntil(10_000) { shown().isEmpty() }
         runTheWork()
         assertEquals(emptyList<Pair<String, String>>(), shown())
 
