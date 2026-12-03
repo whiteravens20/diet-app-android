@@ -36,6 +36,7 @@ import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.EatenOf
 import net.whiteravens.dietapp.domain.FIRST_DIARY_DAY
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.GramsCome
 import net.whiteravens.dietapp.domain.LAST_DIARY_DAY
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.MOST_DIARY_ENTRIES
@@ -95,6 +96,11 @@ class DiaryViewModel @Inject constructor(
         val profilesError: Throwable? = null,
         /** The profile whose diary is shown. */
         val profileId: String? = null,
+        /**
+         * Grams that stand of the profile shown whose protein the weight now takes past the bounds a profile may set; null
+         * where they keep within them, where it keeps none, and before it is known.
+         */
+        val gramsOutside: GramsCome? = null,
         val date: LocalDate = LocalDate.now(),
         val loading: Boolean = false,
         /** The day as it was read, or as it was kept; null before that, or where neither can be had. */
@@ -292,6 +298,7 @@ class DiaryViewModel @Inject constructor(
                         )
                     }
                     read()
+                    readGrams()
                 }
                 .onFailure { e -> _state.update { it.copy(loadingProfiles = false, profilesError = e, pulled = false) } }
         }
@@ -358,10 +365,26 @@ class DiaryViewModel @Inject constructor(
 
     fun pickProfile(profileId: String) {
         if (_state.value.profileId == profileId) return
-        _state.update { it.left().copy(profileId = profileId, day = null) }
+        _state.update { it.left().copy(profileId = profileId, day = null, gramsOutside = null) }
         // Kept as the route's: the screen comes back on it, and so does a window open on it, after Android ends the app.
         savedStateHandle[DiaryRoute::profileId.name] = profileId
         read()
+        readGrams()
+    }
+
+    /**
+     * Reads, for a profile that keeps grams that stand, whether the weight now takes their protein past the bounds a
+     * profile may set: the diary says so over the day, as the dashboard does. Nothing is said where it cannot be read.
+     */
+    private fun readGrams() {
+        val current = _state.value
+        val profile = current.profiles.firstOrNull { it.id == current.profileId }
+        if (profile == null || !profile.gramsStand) return _state.update { it.copy(gramsOutside = null) }
+        viewModelScope.launch {
+            attempt { users.calorieTarget(profile.id) }.onSuccess { target ->
+                _state.update { if (it.profileId == profile.id) it.copy(gramsOutside = target.grams?.takeIf { grams -> grams.proteinOutside != null }) else it }
+            }
+        }
     }
 
     /** Goes to [date], one a request may name; what was said of the day before goes. */

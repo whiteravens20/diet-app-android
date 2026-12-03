@@ -29,6 +29,7 @@ import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
+import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.DiaryAmount
 import net.whiteravens.dietapp.domain.DiaryCopied
 import net.whiteravens.dietapp.domain.DiaryDay
@@ -37,6 +38,7 @@ import net.whiteravens.dietapp.domain.DiaryEntry
 import net.whiteravens.dietapp.domain.DiaryIngredient
 import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.EatenElsewhere
+import net.whiteravens.dietapp.domain.GramsCome
 import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.DiaryWritten
 import net.whiteravens.dietapp.domain.EatenFood
@@ -208,6 +210,19 @@ class DiaryViewModelTest {
         assertEquals(today, state.date)
         assertEquals(today.toString(), state.day?.date)
         assertFalse(state.loading)
+    }
+
+    @Test
+    fun `grams that stand whose protein the weight takes out of bounds are said over the diary, and nothing of a profile without them`() {
+        val outside = GramsCome(calories = 2100, difference = 0, proteinPerKg = 3.4, proteinOutside = "over")
+        coEvery { users.profilesOrKept() } returns listOf(ala.copy(gramsStand = true), olek)
+        coEvery { users.calorieTarget("a") } returns mockk<CalorieTarget>().also { every { it.grams } returns outside }
+        val model = model()
+
+        assertEquals(outside, model.state.value.gramsOutside)
+        model.pickProfile("b")
+        assertNull(model.state.value.gramsOutside)
+        coVerify(exactly = 0) { users.calorieTarget("b") }
     }
 
     @Test

@@ -78,6 +78,7 @@ import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.kindStanding
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
+import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -113,6 +114,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import net.whiteravens.dietapp.ui.screens.plans.DayHistoryDialog
 import net.whiteravens.dietapp.domain.EffectList
+import net.whiteravens.dietapp.domain.TargetNote
+import net.whiteravens.dietapp.ui.screens.profiles.WarningBox
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * The diary, as the web's page keeps it: of a profile and a day, what was eaten against the day's
@@ -232,6 +236,18 @@ fun DiaryScreen(
                                             label = { Text(profile.name) },
                                         )
                                     }
+                                }
+                            }
+                        }
+                        // Grams that stand whose protein the weight now takes out of bounds: said over the days, as on the dashboard.
+                        state.gramsOutside?.let { grams ->
+                            item(key = "grams-outside") {
+                                WarningBox {
+                                    Text(
+                                        noteText(TargetNote.GramsProteinOutside(grams.proteinPerKg, over = grams.proteinOutside == "over")),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                    )
                                 }
                             }
                         }

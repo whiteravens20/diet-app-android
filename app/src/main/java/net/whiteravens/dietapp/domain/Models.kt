@@ -178,6 +178,8 @@ data class Profile(
     val waterTracking: Boolean = true,
     /** The profile keeps the diary alone: the dashboard leaves the planner's cards out. */
     val diaryOnly: Boolean = false,
+    /** The profile keeps grams that stand as its targets: the diary says where the weight takes their protein out of bounds. */
+    val gramsStand: Boolean = false,
 ) {
     /** The offer to keep the weight is due on [today]: the target weight reached, and the offer not put off past today. */
     fun offersToKeep(today: java.time.LocalDate): Boolean =

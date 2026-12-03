@@ -153,6 +153,7 @@ fun ProfileDto.toDomain() = Profile(
     targetReachedLaterUntil = targetReachedLaterUntil?.let(java.time.LocalDate::parse),
     waterTracking = waterTracking,
     diaryOnly = diaryOnly,
+    gramsStand = macroGrams != null,
 )
 
 fun NutritionDto.toDomain() = Nutrition(
