@@ -164,6 +164,14 @@ object Instance {
     fun moved(account: Account, planId: String, what: String): Boolean =
         call("GET", "meal-plans/$planId", token = account.accessToken).optJSONObject(what) != null
 
+    /** Whether the API says of a plan of [account] that its profile's week now gives a day from today another kind. */
+    fun weekMoved(account: Account, planId: String): Boolean =
+        call("GET", "meal-plans/$planId", token = account.accessToken).optBoolean("weekMoved")
+
+    /** A day of the diary of a profile of [account], as the API answers it. */
+    fun diaryDay(account: Account, profileId: String, date: LocalDate = LocalDate.now()): JSONObject =
+        call("GET", "diary/day?profileId=$profileId&date=$date", token = account.accessToken)
+
     /** How many meals of the day [day] of a plan of [account] are marked as outside the diet its profile has now. */
     fun outsideTheDiet(account: Account, planId: String, day: Int): Int {
         val meals = call("GET", "meal-plans/$planId", token = account.accessToken).getJSONArray("days").getJSONObject(day).getJSONArray("meals")
