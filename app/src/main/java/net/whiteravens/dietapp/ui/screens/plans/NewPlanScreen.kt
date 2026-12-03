@@ -462,7 +462,7 @@ private fun DayOptions(
                     options = PlanChoices.DAY_KINDS,
                     selected = day.kind,
                     optionLabel = { dayKindLabel(it) },
-                    onSelect = { kind -> onEdit { it.copy(kind = kind) } },
+                    onSelect = { kind -> onEdit { it.copy(kind = kind, kindChosen = true) } },
                 )
                 if (day.skipped) return@Column
                 ChoiceField(

@@ -46,6 +46,8 @@ data class DayDraft(
     val mealCount: Int? = null,
     val calorieTarget: String = "",
     val kind: String = "normal",
+    /** The kind was chosen in the form: sent, a usual one too, so that neither the profile's week nor the diary gives the day another. */
+    val kindChosen: Boolean = false,
     val cookTime: String = "",
     val useUpBy: Boolean = false,
     /** The favourite set whose recipes fill the meals of the day that it has a recipe for. */
@@ -99,6 +101,8 @@ data class NewPlanForm(
     /** The limits that may give way when no recipe is left inside them, in the order they do. */
     val mayGiveWay: List<String> = emptyList(),
     val days: Map<LocalDate, DayDraft> = emptyMap(),
+    /** The kinds of the days of the profile's week, Monday first: a day nobody touched starts from its weekday's; null for a week of usual days. */
+    val week: List<String>? = null,
     /** Another profile of the account the plan is made together with; such a plan is made without settings of its days. */
     val withProfileId: String? = null,
     /** Of a plan made together: the dishes both eat cooked each portion apart, unless unticked. */
@@ -115,7 +119,8 @@ data class NewPlanForm(
             return (0 until count).map { startDate.plusDays(it.toLong()) }
         }
 
-    fun day(date: LocalDate): DayDraft = days[date] ?: DayDraft()
+    /** A day as the form shows it: as chosen, or where nobody touched it, the kind of its weekday in the profile's week. */
+    fun day(date: LocalDate): DayDraft = days[date] ?: DayDraft(kind = week?.getOrNull(date.dayOfWeek.value - 1) ?: "normal")
 
     /** Cooking ahead is asked for where no dish can come back the next day: one repeat, or no two days running. */
     val cookAheadCannotPair: Boolean
@@ -154,13 +159,14 @@ data class NewPlanForm(
         if (problems().isNotEmpty() || (withProfileId == null && dayProblems().isNotEmpty())) return null
         val planMealCount = mealCount ?: profileMealCount
         val asked = dates.mapNotNull { date ->
-            val draft = day(date)
+            // A day nobody touched is not sent: the API gives it the date's setting in the diary, else its weekday's kind.
+            val draft = days[date] ?: DayDraft()
             val day = DayAsk(
                 date = date,
                 mealCount = draft.mealCount.takeUnless { draft.skipped },
                 skip = draft.skipped,
                 calorieTarget = draft.calorieTarget.trim().toIntOrNull().takeUnless { draft.skipped },
-                dayType = draft.kind.takeIf { it == "rest" || it == "training" },
+                dayType = draft.kind.takeIf { it == "rest" || it == "training" || (draft.kindChosen && it == "normal") },
                 // An empty field and a nought both leave the day's cooking time to the plan, as the web's form does.
                 cookTimeMinutes = draft.cookTime.trim().toIntOrNull()?.takeIf { it > 0 && !draft.skipped },
                 useUpBy = draft.useUpBy && !draft.skipped,

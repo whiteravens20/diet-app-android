@@ -47,7 +47,7 @@ data class DayAsk(
     /** Left empty, and off the shopping list. */
     val skip: Boolean = false,
     val calorieTarget: Int? = null,
-    /** `rest` | `training`; null for a normal day. */
+    /** `normal` | `rest` | `training` as chosen; null for a day that takes the kind of the profile's week, or the date's setting in the diary. */
     val dayType: String? = null,
     val cookTimeMinutes: Int? = null,
     /** Recipes using what expires by the day come first. */

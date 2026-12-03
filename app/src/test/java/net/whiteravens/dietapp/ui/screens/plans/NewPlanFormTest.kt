@@ -30,6 +30,21 @@ class NewPlanFormTest {
         .mapKeys { (count, _) -> count.toInt() }
 
     @Test
+    fun `a day starts from the kind of its weekday in the profile's week, is sent only once touched, and a usual kind chosen is sent`() {
+        val week = listOf("training", "normal", "normal", "normal", "normal", "normal", "rest")
+        val weekly = form.copy(durationDays = "7", week = week)
+
+        assertEquals("training", weekly.day(monday).kind)
+        assertEquals("normal", weekly.day(monday.plusDays(1)).kind)
+        assertEquals("rest", weekly.day(monday.plusDays(6)).kind)
+        // A day nobody touched is not sent: the API gives it the week, or the date's setting in the diary.
+        assertEquals(emptyList<DayAsk>(), weekly.ask("p", profileMealCount = 3, sets = sets, mealSlots)!!.days)
+        // Monday chosen usual is sent as such, whatever the week says of it.
+        val chosen = weekly.copy(days = mapOf(monday to weekly.day(monday).copy(kind = "normal", kindChosen = true)))
+        assertEquals(listOf(DayAsk(monday, dayType = "normal")), chosen.ask("p", profileMealCount = 3, sets = sets, mealSlots)!!.days)
+    }
+
+    @Test
     fun `cooking ahead says it changes nothing where no dish can come back the next day`() {
         val cooking = form.copy(mealPrepFriendly = true, durationDays = "3")
 

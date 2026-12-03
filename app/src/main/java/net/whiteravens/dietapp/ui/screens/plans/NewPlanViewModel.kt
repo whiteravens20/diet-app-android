@@ -164,6 +164,8 @@ class NewPlanViewModel @Inject constructor(
                         it.copy(
                             loading = false,
                             profile = profile,
+                            // The days start from the kinds of the profile's week.
+                            form = it.form.copy(week = profile.figures.weekKinds),
                             profileTarget = target.await()?.dailyTarget?.roundToInt(),
                             // What a profile marked to avoid is nothing to put into a plan: the API would refuse it.
                             liked = marked.await().filter { recipe -> recipe.sentiment != "avoid" },
