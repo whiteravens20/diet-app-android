@@ -489,7 +489,11 @@ internal fun OwnTargetField(form: ProfileForm, marks: ProfileMarks, onEdit: Form
         onValueChange = { typed -> onEdit { it.copy(ownTarget = typed) } },
         label = stringResource(R.string.profile_own_target),
         optional = true,
-        hint = stringResource(R.string.profile_own_target_hint, (least ?: ProfileChoices.LEAST_TYPED_TARGET).roundToInt()),
+        // Grams that stand are the targets: what decides where no target is typed is them, not the pace.
+        hint = stringResource(
+            if (form.targetsWay == TargetsWay.GRAMS) R.string.profile_own_target_hint_grams else R.string.profile_own_target_hint,
+            (least ?: ProfileChoices.LEAST_TYPED_TARGET).roundToInt(),
+        ),
         placeholder = stringResource(R.string.profile_auto),
         problem = marks.of(ProfileField.OWN_TARGET),
     )

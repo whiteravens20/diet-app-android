@@ -1418,6 +1418,7 @@
     <string name="profile_pace_pregnancy_note">When pregnant or breastfeeding, do not plan a loss: ask a doctor.</string>
     <string name="profile_own_target">Manual kcal override</string>
     <string name="profile_own_target_hint" tools:ignore="PluralsCandidate">At least %1$d\u00A0kcal. Leave it empty and the pace decides.</string>
+    <string name="profile_own_target_hint_grams" tools:ignore="PluralsCandidate">At least %1$d\u00A0kcal. Leave it empty and the grams that stand decide.</string>
     <string name="profile_auto">auto</string>
     <string name="profile_meals_per_day">Meals per day</string>
     <string name="profile_custom_split">Your split of a day\'s energy</string>

@@ -1547,6 +1547,7 @@
     <string name="profile_pace_pregnancy_note">W\u00A0ciąży i\u00A0w\u00A0czasie karmienia piersią nie planuj redukcji: zapytaj lekarza.</string>
     <string name="profile_own_target">Cel kcal wpisany ręcznie</string>
     <string name="profile_own_target_hint">Najmniej %1$d\u00A0kcal. Zostaw puste, a\u00A0zdecyduje tempo.</string>
+    <string name="profile_own_target_hint_grams">Najmniej %1$d\u00A0kcal. Zostaw puste, a\u00A0zdecydują gramy na stałe.</string>
     <string name="profile_auto">auto</string>
     <string name="profile_meals_per_day">Posiłków dziennie</string>
     <string name="profile_custom_split">Twój podział energii dnia</string>
