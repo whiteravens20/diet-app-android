@@ -253,6 +253,15 @@ object Instance {
             ?.let { LocalDate.parse(it.getJSONObject("payload").getString("day")) }
     }
 
+    /** The unread reminder to write the day down of [account]'s profile [name], as the API lists it; null where none is unread. */
+    fun remindedOfTheDiary(account: Account, name: String): DiaryReminded? {
+        val profileId = profiles(account).first { it.getString("name") == name }.getString("id")
+        val list = JSONArray(send("GET", "notifications/unread", null, account.accessToken, 200, null))
+        return (0 until list.length()).map { list.getJSONObject(it) }
+            .firstOrNull { it.getString("type") == "diary_reminder" && it.getString("profileId") == profileId }
+            ?.let { DiaryReminded(it.getString("id"), profileId, LocalDate.parse(it.getJSONObject("payload").getString("day"))) }
+    }
+
     /** The ids of a profile's plans, as the API lists them. */
     fun planIds(account: Account, profileId: String): List<String> {
         val items = call("GET", "meal-plans?profileId=$profileId", token = account.accessToken).getJSONArray("items")
@@ -1000,3 +1009,6 @@ object Instance {
 
 /** What a journey reads of a dish cooked ahead to check what is sent of it: see [Instance.dishToSend]. */
 data class DishToSend(val title: String, val servings: Int, val firstStep: String, val cookingLine: String, val recipeLine: String)
+
+/** A reminder to write the day down: its [id], the profile it is for, and the [day] it is about. */
+data class DiaryReminded(val id: String, val profileId: String, val day: LocalDate)
