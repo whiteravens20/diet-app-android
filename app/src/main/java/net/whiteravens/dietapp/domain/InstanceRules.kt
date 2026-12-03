@@ -42,6 +42,16 @@ data class InstanceRules(
     val carbsLessFibre: Set<String> = emptySet(),
     /** The breakfasts without meat or fish of each diet, and the fewest it is offered the setting with; null where the instance does not say. */
     val meatlessBreakfasts: MeatlessOffer? = null,
+    /** A profile may keep the diary alone; not where the instance does not say, which refuses it. */
+    val diaryOnly: Boolean = false,
+    /** A profile may set grams that stand as its macro targets; not where the instance does not say. */
+    val macroGrams: Boolean = false,
+    /** The kinds each macro target may take; null where the instance does not say, whose targets are aims alone. */
+    val macroKinds: MacroKindChoices? = null,
+    /** The cuisines as the instance names them; empty where it does not say. */
+    val cuisines: List<String> = emptyList(),
+    /** The pantry may be cleared at once; not where the instance does not say. */
+    val pantryClear: Boolean = false,
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)
@@ -49,8 +59,21 @@ data class InstanceRules(
     companion object {
         /** How many profiles an account may have where the instance does not say: the API's default. */
         const val DEFAULT_MAX_PROFILES = 2
+
+        /** The cuisines every instance knows, in the order the API lists them: those of one that does not name its own. */
+        val KNOWN_CUISINES = listOf("polish", "italian", "asian", "mediterranean", "middle_eastern", "mexican", "american", "indian")
     }
 }
+
+/**
+ * The cuisines a profile may like and a recipe may be of: as the instance names them, or where it does not (or is not
+ * known yet), those every instance knows ([InstanceRules.KNOWN_CUISINES]), which it does not refuse.
+ */
+val InstanceRules?.cuisinesOffered: List<String>
+    get() = this?.cuisines?.takeIf { it.isNotEmpty() } ?: InstanceRules.KNOWN_CUISINES
+
+/** The kinds each macro target may take, as the instance names them: protein an aim or a least, fat and carbohydrate an aim or a most. */
+data class MacroKindChoices(val protein: List<String>, val fat: List<String>, val carbs: List<String>)
 
 /**
  * The terms of the instance's own AI as they apply: which of OpenRouter's endpoints its requests may

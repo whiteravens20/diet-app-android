@@ -64,7 +64,33 @@ data class PublicConfigDto(
     val plans: PlansConfigDto = PlansConfigDto(),
     val products: ProductsConfigDto = ProductsConfigDto(),
     val ai: AiConfigDto = AiConfigDto(),
+    val profiles: ProfilesConfigDto = ProfilesConfigDto(),
+    val pantry: PantryConfigDto = PantryConfigDto(),
 )
+
+/**
+ * What a profile may hold that came after the first clients, as the instance names it: an instance older than a part
+ * says nothing of it, and refuses it. Each is offered only where it is named.
+ */
+@Serializable
+data class ProfilesConfigDto(
+    /** A profile may keep the diary alone (`diaryOnly`). */
+    val diaryOnly: Boolean = false,
+    /** A profile may set grams that stand as its macro targets (`macroGrams`). */
+    val macroGrams: Boolean = false,
+    /** The kinds each macro target may take (`macroKinds`); none from an instance that does not say. */
+    val macroKinds: MacroKindChoicesDto? = null,
+    /** The cuisines a profile may like and a recipe may be of; none from an instance that does not say. */
+    val cuisines: List<String> = emptyList(),
+)
+
+/** The kinds each macro target may take: protein an aim or a least, fat and carbohydrate an aim or a most. */
+@Serializable
+data class MacroKindChoicesDto(val protein: List<String>, val fat: List<String>, val carbs: List<String>)
+
+/** Whether the pantry may be cleared at once (`DELETE /inventory`); not from an instance that does not say. */
+@Serializable
+data class PantryConfigDto(val clear: Boolean = false)
 
 /** What the instance says of AI: the terms of its own, where it offers one; an instance that says nothing of them names none. */
 @Serializable

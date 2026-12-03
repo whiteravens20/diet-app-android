@@ -16,6 +16,8 @@ import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.LessWasteEffect
+import net.whiteravens.dietapp.domain.MacroKindChoices
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.domain.ServerProbe
 import net.whiteravens.dietapp.domain.ServerVersion
 import net.whiteravens.dietapp.domain.OperatorAiTerms
@@ -28,7 +30,9 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import javax.net.ssl.SSLHandshakeException
@@ -339,5 +343,35 @@ class ServerRepositoryTest {
 
         assertEquals(MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4, "vegan" to 20)), said)
         assertNull(unsaid)
+    }
+
+    @Test
+    fun `what a profile may hold and the clear of the pantry are offered where the instance names them, and nowhere else`() {
+        val captured = json.parseToJsonElement(fixture("config")).jsonObject
+        val named = json.parseToJsonElement(
+            """{"profiles":{"diaryOnly":true,"macroGrams":true,"macroKinds":{"protein":["aim","least"],"fat":["aim","most"],"carbs":["aim","most"]},""" +
+                """"cuisines":["polish","italian","greek","asian"]},"pantry":{"clear":true}}""",
+        ).jsonObject
+        server.enqueue(answer(JsonObject(captured + named).toString()))
+        server.enqueue(answer(fixture("config")))
+        val repository = repository()
+
+        runBlocking { repository.refresh() }
+        val said = checkNotNull(repository.rules.value)
+        runBlocking { repository.refresh() }
+        val unsaid = checkNotNull(repository.rules.value)
+
+        assertTrue(said.diaryOnly)
+        assertTrue(said.macroGrams)
+        assertEquals(MacroKindChoices(listOf("aim", "least"), listOf("aim", "most"), listOf("aim", "most")), said.macroKinds)
+        assertEquals(listOf("polish", "italian", "greek", "asian"), said.cuisinesOffered)
+        assertTrue(said.pantryClear)
+        // An instance older than them refuses each: none is offered, and the cuisines are those every instance knows.
+        assertFalse(unsaid.diaryOnly)
+        assertFalse(unsaid.macroGrams)
+        assertNull(unsaid.macroKinds)
+        assertEquals(InstanceRules.KNOWN_CUISINES, unsaid.cuisinesOffered)
+        assertFalse("greek" in unsaid.cuisinesOffered)
+        assertFalse(unsaid.pantryClear)
     }
 }
