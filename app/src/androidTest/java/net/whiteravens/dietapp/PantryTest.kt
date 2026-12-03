@@ -286,4 +286,34 @@ class PantryTest {
         screen.waitUntil(30_000) { screen.onAllNodesWithText(text(R.string.change_waiting)).fetchSemanticsNodes().isEmpty() }
         screen.keepScreenshot("pantry-changes-sent")
     }
+
+    @Test
+    fun aPantryIsClearedOfWhatIsFreshAndOfItsFreezerWhereTheBoxIsTicked() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        val language = text(R.string.api_language)
+        val (garlicId, _) = Instance.ingredient(account, "Garlic", language)
+        val (eggId, _) = Instance.ingredient(account, "Large egg", language)
+        Instance.stock(account, profileId, garlicId, 3.0, "piece", LocalDate.now().plusDays(5))
+        Instance.stockFrozen(account, profileId, eggId, 4.0, "piece", portions = 2)
+        screen.startSignedIn(account)
+
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.pantry_title)).performClick()
+        // Beside "Dodaj", once the pantry shows its rows.
+        press(hasText(text(R.string.pantry_clear)) and hasClickAction() and !hasAnyAncestor(isDialog()))
+        screen.waitForText(text(R.string.pantry_clear_title, "Ala"))
+        // What goes, the freezer's box empty: the freezer's two packages stay unless it is ticked.
+        screen.onNode(hasText(plural(R.plurals.pantry_clear_fresh, 1, 1)) and hasAnyAncestor(isDialog())).assertExists()
+        val freezer = hasText(plural(R.plurals.pantry_clear_freezer, 2, 2)) and hasAnyAncestor(isDialog())
+        screen.onNode(freezer).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.Off))
+        screen.onNode(freezer).performClick()
+        screen.onNode(hasText(text(R.string.pantry_clear_warning_freezer), substring = true) and hasAnyAncestor(isDialog())).assertExists()
+        screen.keepScreenshot("pantry-clear")
+
+        screen.onNode(inTheWindow(text(R.string.pantry_clear_confirm))).performClick()
+        screen.waitForTheApi { Instance.pantry(account, profileId).isEmpty() }
+        screen.waitForText(text(R.string.pantry_empty_title))
+        screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_clear)) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+    }
 }

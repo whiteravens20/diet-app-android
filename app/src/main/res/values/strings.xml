@@ -883,6 +883,21 @@
     <string name="pantry_err_change">Could not update the item.</string>
     <string name="pantry_err_remove">Could not remove the item.</string>
     <string name="pantry_err_freeze">Could not freeze the item.</string>
+    <string name="pantry_err_clear">The pantry could not be cleared.</string>
+    <string name="pantry_clear">Clear the pantry</string>
+    <string name="pantry_clear_title">Clear the pantry of %1$s?</string>
+    <string name="pantry_clear_fresh_none">Nothing fresh is in it.</string>
+    <plurals name="pantry_clear_fresh">
+        <item quantity="one">%1$d\u00A0fresh item goes.</item>
+        <item quantity="other">%1$d\u00A0fresh items go.</item>
+    </plurals>
+    <plurals name="pantry_clear_freezer">
+        <item quantity="one">The freezer too: %1$d\u00A0package</item>
+        <item quantity="other">The freezer too: %1$d\u00A0packages</item>
+    </plurals>
+    <string name="pantry_clear_warning">This cannot be undone. Shopping lists will no longer count these as at home.</string>
+    <string name="pantry_clear_warning_freezer">Plans that took packages from the freezer will choose again.</string>
+    <string name="pantry_clear_confirm">Clear</string>
     <string name="pantry_kept_past_date">past its date, still good</string>
     <string name="pantry_past_date_note">It counts at home on no list and in no plan until you say it is still good.</string>
     <string name="pantry_still_good">Still good</string>

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,6 +116,7 @@ fun PantryScreen(
     viewModel: PantryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rules by viewModel.rules.collectAsStateWithLifecycle()
     val removed by viewModel.removedLater.collectAsStateWithLifecycle()
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val undoFor = undoForMillis()
@@ -194,10 +196,21 @@ fun PantryScreen(
                         }
                         // The rows first: what is put in is put in in a window over them.
                         item {
-                            Button(onClick = viewModel::openAdd, enabled = state.profileId != null) {
-                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.pantry_add))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = viewModel::openAdd, enabled = state.profileId != null) {
+                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.pantry_add))
+                                }
+                                // Beside adding, where the instance clears a pantry at once, while the pantry shows
+                                // anything and the phone has the network the clearing needs.
+                                if (rules?.pantryClear == true && groups.isNotEmpty() && !state.offline && !state.loading) {
+                                    OutlinedButton(onClick = viewModel::openClear, enabled = state.profileId != null) {
+                                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.pantry_clear), color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
                             }
                         }
 
@@ -252,6 +265,18 @@ fun PantryScreen(
     }
     if (state.addWindow) AddWindow(state, viewModel)
     if (state.freezing != null) FreezeDialog(state, viewModel)
+    state.clearing?.let { clearing ->
+        ClearPantryDialog(
+            profile = state.profiles.firstOrNull { it.id == state.profileId }?.name.orEmpty(),
+            rows = groups.flatMap { (_, rows) -> rows },
+            clearing = clearing,
+            // A removal or a change still on its way goes first: nothing is cleared until it is through.
+            waiting = state.busy || state.pantryWaits || hidden.isNotEmpty(),
+            onFreezer = viewModel::clearFreezerToo,
+            onClear = viewModel::clear,
+            onDismiss = viewModel::closeClear,
+        )
+    }
     state.keeping?.let { row ->
         StillGoodDialog(
             row = row,
@@ -596,6 +621,69 @@ private fun RowFields(row: PantryRow, name: String, enabled: Boolean, onSave: (P
             Button(onClick = { change?.let(onSave) }, enabled = enabled && change != null) { Text(stringResource(R.string.common_save)) }
         }
     }
+}
+
+/**
+ * "Wyczyść spiżarnię": a profile's pantry loses what is fresh and, where the box is ticked, the packages in its freezer.
+ * It cannot be taken back, which the window says before, with what the lists and the plans do then. The box is shown
+ * only where the freezer holds packages. The window sends the clearing itself, and closes once the pantry has it.
+ */
+@Composable
+internal fun ClearPantryDialog(
+    /** The name of the profile whose pantry it is. */
+    profile: String,
+    /** The rows the screen shows of the pantry: what is fresh, and the packages of the freezer. */
+    rows: List<PantryRow>,
+    clearing: PantryViewModel.Clearing,
+    waiting: Boolean,
+    onFreezer: (Boolean) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val packages = rows.count { it.frozen }
+    val fresh = rows.size - packages
+    // Nothing fresh and the freezer left as it is: there is nothing to clear.
+    val nothing = fresh == 0 && !clearing.frozen
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pantry_clear_title, profile)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (fresh == 0) stringResource(R.string.pantry_clear_fresh_none) else pluralStringResource(R.plurals.pantry_clear_fresh, fresh, fresh),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (packages > 0) {
+                    CheckRow(
+                        label = pluralStringResource(R.plurals.pantry_clear_freezer, packages, packages),
+                        checked = clearing.frozen,
+                        enabled = !clearing.sending,
+                        onChange = onFreezer,
+                    )
+                }
+                Text(
+                    stringResource(R.string.pantry_clear_warning) +
+                        if (clearing.frozen) " " + stringResource(R.string.pantry_clear_warning_freezer) else "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                clearing.failure?.let { error ->
+                    ErrorBanner(
+                        "${stringResource(R.string.pantry_err_clear)} ${errorMessage(error)}",
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onClear,
+                enabled = !clearing.sending && !waiting && !nothing,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+            ) { Text(stringResource(R.string.pantry_clear_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !clearing.sending) { Text(stringResource(R.string.common_cancel)) } },
+    )
 }
 
 /**

@@ -331,6 +331,13 @@ interface DietApiService {
     suspend fun removePantryRow(@Path("id") id: String)
 
     /**
+     * "Wyczyść spiżarnię": the profile's pantry loses what is fresh, and with [frozen] its packages in the freezer as well,
+     * each row as one taken out; answered 204, a pantry with nothing to clear alike.
+     */
+    @DELETE("inventory")
+    suspend fun clearPantry(@Query("profileId") profileId: String, @Query("frozen") frozen: Boolean)
+
+    /**
      * "Nadal dobre": fresh stock past its day is still good, until a new day or, without one, until its day or amount
      * is changed; answers the row as it is kept now. 400 `BEST_BEFORE_PAST` for a day before the client's, 409
      * `FROZEN_KEEPS_ITS_DAY` for a package of the freezer.

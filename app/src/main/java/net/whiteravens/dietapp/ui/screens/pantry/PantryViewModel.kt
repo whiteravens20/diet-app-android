@@ -19,12 +19,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import net.whiteravens.dietapp.data.repository.PantryRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.data.sync.Waiting
 import net.whiteravens.dietapp.di.ApplicationScope
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.PantryChange
 import net.whiteravens.dietapp.domain.PantryRow
 import net.whiteravens.dietapp.domain.Profile
@@ -62,10 +64,20 @@ class PantryViewModel @Inject constructor(
     private val queue: ChangeQueue,
     @ApplicationScope private val application: CoroutineScope,
     private val savedStateHandle: SavedStateHandle,
+    server: ServerRepository,
 ) : ViewModel() {
+
+    /** What the instance names: whether its pantry may be cleared at once among it. */
+    val rules: StateFlow<InstanceRules?> = server.rules
 
     /** What could not be done: something put in, a row changed, a row taken out, a row put into the freezer. */
     enum class Failure { ADD, CHANGE, REMOVE, FREEZE }
+
+    /**
+     * The window that clears the profile's pantry, while it is open: whether the freezer's packages go too, whether the
+     * clearing is on its way, and why it was refused.
+     */
+    data class Clearing(val frozen: Boolean = false, val sending: Boolean = false, val failure: Throwable? = null)
 
     /** What went in last: [amount] of [unit] (a piece by its name) of [name], into the freezer in [portions] or fresh. */
     data class Added(val name: String, val amount: Double, val unit: String, val frozen: Boolean, val portions: Int)
@@ -150,8 +162,13 @@ class PantryViewModel @Inject constructor(
         val keepSending: Boolean = false,
         /** Why the last "Nadal dobre" was refused, shown in its window. */
         val keepFailure: Throwable? = null,
+        /** The window that clears the pantry, while it is open. */
+        val clearing: Clearing? = null,
     ) {
         val busy: Boolean get() = adding || changing != null
+
+        /** A change of the profile's pantry waits to be sent: a clearing sent before it would leave it to come back after. */
+        val pantryWaits: Boolean get() = waiting.any { profileOf(it.change) == profileId }
 
         /** The rows shown: as read, with the changes of the profile's pantry that wait to be sent over them. */
         val shownRows: List<PantryRow> get() = rows.withWaiting(profileId, waiting.map(Waiting::change))
@@ -500,6 +517,42 @@ class PantryViewModel @Inject constructor(
 
     /** Takes the removal back: the row stays, and nothing is sent. */
     fun keepRemoved() = later.undo()
+
+    /**
+     * Opens the window that clears the pantry, the freezer's box unticked. A removal still waiting goes first: the window
+     * counts the pantry without it, and clears nothing it would have taken.
+     */
+    fun openClear() {
+        later.sendNow()
+        _state.update { it.copy(clearing = Clearing()) }
+    }
+
+    /** Ticks or unticks the box that clears the freezer's packages too. */
+    fun clearFreezerToo(on: Boolean) = _state.update { it.copy(clearing = it.clearing?.copy(frozen = on, failure = null)) }
+
+    /** Closes the window that clears the pantry, unless its clearing is on its way. */
+    fun closeClear() = _state.update { if (it.clearing?.sending == true) it else it.copy(clearing = null) }
+
+    /**
+     * Clears the pantry of what is fresh, and of the freezer's packages where the window's box is ticked: once nothing of
+     * the pantry is being changed or waits to be sent. It cannot be taken back. The window closes once the pantry has it,
+     * and the pantry is read again; a refusal is said in the window.
+     */
+    fun clear() {
+        val current = _state.value
+        val clearing = current.clearing ?: return
+        val profileId = current.profileId ?: return
+        if (clearing.sending || current.busy || current.pantryWaits || hidden.value.isNotEmpty()) return
+        _state.update { it.copy(clearing = clearing.copy(sending = true, failure = null)) }
+        viewModelScope.launch {
+            attempt { pantry.clear(profileId, clearing.frozen) }
+                .onSuccess {
+                    _state.update { it.copy(clearing = null) }
+                    read(showLoading = false)
+                }
+                .onFailure { e -> _state.update { it.copy(clearing = it.clearing?.copy(sending = false, failure = e)) } }
+        }
+    }
 
     override fun onCleared() {
         // A removal still waiting is not taken back by leaving the screen: it is sent from the application's scope.

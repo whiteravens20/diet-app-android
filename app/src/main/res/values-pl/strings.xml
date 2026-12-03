@@ -963,6 +963,25 @@
     <string name="pantry_err_change">Nie udało się zaktualizować pozycji.</string>
     <string name="pantry_err_remove">Nie udało się usunąć pozycji.</string>
     <string name="pantry_err_freeze">Nie udało się zamrozić pozycji.</string>
+    <string name="pantry_err_clear">Nie udało się wyczyścić spiżarni.</string>
+    <string name="pantry_clear">Wyczyść spiżarnię</string>
+    <string name="pantry_clear_title">Wyczyścić spiżarnię profilu %1$s?</string>
+    <string name="pantry_clear_fresh_none">Świeżych pozycji nie ma.</string>
+    <plurals name="pantry_clear_fresh">
+        <item quantity="one">Zniknie %1$d\u00A0świeża pozycja.</item>
+        <item quantity="few">Znikną %1$d\u00A0świeże pozycje.</item>
+        <item quantity="many">Zniknie %1$d\u00A0świeżych pozycji.</item>
+        <item quantity="other">Zniknie %1$d\u00A0świeżej pozycji.</item>
+    </plurals>
+    <plurals name="pantry_clear_freezer">
+        <item quantity="one">Także zamrażarka: %1$d\u00A0paczka</item>
+        <item quantity="few">Także zamrażarka: %1$d\u00A0paczki</item>
+        <item quantity="many">Także zamrażarka: %1$d\u00A0paczek</item>
+        <item quantity="other">Także zamrażarka: %1$d\u00A0paczki</item>
+    </plurals>
+    <string name="pantry_clear_warning">Tego nie da się cofnąć. Listy zakupów przestaną liczyć te rzeczy jako będące w\u00A0domu.</string>
+    <string name="pantry_clear_warning_freezer">Plany, które wzięły paczki z\u00A0zamrażarki, wybiorą od nowa.</string>
+    <string name="pantry_clear_confirm">Wyczyść</string>
     <string name="pantry_kept_past_date">po terminie, nadal dobre</string>
     <string name="pantry_past_date_note">Nie liczy się jako „w\u00A0domu” na listach ani w\u00A0planach, dopóki nie potwierdzisz, że jest nadal dobre.</string>
     <string name="pantry_still_good">Nadal dobre</string>

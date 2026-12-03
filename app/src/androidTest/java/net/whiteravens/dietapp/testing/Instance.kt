@@ -760,6 +760,18 @@ object Instance {
         )
     }
 
+    /** Puts [quantity] of an ingredient, in [unit], into a profile's freezer in [portions] packages, as the web application's form puts it in with its box ticked. */
+    fun stockFrozen(account: Account, profileId: String, ingredientId: String, quantity: Double, unit: String, portions: Int) {
+        call(
+            "POST",
+            "inventory",
+            JSONObject().put("profileId", profileId).put("ingredientId", ingredientId).put("quantity", quantity).put("unit", unit)
+                .put("frozen", true).put("portions", portions),
+            token = account.accessToken,
+            expect = 201,
+        )
+    }
+
     /** Writes a meal of one's own of [calories] for the day [date] of a profile's diary, as the web application's window writes it. */
     fun writeInTheDiary(account: Account, profileId: String, name: String, calories: Int, date: LocalDate = LocalDate.now()) {
         call(

@@ -130,6 +130,12 @@ class PantryRepository @Inject constructor(
     suspend fun send(change: QueuedChange.PantryRemoved) = apiCall(json) { api.removePantryRow(change.id) }
 
     /**
+     * Clears [profileId]'s pantry of what is fresh, and of its freezer's packages where [frozen]: sent at once, and never
+     * kept to be sent later, since what it clears is what the pantry holds when it is sent.
+     */
+    suspend fun clear(profileId: String, frozen: Boolean) = apiCall(json) { api.clearPantry(profileId, frozen) }
+
+    /**
      * Puts the fresh row [id] of [profileId]'s pantry into the freezer on [today], split into [portions] packages: the
      * pantry as it is then, or kept to be sent in its turn, under a key that has the server freeze it once however often
      * it is sent.
