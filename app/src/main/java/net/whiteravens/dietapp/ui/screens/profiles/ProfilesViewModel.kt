@@ -21,6 +21,7 @@ import net.whiteravens.dietapp.domain.PreferencesChange
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfilePreferences
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.ReadingAnew
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
@@ -199,9 +200,9 @@ class ProfilesViewModel @Inject constructor(
     fun changeMeatless(profile: ProfileDetails, meatless: Boolean) =
         change(profile, PreferencesChange(meatlessBreakfasts = meatless))
 
-    /** The cuisines in the order the application lists them, whatever order they were ticked in. */
+    /** The cuisines in the order the instance lists them, whatever order they were ticked in. */
     fun changeCuisines(profile: ProfileDetails, cuisines: List<String>) =
-        change(profile, PreferencesChange(preferredCuisines = ProfileChoices.CUISINES.filter { it in cuisines }))
+        change(profile, PreferencesChange(preferredCuisines = server.rules.value.cuisinesOffered.filter { it in cuisines }))
 
     /** Adds [ingredient] to one of [profile]'s lists, and empties that list's search. */
     /** A result of a picker's search ticked, or unticked. */

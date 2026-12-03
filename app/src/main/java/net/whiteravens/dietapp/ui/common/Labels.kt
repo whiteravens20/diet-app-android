@@ -144,6 +144,7 @@ fun allergenLabel(code: String): String = when (code) {
 fun cuisineLabel(code: String): String = when (code) {
     "polish" -> stringResource(R.string.cuisine_polish)
     "italian" -> stringResource(R.string.cuisine_italian)
+    "greek" -> stringResource(R.string.cuisine_greek)
     "asian" -> stringResource(R.string.cuisine_asian)
     "mediterranean" -> stringResource(R.string.cuisine_mediterranean)
     "middle_eastern" -> stringResource(R.string.cuisine_middle_eastern)

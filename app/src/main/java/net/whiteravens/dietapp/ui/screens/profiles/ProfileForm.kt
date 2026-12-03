@@ -68,7 +68,6 @@ object ProfileChoices {
     /** The diets with a split of their own, and the custom one whose split the profile says. */
     val DIETS = listOf("balanced", "high_protein", "low_carb", "vegetarian", "vegan", "keto", "mediterranean", "custom")
     val ALLERGENS = listOf("gluten", "dairy", "eggs", "nuts", "peanuts", "soy", "fish", "shellfish", "sesame")
-    val CUISINES = listOf("polish", "italian", "asian", "mediterranean", "middle_eastern", "mexican", "american", "indian")
     val REMINDER_CADENCES = listOf("off", "daily", "weekly")
 
     /** The split a profile that goes to the custom diet begins with: the balanced diet's. */

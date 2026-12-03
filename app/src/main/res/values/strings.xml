@@ -1576,6 +1576,7 @@
     <string name="allergen_sesame">Sesame</string>
     <string name="cuisine_polish">Polish</string>
     <string name="cuisine_italian">Italian</string>
+    <string name="cuisine_greek">Greek</string>
     <string name="cuisine_asian">Asian</string>
     <string name="cuisine_mediterranean">Mediterranean</string>
     <string name="cuisine_middle_eastern">Middle Eastern</string>

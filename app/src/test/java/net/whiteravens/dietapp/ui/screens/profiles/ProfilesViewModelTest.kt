@@ -122,6 +122,21 @@ class ProfilesViewModelTest {
     }
 
     @Test
+    fun `the cuisines go in the order the instance lists them, Greek among them where it names Greek`() = runTest(main) {
+        every { server.rules } returns MutableStateFlow<InstanceRules?>(
+            InstanceRules(2, emptyMap(), cuisines = listOf("polish", "italian", "greek", "asian", "mediterranean")),
+        )
+        coEvery { profiles.updatePreferences(kept.id, any()) } returns kept
+        val model = loaded()
+        runCurrent()
+
+        model.changeCuisines(kept, listOf("mediterranean", "greek", "polish"))
+        runCurrent()
+
+        coVerify { profiles.updatePreferences(kept.id, PreferencesChange(preferredCuisines = listOf("polish", "greek", "mediterranean"))) }
+    }
+
+    @Test
     fun `a change the API refuses is taken back and said`() = runTest(main) {
         val refusal = ApiException(400, "VALIDATION_FAILED", "Request payload failed validation.")
         coEvery { profiles.updatePreferences(kept.id, any()) } throws refusal

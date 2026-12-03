@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.RecipeRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LineIngredient
 import net.whiteravens.dietapp.domain.RecipePreview
 import net.whiteravens.dietapp.ui.common.attempt
@@ -42,7 +44,11 @@ import kotlinx.serialization.json.Json
 class RecipeFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val recipes: RecipeRepository,
+    server: ServerRepository,
 ) : ViewModel() {
+
+    /** What the instance names: the cuisines a recipe may be of among them. */
+    val rules: StateFlow<InstanceRules?> = server.rules
 
     data class UiState(
         /** The recipe edited, by its id; null for a new one. */

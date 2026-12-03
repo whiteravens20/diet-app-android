@@ -64,6 +64,7 @@ import net.whiteravens.dietapp.domain.DIFFICULTIES
 import net.whiteravens.dietapp.domain.DishTraits
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.MEAL_TYPES
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.allergenLabel
 import net.whiteravens.dietapp.ui.common.cuisineLabel
@@ -83,7 +84,6 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
-import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel
 import net.whiteravens.dietapp.ui.components.OutlinedField
 
@@ -105,6 +105,7 @@ fun RecipeFormScreen(
     viewModel: RecipeFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rules by viewModel.rules.collectAsStateWithLifecycle()
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
     val editing = state.editing != null
 
@@ -139,7 +140,7 @@ fun RecipeFormScreen(
 
             else -> {
                 val marks = state.marks
-                AboutCard(state.form, marks, viewModel::edit, proposed = state.preview?.traits)
+                AboutCard(state.form, marks, viewModel::edit, proposed = state.preview?.traits, cuisines = rules.cuisinesOffered)
                 LinesCard(state, marks, viewModel)
                 StepsCard(state.form, marks, viewModel::edit)
                 ServingCard(state)
@@ -166,7 +167,7 @@ internal val DIFFICULTY_AND_CUISINE = FieldRow(368.dp, 5f, 8f)
  * and what the dish is: its taste, form and starch base, as [proposed] from the title and the ingredients until chosen.
  */
 @Composable
-private fun AboutCard(form: RecipeForm, marks: RecipeMarks, onEdit: RecipeEdit, proposed: DishTraits?) {
+private fun AboutCard(form: RecipeForm, marks: RecipeMarks, onEdit: RecipeEdit, proposed: DishTraits?, cuisines: List<String>) {
     val refused = marks.refusals.fields
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -224,7 +225,7 @@ private fun AboutCard(form: RecipeForm, marks: RecipeMarks, onEdit: RecipeEdit, 
                 )
                 ChoiceField(
                     label = stringResource(R.string.recipes_cuisine),
-                    options = listOf<String?>(null) + ProfileChoices.CUISINES,
+                    options = listOf<String?>(null) + cuisines,
                     selected = form.cuisine,
                     optionLabel = { cuisine -> if (cuisine == null) stringResource(R.string.own_recipe_cuisine_none) else cuisineLabel(cuisine) },
                     onSelect = { chosen -> onEdit { it.copy(cuisine = chosen) } },

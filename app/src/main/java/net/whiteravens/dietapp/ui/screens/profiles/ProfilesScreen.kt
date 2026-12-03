@@ -52,6 +52,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.cuisineLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
@@ -367,7 +368,7 @@ private fun PreferencesCard(
                 onChange = { viewModel.changeMeatless(profile, it) },
             )
             IngredientPicker(profile, IngredientList.FAVOURITE, R.string.profile_favourites, R.string.profile_favourites_hint, shown, state, enabled, viewModel)
-            CuisineChoice(selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)
+            CuisineChoice(cuisines = rules.cuisinesOffered, selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)
             IngredientPicker(profile, IngredientList.DISLIKED, R.string.profile_disliked, R.string.profile_disliked_hint, shown, state, enabled, viewModel)
             IngredientPicker(profile, IngredientList.AVOIDED, R.string.profile_avoided, R.string.profile_avoided_hint, shown, state, enabled, viewModel)
         }
@@ -376,7 +377,7 @@ private fun PreferencesCard(
 
 /** The cuisines a profile likes: a recipe of one of them scores a little higher. */
 @Composable
-private fun CuisineChoice(selected: List<String>, onChange: (List<String>) -> Unit, enabled: Boolean) {
+private fun CuisineChoice(cuisines: List<String>, selected: List<String>, onChange: (List<String>) -> Unit, enabled: Boolean) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.profile_cuisines), style = MaterialTheme.typography.titleSmall)
         Text(
@@ -385,11 +386,11 @@ private fun CuisineChoice(selected: List<String>, onChange: (List<String>) -> Un
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ProfileChoices.CUISINES.forEach { cuisine ->
+            cuisines.forEach { cuisine ->
                 val on = cuisine in selected
                 FilterChip(
                     selected = on,
-                    onClick = { onChange(ProfileChoices.CUISINES.filter { if (it == cuisine) !on else it in selected }) },
+                    onClick = { onChange(cuisines.filter { if (it == cuisine) !on else it in selected }) },
                     label = { Text(cuisineLabel(cuisine)) },
                     enabled = enabled,
                 )

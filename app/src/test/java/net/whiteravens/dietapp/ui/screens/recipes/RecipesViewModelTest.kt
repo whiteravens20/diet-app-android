@@ -12,11 +12,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.testing.refusal
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.ProfileRepository
@@ -55,6 +58,8 @@ class RecipesViewModelTest {
         every { it.aiModeChanges } returns emptyFlow()
     }
     private val profiles = mockk<ProfileRepository>()
+    /** The instance as the screens ask it: one that names nothing. */
+    private val server = mockk<ServerRepository>().also { every { it.rules } returns MutableStateFlow<InstanceRules?>(null) }
 
     @Test
     fun `a search cancelled by the next one leaves no error on the screen`() {
@@ -64,7 +69,7 @@ class RecipesViewModelTest {
         val answers = mutableListOf(first, second)
         coEvery { recipes.search(any(), any()) } coAnswers { answers.removeAt(0).await() }
 
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         model.retry()
         assertNull(model.state.value.error)
 
@@ -79,7 +84,7 @@ class RecipesViewModelTest {
         val recipes = mockk<RecipeRepository>()
         coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup")), 1, 3)
         coEvery { recipes.search(any(), 2) } returns RecipePage(listOf(recipe("stew")), 2, 3)
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         model.loadMore()
         coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup again")), 1, 3)
         coEvery { recipes.search(any(), 2) } returns RecipePage(listOf(recipe("stew again")), 2, 3)
@@ -99,7 +104,7 @@ class RecipesViewModelTest {
         coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup")), 1, 2)
         val refused = ApiException(500, "INTERNAL_ERROR", "Something went wrong.")
         coEvery { recipes.search(any(), 2) } throws refused
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
 
         model.loadMore()
 
@@ -119,7 +124,7 @@ class RecipesViewModelTest {
     fun `pulled down while a page cannot be read, the list stays as it was`() {
         val recipes = mockk<RecipeRepository>()
         coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup")), 1, 1)
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         coEvery { recipes.search(any(), 1) } throws IOException("no network")
 
         model.pull()
@@ -134,7 +139,7 @@ class RecipesViewModelTest {
         val recipes = mockk<RecipeRepository>()
         val asked = mutableListOf<RecipeFilter>()
         coEvery { recipes.search(capture(asked), 1) } returns RecipePage(listOf(recipe("soup")), 1, 1)
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
 
         model.narrow(RecipeFilter(dietType = "vegan", marked = "often", profileId = "ada"))
         model.clearFilters()
@@ -151,7 +156,7 @@ class RecipesViewModelTest {
         // As the API's answer had it: every figure past its bounds.
         val pastTheBounds = RecipeFilter(maxCalories = 20_000, maxPrepMinutes = 2_000, minProtein = 600.0, maxFat = 600.0, maxCarbs = 1_200.0, profileId = "ada")
         coEvery { recipes.search(pastTheBounds, 1) } throws refusal("recipes-refused")
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
 
         model.narrow(pastTheBounds)
 
@@ -171,7 +176,7 @@ class RecipesViewModelTest {
         coEvery { recipes.search(any(), any()) } returns RecipePage(emptyList(), 1, 0)
         coEvery { recipes.mine(1) } returns RecipePage(listOf(recipe("mine"), recipe("kept")), 1, 1)
         coEvery { recipes.delete("mine") } just runs
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
 
         model.selectTab(RecipesViewModel.Tab.MINE)
         model.delete("mine")
@@ -188,7 +193,7 @@ class RecipesViewModelTest {
         coEvery { recipes.search(any(), any()) } returns RecipePage(emptyList(), 1, 0)
         coEvery { recipes.mine(1) } returns RecipePage(listOf(recipe("mine")), 1, 1)
         coEvery { recipes.submit("mine") } returns Unit andThenThrows refusal
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         model.selectTab(RecipesViewModel.Tab.MINE)
 
         model.submit("mine")
@@ -207,7 +212,7 @@ class RecipesViewModelTest {
         coEvery { recipes.mine(1) } returns RecipePage(listOf(recipe("sent"), recipe("refused")), 1, 1)
         coEvery { recipes.submit("sent") } just runs
         coEvery { recipes.submit("refused") } throws ApiException(409, "RECIPE_NOT_SUBMITTABLE", "Not in the catalogue.")
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         model.selectTab(RecipesViewModel.Tab.MINE)
 
         model.submit("sent")
@@ -223,7 +228,7 @@ class RecipesViewModelTest {
         coEvery { recipes.search(any(), any()) } returns RecipePage(emptyList(), 1, 0)
         coEvery { users.me() } returns SessionUser("u", "ala@example.test", "Ala", true, "en", aiMode = "none")
         every { users.aiModeChanges } returns changes
-        val model = RecipesViewModel(recipes, users, profiles)
+        val model = RecipesViewModel(recipes, users, profiles, server)
         assertEquals(false, model.state.value.aiOn)
 
         changes.tryEmit("admin")

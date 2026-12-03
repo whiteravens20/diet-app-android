@@ -61,7 +61,6 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
-import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import net.whiteravens.dietapp.ui.components.OutlinedField
 
 /**
@@ -77,6 +76,8 @@ internal fun RecipeFiltersDialog(
     filter: RecipeFilter,
     refused: Map<String, FieldRefusal>,
     profiles: List<Profile>,
+    /** The cuisines the instance names. */
+    cuisines: List<String>,
     ingredientSearch: RecipesViewModel.IngredientSearch,
     onSearchIngredients: (String) -> Unit,
     onApply: (RecipeFilter) -> Unit,
@@ -144,7 +145,7 @@ internal fun RecipeFiltersDialog(
                 Icon(if (more) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
             }
             if (more) {
-                ChipChoice(stringResource(R.string.recipes_cuisine), ProfileChoices.CUISINES, draft.cuisine, { cuisineLabel(it) }) { draft = draft.copy(cuisine = it) }
+                ChipChoice(stringResource(R.string.recipes_cuisine), cuisines, draft.cuisine, { cuisineLabel(it) }) { draft = draft.copy(cuisine = it) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Figure(stringResource(R.string.recipes_min_protein), protein, FilterFigure.PROTEIN, problemOf(FilterFigure.PROTEIN), Modifier.weight(1f)) {
                         protein = it

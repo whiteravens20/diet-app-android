@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.Recipe
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.difficultyLabel
@@ -84,6 +85,7 @@ fun RecipesScreen(
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rules by viewModel.rules.collectAsStateWithLifecycle()
     // Read again on being shown again: a recipe may have been marked, made or changed in the meantime.
     WhenShownAgain(viewModel::shownAgain)
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -114,6 +116,7 @@ fun RecipesScreen(
             filter = state.filter,
             refused = state.filterRefused,
             profiles = state.profiles,
+            cuisines = rules.cuisinesOffered,
             ingredientSearch = state.ingredientSearch,
             onSearchIngredients = viewModel::searchIngredients,
             onApply = { filter ->

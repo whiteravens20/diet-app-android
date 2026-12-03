@@ -9,6 +9,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -17,9 +18,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.remote.RecipeDto
 import net.whiteravens.dietapp.data.repository.RecipeRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.toDomain
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LineIngredient
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.OwnRecipe
@@ -59,6 +62,10 @@ class RecipeFormViewModelTest {
 
     /** Reads the details of a refusal as the app reads them. */
     private val reading = RecipeRepository(mockk(), mockk(), json)
+
+    /** The instance as the screens ask it: one that names nothing. */
+    private val server = mockk<ServerRepository>().also { every { it.rules } returns MutableStateFlow<InstanceRules?>(null) }
+
     private val recipes = mockk<RecipeRepository>().also {
         every { it.problemsOf(any()) } answers { reading.problemsOf(firstArg()) }
         every { it.alreadyYours(any()) } answers { reading.alreadyYours(firstArg()) }
@@ -66,7 +73,7 @@ class RecipeFormViewModelTest {
     }
 
     private fun model(recipeId: String? = null, kept: SavedStateHandle? = null) =
-        RecipeFormViewModel(kept ?: SavedStateHandle(if (recipeId == null) emptyMap() else mapOf("recipeId" to recipeId)), recipes)
+        RecipeFormViewModel(kept ?: SavedStateHandle(if (recipeId == null) emptyMap() else mapOf("recipeId" to recipeId)), recipes, server)
 
     /** Fills the form in as a person would: a name, a description, a meal, and two lines with their amounts. */
     private fun RecipeFormViewModel.fill() {

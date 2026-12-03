@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.RecipeDraftAsk
+import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.cuisineLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
@@ -45,7 +46,6 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
-import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import kotlin.math.roundToInt
 
 /**
@@ -58,6 +58,7 @@ import kotlin.math.roundToInt
 @Composable
 fun RecipeDraftDialog(onDrafted: (recipeId: String) -> Unit, onDismiss: () -> Unit, viewModel: RecipeDraftViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rules by viewModel.rules.collectAsStateWithLifecycle()
     // The view model outlives the window, which a turned screen draws anew: every way of closing it,
     // and the recipe it opens, end what it held, so that the next window opens afresh.
     val close = {
@@ -108,7 +109,7 @@ fun RecipeDraftDialog(onDrafted: (recipeId: String) -> Unit, onDismiss: () -> Un
                 val diet = dietType ?: profile.figures.dietType
                 Choice(stringResource(R.string.draft_diet_type), NAMED_DIETS, diet, { dietTypeLabel(it) }, any = false) { dietType = it }
                 Choice(stringResource(R.string.draft_meal_type), MEAL_TYPES, mealType, { mealTypeLabel(it) }) { mealType = it }
-                Choice(stringResource(R.string.draft_cuisine), ProfileChoices.CUISINES, cuisine, { cuisineLabel(it) }) { cuisine = it }
+                Choice(stringResource(R.string.draft_cuisine), rules.cuisinesOffered, cuisine, { cuisineLabel(it) }) { cuisine = it }
                 Choice(stringResource(R.string.draft_cooking_method), COOKING_METHODS, cookingMethod, { cookingLabel(it) }) { cookingMethod = it }
                 Choice(stringResource(R.string.draft_complexity), COMPLEXITIES, complexity, { complexityLabel(it) }) { complexity = it }
 

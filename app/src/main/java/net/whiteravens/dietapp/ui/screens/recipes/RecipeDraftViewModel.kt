@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.RecipeRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.domain.AiModes
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.RecipeDraftAsk
@@ -35,7 +37,11 @@ class RecipeDraftViewModel @Inject constructor(
     private val recipes: RecipeRepository,
     private val profiles: ProfileRepository,
     private val users: UserRepository,
+    server: ServerRepository,
 ) : ViewModel() {
+
+    /** What the instance names: the cuisines a recipe may be of among them. */
+    val rules: StateFlow<InstanceRules?> = server.rules
 
     data class UiState(
         val profiles: List<ProfileDetails> = emptyList(),

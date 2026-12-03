@@ -254,6 +254,12 @@ class ProfilesTest {
         screen.waitForTheApi(20_000) {
             Instance.profile(account, profileId).getJSONObject("preferences").getJSONArray("preferredCuisines").let { it.length() == 1 && it.getString(0) == "italian" }
         }
+        // Greek, which the instance names, is kept beside it in the instance's order.
+        press(text(R.string.cuisine_greek))
+        screen.waitForTheApi(20_000) {
+            Instance.profile(account, profileId).getJSONObject("preferences").getJSONArray("preferredCuisines")
+                .let { it.length() == 2 && it.getString(0) == "italian" && it.getString(1) == "greek" }
+        }
         press(text(R.string.meatless_label))
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts") }
         screen.keepScreenshot("profiles-preferences")

@@ -34,7 +34,6 @@ import net.whiteravens.dietapp.ui.screens.plans.MACROS_SIDE_BY_SIDE
 import net.whiteravens.dietapp.ui.screens.profiles.BODY_FIGURES
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
-import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import net.whiteravens.dietapp.ui.screens.recipes.DIFFICULTY_AND_CUISINE
 import net.whiteravens.dietapp.ui.screens.recipes.SERVINGS_AND_TIMES
@@ -154,7 +153,8 @@ class FieldRowsTest {
             // Each shows the longest of its options in the language, the cuisine's own word for none among them.
             val hardest = DIFFICULTIES.maxBy { difficultyLabel(it).length }
             ChoiceField(difficulty, DIFFICULTIES, hardest, { difficultyLabel(it) }, onSelect = {}, modifier = place(0))
-            val cuisines = listOf<String?>(null) + ProfileChoices.CUISINES
+            // Every cuisine an instance may name, Greek of the newer ones among them.
+            val cuisines = listOf<String?>(null, "polish", "italian", "greek", "asian", "mediterranean", "middle_eastern", "mexican", "american", "indian")
             val none = said(language, R.string.own_recipe_cuisine_none)
             val cuisineOf: @Composable (String?) -> String = { code -> if (code == null) none else cuisineLabel(code) }
             val longest = cuisines.maxBy { code -> if (code == null) none.length else cuisineLabel(code).length }
