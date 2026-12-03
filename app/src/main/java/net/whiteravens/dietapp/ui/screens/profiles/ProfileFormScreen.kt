@@ -223,6 +223,7 @@ private fun FormSection(section: ProfileSection, line: String, open: Boolean, fi
 private fun GoalFields(state: ProfileFormViewModel.UiState, viewModel: ProfileFormViewModel) {
     val form = state.form
     val marks = state.marks
+    val rules by viewModel.rules.collectAsStateWithLifecycle()
     PaceChoice(
         form,
         state.unit,
@@ -241,6 +242,8 @@ private fun GoalFields(state: ProfileFormViewModel.UiState, viewModel: ProfileFo
         KeptCorrection(profileId = editingId, correction = correction, onDecided = viewModel::load)
     }
     RiskNote(reasons = state.risks)
+    // The kind of each day of the week, where the instance names it.
+    if (rules?.weekKinds == true) WeekKindsFields(form, viewModel::edit)
     ReminderField(form, viewModel::edit)
     ReminderChoices(form, viewModel::edit)
 }

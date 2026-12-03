@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
+import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MacroKindChoices
@@ -97,6 +99,8 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
 /*
@@ -722,6 +726,41 @@ private fun MacroKindsFields(form: ProfileForm, onEdit: FormEdit, choices: Macro
             Text(stringResource(R.string.profile_kinds_plant), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/**
+ * The kind of each day of the profile's week, Monday first: a choice for each day, the weekday's name its label. A day
+ * of the diary no plan holds aims by its kind, and a new plan's days take it; the week's average stays on the target.
+ */
+@Composable
+internal fun WeekKindsFields(form: ProfileForm, onEdit: FormEdit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.profile_week_title), style = MaterialTheme.typography.titleSmall)
+        form.week.forEachIndexed { day, kind ->
+            ChoiceField(
+                label = weekdayName(day),
+                options = DayKind.ALL,
+                selected = kind,
+                optionLabel = { dayKindLabel(it) },
+                onSelect = { chosen -> onEdit { it.copy(week = it.week.toMutableList().also { week -> week[day] = chosen }) } },
+            )
+        }
+        Text(stringResource(R.string.profile_week_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The name of a day of the week, Monday the first ([day] 0), in the app's language. */
+@Composable
+internal fun weekdayName(day: Int): String =
+    DayOfWeek.of(day + 1).getDisplayName(TextStyle.FULL_STANDALONE, LocalConfiguration.current.locales[0])
+        .replaceFirstChar { it.titlecase(LocalConfiguration.current.locales[0]) }
+
+/** A kind of day by name: "Zwykły", "Odpoczynek", "Treningowy". */
+@Composable
+internal fun dayKindLabel(kind: String): String = when (kind) {
+    DayKind.REST -> stringResource(R.string.plans_day_kind_rest)
+    DayKind.TRAINING -> stringResource(R.string.plans_day_kind_training)
+    else -> stringResource(R.string.plans_day_kind_normal)
 }
 
 /** A kind of a macro target by name: "cel", "co najmniej", "najwyżej". */

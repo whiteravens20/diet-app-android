@@ -552,6 +552,7 @@ class ProfileFormViewModel @Inject constructor(
             part("waterReminders", before.waterReminders != after.waterReminders)
             part("diaryOnly", before.diaryOnly != after.diaryOnly)
             part("macroKinds", before.macroKinds != after.macroKinds)
+            part("weekKinds", before.weekKinds != after.weekKinds)
         }
 
         /** The limits of a profile's plans [after] has otherwise than [before], each to be sent alone, by its name in the API. */

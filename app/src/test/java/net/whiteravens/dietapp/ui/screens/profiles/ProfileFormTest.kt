@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.profiles
 
+import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.MacroGrams
 import net.whiteravens.dietapp.domain.MacroKinds
@@ -79,6 +80,24 @@ class ProfileFormTest {
             listOf(setOf("customMacroSplit", "customProteinPerKg")),
             ProfileFormViewModel.partsChanged(before, after.copy(customProteinPerKg = 1.8)),
         )
+    }
+
+    @Test
+    fun `the week starts with usual days, is the profile's as it keeps it, is kept as none while every day is usual, and is a part of its own`() {
+        val usual = ProfileForm.of(kept(), WeightUnit.KG)
+        assertEquals(List(7) { DayKind.NORMAL }, usual.week)
+        assertNull(usual.keepable(kept().figures, WeightUnit.KG).weekKinds)
+
+        val week = listOf(DayKind.TRAINING, DayKind.NORMAL, DayKind.TRAINING, DayKind.NORMAL, DayKind.TRAINING, DayKind.NORMAL, DayKind.REST)
+        val withWeek = kept().let { it.copy(figures = it.figures.copy(weekKinds = week)) }
+        val form = ProfileForm.of(withWeek, WeightUnit.KG)
+        assertEquals(week, form.week)
+        assertEquals(week, form.keepable(withWeek.figures, WeightUnit.KG).weekKinds)
+        // Every day usual again: kept as none, as a profile without a week has it.
+        assertNull(form.copy(week = List(7) { DayKind.NORMAL }).keepable(withWeek.figures, WeightUnit.KG).weekKinds)
+        // A change of the week is a choice, kept the moment it is made, and sent alone.
+        assertTrue(usual.choseOtherwise(usual.copy(week = week)))
+        assertEquals(listOf(setOf("weekKinds")), ProfileFormViewModel.partsChanged(withWeek.figures, withWeek.figures.copy(weekKinds = null)))
     }
 
     @Test

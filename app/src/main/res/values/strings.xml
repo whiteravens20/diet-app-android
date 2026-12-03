@@ -1454,6 +1454,8 @@
     <string name="profile_kinds_band">The diet’s band holds it.</string>
     <string name="profile_kinds_hint">“At least” and “at most” are limits in place of an aim: the plan keeps every day on their side, and with the calorie target fixed, what one macro gives up goes to the others.</string>
     <string name="profile_kinds_plant">On a plant diet with all three limits, some days may come out a few grams over: plant dishes rich in protein are few.</string>
+    <string name="profile_week_title">Your week</string>
+    <string name="profile_week_hint">A training day has about 15% more calories than a usual one, and a rest day about 15% fewer. The average target of a day of the week stays at your target. Days without a plan count so in the diary, and a new plan starts from these kinds of days.</string>
     <string name="profile_grams_band">Grams that stand keep to no band of the diet: the diet chooses the recipes, and a day is judged against the grams. Its recipes hold little carbohydrate, so with more of it in the grams a plan may not reach them, and its days will say “Macros off target”.</string>
     <string name="profile_grams_protein_least">At least %1$s\u00A0g of protein at this weight and with these grams.</string>
     <string name="profile_grams_protein_most">At most %1$s\u00A0g of protein at this weight.</string>

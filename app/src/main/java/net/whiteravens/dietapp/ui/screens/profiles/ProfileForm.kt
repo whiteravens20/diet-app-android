@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.screens.profiles
 
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.DEFAULT_WATER_TARGET_ML
+import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.LabelLimit
@@ -308,6 +309,8 @@ data class ProfileForm(
     val standing: StandingTyped = StandingTyped(),
     /** How each macro target is judged: an aim, or a limit; aims to begin with. */
     val kinds: MacroKinds = MacroKinds(),
+    /** The kind of each day of the week, Monday first ([DayKind]): usual days to begin with. */
+    val week: List<String> = USUAL_WEEK,
     val allergens: Set<String> = emptySet(),
     /** Breakfasts without meat or fish, as the first profile's steps set them; a profile's own are changed with its preferences. */
     val meatless: Boolean = false,
@@ -418,6 +421,7 @@ data class ProfileForm(
             diaryOnly = diaryOnly,
             macroGrams = asked.macroGrams,
             macroKinds = kinds.takeUnless { it.aims },
+            weekKinds = weekKinds(),
         )
     }
 
@@ -504,6 +508,7 @@ data class ProfileForm(
             macroGrams = grams,
             // Aims alone are kept as none, as a profile without kinds has them.
             macroKinds = kinds.takeUnless { it.aims },
+            weekKinds = weekKinds(),
         )
     }
 
@@ -568,6 +573,7 @@ data class ProfileForm(
             own.way != after.own.way ||
             targetsWay != after.targetsWay ||
             kinds != after.kinds ||
+            week != after.week ||
             mealCount != after.mealCount ||
             weightReminderCadence != after.weightReminderCadence ||
             waterTracking != after.waterTracking ||
@@ -638,7 +644,13 @@ data class ProfileForm(
             labels.getValue(LabelLimit.entries.first { it.field == field })
     }
 
+    /** The week as a profile keeps it: none for a week of usual days, as a profile without one has it. */
+    private fun weekKinds(): List<String>? = week.takeIf { days -> days.any { it != DayKind.NORMAL } }
+
     companion object {
+        /** A week of usual days, Monday first. */
+        val USUAL_WEEK: List<String> = List(7) { DayKind.NORMAL }
+
         /** The form of a kept profile, its weights in [unit] to one decimal. */
         fun of(kept: ProfileDetails, unit: WeightUnit): ProfileForm {
             val figures = kept.figures
@@ -658,6 +670,7 @@ data class ProfileForm(
                 targetsWay = if (figures.macroGrams != null) TargetsWay.GRAMS else TargetsWay.DIET,
                 standing = StandingTyped.of(figures.macroGrams),
                 kinds = figures.macroKinds ?: MacroKinds(),
+                week = figures.weekKinds?.takeIf { it.size == 7 } ?: USUAL_WEEK,
                 allergens = figures.allergens.toSet(),
                 weightReminderCadence = figures.weightReminderCadence,
                 waterTarget = figures.waterTargetMl?.toString().orEmpty(),

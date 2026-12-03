@@ -1583,6 +1583,8 @@
     <string name="profile_kinds_band">Trzyma je pasmo diety.</string>
     <string name="profile_kinds_hint">„Co najmniej” i\u00A0„najwyżej” to granice zamiast celu: plan trzyma każdy dzień po ich stronie, a\u00A0przy stałym celu kalorii to, czego ubywa w\u00A0jednym makro, dokłada w\u00A0pozostałych.</string>
     <string name="profile_kinds_plant">Na diecie roślinnej przy trzech granicach naraz część dni może wyjść kilka gramów ponad normę: roślinnych dań bogatych w\u00A0białko jest mało.</string>
+    <string name="profile_week_title">Twój tydzień</string>
+    <string name="profile_week_hint">Dzień treningowy ma około 15% kalorii więcej niż zwykły, a\u00A0dzień odpoczynku około 15% mniej. Średni cel dnia w\u00A0tygodniu zostaje równy Twojemu celowi. Tak liczą się w\u00A0dzienniku dni bez planu, a\u00A0nowy plan zaczyna od tych rodzajów dni.</string>
     <string name="profile_grams_band">Gramy na stałe nie trzymają się pasma diety: dieta wybiera przepisy, a\u00A0dzień ocenia się wobec gramów. Przepisy tej diety mają mało węglowodanów, więc przy większej ich ilości w\u00A0gramach plan może do nich nie dojść, a\u00A0dni pokażą „Makro poza celem”.</string>
     <string name="profile_grams_protein_least">Białka co najmniej %1$s\u00A0g przy tej wadze i\u00A0tych gramach.</string>
     <string name="profile_grams_protein_most">Białka najwyżej %1$s\u00A0g przy tej wadze.</string>
