@@ -113,6 +113,7 @@
         <item quantity="other">%1$s\u00A0meals\u00A0a\u00A0day</item>
     </plurals>
     <string name="dashboard_more">Week, macros and favourite sets</string>
+    <string name="dashboard_more_diary">Week and macros</string>
     <string name="dashboard_macro_split">Target macro split</string>
     <string name="overview_title_active">The plan under way</string>
     <string name="overview_title_upcoming">The plan that begins next</string>

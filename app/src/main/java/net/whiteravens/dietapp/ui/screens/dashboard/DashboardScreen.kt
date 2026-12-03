@@ -284,7 +284,8 @@ private fun ProfileSummary(
         ) {
             Text(profile.name, style = MaterialTheme.typography.titleMedium)
             AccentChip(dietTypeLabel(profile.dietType))
-            OutlinedButton(onClick = onNewPlan) { Text(stringResource(R.string.dashboard_generate_plan)) }
+            // A profile that keeps the diary alone is shown none of the planner's cards: the planner stays in its tab.
+            if (!profile.diaryOnly) OutlinedButton(onClick = onNewPlan) { Text(stringResource(R.string.dashboard_generate_plan)) }
         }
 
         // What the day holds so far, with the target's figures in a line under it.
@@ -313,13 +314,14 @@ private fun ProfileSummary(
 
         ExpenditureCard(profileId = profile.id, onDecided = onTargetChanged)
 
-        PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
+        if (!profile.diaryOnly) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
 
         water()
 
         weight()
 
-        More {
+        // Its name says what it holds: a profile that keeps the diary alone has no favourite sets under it.
+        More(stringResource(if (profile.diaryOnly) R.string.dashboard_more_diary else R.string.dashboard_more)) {
             // The seven days, the split a day aims at and the favourite sets: looked at now and then.
             WeekSummaryCard(profileId = profile.id)
 
@@ -363,14 +365,14 @@ private fun ProfileSummary(
                 }
             }
 
-            sets()
+            if (!profile.diaryOnly) sets()
         }
     }
 }
 
 /** What is looked at now and then, folded under "Więcej": composed only once it is opened. */
 @Composable
-private fun More(content: @Composable () -> Unit) {
+private fun More(label: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -381,7 +383,7 @@ private fun More(content: @Composable () -> Unit) {
                 .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
                 .padding(vertical = 12.dp),
         ) {
-            Text(stringResource(R.string.dashboard_more), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Icon(
                 if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = null,

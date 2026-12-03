@@ -113,6 +113,7 @@
         <item quantity="other">%1$s\u00A0posiłku\u00A0dziennie</item>
     </plurals>
     <string name="dashboard_more">Tydzień, makro i\u00A0zestawy ulubionych</string>
+    <string name="dashboard_more_diary">Tydzień i\u00A0makro</string>
     <string name="dashboard_macro_split">Docelowy podział makro</string>
     <string name="overview_title_active">Trwający plan</string>
     <string name="overview_title_upcoming">Najbliższy plan</string>

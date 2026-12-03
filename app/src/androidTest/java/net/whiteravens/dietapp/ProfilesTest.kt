@@ -35,6 +35,7 @@ import net.whiteravens.dietapp.testing.openProfileSection
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.opensSignedInTheBrowser
 import net.whiteravens.dietapp.testing.putKeyboardAway
+import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
@@ -203,7 +204,7 @@ class ProfilesTest {
     }
 
     @Test
-    fun aFirstProfileThatKeepsTheDiaryAloneEndsAtTheDiary() {
+    fun aFirstProfileThatKeepsTheDiaryAloneEndsAtTheDiaryAndItsDashboardShowsNoCardOfThePlanner() {
         val account = Instance.newAccount()
         screen.signIn(account)
 
@@ -234,6 +235,15 @@ class ProfilesTest {
         assertEquals(true, Instance.profiles(account).single().getBoolean("diaryOnly"))
         press(text(R.string.profile_wizard_made_cta_diary))
         screen.waitForText(text(R.string.diary_subhead))
+
+        // Its dashboard leaves the planner's cards out: no plan to make, and under "Więcej" the week and the macros alone.
+        // The diary has no bar of tabs: its way back leads to the dashboard it was opened over.
+        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.scrollToText(text(R.string.dashboard_more_diary))
+        screen.onAllNodesWithText(text(R.string.dashboard_generate_plan)).assertCountEquals(0)
+        screen.onAllNodesWithText(text(R.string.dashboard_more)).assertCountEquals(0)
+        screen.onNodeWithText(text(R.string.dashboard_more_diary)).performScrollTo()
+        screen.keepScreenshot("dashboard-diary-only")
     }
 
     @Test
