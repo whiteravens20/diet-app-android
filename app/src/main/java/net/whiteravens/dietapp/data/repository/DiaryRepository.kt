@@ -12,6 +12,7 @@ import net.whiteravens.dietapp.data.remote.CopyDiaryDayRequest
 import net.whiteravens.dietapp.data.remote.CreateDiaryEntryRequest
 import net.whiteravens.dietapp.data.remote.DiaryAmountRequest
 import net.whiteravens.dietapp.data.remote.DiaryDayDto
+import net.whiteravens.dietapp.data.remote.DiaryDaySettingRequest
 import net.whiteravens.dietapp.data.remote.DiaryEntryDto
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionChangeDto
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionDto
@@ -27,6 +28,7 @@ import net.whiteravens.dietapp.data.remote.apiCall
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
+import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.domain.DiaryAmount
 import net.whiteravens.dietapp.domain.DiaryCopied
 import net.whiteravens.dietapp.domain.DiaryDay
@@ -191,6 +193,19 @@ class DiaryRepository @Inject constructor(
         return DiaryCopied(answer.copied, answer.day.toDomain(), answer.planChange?.toRebalanced())
     }
 
+    /**
+     * Gives a day no plan holds a kind or a calorie target of its own ("Ustawienia dnia"), one of the two, or with
+     * neither the kind of its weekday in the profile's week again: the day as it then stands, kept.
+     */
+    suspend fun setDay(profileId: String, date: LocalDate, setting: DaySetting?): DiaryDay {
+        val day = apiCall(json) {
+            if (setting == null) api.clearDiaryDay(profileId, date.toString())
+            else api.setDiaryDay(DiaryDaySettingRequest(profileId, date.toString(), setting.dayType, setting.calorieTarget))
+        }
+        keep(day)
+        return day.toDomain()
+    }
+
     /** Keeps the day read, and forgets those read long enough ago. */
     private suspend fun keep(day: DiaryDayDto) {
         val now = System.currentTimeMillis()
@@ -266,6 +281,8 @@ private fun DiaryDayDto.toDomain(syncedAt: Long? = null) = DiaryDay(
     eatenLabel = eatenLabel?.toDomain(),
     labelNotes = labelNotes.toNotes(),
     otherPlans = otherPlans.map { it.toDomain() },
+    weekKind = weekKind,
+    setting = setting?.let { DaySetting(it.dayType, it.calorieTarget) },
 )
 
 /** An entry as it was written or changed, with what it did to the day of the plan the diary shows. */

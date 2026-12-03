@@ -71,7 +71,14 @@ data class DiaryDay(
     val eatenCountedCarbs: Double? = null,
     /** How the day's macros are judged: the kinds of the profile in force on the day; null for aims alone. */
     val kinds: MacroKinds? = null,
+    /** The kind of the day's weekday in the profile's week ([DayKind]); null where a plan holds the day. */
+    val weekKind: String? = null,
+    /** The day's own setting ("Ustawienia dnia"); null where it has none, and where a plan holds the day. */
+    val setting: DaySetting? = null,
 )
+
+/** A day's own kind ([DayKind]) or calorie target, one of the two. */
+data class DaySetting(val dayType: String? = null, val calorieTarget: Int? = null)
 
 /** The plan that holds a day: its meals of the day, and where the day stands with the diary counted as eaten. */
 data class DiaryDayPlan(

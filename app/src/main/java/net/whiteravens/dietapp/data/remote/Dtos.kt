@@ -82,6 +82,11 @@ data class ProfilesConfigDto(
     val macroKinds: MacroKindChoicesDto? = null,
     /** The cuisines a profile may like and a recipe may be of; none from an instance that does not say. */
     val cuisines: List<String> = emptyList(),
+    /**
+     * A profile may keep a kind for each day of its week (`weekKinds`), and a day of the diary no plan holds a kind or
+     * a target of its own (`PUT /diary/day-setting`); not from an instance that does not say, which refuses both.
+     */
+    val weekKinds: Boolean = false,
 )
 
 /** The kinds each macro target may take: protein an aim or a least, fat and carbohydrate an aim or a most. */
@@ -732,6 +737,11 @@ data class ProfileDto(
     val macroGrams: MacroGramsDto? = null,
     /** How the macro targets are judged and planned for; null for aims alone, and from an API that does not say. */
     val macroKinds: MacroKindsDto? = null,
+    /**
+     * The kind of each day of its week, Monday first (`normal`, `rest`, `training`); null for a week of usual days, and
+     * from an API that does not say.
+     */
+    val weekKinds: List<String>? = null,
     /** The split of energy on the `custom` diet; null on another diet that kept none. */
     val customMacroSplit: MacroSplitDto? = null,
     /** The custom diet's protein in grams a kilogram of the weight; null where the split is the way. */
@@ -779,6 +789,8 @@ data class NewProfileDto(
     val macroGrams: MacroGramsDto? = null,
     /** Sent only where a target is a limit, which only an instance that names the kinds is offered. */
     val macroKinds: MacroKindsDto? = null,
+    /** Sent only where the week has training or rest days, which only an instance that names the week is offered. */
+    val weekKinds: List<String>? = null,
     val preferences: NewProfilePreferencesDto,
 )
 
@@ -848,6 +860,7 @@ data class ProfilePatchDto(
     val diaryOnly: JsonElement? = null,
     val macroGrams: JsonElement? = null,
     val macroKinds: JsonElement? = null,
+    val weekKinds: JsonElement? = null,
 )
 
 /**
@@ -1775,6 +1788,11 @@ data class MealPlanDto(
     val dietMoved: DietMovedDto? = null,
     /** A running plan made for another number of meals a day than its profile has now: both numbers; null otherwise. */
     val mealCountMoved: MealCountMovedDto? = null,
+    /**
+     * A running plan whose profile's week now gives a day from today another kind, a day still at the kind the plan
+     * took: "Przyjmij od dziś" (retarget) takes it with the target. Not from an API that does not say.
+     */
+    val weekMoved: Boolean = false,
     /** The plan of the other profile this one was made together with; null for a plan of one person. */
     val joint: JointPlanDto? = null,
     val createdAt: String,
@@ -3152,6 +3170,26 @@ data class DiaryDayDto(
     val labelNotes: List<LabelLimitNoteDto> = emptyList(),
     /** What was eaten on the day from the profile's other plans, counted in [eaten]; none from an API that does not say it. */
     val otherPlans: List<EatenInOtherPlanDto> = emptyList(),
+    /**
+     * The kind of the day's weekday in the profile's week, as the profile had it on the day (`normal`, `rest`,
+     * `training`); null where a plan holds the day, and from an API that does not say.
+     */
+    val weekKind: String? = null,
+    /** The day's own setting ("Ustawienia dnia"); null where it has none, where a plan holds the day, and from an API that does not say. */
+    val setting: DiaryDaySettingDto? = null,
+)
+
+/** A day's own kind (`normal`, `rest`, `training`) or calorie target, one of the two. */
+@Serializable
+data class DiaryDaySettingDto(val dayType: String? = null, val calorieTarget: Int? = null)
+
+/** PUT `/diary/day-setting`: a day of the diary no plan holds takes a kind or a calorie target of its own. */
+@Serializable
+data class DiaryDaySettingRequest(
+    val profileId: String,
+    val date: String,
+    val dayType: String? = null,
+    val calorieTarget: Int? = null,
 )
 
 /** What a copy of a day did: how many entries it wrote, and the day as it is now. */

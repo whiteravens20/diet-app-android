@@ -154,6 +154,7 @@ fun ProfileDto.toDomain() = Profile(
     waterTracking = waterTracking,
     diaryOnly = diaryOnly,
     gramsStand = macroGrams != null,
+    weekHasKinds = weekKinds != null,
 )
 
 fun NutritionDto.toDomain() = Nutrition(
@@ -520,6 +521,7 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
     splitMoved = splitMoved,
     dietMoved = dietMoved?.let { DietMoved(it.profileDiet, it.planDiet) },
     mealCountMoved = mealCountMoved?.let { MealCountMoved(it.profileCount, it.planCount) },
+    weekMoved = weekMoved,
     joint = joint?.toDomain(),
     apart = report?.apart.orEmpty(),
     effects = effects?.toDomain(),

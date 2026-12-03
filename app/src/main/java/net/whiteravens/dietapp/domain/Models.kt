@@ -180,6 +180,8 @@ data class Profile(
     val diaryOnly: Boolean = false,
     /** The profile keeps grams that stand as its targets: the diary says where the weight takes their protein out of bounds. */
     val gramsStand: Boolean = false,
+    /** The profile's week has training or rest days: the dashboard says its deficit or surplus is the week's average. */
+    val weekHasKinds: Boolean = false,
 ) {
     /** The offer to keep the weight is due on [today]: the target weight reached, and the offer not put off past today. */
     fun offersToKeep(today: java.time.LocalDate): Boolean =
@@ -230,7 +232,19 @@ data class ProfileFigures(
     val macroGrams: MacroGrams? = null,
     /** How the macro targets are judged and planned for; null for aims alone. */
     val macroKinds: MacroKinds? = null,
+    /** The kind of each day of the week, Monday first ([DayKind]); null for a week of usual days. */
+    val weekKinds: List<String>? = null,
 )
+
+/** The kinds of day a profile's week and a day of the diary may have: how much of the week's energy each takes. */
+object DayKind {
+    const val NORMAL = "normal"
+    const val REST = "rest"
+    const val TRAINING = "training"
+
+    /** The kinds, in the order the API lists them. */
+    val ALL = listOf(NORMAL, REST, TRAINING)
+}
 
 /**
  * How a profile's protein, fat and carbohydrate are judged and planned for: each the aim it is (`aim`), protein as a
@@ -874,6 +888,8 @@ data class MealPlan(
     val dietMoved: DietMoved? = null,
     /** A running plan made for another number of meals a day than its profile has now: both numbers; null otherwise. */
     val mealCountMoved: MealCountMoved? = null,
+    /** A running plan whose profile's week now gives a day from today another kind: "Przyjmij od dziś" takes it. */
+    val weekMoved: Boolean = false,
     /** The plan of the other profile this one was made together with; null for a plan of one person. */
     val joint: JointPlan? = null,
     /** Of a joint plan, the times of day both have that are planned apart: no dish both may be given was left. */

@@ -252,6 +252,14 @@ interface DietApiService {
     @GET("diary/day")
     suspend fun diaryDay(@Query("profileId") profileId: String, @Query("date") date: String): DiaryDayDto
 
+    /** Gives a day no plan holds a kind or a calorie target of its own ("Ustawienia dnia"); answered with the day. */
+    @PUT("diary/day-setting")
+    suspend fun setDiaryDay(@Body body: DiaryDaySettingRequest): DiaryDayDto
+
+    /** Gives a day back to the kind of its weekday in the profile's week; answered with the day. */
+    @DELETE("diary/day-setting")
+    suspend fun clearDiaryDay(@Query("profileId") profileId: String, @Query("date") date: String): DiaryDayDto
+
     /** Writes an entry; sent again with the same [key], it is answered with the entry the first request wrote. */
     @POST("diary/entries")
     suspend fun addDiaryEntry(@Header("Idempotency-Key") key: String?, @Body body: CreateDiaryEntryRequest): DiaryEntryDto

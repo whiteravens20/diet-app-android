@@ -52,6 +52,11 @@ data class InstanceRules(
     val cuisines: List<String> = emptyList(),
     /** The pantry may be cleared at once; not where the instance does not say. */
     val pantryClear: Boolean = false,
+    /**
+     * A profile may keep a kind for each day of its week, and a day of the diary no plan holds a kind or a target of
+     * its own; not where the instance does not say, which refuses both.
+     */
+    val weekKinds: Boolean = false,
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)

@@ -350,7 +350,7 @@ class ServerRepositoryTest {
         val captured = json.parseToJsonElement(fixture("config")).jsonObject
         val named = json.parseToJsonElement(
             """{"profiles":{"diaryOnly":true,"macroGrams":true,"macroKinds":{"protein":["aim","least"],"fat":["aim","most"],"carbs":["aim","most"]},""" +
-                """"cuisines":["polish","italian","greek","asian"]},"pantry":{"clear":true}}""",
+                """"cuisines":["polish","italian","greek","asian"],"weekKinds":true},"pantry":{"clear":true}}""",
         ).jsonObject
         server.enqueue(answer(JsonObject(captured + named).toString()))
         server.enqueue(answer(fixture("config")))
@@ -366,6 +366,7 @@ class ServerRepositoryTest {
         assertEquals(MacroKindChoices(listOf("aim", "least"), listOf("aim", "most"), listOf("aim", "most")), said.macroKinds)
         assertEquals(listOf("polish", "italian", "greek", "asian"), said.cuisinesOffered)
         assertTrue(said.pantryClear)
+        assertTrue(said.weekKinds)
         // An instance older than them refuses each: none is offered, and the cuisines are those every instance knows.
         assertFalse(unsaid.diaryOnly)
         assertFalse(unsaid.macroGrams)
@@ -373,5 +374,6 @@ class ServerRepositoryTest {
         assertEquals(InstanceRules.KNOWN_CUISINES, unsaid.cuisinesOffered)
         assertFalse("greek" in unsaid.cuisinesOffered)
         assertFalse(unsaid.pantryClear)
+        assertFalse(unsaid.weekKinds)
     }
 }
