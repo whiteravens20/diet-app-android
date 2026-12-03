@@ -593,6 +593,10 @@ data class GramsComeDto(val calories: Int, val difference: Int, val proteinPerKg
 @Serializable
 data class MacroGramsDto(val protein: Int, val fat: Int, val carbs: Int)
 
+/** How a profile's protein (`aim` | `least`), fat and carbohydrate (`aim` | `most`) are judged and planned for (`macroKinds`). */
+@Serializable
+data class MacroKindsDto(val protein: String, val fat: String, val carbs: String)
+
 /**
  * A named diet's protein held for the body: the diet's share of the target came under the body's least (`lifted`) or
  * over its most (`cut`), and the targets hold it there.
@@ -724,6 +728,8 @@ data class ProfileDto(
     val diaryOnly: Boolean = false,
     /** Grams that stand as the macro targets; null for the diet's targets, and from an API that does not say. */
     val macroGrams: MacroGramsDto? = null,
+    /** How the macro targets are judged and planned for; null for aims alone, and from an API that does not say. */
+    val macroKinds: MacroKindsDto? = null,
     /** The split of energy on the `custom` diet; null on another diet that kept none. */
     val customMacroSplit: MacroSplitDto? = null,
     /** The custom diet's protein in grams a kilogram of the weight; null where the split is the way. */
@@ -769,6 +775,8 @@ data class NewProfileDto(
     val diaryOnly: Boolean = false,
     /** Sent only where grams that stand set the targets, which only an instance that names them is offered. */
     val macroGrams: MacroGramsDto? = null,
+    /** Sent only where a target is a limit, which only an instance that names the kinds is offered. */
+    val macroKinds: MacroKindsDto? = null,
     val preferences: NewProfilePreferencesDto,
 )
 
@@ -837,6 +845,7 @@ data class ProfilePatchDto(
     val waterReminders: JsonElement? = null,
     val diaryOnly: JsonElement? = null,
     val macroGrams: JsonElement? = null,
+    val macroKinds: JsonElement? = null,
 )
 
 /**

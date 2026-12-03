@@ -68,6 +68,8 @@ import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.MacroKindChoices
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.Nutrition
@@ -615,6 +617,11 @@ internal fun DietFields(
             onEdit = { change -> onEdit { it.copy(own = change(it.own)) } },
         )
     }
+    // How each target is judged, where the instance names the kinds; on keto and low-carb with the diet's targets the
+    // band rules carbohydrate.
+    rules?.macroKinds?.let { choices ->
+        MacroKindsFields(form, onEdit, choices, bandRulesCarbs = form.targetsWay == TargetsWay.DIET && form.dietType in CARB_CEILING_DIETS)
+    }
 }
 
 /**
@@ -666,6 +673,63 @@ private fun TargetsWayChoice(form: ProfileForm, onEdit: FormEdit, now: Nutrition
             )
         }
     }
+}
+
+/** The diets without meat or fish, whose dishes rich in protein are few. */
+private val PLANT_DIETS = setOf("vegan", "vegetarian")
+
+/**
+ * How each macro's target is judged ([MacroKinds]), as three short lists under the targets' way, the instance's
+ * [choices] in each, "cel" unless the profile keeps another. Where the band rules carbohydrate ([bandRulesCarbs]) a line
+ * says so in place of its list, and what the profile keeps of it stays. Each choice is kept the moment it is made.
+ */
+@Composable
+private fun MacroKindsFields(form: ProfileForm, onEdit: FormEdit, choices: MacroKindChoices, bandRulesCarbs: Boolean) {
+    val kinds = form.kinds
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.profile_kinds_title), style = MaterialTheme.typography.titleSmall)
+        ChoiceField(
+            label = stringResource(R.string.profile_kinds_protein),
+            options = choices.protein,
+            selected = kinds.protein,
+            optionLabel = { kindLabel(it) },
+            onSelect = { chosen -> onEdit { it.copy(kinds = it.kinds.copy(protein = chosen)) } },
+        )
+        ChoiceField(
+            label = stringResource(R.string.profile_kinds_fat),
+            options = choices.fat,
+            selected = kinds.fat,
+            optionLabel = { kindLabel(it) },
+            onSelect = { chosen -> onEdit { it.copy(kinds = it.kinds.copy(fat = chosen)) } },
+        )
+        if (bandRulesCarbs) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(stringResource(R.string.profile_kinds_carbs), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.profile_kinds_band), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else {
+            ChoiceField(
+                label = stringResource(R.string.profile_kinds_carbs),
+                options = choices.carbs,
+                selected = kinds.carbs,
+                optionLabel = { kindLabel(it) },
+                onSelect = { chosen -> onEdit { it.copy(kinds = it.kinds.copy(carbs = chosen)) } },
+            )
+        }
+        Text(stringResource(R.string.profile_kinds_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // A plant diet holds all three limits on fewer dishes: some of its days come out a few grams over.
+        if (form.dietType in PLANT_DIETS && kinds.protein == MacroKinds.LEAST && kinds.fat == MacroKinds.MOST && kinds.carbs == MacroKinds.MOST) {
+            Text(stringResource(R.string.profile_kinds_plant), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A kind of a macro target by name: "cel", "co najmniej", "najwyżej". */
+@Composable
+private fun kindLabel(kind: String): String = when (kind) {
+    MacroKinds.LEAST -> stringResource(R.string.profile_kind_least)
+    MacroKinds.MOST -> stringResource(R.string.profile_kind_most)
+    else -> stringResource(R.string.profile_kind_aim)
 }
 
 /**

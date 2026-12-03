@@ -1571,6 +1571,16 @@
     <string name="profile_targets_way_grams">Gramy na stałe</string>
     <string name="profile_targets_way_grams_hint">Białko, tłuszcz i\u00A0węglowodany w\u00A0gramach, które zostają, gdy zmienia się waga albo tempo. Cel kalorii to ich suma, a\u00A0dzień treningowy lub odpoczynku zmienia tylko węglowodany.</string>
     <string name="profile_targets_way_own_hint">Własne procenty albo białko na kg daje dieta „%1$s”.</string>
+    <string name="profile_kinds_title">Cel czy granica</string>
+    <string name="profile_kinds_protein">Białko</string>
+    <string name="profile_kinds_fat">Tłuszcz</string>
+    <string name="profile_kinds_carbs">Węglowodany</string>
+    <string name="profile_kind_aim">cel</string>
+    <string name="profile_kind_least">co najmniej</string>
+    <string name="profile_kind_most">najwyżej</string>
+    <string name="profile_kinds_band">Trzyma je pasmo diety.</string>
+    <string name="profile_kinds_hint">„Co najmniej” i\u00A0„najwyżej” to granice zamiast celu: plan trzyma każdy dzień po ich stronie, a\u00A0przy stałym celu kalorii to, czego ubywa w\u00A0jednym makro, dokłada w\u00A0pozostałych.</string>
+    <string name="profile_kinds_plant">Na diecie roślinnej przy trzech granicach naraz część dni może wyjść kilka gramów ponad normę: roślinnych dań bogatych w\u00A0białko jest mało.</string>
     <string name="profile_grams_band">Gramy na stałe nie trzymają się pasma diety: dieta wybiera przepisy, a\u00A0dzień ocenia się wobec gramów. Przepisy tej diety mają mało węglowodanów, więc przy większej ich ilości w\u00A0gramach plan może do nich nie dojść, a\u00A0dni pokażą „Makro poza celem”.</string>
     <string name="profile_grams_protein_least">Białka co najmniej %1$s\u00A0g przy tej wadze i\u00A0tych gramach.</string>
     <string name="profile_grams_protein_most">Białka najwyżej %1$s\u00A0g przy tej wadze.</string>

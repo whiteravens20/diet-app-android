@@ -9,6 +9,7 @@ import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.domain.MacroGrams
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.PlanLimits
@@ -305,6 +306,8 @@ data class ProfileForm(
     val targetsWay: TargetsWay = TargetsWay.DIET,
     /** Grams that stand, shown while they set the targets. */
     val standing: StandingTyped = StandingTyped(),
+    /** How each macro target is judged: an aim, or a limit; aims to begin with. */
+    val kinds: MacroKinds = MacroKinds(),
     val allergens: Set<String> = emptySet(),
     /** Breakfasts without meat or fish, as the first profile's steps set them; a profile's own are changed with its preferences. */
     val meatless: Boolean = false,
@@ -414,6 +417,7 @@ data class ProfileForm(
             customProteinPerKg = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customProteinPerKg else keptPerKg,
             diaryOnly = diaryOnly,
             macroGrams = asked.macroGrams,
+            macroKinds = kinds.takeUnless { it.aims },
         )
     }
 
@@ -498,6 +502,8 @@ data class ProfileForm(
             customProteinPerKg = if (diet == "custom" && split != null) perKg else kept.customProteinPerKg,
             diaryOnly = diaryOnly,
             macroGrams = grams,
+            // Aims alone are kept as none, as a profile without kinds has them.
+            macroKinds = kinds.takeUnless { it.aims },
         )
     }
 
@@ -561,6 +567,7 @@ data class ProfileForm(
             dietType != after.dietType ||
             own.way != after.own.way ||
             targetsWay != after.targetsWay ||
+            kinds != after.kinds ||
             mealCount != after.mealCount ||
             weightReminderCadence != after.weightReminderCadence ||
             waterTracking != after.waterTracking ||
@@ -650,6 +657,7 @@ data class ProfileForm(
                 own = OwnTargetsTyped.of(figures.customMacroSplit, figures.customProteinPerKg),
                 targetsWay = if (figures.macroGrams != null) TargetsWay.GRAMS else TargetsWay.DIET,
                 standing = StandingTyped.of(figures.macroGrams),
+                kinds = figures.macroKinds ?: MacroKinds(),
                 allergens = figures.allergens.toSet(),
                 weightReminderCadence = figures.weightReminderCadence,
                 waterTarget = figures.waterTargetMl?.toString().orEmpty(),

@@ -226,7 +226,25 @@ data class ProfileFigures(
     val diaryOnly: Boolean = false,
     /** Grams that stand as the macro targets, on any diet; null for the diet's targets (on the custom diet its split). */
     val macroGrams: MacroGrams? = null,
+    /** How the macro targets are judged and planned for; null for aims alone. */
+    val macroKinds: MacroKinds? = null,
 )
+
+/**
+ * How a profile's protein, fat and carbohydrate are judged and planned for: each the aim it is (`aim`), protein as a
+ * least (`least`: a day under it is short of it), fat and carbohydrate as a most (`most`: a day over it is over it). On
+ * keto and low-carb with the diet's targets the band rules carbohydrate, whatever its kind.
+ */
+data class MacroKinds(val protein: String = AIM, val fat: String = AIM, val carbs: String = AIM) {
+    /** Every target an aim: what a profile without kinds has. */
+    val aims: Boolean get() = protein == AIM && fat == AIM && carbs == AIM
+
+    companion object {
+        const val AIM = "aim"
+        const val LEAST = "least"
+        const val MOST = "most"
+    }
+}
 
 data class MacroSplit(val protein: Int, val fat: Int, val carbs: Int)
 

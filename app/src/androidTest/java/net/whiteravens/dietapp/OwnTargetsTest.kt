@@ -100,6 +100,36 @@ class OwnTargetsTest {
     }
 
     @Test
+    fun eachMacroTargetIsAnAimOrALimitKeptTheMomentItIsChosenAndOnKetoTheBandRulesCarbohydrate() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.profiles_title)).performClick()
+        screen.waitForText("Ala")
+        press(text(R.string.common_edit))
+        screen.waitForText(text(R.string.profiles_editing, "Ala"))
+
+        // Where the instance names the kinds, each target has its list under the targets, an aim to begin with.
+        screen.openProfileSection(R.string.profile_section_food)
+        press(text(R.string.profile_kinds_protein))
+        screen.onNode(hasText(text(R.string.profile_kind_least)) and hasAnyAncestor(isPopup())).performClick()
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONObject("macroKinds")?.optString("protein") == "least" }
+        // The three lists and what they mean, in one picture.
+        screen.onNodeWithText(text(R.string.profile_kinds_hint)).performScrollTo()
+        screen.keepScreenshot("own-targets-kinds")
+
+        // On keto with the diet's targets the band rules carbohydrate: a line in place of its list.
+        press(text(R.string.profile_diet_type))
+        // Its name may carry what the catalogue holds of it at this number of meals: found by the name within.
+        screen.onNode(hasText(text(R.string.diet_keto), substring = true) and hasAnyAncestor(isPopup())).performClick()
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getString("dietType") == "keto" }
+        screen.waitForText(text(R.string.profile_kinds_band))
+        screen.onNodeWithText(text(R.string.profile_kinds_hint)).performScrollTo()
+        screen.keepScreenshot("own-targets-kinds-band")
+    }
+
+    @Test
     fun theCustomDietsTargetsAreSetAsASplitInPerCentOrGramsOrAsProteinPerKilogramAndKeptAsTheyAreMade() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")

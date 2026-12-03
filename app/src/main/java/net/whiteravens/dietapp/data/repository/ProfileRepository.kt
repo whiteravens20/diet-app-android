@@ -12,6 +12,7 @@ import net.whiteravens.dietapp.data.remote.CaloriePreviewRequestDto
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.KindLimitDto
 import net.whiteravens.dietapp.data.remote.MacroGramsDto
+import net.whiteravens.dietapp.data.remote.MacroKindsDto
 import net.whiteravens.dietapp.data.remote.MacroSplitDto
 import net.whiteravens.dietapp.data.remote.NewProfileDto
 import net.whiteravens.dietapp.data.remote.NewProfilePreferencesDto
@@ -26,6 +27,7 @@ import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.domain.MacroGrams
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.PreferencesChange
@@ -87,6 +89,7 @@ class ProfileRepository @Inject constructor(
                     customProteinPerKg = figures.customProteinPerKg,
                     diaryOnly = figures.diaryOnly,
                     macroGrams = figures.macroGrams?.toDto(),
+                    macroKinds = figures.macroKinds?.toDto(),
                     preferences = NewProfilePreferencesDto(
                         allergens = figures.allergens,
                         maxConsecutiveDaysSameMeal = limits?.maxConsecutiveDaysSameMeal,
@@ -137,6 +140,7 @@ class ProfileRepository @Inject constructor(
                     waterReminders = part("waterReminders", figures.waterReminders) { JsonPrimitive(it) },
                     diaryOnly = part("diaryOnly", figures.diaryOnly) { JsonPrimitive(it) },
                     macroGrams = part("macroGrams", figures.macroGrams) { json.encodeToJsonElement(it.toDto()) },
+                    macroKinds = part("macroKinds", figures.macroKinds) { json.encodeToJsonElement(it.toDto()) },
                 ),
             )
         }.toDetails()
@@ -216,6 +220,8 @@ private fun MacroSplit.toDto() = MacroSplitDto(protein = protein, fat = fat, car
 
 private fun MacroGrams.toDto() = MacroGramsDto(protein = protein, fat = fat, carbs = carbs)
 
+private fun MacroKinds.toDto() = MacroKindsDto(protein = protein, fat = fat, carbs = carbs)
+
 private fun KindLimit.toDto() = KindLimitDto(kind = kind, perDay = perDay, perWeek = perWeek)
 
 fun ProfileDto.toDetails() = ProfileDetails(
@@ -242,6 +248,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         customProteinPerKg = customProteinPerKg,
         diaryOnly = diaryOnly,
         macroGrams = macroGrams?.let { MacroGrams(it.protein, it.fat, it.carbs) },
+        macroKinds = macroKinds?.let { MacroKinds(it.protein, it.fat, it.carbs) },
     ),
     preferences = ProfilePreferences(
         favoriteIngredientIds = preferences.favoriteIngredientIds,

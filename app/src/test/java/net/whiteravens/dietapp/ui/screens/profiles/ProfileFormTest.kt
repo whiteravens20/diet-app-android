@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.screens.profiles
 
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.MacroGrams
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.Nutrition
@@ -452,6 +453,24 @@ class ProfileFormTest {
             listOf(setOf("customMacroSplit", "macroGrams")),
             ProfileFormViewModel.partsChanged(customGrams, customGrams.copy(macroGrams = null, customMacroSplit = split)),
         )
+    }
+
+    @Test
+    fun `each macro target is an aim to begin with, kept as none, and a limit chosen is a choice kept at once alone`() {
+        val kept = kept()
+        val form = ProfileForm.of(kept, WeightUnit.KG)
+        assertEquals(MacroKinds(), form.kinds)
+        assertNull(form.keepable(kept.figures, WeightUnit.KG).macroKinds)
+
+        val least = form.copy(kinds = form.kinds.copy(protein = MacroKinds.LEAST))
+        assertTrue(form.choseOtherwise(least))
+        val sent = least.keepable(kept.figures, WeightUnit.KG)
+        assertEquals(MacroKinds(protein = "least", fat = "aim", carbs = "aim"), sent.macroKinds)
+        assertEquals(listOf(setOf("macroKinds")), ProfileFormViewModel.partsChanged(kept.figures, sent))
+        // A profile's kinds show as they are kept, and aims chosen again are kept as none.
+        val back = ProfileForm.of(kept.copy(figures = sent), WeightUnit.KG)
+        assertEquals(sent.macroKinds, back.kinds)
+        assertNull(back.copy(kinds = MacroKinds()).keepable(sent, WeightUnit.KG).macroKinds)
     }
 
     @Test
