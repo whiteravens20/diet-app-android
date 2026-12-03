@@ -180,6 +180,7 @@ class MealPlanRepository @Inject constructor(
             macros = it.macros.planned.toDomain(),
             macrosTarget = it.macros.target.toDomain(),
             countedCarbs = it.macros.countedCarbs,
+            macroKinds = it.macros.kinds?.toDomain(),
             eaten = Share(it.eaten.meals, it.eaten.of),
             onDiet = Share(it.onDiet.meals, it.onDiet.of),
             favourites = Share(it.favourites.meals, it.favourites.of),

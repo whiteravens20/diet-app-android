@@ -234,6 +234,7 @@ private fun DiaryDayDto.toDomain(syncedAt: Long? = null) = DiaryDay(
     profileId = profileId,
     date = date,
     target = Nutrition(target.calories, target.protein, target.fat, target.carbs, target.carbsFloor),
+    kinds = target.kinds?.toDomain(),
     targetFromPlan = target.from == "plan",
     plan = plan?.let { plan ->
         DiaryDayPlan(
@@ -326,7 +327,8 @@ private fun WeekSummaryDto.toDomain() = WeekSummary(
     empty = empty,
     eaten = eaten?.toDomain(),
     eatenCountedCarbs = eatenCountedCarbs,
-    target = target?.toDomain(),
+    target = target?.let { Nutrition(it.calories, it.protein, it.fat, it.carbs, it.carbsFloor) },
+    kinds = target?.kinds?.toDomain(),
     withinTarget = withinTarget,
     water = water?.let { WeekWater(it.counted, it.averageMl, it.target, it.reached) },
     weight = WeightTrend(weight.kgPerWeek, weight.targetKg, weight.reachesTargetOn?.let(LocalDate::parse)),

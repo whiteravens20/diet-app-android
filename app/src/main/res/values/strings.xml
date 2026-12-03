@@ -134,6 +134,8 @@
     <string name="overview_shopping_none_hint">The plan has no shopping list yet.</string>
     <string name="overview_macros">What a day holds, against what it aims at</string>
     <string name="overview_macro_value">%1$s of %2$s g</string>
+    <string name="overview_macro_least">%1$s g, at least %2$s g</string>
+    <string name="overview_macro_least_under">%1$s g, below the minimum of %2$s g</string>
     <string name="overview_macro_band">%1$s g, in range %2$s–\u2060%3$s g</string>
     <string name="overview_macro_band_over">%1$s g, above the range %2$s–\u2060%3$s g</string>
     <string name="overview_macro_band_under">%1$s g, below the range %2$s–\u2060%3$s g</string>
@@ -263,7 +265,7 @@
         <item quantity="other">%1$d-day plan · %2$s</item>
     </plurals>
     <string name="plans_plan_meta">From %1$s · %2$s kcal/day avg · %3$s%% ingredient reuse</string>
-    <string name="plans_plan_macros">A day of this plan holds on average: protein %1$s of %2$s g · fat %3$s of %4$s g · %5$s.</string>
+    <string name="plans_plan_macros">A day of this plan holds on average: protein %1$s · fat %2$s · %3$s.</string>
     <string name="plans_plan_label_average">On average fibre %1$s, saturated fat %2$s.</string>
     <string name="plans_may_give_way">This plan may go outside: %1$s.</string>
     <string name="plans_pantry_counted">The pantry counted in the choice of recipes.</string>
@@ -276,7 +278,7 @@
         <item quantity="other">%1$d meals of this plan hold something the profile has ruled out since the plan was made. Each is marked below: swap it, or make the plan again.</item>
     </plurals>
     <string name="plans_calorie_line">%1$s / %2$s kcal %3$s</string>
-    <string name="plans_day_macros_of">Protein %1$s of %2$s g · fat %3$s of %4$s g · %5$s</string>
+    <string name="plans_day_macros_of">Protein %1$s · fat %2$s · %3$s</string>
     <string name="plans_custom_chip">Custom</string>
     <string name="plans_custom_meal">Custom meal</string>
     <string name="plans_custom_macros_note">Custom meal — macros entered by you.</string>
@@ -1966,6 +1968,11 @@
     <string name="diary_eaten_title">Eaten</string>
     <string name="diary_eaten_line">%1$s of %2$s kcal</string>
     <string name="macros_carbs_of">carbs %1$s of %2$s g</string>
+    <string name="macro_amount_of">%1$s of %2$s g</string>
+    <string name="macro_amount_least_under">%1$s g, below the minimum of %2$s g</string>
+    <string name="macro_amount_least_in">%1$s g, at least %2$s g</string>
+    <string name="macro_amount_most_over">%1$s g, above the limit of %2$s g</string>
+    <string name="macro_amount_most_in">%1$s g, at most %2$s g</string>
     <string name="macros_carbs_band">carbs %1$s g, in range %2$s–\u2060%3$s g</string>
     <string name="macros_carbs_band_over">carbs %1$s g, above the range %2$s–\u2060%3$s g</string>
     <string name="macros_carbs_band_under">carbs %1$s g, below the range %2$s–\u2060%3$s g</string>
@@ -1983,6 +1990,8 @@
     <string name="macros_carbs_less_fibre_target_ceiling">carbs less fibre at most %1$s g</string>
     <string name="carbs_less_fibre">Carbs less fibre</string>
     <string name="diary_of_target">of %1$s g</string>
+    <string name="diary_of_least_under">below the minimum of %1$s g</string>
+    <string name="diary_of_least_in">at least %1$s g</string>
     <string name="diary_in_band">in range %1$s–\u2060%2$s g</string>
     <string name="diary_over_band">above the range %1$s–\u2060%2$s g</string>
     <string name="diary_under_band">below the range %1$s–\u2060%2$s g</string>
@@ -2516,7 +2525,7 @@
     <string name="week_title_of">A week in sum</string>
     <string name="week_eaten">On average %1$d\u00A0of %2$d\u00A0kcal a day</string>
     <string name="week_nothing">Nothing was written on these days.</string>
-    <string name="week_macros">Protein %1$d of %2$d g · fat %3$d of %4$d g · %5$s</string>
+    <string name="week_macros">Protein %1$s · fat %2$s · %3$s</string>
     <string name="week_trend">Weight: %1$s a week.</string>
     <string name="week_water_no_target">Water: %1$s a day on average.</string>
     <string name="week_trend_none">The weight\'s trend shows after at least 3\u00A0weighings within 14\u00A0days.</string>

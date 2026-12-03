@@ -693,6 +693,8 @@ data class PlanDay(
     val proteinShort: Boolean = false,
     /** What the day aims at in grams under the diet's split. */
     val targetMacros: Macros,
+    /** How the day's macros are judged: the kinds of the profile in force on the day; null for aims alone. */
+    val macroKinds: MacroKinds? = null,
     /** The recipe each meal of the day was locked to when the plan was made, by meal. */
     val locks: Map<String, String>,
     /** What the day is set to; null from an instance whose days have no settings to change. */
@@ -833,6 +835,8 @@ data class MealPlan(
     val syncedAt: Long?,
     /** What a day of the plan aims at on average, in grams. */
     val targetMacros: Macros,
+    /** How the plan's macros are judged: the kinds of its profile now; null for aims alone. */
+    val macroKinds: MacroKinds? = null,
     /** 0-1: the share of the plan's ingredients that more than one of its recipes uses. */
     val ingredientReuse: Double,
     /** What the menu buys and uses of the packs that do not keep once opened. */
@@ -1303,6 +1307,8 @@ data class PlanOverview(
     val macrosTarget: Macros,
     /** The carbohydrate of [macros] as the plan's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
     val countedCarbs: Double? = null,
+    /** How the macros are judged: the kinds of the profile now; null for aims alone. */
+    val macroKinds: MacroKinds? = null,
     val eaten: Share,
     val onDiet: Share,
     val favourites: Share,

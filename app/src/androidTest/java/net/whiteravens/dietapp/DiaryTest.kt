@@ -41,6 +41,7 @@ import net.whiteravens.dietapp.testing.HELD_DOT
 import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -101,6 +102,29 @@ class DiaryTest {
     private fun submit() {
         screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(inTheWindow(text(R.string.diary_submit))).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun eachMacroOfTheDayIsSaidAgainstTheKindTheProfileKeepsItAs() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        Instance.changeProfile(
+            account,
+            profileId,
+            JSONObject().put("macroKinds", JSONObject().put("protein", "least").put("fat", "most").put("carbs", "aim")),
+        )
+        Instance.writeInTheDiary(account, profileId, "Owsianka", 400)
+        screen.startSignedIn(account)
+        openTheDiary()
+
+        // Protein short of its least and fat within its most, said as the profile keeps them; carbohydrate as its aim.
+        val opening = { id: Int -> InstrumentationRegistry.getInstrumentation().targetContext.getString(id).substringBefore("%") }
+        val least = hasContentDescription(opening(R.string.diary_of_least_under), substring = true)
+        val most = hasContentDescription(opening(R.string.diary_in_band_ceiling), substring = true)
+        screen.waitUntil(20_000) { screen.onAllNodes(least).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(most).assertExists()
+        screen.onNode(least).performScrollTo()
+        screen.keepScreenshot("diary-macro-kinds")
     }
 
     @Test

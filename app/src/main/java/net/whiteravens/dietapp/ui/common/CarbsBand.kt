@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import net.whiteravens.dietapp.R
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.domain.MacroKinds
 
 /**
  * A day's [carbs] against what it aims at, as a line of its macronutrients says it: on a diet whose
@@ -15,13 +16,23 @@ import kotlin.math.roundToInt
  * the band and named so; without it, as from an instance that does not say it, all of it under its own name.
  */
 @Composable
-internal fun carbsAgainst(carbs: Double, counted: Double?, ceiling: Double, floor: Double?): String {
+internal fun carbsAgainst(carbs: Double, counted: Double?, ceiling: Double, floor: Double?, kind: String = MacroKinds.AIM): String {
     val shown = counted ?: carbs
     val grams = formatNumber(shown.roundToInt())
     val most = formatNumber(ceiling.roundToInt())
     val standing = carbsStanding(shown, ceiling, floor)
     val lessFibre = counted != null
     return when {
+        // Without a band, a most the profile keeps judges it as a ceiling does: over it, or within it.
+        floor == null && kind == MacroKinds.MOST -> stringResource(
+            when {
+                kindStanding(shown, ceiling, kind) != KindStanding.OVER -> if (lessFibre) R.string.macros_carbs_less_fibre_ceiling else R.string.macros_carbs_ceiling
+                lessFibre -> R.string.macros_carbs_less_fibre_ceiling_over
+                else -> R.string.macros_carbs_ceiling_over
+            },
+            grams,
+            most,
+        )
         floor == null -> stringResource(R.string.macros_carbs_of, grams, most)
         floor > 0 -> stringResource(
             when (standing) {
@@ -92,11 +103,11 @@ internal fun carbsTarget(ceiling: Double, floor: Double?, lessFibre: Boolean): S
  * else the target. The figure is [counted] where the instance counts it less its fibre, as [carbsAgainst] has it.
  */
 @Composable
-internal fun carbsAim(carbs: Double, counted: Double?, ceiling: Double, floor: Double?): String {
+internal fun carbsAim(carbs: Double, counted: Double?, ceiling: Double, floor: Double?, kind: String = MacroKinds.AIM): String {
     val most = formatNumber(ceiling.roundToInt())
     val standing = carbsStanding(counted ?: carbs, ceiling, floor)
     return when {
-        floor == null -> stringResource(R.string.diary_of_target, most)
+        floor == null -> aimOf(counted ?: carbs, ceiling, kind)
         floor > 0 -> stringResource(
             when (standing) {
                 CarbsStanding.OVER -> R.string.diary_over_band

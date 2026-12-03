@@ -46,6 +46,8 @@ data class WeekSummary(
     /** The same days' carbohydrate as their diet counts it, on average. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
     val eatenCountedCarbs: Double? = null,
     val target: Nutrition?,
+    /** How the macros are judged: the kinds of the week's last day; null for aims alone. */
+    val kinds: MacroKinds? = null,
     val withinTarget: Int,
     /** What the days drank; null for a profile that does not track water. */
     val water: WeekWater?,

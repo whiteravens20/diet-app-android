@@ -489,6 +489,8 @@ data class PlannedTargetMacrosDto(
     val target: MacrosDto,
     /** The carbohydrate of [planned] as the plan's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
     val countedCarbs: Double? = null,
+    /** How they are judged: the kinds of the profile now; null for aims alone. */
+    val kinds: MacroKindsDto? = null,
 )
 
 /** A number of meals out of how many there are. */
@@ -1009,6 +1011,17 @@ data class WeightTrendDto(
     val reachesTargetOn: String?,
 )
 
+/** What the days of a week aim at on average, with the band and the kinds of the macros of its last day. */
+@Serializable
+data class WeekTargetDto(
+    val calories: Double,
+    val protein: Double,
+    val fat: Double,
+    val carbs: Double,
+    val carbsFloor: Double? = null,
+    val kinds: MacroKindsDto? = null,
+)
+
 /** A profile's week in sum: what its days ate on average against their targets, what they drank, where the weight leads. */
 @Serializable
 data class WeekSummaryDto(
@@ -1020,7 +1033,7 @@ data class WeekSummaryDto(
     val eaten: NutritionDto?,
     /** The same days' carbohydrate as their diet counts it, on average: less its fibre on keto and low-carb, else none; none from an API that does not say. */
     val eatenCountedCarbs: Double? = null,
-    val target: NutritionDto?,
+    val target: WeekTargetDto?,
     val withinTarget: Int,
     /** What the days drank; null for a profile that does not track water. */
     val water: WeekWaterDto? = null,
@@ -1553,6 +1566,8 @@ data class MealPlanDayDto(
     val calorieTarget: Double,
     /** What the day aims at of protein, fat and carbohydrate, in grams. */
     val targetMacros: MacrosDto,
+    /** How the day's macros are judged: the kinds of the profile in force on the day; null for aims alone. */
+    val macroKinds: MacroKindsDto? = null,
     /** Signed delta vs. target — positive means over budget. */
     val calorieDelta: Double,
     /** `over` | `under` when the day is outside a tenth either side of its target; null inside it. */
@@ -1733,6 +1748,8 @@ data class MealPlanDto(
     /** What a day of the plan holds on average of fibre, sugars, salt and saturated fat; none from an API that does not say. */
     val averageDailyLabel: LabelTotalsDto? = null,
     val targetMacros: MacrosDto,
+    /** How the plan's macros are judged: the kinds of its profile now; null for aims alone. */
+    val macroKinds: MacroKindsDto? = null,
     /** Where those averages stand against what the days of the plan aim at. */
     val averageOff: AverageOffDto? = null,
     /** 0-1 optimiser reuse score. */
@@ -3061,6 +3078,8 @@ data class DiaryTargetDto(
     val from: String,
     /** As [MacrosDto] has it. */
     val carbsFloor: Double? = null,
+    /** How the day's macros are judged: the kinds of the profile in force on the day; null for aims alone. */
+    val kinds: MacroKindsDto? = null,
 )
 
 /** A meal of the plan that holds the day, as the diary shows it. */

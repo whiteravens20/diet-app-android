@@ -36,10 +36,12 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.OverviewDay
 import net.whiteravens.dietapp.domain.PlanOverview
 import net.whiteravens.dietapp.domain.Share
 import net.whiteravens.dietapp.ui.common.CarbsStanding
+import net.whiteravens.dietapp.ui.common.KindStanding
 import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.carbsStanding
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
@@ -48,6 +50,8 @@ import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.formatPercent
+import net.whiteravens.dietapp.ui.common.kindStanding
+import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.AppCard
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -127,6 +131,8 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
     )
 
     Text(stringResource(R.string.overview_macros), style = MaterialTheme.typography.titleSmall)
+    // Each macro by its kind, as the profile keeps them now.
+    val kinds = overview.macroKinds.ofDay(overview.macrosTarget.carbsFloor)
     listOf(
         Triple(R.string.macro_protein, overview.macros.protein, overview.macrosTarget.protein),
         Triple(R.string.macro_fat, overview.macros.fat, overview.macrosTarget.fat),
@@ -145,7 +151,25 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
                 )
                 Text(
                     when {
-                        floor == null -> stringResource(R.string.overview_macro_value, formatNumber(planned.roundToInt()), formatNumber(target.roundToInt()))
+                        floor == null -> {
+                            val kind = when (name) {
+                                R.string.macro_protein -> kinds.protein
+                                R.string.macro_fat -> kinds.fat
+                                else -> kinds.carbs
+                            }
+                            val standing = kindStanding(planned, target, kind)
+                            stringResource(
+                                when {
+                                    kind == MacroKinds.LEAST && standing == KindStanding.UNDER -> R.string.overview_macro_least_under
+                                    kind == MacroKinds.LEAST -> R.string.overview_macro_least
+                                    kind == MacroKinds.MOST && standing == KindStanding.OVER -> R.string.overview_macro_ceiling_over
+                                    kind == MacroKinds.MOST -> R.string.overview_macro_ceiling
+                                    else -> R.string.overview_macro_value
+                                },
+                                formatNumber(planned.roundToInt()),
+                                formatNumber(target.roundToInt()),
+                            )
+                        }
                         floor > 0 -> stringResource(
                             when (carbsStanding(planned, target, floor)) {
                                 CarbsStanding.OVER -> R.string.overview_macro_band_over

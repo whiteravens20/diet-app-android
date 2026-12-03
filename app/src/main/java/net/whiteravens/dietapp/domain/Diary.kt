@@ -69,6 +69,8 @@ data class DiaryDay(
     val otherPlans: List<EatenElsewhere> = emptyList(),
     /** The carbohydrate of [eaten] as the day's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
     val eatenCountedCarbs: Double? = null,
+    /** How the day's macros are judged: the kinds of the profile in force on the day; null for aims alone. */
+    val kinds: MacroKinds? = null,
 )
 
 /** The plan that holds a day: its meals of the day, and where the day stands with the diary counted as eaten. */

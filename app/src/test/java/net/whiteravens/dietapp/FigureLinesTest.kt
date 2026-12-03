@@ -91,11 +91,11 @@ class FigureLinesTest {
         val english = texts("values")
         assertEquals(
             listOf("Dzień", "tego", "planu", "ma", "średnio:", "białko 136 z 134 g ·", "tłuszcz 82 z 71 g ·", "węglowodany 250 z 249 g."),
-            pieces(polish.getValue("plans_plan_macros").format("136", "134", "82", "71", polish.getValue("macros_carbs_of").format("250", "249"))),
+            pieces(polish.getValue("plans_plan_macros").format(polish.amount("136", "134"), polish.amount("82", "71"), polish.getValue("macros_carbs_of").format("250", "249"))),
         )
         assertEquals(
             listOf("Protein 136 of 134 g ·", "fat 82 of 71 g ·", "carbs 250 of 249 g"),
-            pieces(english.getValue("plans_day_macros_of").format("136", "134", "82", "71", english.getValue("macros_carbs_of").format("250", "249"))),
+            pieces(english.getValue("plans_day_macros_of").format(english.amount("136", "134"), english.amount("82", "71"), english.getValue("macros_carbs_of").format("250", "249"))),
         )
     }
 
@@ -105,24 +105,56 @@ class FigureLinesTest {
         val english = texts("values")
         assertEquals(
             listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 59 g,", "w normie 54–108 g"),
-            pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band").format("59", "54", "108"))),
+            pieces(polish.getValue("plans_day_macros_of").format(polish.amount("156", "163"), polish.amount("152", "142"), polish.getValue("macros_carbs_band").format("59", "54", "108"))),
         )
         assertEquals(
             listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 20 g,", "at most 27 g"),
-            pieces(english.getValue("plans_day_macros_of").format("156", "163", "152", "142", english.getValue("macros_carbs_ceiling").format("20", "27"))),
+            pieces(english.getValue("plans_day_macros_of").format(english.amount("156", "163"), english.amount("152", "142"), english.getValue("macros_carbs_ceiling").format("20", "27"))),
         )
         // Over or under the band, it says so, and breaks there only after its comma too.
         assertEquals(
             listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 140 g,", "ponad normę 54–108 g"),
-            pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band_over").format("140", "54", "108"))),
+            pieces(polish.getValue("plans_day_macros_of").format(polish.amount("156", "163"), polish.amount("152", "142"), polish.getValue("macros_carbs_band_over").format("140", "54", "108"))),
         )
         assertEquals(
             listOf("Białko 156 z 163 g ·", "tłuszcz 152 z 142 g ·", "węglowodany 40 g,", "poniżej normy 54–108 g"),
-            pieces(polish.getValue("plans_day_macros_of").format("156", "163", "152", "142", polish.getValue("macros_carbs_band_under").format("40", "54", "108"))),
+            pieces(polish.getValue("plans_day_macros_of").format(polish.amount("156", "163"), polish.amount("152", "142"), polish.getValue("macros_carbs_band_under").format("40", "54", "108"))),
         )
         assertEquals(
             listOf("Protein 156 of 163 g ·", "fat 152 of 142 g ·", "carbs 35 g,", "above the limit of 27 g"),
-            pieces(english.getValue("plans_day_macros_of").format("156", "163", "152", "142", english.getValue("macros_carbs_ceiling_over").format("35", "27"))),
+            pieces(english.getValue("plans_day_macros_of").format(english.amount("156", "163"), english.amount("152", "142"), english.getValue("macros_carbs_ceiling_over").format("35", "27"))),
+        )
+    }
+
+    /** A macro's amount against its target as an aim says it, as the lines of a day's macros take it. */
+    private fun Map<String, String>.amount(grams: String, target: String): String = getValue("macro_amount_of").format(grams, target)
+
+    /** Every way an amount of protein or fat is said against its target: an aim, a least and a most, each where it stands. */
+    private val AMOUNTS = listOf("macro_amount_of", "macro_amount_least_under", "macro_amount_least_in", "macro_amount_most_over", "macro_amount_most_in")
+
+    @Test
+    fun `a macro judged by its kind says where it stands, and breaks only after its comma`() {
+        val polish = texts("values-pl")
+        val english = texts("values")
+        assertEquals(
+            listOf("Białko 120 g,", "poniżej normy od 140 g ·", "tłuszcz 80 g,", "ponad normę do 70 g ·", "węglowodany 250 z 249 g"),
+            pieces(
+                polish.getValue("plans_day_macros_of").format(
+                    polish.getValue("macro_amount_least_under").format("120", "140"),
+                    polish.getValue("macro_amount_most_over").format("80", "70"),
+                    polish.getValue("macros_carbs_of").format("250", "249"),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf("Protein 150 g,", "at least 140 g ·", "fat 60 g,", "at most 70 g ·", "carbs 200 g,", "at most 220 g"),
+            pieces(
+                english.getValue("week_macros").format(
+                    english.getValue("macro_amount_least_in").format("150", "140"),
+                    english.getValue("macro_amount_most_in").format("60", "70"),
+                    english.getValue("macros_carbs_ceiling").format("200", "220"),
+                ),
+            ),
         )
     }
 
@@ -153,11 +185,14 @@ class FigureLinesTest {
         for (folder in folders) {
             val texts = texts(folder)
             val lines = carbsParts(texts).flatMap { (part, carbs) ->
-                listOf(
-                    "plans_day_macros_of" to texts.getValue("plans_day_macros_of").format(widest, widest, widest, widest, carbs),
-                    "plans_plan_macros" to texts.getValue("plans_plan_macros").format(widest, widest, widest, widest, carbs),
-                    "calorie_preview_macros" to texts.getValue("calorie_preview_macros").format(widest, widest, carbs),
-                ).map { (line, text) -> "$line with $part" to pieces(shown(text)) }
+                AMOUNTS.flatMap { kind ->
+                    val amount = texts.getValue(kind).format(widest, widest)
+                    listOf(
+                        "plans_day_macros_of" to texts.getValue("plans_day_macros_of").format(amount, amount, carbs),
+                        "plans_plan_macros" to texts.getValue("plans_plan_macros").format(amount, amount, carbs),
+                        "week_macros" to texts.getValue("week_macros").format(amount, amount, carbs),
+                    ).map { (line, text) -> "$line with $kind and $part" to pieces(shown(text)) }
+                } + ("calorie_preview_macros with $part" to pieces(shown(texts.getValue("calorie_preview_macros").format(widest, widest, carbs))))
             } + listOf("plans_ways_day_line", "plans_ways_day_line_less_fibre").map { key ->
                 key to pieces(shown(texts.getValue(key).format("8888", "8888", widest, widest, widest)))
             }

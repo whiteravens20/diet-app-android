@@ -13,6 +13,7 @@ import net.whiteravens.dietapp.data.remote.LabelLimitNoteDto
 import net.whiteravens.dietapp.data.remote.LabelLimitsDto
 import net.whiteravens.dietapp.data.remote.LabelTotalsDto
 import net.whiteravens.dietapp.data.remote.LeftoverOfferDto
+import net.whiteravens.dietapp.data.remote.MacroKindsDto
 import net.whiteravens.dietapp.data.remote.MacrosDto
 import net.whiteravens.dietapp.data.remote.CookingChangeDto
 import net.whiteravens.dietapp.data.remote.EatenInOtherPlanDto
@@ -46,6 +47,7 @@ import net.whiteravens.dietapp.domain.LeftoverOf
 import net.whiteravens.dietapp.domain.LeftoverOffer
 import net.whiteravens.dietapp.domain.LeftoverOther
 import net.whiteravens.dietapp.domain.LeftoverPlace
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealCooking
 import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.CarriedTo
@@ -393,6 +395,7 @@ fun MealPlanDayDto.toDomain(report: GenerationReportDto?) = PlanDay(
     macrosOffWhy = macrosOffWhy?.toDomain(),
     proteinShort = proteinShort,
     targetMacros = targetMacros.toDomain(),
+    macroKinds = macroKinds?.toDomain(),
     locks = overrides?.lockedSlots.orEmpty().associate { it.mealType to it.recipeId },
     settings = mealCount?.let { count ->
         DaySettings(
@@ -478,6 +481,7 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
     weeks = weeks.map { PlanWeek(it.from, it.to, it.target, it.average, it.uneven, it.listOutOfDate) },
     syncedAt = syncedAt,
     targetMacros = targetMacros.toDomain(),
+    macroKinds = macroKinds?.toDomain(),
     ingredientReuse = ingredientReuseScore,
     packs = PlanPacks(
         bought = packs.bought,
@@ -724,3 +728,6 @@ internal fun EatenInOtherPlanDto.toDomain() = EatenElsewhere(
     planId,
     Macros(nutrition.protein, nutrition.fat, nutrition.carbs),
 )
+
+/** How a profile's macros are judged, as the API names the kinds. */
+fun MacroKindsDto.toDomain() = MacroKinds(protein = protein, fat = fat, carbs = carbs)

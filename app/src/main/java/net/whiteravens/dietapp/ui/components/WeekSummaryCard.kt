@@ -23,11 +23,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.WeekSummary
+import net.whiteravens.dietapp.ui.common.amountAgainst
 import net.whiteravens.dietapp.ui.common.carbsAgainst
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -147,14 +149,14 @@ private fun WeekLines(week: WeekSummary, unit: WeightUnit) {
             fontWeight = FontWeight.SemiBold,
         )
         Text(pluralStringResource(R.plurals.week_within, week.counted, week.withinTarget, week.counted), style = MaterialTheme.typography.bodyMedium)
+        // Each macro by its kind, as the profile kept them on the week's last day.
+        val kinds = week.kinds.ofDay(target.carbsFloor)
         Text(
             stringResource(
                 R.string.week_macros,
-                eaten.protein.roundToInt(),
-                target.protein.roundToInt(),
-                eaten.fat.roundToInt(),
-                target.fat.roundToInt(),
-                carbsAgainst(eaten.carbs, week.eatenCountedCarbs, target.carbs, target.carbsFloor),
+                amountAgainst(eaten.protein, target.protein, kinds.protein),
+                amountAgainst(eaten.fat, target.fat, kinds.fat),
+                carbsAgainst(eaten.carbs, week.eatenCountedCarbs, target.carbs, target.carbsFloor, kinds.carbs),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = muted,

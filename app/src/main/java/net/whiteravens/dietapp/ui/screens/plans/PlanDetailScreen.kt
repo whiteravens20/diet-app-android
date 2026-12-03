@@ -95,6 +95,7 @@ import kotlinx.coroutines.delay
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.CHOSEN_BY_HAND
 import net.whiteravens.dietapp.domain.LabelNutrient
+import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
@@ -125,6 +126,8 @@ import net.whiteravens.dietapp.domain.SwapOffer
 import net.whiteravens.dietapp.domain.UseUpFound
 import net.whiteravens.dietapp.domain.UseUpSwap
 import net.whiteravens.dietapp.domain.fitsDiet
+import net.whiteravens.dietapp.ui.common.aimOf
+import net.whiteravens.dietapp.ui.common.amountAgainst
 import net.whiteravens.dietapp.ui.common.carbsAgainst
 import net.whiteravens.dietapp.ui.common.carbsAim
 import net.whiteravens.dietapp.ui.common.carbsName
@@ -141,6 +144,7 @@ import net.whiteravens.dietapp.ui.common.formatList
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.formatSigned
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
+import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AiMark
@@ -494,6 +498,7 @@ fun PlanDetailScreen(
             busy = state.taking || state.offering != null,
             shared = plan?.days?.firstNotNullOfOrNull { day -> day.meals.firstOrNull { it.id == offer.mealId } }?.shared,
             onFor = viewModel::offerFor,
+            kinds = plan?.days?.firstOrNull { day -> day.meals.any { it.id == offer.mealId } }?.macroKinds,
             onTake = { together ->
                 changedMeal = offer.mealId
                 viewModel.takeOffer(together)
@@ -964,14 +969,14 @@ private fun PlanFacts(
                 }
             }
             if (open) {
+                // Each macro by its kind, as the plan's profile keeps it now.
+                val kinds = plan.macroKinds.ofDay(target.carbsFloor)
                 Fact(
                     stringResource(
                         R.string.plans_plan_macros,
-                        formatNumber(average.protein.roundToInt()),
-                        formatNumber(target.protein.roundToInt()),
-                        formatNumber(average.fat.roundToInt()),
-                        formatNumber(target.fat.roundToInt()),
-                        carbsAgainst(average.carbs, plan.averageCountedCarbs, target.carbs, target.carbsFloor),
+                        amountAgainst(average.protein, target.protein, kinds.protein),
+                        amountAgainst(average.fat, target.fat, kinds.fat),
+                        carbsAgainst(average.carbs, plan.averageCountedCarbs, target.carbs, target.carbsFloor, kinds.carbs),
                     ),
                 )
                 // What its day holds on average of fibre and saturated fat, at least so much where a day gives none.
@@ -1412,15 +1417,17 @@ private fun DayLinks(onDiary: (() -> Unit)?, onHistory: () -> Unit) {
  */
 @Composable
 private fun DayMacros(day: PlanDay) {
+    // Each macro by its kind, as the profile kept it on the day.
+    val kinds = day.macroKinds.ofDay(day.targetMacros.carbsFloor)
     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
-            Triple(stringResource(R.string.macros_protein), day.nutrition.protein, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.protein.roundToInt()))),
-            Triple(stringResource(R.string.macros_fat), day.nutrition.fat, stringResource(R.string.diary_of_target, formatNumber(day.targetMacros.fat.roundToInt()))),
+            Triple(stringResource(R.string.macros_protein), day.nutrition.protein, aimOf(day.nutrition.protein, day.targetMacros.protein, kinds.protein)),
+            Triple(stringResource(R.string.macros_fat), day.nutrition.fat, aimOf(day.nutrition.fat, day.targetMacros.fat, kinds.fat)),
             // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so.
             Triple(
                 carbsName(R.string.macros_carbs, lessFibre = day.countedCarbs != null),
                 day.countedCarbs ?: day.nutrition.carbs,
-                carbsAim(day.nutrition.carbs, day.countedCarbs, day.targetMacros.carbs, day.targetMacros.carbsFloor),
+                carbsAim(day.nutrition.carbs, day.countedCarbs, day.targetMacros.carbs, day.targetMacros.carbsFloor, kinds.carbs),
             ),
         ).forEach { (named, grams, aim) ->
             val figure = "${formatNumber(grams.roundToInt())}\u00A0g"
@@ -2119,6 +2126,8 @@ private fun SwapOfferDialog(
     shared: SharedMeal? = null,
     /** Asks the offer again for both people, or for this plan alone. */
     onFor: (Boolean) -> Unit = {},
+    /** How the macros of the meal's day are judged; null for aims alone. */
+    kinds: MacroKinds? = null,
 ) {
     var only by rememberSaveable(offer.mealId) { mutableStateOf(false) }
     AlertDialog(
@@ -2157,14 +2166,14 @@ private fun SwapOfferDialog(
                     ),
                 )
                 offer.targetMacros?.let { target ->
+                    // Each macro by its kind, as the profile kept it on the meal's day.
+                    val judged = kinds.ofDay(target.carbsFloor)
                     Hint(
                         stringResource(
                             R.string.plans_day_macros_of,
-                            formatNumber(offer.dayAfter.protein.roundToInt()),
-                            formatNumber(target.protein.roundToInt()),
-                            formatNumber(offer.dayAfter.fat.roundToInt()),
-                            formatNumber(target.fat.roundToInt()),
-                            carbsAgainst(offer.dayAfter.carbs, offer.dayAfterCountedCarbs, target.carbs, target.carbsFloor),
+                            amountAgainst(offer.dayAfter.protein, target.protein, judged.protein),
+                            amountAgainst(offer.dayAfter.fat, target.fat, judged.fat),
+                            carbsAgainst(offer.dayAfter.carbs, offer.dayAfterCountedCarbs, target.carbs, target.carbsFloor, judged.carbs),
                         ),
                     )
                 }
