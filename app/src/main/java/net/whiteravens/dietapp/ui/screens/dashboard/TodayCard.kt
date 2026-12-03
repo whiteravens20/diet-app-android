@@ -60,10 +60,18 @@ internal fun TodayCard(
             // The target itself stands once, as the day's figure above (a plan's day rounds it to tens, so the two would
             // differ beside each other); a target set by hand says so first.
             stats.target?.let { target ->
-                // A target that is the expenditure keeps the weight: said so, not as a deficit of nothing.
+                // A target that is the expenditure keeps the weight: said so, not as a deficit of nothing. Of a week with
+                // training or rest days, the week's average: the day's figure above follows its kind.
+                val average = stats.profile.weekHasKinds
                 val gap = when (val kept = targetGap(target.dailyDeficit)) {
-                    is TargetGap.Surplus -> stringResource(R.string.dashboard_figures_surplus, formatNumber(kept.kcal))
-                    is TargetGap.Deficit -> stringResource(R.string.dashboard_figures_deficit, formatNumber(kept.kcal))
+                    is TargetGap.Surplus -> stringResource(
+                        if (average) R.string.dashboard_figures_surplus_average else R.string.dashboard_figures_surplus,
+                        formatNumber(kept.kcal),
+                    )
+                    is TargetGap.Deficit -> stringResource(
+                        if (average) R.string.dashboard_figures_deficit_average else R.string.dashboard_figures_deficit,
+                        formatNumber(kept.kcal),
+                    )
                     TargetGap.Keep -> stringResource(R.string.dashboard_figures_keep)
                 }
                 Text(

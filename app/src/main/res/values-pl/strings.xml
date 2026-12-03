@@ -106,6 +106,8 @@
     <string name="dashboard_figures_grams">Cel\u00A0z\u00A0gramów\u00A0· zapotrzebowanie\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
     <string name="dashboard_figures_deficit">deficyt\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_surplus">nadwyżka\u00A0%1$s\u00A0kcal</string>
+    <string name="dashboard_figures_deficit_average">średni\u00A0deficyt\u00A0%1$s\u00A0kcal</string>
+    <string name="dashboard_figures_surplus_average">średnia\u00A0nadwyżka\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_keep">utrzymanie\u00A0wagi</string>
     <plurals name="dashboard_figures_meals">
         <item quantity="one">%1$s\u00A0posiłek\u00A0dziennie</item>
