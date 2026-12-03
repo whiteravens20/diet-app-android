@@ -1567,6 +1567,7 @@
     <string name="profile_targets_way_own">Własny podział</string>
     <string name="profile_targets_way_grams">Gramy na stałe</string>
     <string name="profile_targets_way_grams_hint">Białko, tłuszcz i\u00A0węglowodany w\u00A0gramach, które zostają, gdy zmienia się waga albo tempo. Cel kalorii to ich suma, a\u00A0dzień treningowy lub odpoczynku zmienia tylko węglowodany.</string>
+    <string name="profile_targets_way_own_hint">Własne procenty albo białko na kg daje dieta „%1$s”.</string>
     <string name="profile_grams_band">Gramy na stałe nie trzymają się pasma diety: dieta wybiera przepisy, a\u00A0dzień ocenia się wobec gramów. Przepisy tej diety mają mało węglowodanów, więc przy większej ich ilości w\u00A0gramach plan może do nich nie dojść, a\u00A0dni pokażą „Makro poza celem”.</string>
     <string name="profile_grams_protein_least">Białka co najmniej %1$s\u00A0g przy tej wadze i\u00A0tych gramach.</string>
     <string name="profile_grams_protein_most">Białka najwyżej %1$s\u00A0g przy tej wadze.</string>

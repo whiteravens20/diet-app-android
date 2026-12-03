@@ -626,6 +626,14 @@ private fun TargetsWayChoice(form: ProfileForm, onEdit: FormEdit, now: Nutrition
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // One's own split in per cent, or protein per kilogram, is the custom diet's way: said where another diet is.
+        if (form.dietType != "custom") {
+            Text(
+                stringResource(R.string.profile_targets_way_own_hint, dietTypeLabel("custom")),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
