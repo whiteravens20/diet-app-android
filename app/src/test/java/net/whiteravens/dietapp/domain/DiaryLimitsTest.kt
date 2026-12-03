@@ -52,6 +52,16 @@ class DiaryLimitsTest {
     }
 
     @Test
+    fun `the hours of the reminder to write the day down, and the one it starts at`() {
+        val hour = schemas.getValue("ProfilePatch").jsonObject.getValue("properties").jsonObject.getValue("diaryReminderHour").jsonObject
+        assertEquals(hour.number("minimum").toInt(), DIARY_REMINDER_HOURS.first())
+        assertEquals(hour.number("maximum").toInt(), DIARY_REMINDER_HOURS.last())
+        assertEquals((DIARY_REMINDER_HOURS.first()..DIARY_REMINDER_HOURS.last()).toList(), DIARY_REMINDER_HOURS)
+        val given = schemas.getValue("Profile").jsonObject.getValue("properties").jsonObject.getValue("diaryReminderHour").jsonObject
+        assertEquals(given.number("default").toInt(), DIARY_REMINDER_DEFAULT_HOUR)
+    }
+
+    @Test
     fun `a day reads at least as many entries as the phone lets it write`() {
         // The meals eaten from a plan that is removed stay in the diary, and may leave a day more than are written.
         val entries = schemas.getValue("DiaryDay").jsonObject.getValue("properties").jsonObject.getValue("entries").jsonObject

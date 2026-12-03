@@ -139,6 +139,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 macroKinds = config.profiles.macroKinds?.let { MacroKindChoices(it.protein, it.fat, it.carbs) },
                 cuisines = config.profiles.cuisines,
                 weekKinds = config.profiles.weekKinds,
+                diaryReminders = config.profiles.diaryReminders,
                 pantryClear = config.pantry.clear,
                 catalogueSupply = config.catalogue.supply.mapValues { (_, byCount) ->
                     // A level this version does not know says nothing it could show.

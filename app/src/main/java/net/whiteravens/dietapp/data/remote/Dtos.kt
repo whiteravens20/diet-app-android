@@ -7,6 +7,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import net.whiteravens.dietapp.domain.DIARY_REMINDER_DEFAULT_HOUR
 
 /**
  * Wire DTOs: what the client sends to the API and reads from it. `ContractTest`
@@ -87,6 +88,11 @@ data class ProfilesConfigDto(
      * a target of its own (`PUT /diary/day-setting`); not from an instance that does not say, which refuses both.
      */
     val weekKinds: Boolean = false,
+    /**
+     * A profile may be reminded in the evening to write its day down, at an hour of its choice (`diaryReminders`,
+     * `diaryReminderHour`); not from an instance that does not say, which refuses both.
+     */
+    val diaryReminders: Boolean = false,
 )
 
 /** The kinds each macro target may take: protein an aim or a least, fat and carbohydrate an aim or a most. */
@@ -731,6 +737,10 @@ data class ProfileDto(
     val cookingReminders: Boolean = true,
     /** Reminded to drink while the day's water falls behind its target. */
     val waterReminders: Boolean = false,
+    /** Reminded in the evening of a day with nothing in its diary and nothing of a plan eaten; not from an API that does not say. */
+    val diaryReminders: Boolean = false,
+    /** The hour of the evening that reminder comes at, by the account's time zone. */
+    val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
     /** The profile keeps the diary alone: the planner's settings and cards out of sight; not from an API that does not say. */
     val diaryOnly: Boolean = false,
     /** Grams that stand as the macro targets; null for the diet's targets, and from an API that does not say. */
@@ -791,6 +801,10 @@ data class NewProfileDto(
     val macroKinds: MacroKindsDto? = null,
     /** Sent only where the week has training or rest days, which only an instance that names the week is offered. */
     val weekKinds: List<String>? = null,
+    /** Sent only where the reminder to write the day down is on, which only an instance that names it is offered. */
+    val diaryReminders: Boolean = false,
+    /** Sent only where it is another hour than the API's, which only an instance that names the reminder is offered. */
+    val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
     val preferences: NewProfilePreferencesDto,
 )
 
@@ -861,6 +875,8 @@ data class ProfilePatchDto(
     val macroGrams: JsonElement? = null,
     val macroKinds: JsonElement? = null,
     val weekKinds: JsonElement? = null,
+    val diaryReminders: JsonElement? = null,
+    val diaryReminderHour: JsonElement? = null,
 )
 
 /**

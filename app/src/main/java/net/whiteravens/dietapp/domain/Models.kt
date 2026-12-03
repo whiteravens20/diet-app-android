@@ -234,6 +234,10 @@ data class ProfileFigures(
     val macroKinds: MacroKinds? = null,
     /** The kind of each day of the week, Monday first ([DayKind]); null for a week of usual days. */
     val weekKinds: List<String>? = null,
+    /** Reminded in the evening, at [diaryReminderHour], of a day with nothing in its diary and nothing of a plan eaten. */
+    val diaryReminders: Boolean = false,
+    /** The hour of the evening that reminder comes at ([DIARY_REMINDER_HOURS]), by the account's time zone. */
+    val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
 )
 
 /** The kinds of day a profile's week and a day of the diary may have: how much of the week's energy each takes. */

@@ -15,6 +15,12 @@ const val MOST_DIARY_ENTRIES = 40
 /** How many days back a day of the diary still takes a new entry, as the API has it. */
 const val DIARY_DAYS_BACK = 366L
 
+/** The hours of the evening a profile may be reminded at to write its day down, by its account's time zone, as the API takes them. */
+val DIARY_REMINDER_HOURS = (18..23).toList()
+
+/** The hour of that reminder where none was chosen, as the API gives it. */
+const val DIARY_REMINDER_DEFAULT_HOUR = 20
+
 /**
  * What the API takes of an entry, so that one written without a network is not refused only once it
  * is sent. A unit test holds them to the contract, but for the most pieces, which it does not name.

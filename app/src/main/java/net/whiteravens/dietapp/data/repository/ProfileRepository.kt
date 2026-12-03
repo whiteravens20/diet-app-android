@@ -91,6 +91,8 @@ class ProfileRepository @Inject constructor(
                     macroGrams = figures.macroGrams?.toDto(),
                     macroKinds = figures.macroKinds?.toDto(),
                     weekKinds = figures.weekKinds,
+                    diaryReminders = figures.diaryReminders,
+                    diaryReminderHour = figures.diaryReminderHour,
                     preferences = NewProfilePreferencesDto(
                         allergens = figures.allergens,
                         maxConsecutiveDaysSameMeal = limits?.maxConsecutiveDaysSameMeal,
@@ -143,6 +145,8 @@ class ProfileRepository @Inject constructor(
                     macroGrams = part("macroGrams", figures.macroGrams) { json.encodeToJsonElement(it.toDto()) },
                     macroKinds = part("macroKinds", figures.macroKinds) { json.encodeToJsonElement(it.toDto()) },
                     weekKinds = part("weekKinds", figures.weekKinds) { json.encodeToJsonElement(it) },
+                    diaryReminders = part("diaryReminders", figures.diaryReminders) { JsonPrimitive(it) },
+                    diaryReminderHour = part("diaryReminderHour", figures.diaryReminderHour) { JsonPrimitive(it) },
                 ),
             )
         }.toDetails()
@@ -252,6 +256,8 @@ fun ProfileDto.toDetails() = ProfileDetails(
         macroGrams = macroGrams?.let { MacroGrams(it.protein, it.fat, it.carbs) },
         macroKinds = macroKinds?.let { MacroKinds(it.protein, it.fat, it.carbs) },
         weekKinds = weekKinds,
+        diaryReminders = diaryReminders,
+        diaryReminderHour = diaryReminderHour,
     ),
     preferences = ProfilePreferences(
         favoriteIngredientIds = preferences.favoriteIngredientIds,

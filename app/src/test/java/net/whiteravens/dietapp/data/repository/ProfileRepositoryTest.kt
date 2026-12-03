@@ -244,6 +244,36 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun `the reminder to write the day down is sent only where it is on or at another hour, read off at 8 pm from an API that does not say, and changed alone`() {
+        server.enqueue(answer(fixture("profile"), 201))
+        server.enqueue(answer(fixture("profile"), 201))
+        server.enqueue(answer(fixture("profile")))
+        server.enqueue(answer(fixture("profile")))
+
+        // An instance that does not name the reminder refuses both fields: a profile as it starts sends neither.
+        runBlocking { repository().create(figures, limits = null) }
+        val quiet = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertFalse("diaryReminders" in quiet)
+        assertFalse("diaryReminderHour" in quiet)
+
+        runBlocking { repository().create(figures.copy(diaryReminders = true, diaryReminderHour = 22), limits = null) }
+        val reminded = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals("true", reminded.getValue("diaryReminders").jsonPrimitive.content)
+        assertEquals("22", reminded.getValue("diaryReminderHour").jsonPrimitive.content)
+
+        // A profile of an API that does not say is read off, at 8 pm.
+        val kept = runBlocking { repository().profile("p") }
+        server.takeRequest()
+        assertFalse(kept.figures.diaryReminders)
+        assertEquals(20, kept.figures.diaryReminderHour)
+
+        runBlocking { repository().change(kept.id, kept.figures.copy(diaryReminderHour = 19), setOf("diaryReminderHour")) }
+        val changed = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals(setOf("diaryReminderHour"), changed.keys)
+        assertEquals("19", changed.getValue("diaryReminderHour").jsonPrimitive.content)
+    }
+
+    @Test
     fun `a profile that does not track water is read so, with the target it keeps out of sight`() {
         server.enqueue(answer(fixture("profile-not-tracking-water")))
 
