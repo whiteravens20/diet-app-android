@@ -10,13 +10,19 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -46,6 +52,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -117,6 +124,15 @@ import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.domain.TargetNote
 import net.whiteravens.dietapp.ui.screens.profiles.WarningBox
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import net.whiteravens.dietapp.data.remote.ApiException
+import net.whiteravens.dietapp.domain.DIARY_DAYS_BACK
+import net.whiteravens.dietapp.domain.DayKind
+import net.whiteravens.dietapp.domain.DaySetting
+import net.whiteravens.dietapp.ui.common.Bound
+import net.whiteravens.dietapp.ui.common.numberProblem
+import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 
 /**
  * The diary, as the web's page keeps it: of a profile and a day, what was eaten against the day's
@@ -174,6 +190,7 @@ fun DiaryScreen(
         )
     }
     if (state.copyOpen) CopyDay(state, onChoose = viewModel::chooseCopyFrom, onCopy = viewModel::copy, onClose = viewModel::closeCopy)
+    if (state.settingOpen) state.day?.let { day -> DaySettingWindow(state, day, onSave = viewModel::saveSetting, onClose = viewModel::closeSetting) }
     // A correction of the product of the entry being changed, which the entry then goes on to.
     state.edit?.found?.takeIf { it.source != ProductSource.OWN }?.let { base ->
         OwnProductDialog(
@@ -333,8 +350,18 @@ private fun LazyListScope.day(
 ) {
     item(key = "summary") {
         val day = state.day
+        val rules by viewModel.rules.collectAsStateWithLifecycle()
         if (day != null) {
-            DaySummary(state, day, onResize = viewModel::resize, onOpenPlan = onOpenPlan, onHistory = onHistory)
+            // A day no plan holds, from a year back on, takes a kind or a target of its own where the instance names the week.
+            val settable = rules?.weekKinds == true && !day.targetFromPlan && state.date >= state.today.minusDays(DIARY_DAYS_BACK)
+            DaySummary(
+                state,
+                day,
+                onResize = viewModel::resize,
+                onOpenPlan = onOpenPlan,
+                onHistory = onHistory,
+                onSettings = if (settable) viewModel::openSetting else null,
+            )
         } else if (state.offline) {
             // Without a network, a day not read on this phone before: what is written waits, and is said to.
             AppCard {
@@ -433,6 +460,8 @@ private fun DaySummary(
     onOpenPlan: (planId: String, day: String) -> Unit,
     /** Opens the history of the plan's day ("Historia dnia"). */
     onHistory: () -> Unit,
+    /** Opens "Ustawienia dnia", for a day no plan holds; null for any other. */
+    onSettings: (() -> Unit)? = null,
 ) {
     val plan = day.plan
     // Where nothing is written, the plan's day stands as its own meals put it.
@@ -494,6 +523,11 @@ private fun DaySummary(
                     TextButton(onClick = { onOpenPlan(plan.id, day.date) }) { Text(stringResource(R.string.diary_open_plan)) }
                     if (plan.dayId != null) TextButton(onClick = onHistory) { Text(stringResource(R.string.plans_history_link)) }
                 }
+            }
+            if (onSettings != null) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                shapedBy(day)?.let { Note(it) }
+                OutlinedButton(onClick = onSettings, enabled = !state.offline) { Text(stringResource(R.string.diary_day_setting_open)) }
             }
             // Where the target comes from, what ≈ and the marks of the label mean: once, under the figures they explain.
             var explained by rememberSaveable { mutableStateOf(false) }
@@ -743,6 +777,98 @@ private fun servingsLabel(servings: Double): String {
     } else {
         stringResource(R.string.diary_servings_part, formatNumber(rounded, fractionDigits = 2))
     }
+}
+
+/** What shapes the target of a day no plan holds: its own target, or a kind of its own or of its weekday in the week; null for a usual day. */
+@Composable
+private fun shapedBy(day: DiaryDay): String? {
+    val kind = day.setting?.dayType ?: day.weekKind
+    return when {
+        day.setting?.calorieTarget != null -> stringResource(R.string.diary_day_setting_own_line)
+        kind == DayKind.TRAINING -> stringResource(R.string.plans_settings_line_training)
+        kind == DayKind.REST -> stringResource(R.string.plans_settings_line_rest)
+        day.setting?.dayType == DayKind.NORMAL && day.weekKind != DayKind.NORMAL -> stringResource(R.string.diary_day_setting_normal_line)
+        else -> null
+    }
+}
+
+/** The choices of "Ustawienia dnia" besides the kinds: the kind of the weekday in the week, and a target of the day's own. */
+private const val AS_THE_WEEK = "week"
+private const val OWN_TARGET = "own"
+
+/**
+ * "Ustawienia dnia" of a day no plan holds: the kind of its weekday in the profile's week, a kind of its own or a
+ * calorie target of its own, for that date alone. The other days of the week keep their targets, which the window says.
+ */
+@Composable
+private fun DaySettingWindow(state: DiaryViewModel.UiState, day: DiaryDay, onSave: (DaySetting?) -> Unit, onClose: () -> Unit) {
+    var choice by rememberSaveable {
+        mutableStateOf(day.setting?.let { if (it.calorieTarget != null) OWN_TARGET else it.dayType } ?: AS_THE_WEEK)
+    }
+    var target by rememberSaveable { mutableStateOf(day.setting?.calorieTarget?.toString().orEmpty()) }
+    val typed = target.trim().toIntOrNull()
+    // The API says the least this body may type: a refusal of the target is said under its field.
+    val refused = (state.settingError as? ApiException)?.fieldRefusals?.get("calorieTarget")
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = {
+            Column {
+                Text(stringResource(R.string.diary_day_setting_title))
+                Text(formatDayDate(day.date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        text = {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                (listOf(AS_THE_WEEK) + DayKind.ALL + OWN_TARGET).forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(selected = choice == option, onClick = { choice = option }, role = Role.RadioButton),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = choice == option, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            when (option) {
+                                AS_THE_WEEK -> stringResource(R.string.diary_day_setting_week, dayKindLabel(day.weekKind ?: DayKind.NORMAL))
+                                OWN_TARGET -> stringResource(R.string.diary_day_setting_own)
+                                else -> dayKindLabel(option)
+                            },
+                        )
+                    }
+                }
+                if (choice == OWN_TARGET) {
+                    OutlinedField(
+                        value = target,
+                        onValueChange = { target = it },
+                        label = { Text(stringResource(R.string.diary_day_setting_target)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = refused != null || (target.isNotBlank() && typed == null),
+                        supportingText = numberProblem(target.isNotBlank() && typed == null, refused, Bound.Number(unit = "kcal"))?.let { { Text(it) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Note(stringResource(R.string.diary_day_setting_note))
+                state.settingError?.takeIf { refused == null }?.let { ErrorBanner(errorMessage(it)) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        when (choice) {
+                            AS_THE_WEEK -> null
+                            OWN_TARGET -> DaySetting(calorieTarget = typed)
+                            else -> DaySetting(dayType = choice)
+                        },
+                    )
+                },
+                // Off while it is sent, and while a target of its own is no whole number.
+                enabled = !state.settingSaving && !state.offline && (choice != OWN_TARGET || typed != null),
+            ) { Text(stringResource(R.string.common_save)) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.common_cancel)) } },
+    )
 }
 
 /**

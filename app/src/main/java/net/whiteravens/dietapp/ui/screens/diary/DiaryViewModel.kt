@@ -30,6 +30,7 @@ import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.data.sync.Waiting
 import net.whiteravens.dietapp.di.ApplicationScope
 import net.whiteravens.dietapp.domain.DIARY_DAYS_BACK
+import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.domain.DiaryDay
 import net.whiteravens.dietapp.domain.DiaryEntry
 import net.whiteravens.dietapp.domain.DiaryPlanMeal
@@ -37,6 +38,7 @@ import net.whiteravens.dietapp.domain.EatenOf
 import net.whiteravens.dietapp.domain.FIRST_DIARY_DAY
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.GramsCome
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LAST_DIARY_DAY
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.MOST_DIARY_ENTRIES
@@ -130,6 +132,12 @@ class DiaryViewModel @Inject constructor(
         val windowError: Throwable? = null,
         /** A change of the day that asks the server is on its way, or an entry being taken out. */
         val changing: Boolean = false,
+        /** "Ustawienia dnia" of the day shown is open. */
+        val settingOpen: Boolean = false,
+        /** The day's setting is on its way. */
+        val settingSaving: Boolean = false,
+        /** Why the day's setting was not kept; null while nothing failed. */
+        val settingError: Throwable? = null,
         /** What could not be done, and why. */
         val failed: Pair<Failure, Throwable>? = null,
         /** What the last change rebalanced, and of which plan, until it is put away. */
@@ -225,7 +233,41 @@ class DiaryViewModel @Inject constructor(
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    /** What the instance allows: a day of the diary takes a setting of its own only where it names the week. */
+    val rules: StateFlow<InstanceRules?> = server.rules
+
     private var reading: Job? = null
+
+    /** Opens "Ustawienia dnia" of the day shown. */
+    fun openSetting() = _state.update { it.copy(settingOpen = true, settingError = null) }
+
+    /** Closes "Ustawienia dnia", nothing changed. */
+    fun closeSetting() = _state.update { it.copy(settingOpen = false, settingError = null) }
+
+    /**
+     * Gives the day shown a kind or a calorie target of its own ([setting]), or with null the kind of its weekday in the
+     * profile's week again: the day as it then stands is shown, and the window closes.
+     */
+    fun saveSetting(setting: DaySetting?) {
+        val asked = _state.value
+        val profileId = asked.profileId ?: return
+        _state.update { it.copy(settingSaving = true, settingError = null) }
+        viewModelScope.launch {
+            runCatching { diary.setDay(profileId, asked.date, setting) }
+                .onSuccess { day ->
+                    _state.update {
+                        val same = it.profileId == profileId && it.date == asked.date
+                        it.copy(
+                            settingSaving = false,
+                            settingOpen = false,
+                            day = if (same) day else it.day,
+                            readAt = if (same) System.currentTimeMillis() else it.readAt,
+                        )
+                    }
+                }
+                .onFailure { e -> _state.update { it.copy(settingSaving = false, settingError = e) } }
+        }
+    }
 
     /** The window that adds an entry: what looks for, picks and reads a code in it, on this screen's state. */
     val window = EntryWindow(

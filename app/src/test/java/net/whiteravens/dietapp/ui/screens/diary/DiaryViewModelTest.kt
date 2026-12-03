@@ -30,6 +30,8 @@ import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.domain.CalorieTarget
+import net.whiteravens.dietapp.domain.DayKind
+import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.domain.DiaryAmount
 import net.whiteravens.dietapp.domain.DiaryCopied
 import net.whiteravens.dietapp.domain.DiaryDay
@@ -223,6 +225,41 @@ class DiaryViewModelTest {
         model.pickProfile("b")
         assertNull(model.state.value.gramsOutside)
         coVerify(exactly = 0) { users.calorieTarget("b") }
+    }
+
+    @Test
+    fun `a day's own setting is sent for the day shown, and the window closes on the day as it then stands`() {
+        val set = day().copy(setting = DaySetting(dayType = DayKind.REST), weekKind = DayKind.TRAINING)
+        coEvery { diary.setDay("a", today, DaySetting(dayType = DayKind.REST)) } returns set
+        val model = model()
+
+        model.openSetting()
+        assertTrue(model.state.value.settingOpen)
+        model.saveSetting(DaySetting(dayType = DayKind.REST))
+
+        val state = model.state.value
+        assertFalse(state.settingOpen)
+        assertFalse(state.settingSaving)
+        assertEquals(set, state.day)
+        coVerify { diary.setDay("a", today, DaySetting(dayType = DayKind.REST)) }
+    }
+
+    @Test
+    fun `a day's setting refused keeps the window open and says why, and none sends the day back to its week`() {
+        val refused = ApiException(400, ApiException.VALIDATION_FAILED, "Request payload failed validation.")
+        coEvery { diary.setDay("a", today, DaySetting(calorieTarget = 900)) } throws refused
+        coEvery { diary.setDay("a", today, null) } returns day()
+        val model = model()
+
+        model.openSetting()
+        model.saveSetting(DaySetting(calorieTarget = 900))
+        assertTrue(model.state.value.settingOpen)
+        assertSame(refused, model.state.value.settingError)
+
+        model.saveSetting(null)
+        assertFalse(model.state.value.settingOpen)
+        assertNull(model.state.value.settingError)
+        coVerify { diary.setDay("a", today, null) }
     }
 
     @Test
