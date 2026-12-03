@@ -12,6 +12,7 @@ import net.whiteravens.dietapp.data.repository.toDomain
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.testing.fixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -45,6 +46,16 @@ class TargetNotesTest {
         "maintenanceUnderFloor" to false,
         "warnings" to emptyList<String>(),
     )
+
+    @Test
+    fun `grams that stand whose protein the weight takes past the bounds say so, strongly, and within them say nothing`() {
+        val over = target(*plain, "grams" to mapOf("calories" to 2100, "difference" to 0, "proteinPerKg" to 3.4, "proteinOutside" to "over")).notes()
+        val inside = target(*plain, "grams" to mapOf("calories" to 2100, "difference" to 0, "proteinPerKg" to 2.1)).notes()
+
+        assertEquals(listOf(TargetNote.GramsProteinOutside(3.4, over = true)), over)
+        assertTrue(over.single().strong)
+        assertEquals(emptyList<TargetNote>(), inside)
+    }
 
     @Test
     fun `a target that is maintenance less the pace comes with no note`() {

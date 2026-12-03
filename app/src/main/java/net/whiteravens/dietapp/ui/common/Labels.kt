@@ -26,6 +26,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.domain.NotificationAbout
 import net.whiteravens.dietapp.domain.OLDER_FASTEST_PACE_KG
+import net.whiteravens.dietapp.domain.ProteinPerKg
 import net.whiteravens.dietapp.domain.TargetNote
 import java.io.IOException
 import java.text.DecimalFormat
@@ -399,6 +400,14 @@ fun noteText(note: TargetNote, unit: WeightUnit = WeightUnit.KG): String = when 
             note.held.grams,
             numberIn(LocalConfiguration.current.locales[0], note.held.perKg, 2),
         )
+    is TargetNote.GramsProteinOutside -> {
+        val locale = LocalConfiguration.current.locales[0]
+        stringResource(
+            if (note.over) R.string.target_note_grams_protein_over else R.string.target_note_grams_protein_under,
+            numberIn(locale, note.perKg, 2),
+            numberIn(locale, if (note.over) ProteinPerKg.MOST else ProteinPerKg.LEAST, 1),
+        )
+    }
     is TargetNote.BelowFloor -> stringResource(R.string.target_note_below_floor, note.floor.roundToInt())
     is TargetNote.BelowBmr -> stringResource(R.string.target_note_below_bmr, note.bmr.roundToInt())
     TargetNote.LowTarget -> stringResource(R.string.target_note_low_target)

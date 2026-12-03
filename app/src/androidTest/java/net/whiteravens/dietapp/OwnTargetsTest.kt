@@ -84,6 +84,7 @@ class OwnTargetsTest {
         screen.waitForText(text(R.string.calorie_preview_daily_target))
         press(text(R.string.profile_targets_way_grams))
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONObject("macroGrams") != null }
+        screen.waitForText(startOf(R.string.calorie_preview_grams_come), substring = true)
         // The way chosen and the grams it begins with, in one picture.
         screen.onNode(field(text(R.string.profile_split_grams_protein))).performScrollTo()
         screen.keepScreenshot("own-targets-grams-stand")

@@ -50,6 +50,14 @@ sealed interface TargetNote {
     /** A named diet's protein raised to the body's least or held at its most, as [held] says. */
     data class Protein(val held: ProteinHeld) : TargetNote
 
+    /**
+     * Grams that stand whose protein is [perKg] grams a kilogram of the weight now, [over] the most a profile may set or
+     * under its least: the grams stay as they were typed.
+     */
+    data class GramsProteinOutside(val perKg: Double, val over: Boolean) : TargetNote {
+        override val strong get() = true
+    }
+
     data class BelowFloor(val floor: Double) : TargetNote {
         override val strong get() = true
     }
@@ -86,6 +94,7 @@ fun CalorieTarget.notes(risk: Boolean = true): List<TargetNote> = buildList {
     }
     if (correctionHeld) add(TargetNote.CorrectionHeld(dailyTarget))
     proteinHeld?.let { add(TargetNote.Protein(it)) }
+    grams?.let { grams -> grams.proteinOutside?.let { add(TargetNote.GramsProteinOutside(grams.proteinPerKg, over = it == "over")) } }
     if ("below_floor" in warnings) add(TargetNote.BelowFloor(safetyFloor))
     if ("below_bmr" in warnings && source == "manual_override") add(TargetNote.BelowBmr(bmr))
     if ("low_target" in warnings) add(TargetNote.LowTarget)

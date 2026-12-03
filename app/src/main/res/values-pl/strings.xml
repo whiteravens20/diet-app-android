@@ -103,6 +103,7 @@
     </plurals>
     <string name="dashboard_figures">Zapotrzebowanie\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
     <string name="dashboard_figures_manual">Cel\u00A0ustawiony\u00A0ręcznie\u00A0· zapotrzebowanie\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
+    <string name="dashboard_figures_grams">Cel\u00A0z\u00A0gramów\u00A0· zapotrzebowanie\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
     <string name="dashboard_figures_deficit">deficyt\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_surplus">nadwyżka\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_keep">utrzymanie\u00A0wagi</string>
@@ -1405,6 +1406,8 @@
     <string name="target_note_protein_cut_own">Białko ograniczono do %1$d\u00A0g dziennie, czyli %2$s\u00A0g na kilogram twojej masy ciała: udział twojej diety w\u00A0celu dawał więcej niż bezpieczna górna granica.</string>
     <string name="target_note_protein_cut_reference">Białko ograniczono do %1$d\u00A0g dziennie, czyli %2$s\u00A0g na kilogram masy przy BMI\u00A025: udział twojej diety w\u00A0celu dawał więcej niż bezpieczna górna granica.</string>
     <string name="target_note_below_floor">Wpisany cel jest niższy niż %1$d kcal, czyli najniższy, jaki wyliczyłby plan.</string>
+    <string name="target_note_grams_protein_over">Białko z\u00A0gramów na stałe to %1$s\u00A0g na kg obecnej wagi: więcej niż %2$s\u00A0g na kg, czyli poza tym, co da się ustawić. Gramy zostają takie, jak je wpisano.</string>
+    <string name="target_note_grams_protein_under">Białko z\u00A0gramów na stałe to %1$s\u00A0g na kg obecnej wagi: mniej niż %2$s\u00A0g na kg, czyli poza tym, co da się ustawić. Gramy zostają takie, jak je wpisano.</string>
     <string name="target_note_below_bmr">Wpisany cel jest niższy niż to, co organizm zużywa w spoczynku (%1$d kcal).</string>
     <string name="target_note_low_target">Przy tak niskim celu trudno pokryć z\u00A0jedzenia wszystkie potrzebne witaminy i\u00A0składniki mineralne, a\u00A0aplikacja ich nie liczy.</string>
     <string name="target_note_help">Jeśli kontrola jedzenia stała się sposobem radzenia sobie z\u00A0emocjami, porozmawiaj z\u00A0lekarzem.</string>
@@ -1698,6 +1701,9 @@
     <string name="calorie_preview_daily_target">Cel dzienny</string>
     <string name="calorie_preview_maintenance">Zapotrzebowanie</string>
     <string name="calorie_preview_at_rest">W spoczynku</string>
+    <string name="calorie_preview_grams_come">Gramy na stałe dają %1$s\u00A0kcal.</string>
+    <string name="calorie_preview_grams_over">Cel dnia jest o\u00A0%1$s\u00A0kcal wyższy niż ta suma.</string>
+    <string name="calorie_preview_grams_under">Cel dnia jest o\u00A0%1$s\u00A0kcal niższy niż ta suma.</string>
     <string name="calorie_preview_target_next">Cel dzienny zobaczysz w następnym kroku, gdy wybierzesz tempo.</string>
     <string name="calorie_preview_kcal">%1$s kcal</string>
     <string name="calorie_preview_at_maintenance">Celem jest Twoje zapotrzebowanie: redukcja nie jest planowana.</string>

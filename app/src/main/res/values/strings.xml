@@ -105,6 +105,7 @@
     </plurals>
     <string name="dashboard_figures">Maintenance\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
     <string name="dashboard_figures_manual">Target\u00A0set\u00A0by\u00A0hand\u00A0· maintenance\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
+    <string name="dashboard_figures_grams">Target\u00A0from\u00A0grams\u00A0· maintenance\u00A0%1$s\u00A0kcal\u00A0· %2$s\u00A0· %3$s</string>
     <string name="dashboard_figures_deficit">deficit\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_surplus">surplus\u00A0%1$s\u00A0kcal</string>
     <string name="dashboard_figures_keep">maintaining\u00A0weight</string>
@@ -1294,6 +1295,8 @@
     <string name="target_note_protein_cut_own" tools:ignore="PluralsCandidate">Protein was held at %1$d\u00A0g a day, %2$s\u00A0g per kilogram of your weight: your diet\'s share of the target gave more than the safe upper limit.</string>
     <string name="target_note_protein_cut_reference" tools:ignore="PluralsCandidate">Protein was held at %1$d\u00A0g a day, %2$s\u00A0g per kilogram of the weight at a BMI of\u00A025: your diet\'s share of the target gave more than the safe upper limit.</string>
     <string name="target_note_below_floor" tools:ignore="PluralsCandidate">The target you typed is under %1$d kcal, the lowest a calculated plan would go.</string>
+    <string name="target_note_grams_protein_over">Protein of the grams that stand is %1$s\u00A0g a kilogram of the weight now: more than %2$s\u00A0g a kilogram, which is outside what can be set. The grams stay as they were typed.</string>
+    <string name="target_note_grams_protein_under">Protein of the grams that stand is %1$s\u00A0g a kilogram of the weight now: less than %2$s\u00A0g a kilogram, which is outside what can be set. The grams stay as they were typed.</string>
     <string name="target_note_below_bmr" tools:ignore="PluralsCandidate">The target you typed is under what your body uses at rest (%1$d kcal).</string>
     <string name="target_note_low_target">At a target this low it is hard to cover every vitamin and mineral you need from food, and the application does not count them.</string>
     <string name="target_note_help">If controlling food has become a way to cope with feelings, talk to a doctor.</string>
@@ -1565,6 +1568,9 @@
     <string name="calorie_preview_daily_target">Daily target</string>
     <string name="calorie_preview_maintenance">Maintenance</string>
     <string name="calorie_preview_at_rest">At rest</string>
+    <string name="calorie_preview_grams_come">The grams that stand come to %1$s\u00A0kcal.</string>
+    <string name="calorie_preview_grams_over">The day’s target is %1$s\u00A0kcal more than that.</string>
+    <string name="calorie_preview_grams_under">The day’s target is %1$s\u00A0kcal less than that.</string>
     <string name="calorie_preview_target_next">You will see the daily target on the next step, once you choose a pace.</string>
     <string name="calorie_preview_kcal">%1$s kcal</string>
     <string name="calorie_preview_at_maintenance">The target is your maintenance: no loss is planned.</string>

@@ -367,6 +367,14 @@ sealed interface ModelPart {
  */
 data class ProteinHeld(val lifted: Boolean, val grams: Int, val perKg: Double, val onRealWeight: Boolean)
 
+/**
+ * What grams that stand come to: [calories], how far the day's target stands from it ([difference]: a target typed beside
+ * them, or the maintenance a body planned no loss is held at; 0 where the grams are the target), and their protein per
+ * kilogram of the present weight ([proteinPerKg]), [proteinOutside] where that is past what a profile may set
+ * (`under` | `over`): the grams stand all the same.
+ */
+data class GramsCome(val calories: Int, val difference: Int, val proteinPerKg: Double, val proteinOutside: String?)
+
 data class CalorieTarget(
     val bmr: Double,
     val maintenance: Double,
@@ -401,6 +409,8 @@ data class CalorieTarget(
     val customSplitHeld: Boolean = false,
     /** A named diet's protein held for the body; null where the diet's share stands, and on the custom diet. */
     val proteinHeld: ProteinHeld? = null,
+    /** What grams that stand come to; null for a profile without them. */
+    val grams: GramsCome? = null,
 ) {
     /**
      * Why the loss this target was asked for is a risk, of the API's warnings: under 18, underweight,

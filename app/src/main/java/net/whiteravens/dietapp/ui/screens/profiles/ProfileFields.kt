@@ -1075,6 +1075,19 @@ internal fun CaloriePreviewCard(
                         Figure(stringResource(R.string.calorie_preview_maintenance), kcal(c.maintenance))
                         Figure(stringResource(R.string.calorie_preview_at_rest), kcal(c.bmr))
                     }
+                    // Grams that stand: what they come to, and how far a target typed beside them, or held, stands from it.
+                    c.grams?.let { grams ->
+                        val difference = when {
+                            grams.difference > 0 -> " " + stringResource(R.string.calorie_preview_grams_over, formatNumber(grams.difference))
+                            grams.difference < 0 -> " " + stringResource(R.string.calorie_preview_grams_under, formatNumber(-grams.difference))
+                            else -> ""
+                        }
+                        Text(
+                            stringResource(R.string.calorie_preview_grams_come, formatNumber(grams.calories)) + difference,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Text(
                         when {
                             c.goalHeld -> stringResource(R.string.calorie_preview_held)

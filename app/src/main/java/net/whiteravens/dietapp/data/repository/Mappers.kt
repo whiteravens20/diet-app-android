@@ -41,6 +41,7 @@ import net.whiteravens.dietapp.domain.CookingChange
 import net.whiteravens.dietapp.domain.DaySettingsWeek
 import net.whiteravens.dietapp.domain.DayShort
 import net.whiteravens.dietapp.domain.FatePortion
+import net.whiteravens.dietapp.domain.GramsCome
 import net.whiteravens.dietapp.domain.LeftoverOf
 import net.whiteravens.dietapp.domain.LeftoverOffer
 import net.whiteravens.dietapp.domain.LeftoverOther
@@ -188,6 +189,7 @@ fun CalorieCalculationDto.toDomain() = CalorieTarget(
     proteinHeld = proteinHeld?.let {
         ProteinHeld(lifted = it.held == "lifted", grams = it.grams, perKg = it.perKg, onRealWeight = it.onRealWeight)
     },
+    grams = grams?.let { GramsCome(it.calories, it.difference, it.proteinPerKg, it.proteinOutside) },
 )
 
 fun RecipeIngredientDto.toDomain() = RecipeIngredient(

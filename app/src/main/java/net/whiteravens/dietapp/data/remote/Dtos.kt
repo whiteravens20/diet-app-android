@@ -577,7 +577,17 @@ data class CalorieCalculationDto(
     val customSplitHeld: Boolean = false,
     /** A named diet's protein held for the body; null where the diet's share stands, and on the custom diet. */
     val proteinHeld: ProteinHeldDto? = null,
+    /** What grams that stand come to; null for a profile without them, and from an API that does not say. */
+    val grams: GramsComeDto? = null,
 )
+
+/**
+ * What a profile's grams that stand come to: their energy, how far the day's target stands from it (a target typed beside
+ * them, or the maintenance a body planned no loss is held at), and their protein per kilogram of the present weight, with
+ * where that is outside what a profile may set (`under` | `over`).
+ */
+@Serializable
+data class GramsComeDto(val calories: Int, val difference: Int, val proteinPerKg: Double, val proteinOutside: String? = null)
 
 /** Protein, fat and carbohydrate in whole grams a day that stand whatever the weight, the pace or the diet (`macroGrams`). */
 @Serializable

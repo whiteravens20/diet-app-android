@@ -68,7 +68,12 @@ internal fun TodayCard(
                 }
                 Text(
                     stringResource(
-                        if (target.source == "manual_override") R.string.dashboard_figures_manual else R.string.dashboard_figures,
+                        when {
+                            // A target the grams that stand come to says so; one typed beside them is typed.
+                            target.grams?.difference == 0 -> R.string.dashboard_figures_grams
+                            target.source == "manual_override" -> R.string.dashboard_figures_manual
+                            else -> R.string.dashboard_figures
+                        },
                         formatNumber(target.maintenance.roundToInt()),
                         gap,
                         pluralStringResource(R.plurals.dashboard_figures_meals, stats.profile.mealCount, formatNumber(stats.profile.mealCount)),
