@@ -491,6 +491,9 @@ sealed interface NotificationAbout {
     /** Time to drink: what the profile's [day] held ([ml]) against its [target] when the reminder was made. */
     data class WaterReminder(val day: java.time.LocalDate, val ml: Int, val target: Int) : NotificationAbout
 
+    /** Time to write the day down: by the evening of [day], nothing was written in the profile's diary, nor a meal of a plan eaten. */
+    data class DiaryReminder(val day: java.time.LocalDate) : NotificationAbout
+
     /**
      * The dishes a plan of the profile cooks ahead on [date], each with what else it covers, and what the meals of
      * [date] take out of the freezer ([thaw]), taken out the evening before.

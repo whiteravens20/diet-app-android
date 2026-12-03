@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                         val gate by unlock.state.collectAsStateWithLifecycle()
                         val openNotifications by taps.openNotifications.collectAsStateWithLifecycle()
                         val openWaterOf by taps.openWaterOf.collectAsStateWithLifecycle()
+                        val openDiaryOf by taps.openDiaryOf.collectAsStateWithLifecycle()
                         LaunchedEffect(gate) { if ((gate as? Gate.Locked)?.askNow == true) unlock.askForTheGate() }
                         when (gate) {
                             Gate.Open -> DietAppRoot(
@@ -102,6 +103,8 @@ class MainActivity : ComponentActivity() {
                                 onNotificationsOpened = taps::notificationsOpened,
                                 openWaterOf = openWaterOf,
                                 onWaterOpened = taps::waterOpened,
+                                openDiaryOf = openDiaryOf,
+                                onDiaryOpened = taps::diaryOpened,
                             )
                             Gate.Reading -> Unit
                             else -> LockedScreen(gate, onUnlock = unlock::askAgain, onSignOut = unlock::leave, onVoidedSeen = unlock::voidedSeen)

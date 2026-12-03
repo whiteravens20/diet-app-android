@@ -510,6 +510,7 @@ fun notificationText(resources: Resources, about: NotificationAbout): String = w
         about.dishes.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_cooking_reminder, cookedAhead(resources, about)) },
         about.thaw.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_thaw_reminder, thawed(resources, it)) },
     ).joinToString(" ")
+    is NotificationAbout.DiaryReminder -> resources.getString(R.string.notifications_diary_reminder)
     is NotificationAbout.Other -> resources.getString(R.string.notifications_unknown)
 }
 

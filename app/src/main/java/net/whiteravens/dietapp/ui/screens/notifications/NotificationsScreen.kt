@@ -53,19 +53,21 @@ import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import java.time.LocalDate
 
 /**
  * The account's notifications not read yet, the newest first, each with the profile it is for. One
  * opened is read and leads where it points: a weight reminder to its profile's weights on the
- * dashboard ([onWeight]), a reminder of water to its water there ([onWater]), a review of
- * preferences to the profiles ([onPreferences]). One put away is read where it stands, and all can be
- * read at once.
+ * dashboard ([onWeight]), a reminder of water to its water there ([onWater]), a reminder to write the
+ * day down to that day of its profile's diary ([onDiary]), a review of preferences to the profiles
+ * ([onPreferences]). One put away is read where it stands, and all can be read at once.
  */
 @Composable
 fun NotificationsScreen(
     onBack: () -> Unit,
     onWeight: (profileId: String) -> Unit,
     onWater: (profileId: String) -> Unit,
+    onDiary: (profileId: String, day: LocalDate) -> Unit,
     onPreferences: () -> Unit,
     onProducts: () -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel(),
@@ -116,10 +118,12 @@ fun NotificationsScreen(
                 }
 
                 else -> items(state.shownItems, key = { it.id }) { notification ->
-                    val go: (() -> Unit)? = when (notification.about) {
+                    val go: (() -> Unit)? = when (val about = notification.about) {
                         is NotificationAbout.WeightReminder -> { { onWeight(notification.profileId) } }
                         // The profile's water card, as the web's link under a reminder's amounts.
                         is NotificationAbout.WaterReminder -> { { onWater(notification.profileId) } }
+                        // The day in the diary, as the web's link under the reminder.
+                        is NotificationAbout.DiaryReminder -> { { onDiary(notification.profileId, about.day) } }
                         NotificationAbout.PreferencesReview -> onPreferences
                         is NotificationAbout.ProductAccepted,
                         is NotificationAbout.ProductRejected,
@@ -137,6 +141,7 @@ fun NotificationsScreen(
                         enabled = state.marking == null,
                         onOpen = go?.let { { viewModel.open(notification, it) } },
                         onDismiss = { viewModel.dismiss(notification) },
+                        opensDiary = notification.about is NotificationAbout.DiaryReminder,
                         water = (notification.about as? NotificationAbout.WaterReminder)?.let {
                             WaterPress(
                                 adding = notification.id in state.adding,
@@ -163,6 +168,7 @@ private fun NotificationCard(
     enabled: Boolean,
     onOpen: (() -> Unit)?,
     onDismiss: () -> Unit,
+    opensDiary: Boolean = false,
     water: WaterPress? = null,
 ) {
     AppCard {
@@ -204,6 +210,9 @@ private fun NotificationCard(
             onOpen?.let { open ->
                 TextButton(onClick = open, enabled = enabled && !water.adding) { Text(stringResource(R.string.notifications_water_go)) }
             }
+        }
+        if (opensDiary) {
+            onOpen?.let { open -> TextButton(onClick = open, enabled = enabled) { Text(stringResource(R.string.notifications_diary_go)) } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

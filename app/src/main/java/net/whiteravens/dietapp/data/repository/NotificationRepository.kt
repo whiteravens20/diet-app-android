@@ -66,6 +66,7 @@ internal fun NotificationDto.toDomain() = AccountNotification(
         "product_replaced" -> NotificationAbout.ProductReplaced(payload.text("name"), payload.text("replacedBy") == "open_food_facts")
         "water_reminder" -> payload.waterReminder() ?: NotificationAbout.Other(type)
         "cooking_reminder" -> payload.cookingReminder() ?: NotificationAbout.Other(type)
+        "diary_reminder" -> payload.day("day")?.let { NotificationAbout.DiaryReminder(it) } ?: NotificationAbout.Other(type)
         else -> NotificationAbout.Other(type)
     },
     createdAt = Instant.parse(createdAt),

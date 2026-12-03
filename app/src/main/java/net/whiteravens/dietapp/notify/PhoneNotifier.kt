@@ -28,7 +28,8 @@ import java.time.LocalDate
  * The account's notifications as the phone shows them: one channel, one notification for each, in
  * the words of the application's list, which a tap opens. A reminder of water carries the amounts
  * of the water card, which add water without opening the application ([WaterReminderReceiver]),
- * and a tap on it opens its profile's water on the dashboard; both read the reminder.
+ * and a tap on it opens its profile's water on the dashboard; both read the reminder. A tap on a
+ * reminder to write the day down opens that day of its profile's diary, and reads it.
  */
 object PhoneNotifier {
     /** The one channel, which the user can silence in the system's settings. */
@@ -40,12 +41,18 @@ object PhoneNotifier {
     /** What a tap on a reminder of water asks the application for: the profile's water on the dashboard, the reminder read. */
     const val OPEN_WATER = "net.whiteravens.dietapp.action.OPEN_WATER"
 
+    /** What a tap on a reminder to write the day down asks the application for: that day of the profile's diary, the reminder read. */
+    const val OPEN_DIARY = "net.whiteravens.dietapp.action.OPEN_DIARY"
+
     /** What a press of an amount on a reminder of water asks [WaterReminderReceiver] for. */
     const val ADD_WATER = "net.whiteravens.dietapp.action.ADD_WATER"
 
     /** The profile a reminder of water is for, and the reminder, as its intents carry them. */
     const val EXTRA_PROFILE = "profileId"
     const val EXTRA_NOTIFICATION = "notificationId"
+
+    /** The day a reminder to write the day down is of, `YYYY-MM-DD`, as its intent carries it. */
+    const val EXTRA_DAY = "day"
 
     /** How long a reminder of water says what a press added before it goes, as the web's does. */
     private const val ADDED_SHOWN_MS = 4_000L
@@ -88,6 +95,17 @@ object PhoneNotifier {
         .putExtra(EXTRA_NOTIFICATION, notificationId)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /** The intent a tap on a reminder to write the day down gives the application, to [NotificationTapActivity] as well. */
+    fun openingDiary(context: Context, profileId: String, notificationId: String, day: LocalDate): Intent =
+        Intent(context, NotificationTapActivity::class.java)
+            .setAction(OPEN_DIARY)
+            // Each reminder its own pending intent, as a reminder of water has.
+            .setData("dietapp://diary/$notificationId".toUri())
+            .putExtra(EXTRA_PROFILE, profileId)
+            .putExtra(EXTRA_NOTIFICATION, notificationId)
+            .putExtra(EXTRA_DAY, day.toString())
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     /**
      * Shows [fresh], each as the profile it is for ([names], by id) and what it says; [private] while the unlock is on,
      * so that a locked phone that hides sensitive content shows only that there is one.
@@ -107,10 +125,16 @@ object PhoneNotifier {
             val key = NewNotifications.keyOf(notification).hashCode()
             val name = names[notification.profileId]
             val about = notification.about
-            val shown = if (about is NotificationAbout.WaterReminder) {
-                waterReminder(context, WaterReminderShown(notification.id, key, notification.profileId, name, about.day, notification.createdAt.toEpochMilli()), text, private)
-            } else {
-                shownAs(context, name, text, notification.createdAt.toEpochMilli(), tap, private).build()
+            val at = notification.createdAt.toEpochMilli()
+            val shown = when (about) {
+                is NotificationAbout.WaterReminder ->
+                    waterReminder(context, WaterReminderShown(notification.id, key, notification.profileId, name, about.day, at), text, private)
+                is NotificationAbout.DiaryReminder -> {
+                    val opens = openingDiary(context, notification.profileId, notification.id, about.day)
+                    val diary = PendingIntent.getActivity(context, key, opens, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    shownAs(context, name, text, at, diary, private).build()
+                }
+                else -> shownAs(context, name, text, at, tap, private).build()
             }
             manager.notify(key, shown)
         }

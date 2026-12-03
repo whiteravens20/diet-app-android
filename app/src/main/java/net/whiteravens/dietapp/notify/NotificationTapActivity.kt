@@ -19,7 +19,8 @@ import net.whiteravens.dietapp.ui.common.attempt
 /**
  * Where a tap on one of the application's own notifications lands, without a screen of its own. It is not exported,
  * so only the application's pending intents start it: it says what the tap asked for ([Taps]), reads a reminder of
- * water through the queue without a network, and brings the application's screens to the front, which open it.
+ * water or to write the day down through the queue without a network, and brings the application's screens to the
+ * front, which open it.
  */
 class NotificationTapActivity : ComponentActivity() {
     /** What a tap takes from the application's graph. */
@@ -41,9 +42,13 @@ class NotificationTapActivity : ComponentActivity() {
             PhoneNotifier.OPEN_NOTIFICATIONS -> parts.taps().notificationsAsked()
             PhoneNotifier.OPEN_WATER -> {
                 intent.getStringExtra(PhoneNotifier.EXTRA_PROFILE)?.let { profileId -> parts.taps().waterAsked(profileId) }
-                intent.getStringExtra(PhoneNotifier.EXTRA_NOTIFICATION)?.let { reminder ->
-                    parts.application().launch { attempt { parts.notifications().read(reminder) } }
-                }
+                read(parts)
+            }
+            PhoneNotifier.OPEN_DIARY -> {
+                val profileId = intent.getStringExtra(PhoneNotifier.EXTRA_PROFILE)
+                val day = intent.getStringExtra(PhoneNotifier.EXTRA_DAY)
+                if (profileId != null && day != null) parts.taps().diaryAsked(profileId, day)
+                read(parts)
             }
         }
         startActivity(
@@ -51,5 +56,12 @@ class NotificationTapActivity : ComponentActivity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         )
         finish()
+    }
+
+    /** Reads the reminder the tap was on, through the queue. */
+    private fun read(parts: Parts) {
+        intent.getStringExtra(PhoneNotifier.EXTRA_NOTIFICATION)?.let { reminder ->
+            parts.application().launch { attempt { parts.notifications().read(reminder) } }
+        }
     }
 }

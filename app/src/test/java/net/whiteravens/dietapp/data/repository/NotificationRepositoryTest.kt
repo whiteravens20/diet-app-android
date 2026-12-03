@@ -204,6 +204,20 @@ class NotificationRepositoryTest {
     }
 
     @Test
+    fun `a reminder to write the day down names its day, and one whose day cannot be read is no reminder`() {
+        val adam = "019b678b-524f-4ef5-a25f-d7b49e27857b"
+        val reminder = { payload: String? ->
+            NotificationDto("n", adam, type = "diary_reminder", payload = payload?.let { Json.parseToJsonElement(it) }, createdAt = "2026-12-03T19:00:00.000Z")
+                .toDomain().about
+        }
+
+        assertEquals(NotificationAbout.DiaryReminder(LocalDate.parse("2026-12-03")), reminder("""{"day":"2026-12-03"}"""))
+        // A payload this version cannot read leaves the kind unknown rather than half said.
+        assertEquals(NotificationAbout.Other("diary_reminder"), reminder("""{"day":"3 December"}"""))
+        assertEquals(NotificationAbout.Other("diary_reminder"), reminder(null))
+    }
+
+    @Test
     fun `a reminder says what tomorrow's meals take out of the freezer, with no dish cooked ahead, and one that says nothing is no reminder`() {
         val adam = "019b678b-524f-4ef5-a25f-d7b49e27857b"
         val thaw = """[

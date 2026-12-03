@@ -72,6 +72,7 @@ import net.whiteravens.dietapp.ui.components.LocalWebApp
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.TimeZoneViewModel
+import net.whiteravens.dietapp.notify.DiaryAsked
 import net.whiteravens.dietapp.notify.WaterShortcuts
 import net.whiteravens.dietapp.ui.screens.about.AboutScreen
 import net.whiteravens.dietapp.ui.screens.about.LibrariesScreen
@@ -206,6 +207,8 @@ fun DietAppRoot(
     onNotificationsOpened: () -> Unit = {},
     openWaterOf: String? = null,
     onWaterOpened: () -> Unit = {},
+    openDiaryOf: DiaryAsked? = null,
+    onDiaryOpened: () -> Unit = {},
     viewModel: RootViewModel = hiltViewModel(),
 ) {
     val signedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
@@ -223,7 +226,7 @@ fun DietAppRoot(
             false -> AuthScreen(serverVersion = serverVersion)
             true -> {
                 LaunchedEffect(viewModel) { viewModel.offerShortcuts() }
-                MainScaffold(serverVersion, openNotifications, onNotificationsOpened, openWaterOf, onWaterOpened)
+                MainScaffold(serverVersion, openNotifications, onNotificationsOpened, openWaterOf, onWaterOpened, openDiaryOf, onDiaryOpened)
             }
         }
     }
@@ -250,7 +253,9 @@ private val topLevelDestinations = listOf(
  * The tabs and what opens from them. With [openNotifications], a tap on a phone's notification
  * asked for the list of notifications: it is opened, and [onNotificationsOpened] says so. With
  * [openWaterOf], a tap on a reminder of water asked for that profile's water: the dashboard is
- * opened at it, and [onWaterOpened] says so.
+ * opened at it, and [onWaterOpened] says so. With [openDiaryOf], a tap on a reminder to write the
+ * day down asked for that day of the profile's diary: it is opened over the dashboard, and
+ * [onDiaryOpened] says so.
  */
 @Composable
 private fun MainScaffold(
@@ -259,6 +264,8 @@ private fun MainScaffold(
     onNotificationsOpened: () -> Unit,
     openWaterOf: String?,
     onWaterOpened: () -> Unit,
+    openDiaryOf: DiaryAsked?,
+    onDiaryOpened: () -> Unit,
     confirmEmail: ConfirmEmailViewModel = hiltViewModel(),
     changes: ChangesViewModel = hiltViewModel(),
     timeZone: TimeZoneViewModel = hiltViewModel(),
@@ -288,6 +295,12 @@ private fun MainScaffold(
             navController.popBackStack<DashboardRoute>(inclusive = false)
             navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WATER_OF] = openWaterOf
             onWaterOpened()
+        }
+    }
+    LaunchedEffect(openDiaryOf) {
+        openDiaryOf?.let { asked ->
+            navController.navigate(DiaryRoute(asked.profileId, asked.day)) { popUpTo<DashboardRoute>() }
+            onDiaryOpened()
         }
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -455,6 +468,9 @@ private fun MainScaffold(
                         onWater = { profileId ->
                             navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WATER_OF] = profileId
                             navController.popBackStack<DashboardRoute>(inclusive = false)
+                        },
+                        onDiary = { profileId, day ->
+                            navController.navigate(DiaryRoute(profileId, day.toString())) { popUpTo<NotificationsRoute> { inclusive = true } }
                         },
                         onPreferences = { navController.navigate(ProfilesRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
                         onProducts = { navController.navigate(ProductsRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },

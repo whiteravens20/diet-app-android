@@ -2787,6 +2787,8 @@
     <string name="notifications_cooking_group">%1$s, też na %2$s</string>
     <string name="notifications_thaw_reminder">Wyjmij dziś z zamrażarki na jutro: %1$s.</string>
     <string name="notifications_thaw_item">%1$s, porcja %2$s</string>
+    <string name="notifications_diary_reminder">W dzienniku nic jeszcze dziś nie ma: zapisz, co zjedzone.</string>
+    <string name="notifications_diary_go">Otwórz dziennik</string>
     <string name="notifications_thaw_item_meal">%1$s, porcja %2$s na %3$s</string>
     <string name="notifications_cooking_cover_next_day">pojutrze</string>
     <string name="notifications_cooking_cover_breakfast">śniadanie</string>

@@ -68,6 +68,7 @@ class NotificationTextTest {
             ),
             listOf(ThawAhead("Salmon", 120, "g", null)),
         ),
+        NotificationAbout.DiaryReminder(LocalDate.parse("2026-12-03")),
         NotificationAbout.Other("plan_ready"),
     )
 
@@ -121,6 +122,7 @@ class NotificationTextTest {
                 "Take out of the freezer tonight for tomorrow: Chicken breast, a portion of 150 g for lunch; Salmon, a portion of 120 g.",
                 "Tomorrow you cook ahead: Owsianka and Gulasz, also for the day after; Zupa, also for dinner. " +
                     "Take out of the freezer tonight for tomorrow: Salmon, a portion of 120 g.",
+                "Nothing is in the diary today yet: write down what was eaten.",
                 "A notification this version of the application cannot show.",
                 "New notification",
                 "4 new notifications",
@@ -148,6 +150,7 @@ class NotificationTextTest {
                 "Wyjmij dziś z zamrażarki na jutro: Chicken breast, porcja 150 g na obiad; Salmon, porcja 120 g.",
                 "Jutro gotujesz na zapas: Owsianka i Gulasz, też na pojutrze; Zupa, też na kolację. " +
                     "Wyjmij dziś z zamrażarki na jutro: Salmon, porcja 120 g.",
+                "W dzienniku nic jeszcze dziś nie ma: zapisz, co zjedzone.",
                 "Powiadomienie, którego ta wersja aplikacji nie umie pokazać.",
                 "Nowe powiadomienie",
                 "4 nowe powiadomienia",

@@ -2607,6 +2607,8 @@
     <string name="notifications_cooking_group">%1$s, also for %2$s</string>
     <string name="notifications_thaw_reminder">Take out of the freezer tonight for tomorrow: %1$s.</string>
     <string name="notifications_thaw_item">%1$s, a portion of %2$s</string>
+    <string name="notifications_diary_reminder">Nothing is in the diary today yet: write down what was eaten.</string>
+    <string name="notifications_diary_go">Open the diary</string>
     <string name="notifications_thaw_item_meal">%1$s, a portion of %2$s for %3$s</string>
     <string name="notifications_cooking_cover_next_day">the day after</string>
     <string name="notifications_cooking_cover_breakfast">breakfast</string>
