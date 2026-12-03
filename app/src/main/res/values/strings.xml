@@ -1498,7 +1498,7 @@
     <string name="profile_wizard_step_goal">Your goal</string>
     <string name="profile_wizard_step_food">How you eat</string>
     <string name="profile_wizard_body_lead">Your age, height, weight and how much you move decide how much energy your body uses in a day.</string>
-    <string name="profile_wizard_goal_lead">Choose a pace. Each one says what it comes to in a day for the body you described.</string>
+    <string name="profile_wizard_goal_lead">Choose a pace. Each one says what it comes to in a day for the body you described. You can change your goal at any time in your profile.</string>
     <string name="profile_wizard_food_lead">The diet decides which recipes a plan may use and how a day’s energy is split. A recipe with one of your allergens is never planned.</string>
     <string name="profile_wizard_made">The profile “%1$s” is ready</string>
     <string name="profile_wizard_made_next">Next comes your first meal plan. Favourite foods, cuisines and foods to avoid are further down this page and can wait.</string>
