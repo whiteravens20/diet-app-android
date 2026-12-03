@@ -246,6 +246,8 @@ private fun GoalFields(state: ProfileFormViewModel.UiState, viewModel: ProfileFo
     if (rules?.weekKinds == true) WeekKindsFields(form, viewModel::edit)
     ReminderField(form, viewModel::edit)
     ReminderChoices(form, viewModel::edit)
+    // The reminder to write the day down, where the instance names it.
+    if (rules?.diaryReminders == true) DiaryReminderFields(form, viewModel::edit)
 }
 
 /** What the form of a kept profile says of its changes, beside "Gotowe"; nothing before the first one. */

@@ -411,6 +411,19 @@ class ProfileFormViewModelTest {
     }
 
     @Test
+    fun `the reminder to write the day down and its hour are each kept the moment they are chosen, alone`() = runTest(main) {
+        val (model, first) = editing()
+
+        model.edit { it.copy(diaryReminders = true) }
+        runCurrent()
+        model.edit { it.copy(diaryReminderHour = 22) }
+        runCurrent()
+
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.diaryReminders && it.diaryReminderHour == 20 }, setOf("diaryReminders")) }
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.diaryReminders && it.diaryReminderHour == 22 }, setOf("diaryReminderHour")) }
+    }
+
+    @Test
     fun `a part the API refuses is marked at its field, and the other parts are kept`() = runTest(main) {
         val (model, first) = editing()
         coEvery { profiles.change(first.id, any(), setOf("age")) } throws
@@ -644,6 +657,8 @@ private fun ProfileFigures.withParts(sent: ProfileFigures, parts: Set<String>): 
         waterReminders = part("waterReminders", waterReminders, sent.waterReminders),
         diaryOnly = part("diaryOnly", diaryOnly, sent.diaryOnly),
         customMacroSplit = part("customMacroSplit", customMacroSplit, sent.customMacroSplit),
+        diaryReminders = part("diaryReminders", diaryReminders, sent.diaryReminders),
+        diaryReminderHour = part("diaryReminderHour", diaryReminderHour, sent.diaryReminderHour),
     )
 }
 

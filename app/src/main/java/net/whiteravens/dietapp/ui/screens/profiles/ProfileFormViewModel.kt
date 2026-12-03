@@ -550,6 +550,8 @@ class ProfileFormViewModel @Inject constructor(
             part("waterTargetMl", before.waterTargetMl != after.waterTargetMl)
             part("cookingReminders", before.cookingReminders != after.cookingReminders)
             part("waterReminders", before.waterReminders != after.waterReminders)
+            part("diaryReminders", before.diaryReminders != after.diaryReminders)
+            part("diaryReminderHour", before.diaryReminderHour != after.diaryReminderHour)
             part("diaryOnly", before.diaryOnly != after.diaryOnly)
             part("macroKinds", before.macroKinds != after.macroKinds)
             part("weekKinds", before.weekKinds != after.weekKinds)

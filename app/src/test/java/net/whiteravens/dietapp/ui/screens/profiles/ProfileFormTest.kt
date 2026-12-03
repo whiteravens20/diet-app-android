@@ -101,6 +101,32 @@ class ProfileFormTest {
     }
 
     @Test
+    fun `the reminder to write the day down starts off at 8 pm, is the profile's as it keeps it, and the switch and the hour are each a part of its own kept at once`() {
+        val usual = ProfileForm.of(kept(), WeightUnit.KG)
+        assertFalse(usual.diaryReminders)
+        assertEquals(20, usual.diaryReminderHour)
+        val fresh = filled.figures(WeightUnit.KG)!!
+        assertFalse(fresh.diaryReminders)
+        assertEquals(20, fresh.diaryReminderHour)
+        val chosen = filled.copy(diaryReminders = true, diaryReminderHour = 21).figures(WeightUnit.KG)!!
+        assertTrue(chosen.diaryReminders)
+        assertEquals(21, chosen.diaryReminderHour)
+
+        val reminded = kept().let { it.copy(figures = it.figures.copy(diaryReminders = true, diaryReminderHour = 22)) }
+        val form = ProfileForm.of(reminded, WeightUnit.KG)
+        assertTrue(form.diaryReminders)
+        assertEquals(22, form.diaryReminderHour)
+        val keepable = form.copy(diaryReminderHour = 23).keepable(reminded.figures, WeightUnit.KG)
+        assertTrue(keepable.diaryReminders)
+        assertEquals(23, keepable.diaryReminderHour)
+        // Each is a choice, kept the moment it is made, and sent alone.
+        assertTrue(usual.choseOtherwise(usual.copy(diaryReminders = true)))
+        assertTrue(usual.choseOtherwise(usual.copy(diaryReminderHour = 22)))
+        assertEquals(listOf(setOf("diaryReminders")), ProfileFormViewModel.partsChanged(reminded.figures, reminded.figures.copy(diaryReminders = false)))
+        assertEquals(listOf(setOf("diaryReminderHour")), ProfileFormViewModel.partsChanged(reminded.figures, reminded.figures.copy(diaryReminderHour = 18)))
+    }
+
+    @Test
     fun `the limits from labels start turned off with no grams, and a kept profile's are those it set`() {
         assertTrue(ProfileForm().labels.values.none { it.on })
         assertEquals(LabelLimits(), filled.labelLimits())

@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.screens.profiles
 
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.DEFAULT_WATER_TARGET_ML
+import net.whiteravens.dietapp.domain.DIARY_REMINDER_DEFAULT_HOUR
 import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.KindLimit
@@ -321,6 +322,9 @@ data class ProfileForm(
     val waterTracking: Boolean = true,
     val cookingReminders: Boolean = true,
     val waterReminders: Boolean = false,
+    /** The reminder to write the day down, and its hour of the evening, where the instance names it. */
+    val diaryReminders: Boolean = false,
+    val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
     /** The profile keeps the diary alone: the planner's fields are out of sight, and keep what they hold. */
     val diaryOnly: Boolean = false,
     val limits: LimitsTyped = LimitsTyped.of(ProfileChoices.FIRST_LIMITS),
@@ -413,6 +417,8 @@ data class ProfileForm(
             waterTracking = waterTracking,
             cookingReminders = cookingReminders,
             waterReminders = if (waterTracking) waterReminders else keptWaterReminders,
+            diaryReminders = diaryReminders,
+            diaryReminderHour = diaryReminderHour,
             // The custom diet's targets as the form shows them; on another diet, and under grams that stand, the profile
             // keeps the ones it has.
             customMacroSplit = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customMacroSplit else keptSplit,
@@ -502,6 +508,8 @@ data class ProfileForm(
             },
             cookingReminders = cookingReminders,
             waterReminders = if (waterTracking) waterReminders else kept.waterReminders,
+            diaryReminders = diaryReminders,
+            diaryReminderHour = diaryReminderHour,
             customMacroSplit = if (diet == "custom") split ?: kept.customMacroSplit else kept.customMacroSplit,
             customProteinPerKg = if (diet == "custom" && split != null) perKg else kept.customProteinPerKg,
             diaryOnly = diaryOnly,
@@ -579,6 +587,8 @@ data class ProfileForm(
             waterTracking != after.waterTracking ||
             cookingReminders != after.cookingReminders ||
             waterReminders != after.waterReminders ||
+            diaryReminders != after.diaryReminders ||
+            diaryReminderHour != after.diaryReminderHour ||
             diaryOnly != after.diaryOnly ||
             labels.mapValues { it.value.on } != after.labels.mapValues { it.value.on } ||
             limits.kindLimits.map { it.kind } != after.limits.kindLimits.map { it.kind }
@@ -677,6 +687,8 @@ data class ProfileForm(
                 waterTracking = figures.waterTracking,
                 cookingReminders = figures.cookingReminders,
                 waterReminders = figures.waterReminders,
+                diaryReminders = figures.diaryReminders,
+                diaryReminderHour = figures.diaryReminderHour,
                 diaryOnly = figures.diaryOnly,
                 limits = LimitsTyped.of(kept.preferences.limits),
                 labels = LabelLimit.entries.associateWith { LabelLimitTyped.of(it, kept.preferences.labelLimits[it]) },

@@ -34,6 +34,7 @@ import java.text.FieldPosition
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -285,6 +286,13 @@ fun formatMoment(at: Instant): String =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .withLocale(LocalConfiguration.current.locales[0])
         .format(at.atZone(ZoneId.systemDefault()))
+
+/** An hour of the day as the language of the app's texts writes it on a clock: `21:00`, `9:00 PM`. */
+@Composable
+fun formatHour(hour: Int): String =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        .withLocale(LocalConfiguration.current.locales[0])
+        .format(LocalTime.of(hour, 0))
 
 /**
  * An amount as the server rounds it and names its unit: `120 g`, `2 slices`, `0.5 pieces`; with

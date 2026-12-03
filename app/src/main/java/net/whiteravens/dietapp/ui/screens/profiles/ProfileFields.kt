@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
+import net.whiteravens.dietapp.domain.DIARY_REMINDER_HOURS
 import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.InstanceRules
@@ -83,6 +84,7 @@ import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.activityLevelLabel
 import net.whiteravens.dietapp.ui.common.allergenLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
+import net.whiteravens.dietapp.ui.common.formatHour
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.common.weightAmount
@@ -907,6 +909,24 @@ internal fun ReminderChoices(form: ProfileForm, onEdit: FormEdit) {
             onChange = { ticked -> onEdit { it.copy(waterReminders = ticked) } },
         )
     }
+}
+
+/** The reminder to write the day down, and the hour of the evening it comes at, where the instance names it. */
+@Composable
+internal fun DiaryReminderFields(form: ProfileForm, onEdit: FormEdit) {
+    CheckRow(
+        label = stringResource(R.string.profile_diary_reminders),
+        hint = stringResource(R.string.profile_diary_reminders_hint),
+        checked = form.diaryReminders,
+        onChange = { ticked -> onEdit { it.copy(diaryReminders = ticked) } },
+    )
+    ChoiceField(
+        label = stringResource(R.string.profile_diary_reminder_hour),
+        options = DIARY_REMINDER_HOURS,
+        selected = form.diaryReminderHour,
+        optionLabel = { formatHour(it) },
+        onSelect = { chosen -> onEdit { it.copy(diaryReminderHour = chosen) } },
+    )
 }
 
 /** The name of a limit from labels: `Salt at most`. */
