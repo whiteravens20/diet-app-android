@@ -86,9 +86,17 @@ class ForgedIntentsTest {
                 .putExtra(PhoneNotifier.EXTRA_PROFILE, profileId)
                 .putExtra(PhoneNotifier.EXTRA_NOTIFICATION, UUID.randomUUID().toString()),
         )
+        context.startActivity(
+            toTheMainActivity()
+                .setAction(PhoneNotifier.OPEN_DIARY)
+                .putExtra(PhoneNotifier.EXTRA_PROFILE, profileId)
+                .putExtra(PhoneNotifier.EXTRA_NOTIFICATION, UUID.randomUUID().toString())
+                .putExtra(PhoneNotifier.EXTRA_DAY, LocalDate.now().toString()),
+        )
         given()
         screen.waitForText(text(R.string.about_title))
         assertTrue("a forged tap opened the list of notifications", !listShown())
+        assertTrue("a forged tap opened the diary", screen.onAllNodesWithText(text(R.string.diary_subhead)).fetchSemanticsNodes().isEmpty())
 
         // The application's own tap opens the list.
         context.startActivity(PhoneNotifier.opening(context))

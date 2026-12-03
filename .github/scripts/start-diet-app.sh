@@ -14,9 +14,10 @@
 # weight, and the catalogue update takes the ingredient away and asks both to review their
 # preferences. A third account, `waterEmail` and `waterPassword`, lives in a time zone where it is
 # two in the afternoon, with a profile reminded to drink that has drunk nothing: the worker's
-# first pass reminds it to drink. A fourth, `diaryEmail` and `diaryPassword`, lives in a time zone
-# where it is nine in the evening, with two profiles, Ala and Ola, reminded at six to write the day
-# down and nothing written: the worker's first pass reminds each of them.
+# first pass reminds it to drink. A fourth and a fifth, `diaryEmail` and `diaryPassword`, and
+# `diaryPhoneEmail` and `diaryPhonePassword`, live in a time zone where it is nine in the evening,
+# each with two profiles, Ala and Ola, reminded at six to write the day down and nothing written:
+# the worker's first pass reminds each of them.
 #
 # The operator's AI provider is an Ollama server at the address the settings template gives, where
 # nothing answers: the journeys choose it and read what it allows, and none waits for a model. The
@@ -162,6 +163,7 @@ diary_account() {
   echo "$email $password $token"
 }
 read -r diary_email diary_password diary_token <<< "$(diary_account)"
+read -r diary_phone_email diary_phone_password diary_phone_token <<< "$(diary_account)"
 reminded_of_the_diary() { curl -fsS -H "Authorization: Bearer $1" "$api/notifications/unread" | jq '[.[] | select(.type == "diary_reminder")] | length'; }
 
 compose up -d worker
@@ -196,28 +198,32 @@ unread=0
 phone_unread=0
 water_unread=0
 diary_unread=0
+diary_phone_unread=0
 for _ in $(seq 1 60); do
   unread=$(unread_of "$notified_token")
   phone_unread=$(unread_of "$phone_token")
   water_unread=$(reminded_to_drink "$water_token")
   diary_unread=$(reminded_of_the_diary "$diary_token")
-  [ "$unread" = 4 ] && [ "$phone_unread" = 4 ] && [ "$water_unread" = 1 ] && [ "$diary_unread" = 2 ] && break
+  diary_phone_unread=$(reminded_of_the_diary "$diary_phone_token")
+  [ "$unread" = 4 ] && [ "$phone_unread" = 4 ] && [ "$water_unread" = 1 ] && [ "$diary_unread" = 2 ] && [ "$diary_phone_unread" = 2 ] && break
   sleep 1
 done
-if [ "$unread" != 4 ] || [ "$phone_unread" != 4 ] || [ "$water_unread" != 1 ] || [ "$diary_unread" != 2 ]; then
+if [ "$unread" != 4 ] || [ "$phone_unread" != 4 ] || [ "$water_unread" != 1 ] || [ "$diary_unread" != 2 ] || [ "$diary_phone_unread" != 2 ]; then
   compose logs --no-color --tail 40 worker
-  echo "::error::The accounts for the notifications have $unread and $phone_unread unread, not the 4 the tests read, $water_unread reminders to drink, not 1, and $diary_unread reminders to write the day down, not 2."
+  echo "::error::The accounts for the notifications have $unread and $phone_unread unread, not the 4 the tests read, $water_unread reminders to drink, not 1, and $diary_unread and $diary_phone_unread reminders to write the day down, not 2 each."
   exit 1
 fi
 arguments="-Pandroid.testInstrumentationRunnerArguments.notifiedEmail=$notified_email -Pandroid.testInstrumentationRunnerArguments.notifiedPassword=$notified_password"
 arguments="$arguments -Pandroid.testInstrumentationRunnerArguments.phoneEmail=$phone_email -Pandroid.testInstrumentationRunnerArguments.phonePassword=$phone_password"
 arguments="$arguments -Pandroid.testInstrumentationRunnerArguments.waterEmail=$water_email -Pandroid.testInstrumentationRunnerArguments.waterPassword=$water_password"
 arguments="$arguments -Pandroid.testInstrumentationRunnerArguments.diaryEmail=$diary_email -Pandroid.testInstrumentationRunnerArguments.diaryPassword=$diary_password"
+arguments="$arguments -Pandroid.testInstrumentationRunnerArguments.diaryPhoneEmail=$diary_phone_email -Pandroid.testInstrumentationRunnerArguments.diaryPhonePassword=$diary_phone_password"
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "::add-mask::$notified_password"
   echo "::add-mask::$phone_password"
   echo "::add-mask::$water_password"
   echo "::add-mask::$diary_password"
+  echo "::add-mask::$diary_phone_password"
   echo "NOTIFIED_ACCOUNT=$arguments" >> "$GITHUB_ENV"
 else
   echo "Gradle arguments for the notifications' journey: $arguments"
