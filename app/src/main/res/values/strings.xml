@@ -1511,6 +1511,7 @@
     <string name="profile_favourites_hint">The planner leans toward recipes using these.</string>
     <string name="profile_cuisines">Cuisines I like</string>
     <string name="profile_cuisines_hint">The planner leans towards recipes of these. Nothing is ruled out, and many recipes belong to no cuisine in particular.</string>
+    <string name="profile_cuisines_greek">Mediterranean takes Greek dishes in as well.</string>
     <string name="profile_disliked">Foods I would rather not eat</string>
     <string name="profile_disliked_hint">The planner and the swaps take a recipe with one of these only where nothing else fits the meal. To rule a food out altogether, put it under “Avoid ingredients”.</string>
     <string name="profile_avoided">Avoid ingredients</string>

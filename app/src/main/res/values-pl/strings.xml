@@ -1640,6 +1640,7 @@
     <string name="profile_favourites_hint">Planer preferuje przepisy z tymi składnikami.</string>
     <string name="profile_cuisines">Kuchnie, które lubię</string>
     <string name="profile_cuisines_hint">Planer chętniej sięga po przepisy z tych kuchni. Nic nie jest wykluczane, a wiele przepisów nie należy do żadnej konkretnej kuchni.</string>
+    <string name="profile_cuisines_greek">Śródziemnomorska obejmuje też dania greckie.</string>
     <string name="profile_disliked">Produkty, których wolę nie jeść</string>
     <string name="profile_disliked_hint">Planer i zamiany sięgają po przepis z którymś z nich tylko wtedy, gdy nic innego nie pasuje do posiłku. Żeby wykluczyć produkt całkowicie, dodaj go do „Unikanych składników”.</string>
     <string name="profile_avoided">Unikane składniki</string>

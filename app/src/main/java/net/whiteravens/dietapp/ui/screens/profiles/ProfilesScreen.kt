@@ -380,8 +380,10 @@ private fun PreferencesCard(
 private fun CuisineChoice(cuisines: List<String>, selected: List<String>, onChange: (List<String>) -> Unit, enabled: Boolean) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.profile_cuisines), style = MaterialTheme.typography.titleSmall)
+        // Where the instance names Greek, a liking for Mediterranean takes Greek dishes in: said after the rest.
+        val greek = if ("greek" in cuisines) " " + stringResource(R.string.profile_cuisines_greek) else ""
         Text(
-            stringResource(R.string.profile_cuisines_hint),
+            stringResource(R.string.profile_cuisines_hint) + greek,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
