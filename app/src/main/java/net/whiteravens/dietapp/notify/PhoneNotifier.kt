@@ -65,6 +65,14 @@ object PhoneNotifier {
     fun remindsOfWater(shown: Notification, profileId: String, day: LocalDate): Boolean =
         shown.extras.getString(EXTRA_WATER_PROFILE) == profileId && shown.extras.getString(EXTRA_WATER_DAY) == day.toString()
 
+    /** What marks a reminder to write the day down with its profile and its day, by which [remindsOfTheDiary] knows it. */
+    private const val EXTRA_DIARY_PROFILE = "net.whiteravens.dietapp.extra.DIARY_PROFILE"
+    private const val EXTRA_DIARY_DAY = "net.whiteravens.dietapp.extra.DIARY_DAY"
+
+    /** Whether [shown] is the reminder to write [profileId]'s [day] down. */
+    fun remindsOfTheDiary(shown: Notification, profileId: String, day: LocalDate): Boolean =
+        shown.extras.getString(EXTRA_DIARY_PROFILE) == profileId && shown.extras.getString(EXTRA_DIARY_DAY) == day.toString()
+
     fun ensureChannel(context: Context) {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
             .setName(context.getString(R.string.phone_notifications_channel))
@@ -132,7 +140,9 @@ object PhoneNotifier {
                 is NotificationAbout.DiaryReminder -> {
                     val opens = openingDiary(context, notification.profileId, notification.id, about.day)
                     val diary = PendingIntent.getActivity(context, key, opens, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                    shownAs(context, name, text, at, diary, private).build()
+                    shownAs(context, name, text, at, diary, private)
+                        .addExtras(bundleOf(EXTRA_DIARY_PROFILE to notification.profileId, EXTRA_DIARY_DAY to about.day.toString()))
+                        .build()
                 }
                 else -> shownAs(context, name, text, at, tap, private).build()
             }

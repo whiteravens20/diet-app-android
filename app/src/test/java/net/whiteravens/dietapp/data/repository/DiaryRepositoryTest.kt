@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.data.repository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import io.mockk.spyk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -37,6 +38,7 @@ import net.whiteravens.dietapp.testing.MemoryKeptReads
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.clientHeaders
 import net.whiteravens.dietapp.testing.fixture
+import net.whiteravens.dietapp.notify.DiaryReminderShade
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
@@ -84,6 +86,9 @@ class DiaryRepositoryTest {
         runCatching { server.shutdown() }
     }
 
+    /** What the phone shows of the reminders to write the day down, as the repository takes them down. */
+    private val shade = mockk<DiaryReminderShade>(relaxed = true)
+
     private fun repository(
         queue: ChangeQueue = changeQueue(),
         // What the repository itself writes and reads the phone's copy with, apart from the network's.
@@ -92,7 +97,7 @@ class DiaryRepositoryTest {
     ): DiaryRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return DiaryRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), kept, written, queue, work)
+        return DiaryRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), kept, written, queue, work, shade)
     }
 
     private fun answer(status: Int, name: String) =
@@ -247,6 +252,25 @@ class DiaryRepositoryTest {
         assertEquals("recipe", body.getValue("kind").jsonPrimitive.content)
         assertEquals(1.5, body.getValue("servings").jsonPrimitive.double, 0.0)
         assertEquals(339.0, (submitted as Submitted.Sent).answer.entry.calories)
+    }
+
+    @Test
+    fun `an entry written, sent or kept, takes down the phone's reminder to write its day down, and a day copied does once it held something`() {
+        server.enqueue(answer(201, "diary-entry-recipe"))
+        server.enqueue(answer(201, "diary-copy"))
+        server.enqueue(MockResponse().setResponseCode(201).setHeader("Content-Type", "application/json").setBody(
+            fixture("diary-copy").replace(Regex("\"copied\":\\s*\\d+"), "\"copied\":0"),
+        ))
+        val diary = repository()
+        val to = LocalDate.parse("2026-10-30")
+
+        runBlocking { diary.add(profileId, day, NewDiaryEntry.OfRecipe("breakfast", "r", "Bites", 226.0, 1.5)) }
+        verify(exactly = 1) { shade.takeDown(profileId, day) }
+        runBlocking { diary.copy(profileId, day, to) }
+        verify(exactly = 1) { shade.takeDown(profileId, to) }
+        // Nothing copied writes nothing.
+        runBlocking { diary.copy(profileId, day.minusDays(1), to) }
+        verify(exactly = 1) { shade.takeDown(profileId, to) }
     }
 
     @Test

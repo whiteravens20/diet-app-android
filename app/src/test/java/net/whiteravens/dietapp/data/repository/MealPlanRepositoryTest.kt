@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.data.repository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import io.mockk.spyk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -53,6 +54,7 @@ import net.whiteravens.dietapp.domain.TargetMoved
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.clientHeaders
 import net.whiteravens.dietapp.testing.fixture
+import net.whiteravens.dietapp.notify.DiaryReminderShade
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -119,6 +121,9 @@ class MealPlanRepositoryTest {
         }
     }
 
+    /** What the phone shows of the reminders to write the day down, as the repository takes them down. */
+    private val shade = mockk<DiaryReminderShade>(relaxed = true)
+
     private fun repository(
         cache: CacheDao,
         queue: ChangeQueue = changeQueue(),
@@ -129,7 +134,7 @@ class MealPlanRepositoryTest {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
         val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
-        return MealPlanRepository(AppModule.api(client, json), AppModule.modelApi(client, json), cache, kept, queue, work)
+        return MealPlanRepository(AppModule.api(client, json), AppModule.modelApi(client, json), cache, kept, queue, work, shade)
     }
 
     private fun answer(name: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(fixture(name))
@@ -301,6 +306,21 @@ class MealPlanRepositoryTest {
         assertEquals("PATCH", eaten.method)
         assertEquals("/api/meal-plans/plan-1/meals/meal-1/eaten", eaten.path)
         assertEquals("""{"eaten":true}""", eaten.body.readUtf8())
+    }
+
+    @Test
+    fun `a meal marked eaten takes down the phone's reminder to write its day down, and a mark taken back does not`() {
+        server.enqueue(answer("meal-plan-swap-apply"))
+        server.enqueue(answer("meal-plan-swap-apply"))
+        val plans = repository(Cache())
+        val profile = "80da3064-a526-4ad4-876b-8e671e084c6a"
+        // The second day's first meal of the plan the server answers.
+        val meal = "fb2a566d-b8b9-4aa4-bf7f-76f6e6ca85b2"
+
+        runBlocking { plans.setEaten("plan-1", meal, eaten = true) }
+        verify(exactly = 1) { shade.takeDown(profile, LocalDate.parse("2026-10-14")) }
+        runBlocking { plans.setEaten("plan-1", meal, eaten = false) }
+        verify(exactly = 1) { shade.takeDown(any(), any()) }
     }
 
     @Test

@@ -56,6 +56,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import net.whiteravens.dietapp.di.WorkDispatcher
+import net.whiteravens.dietapp.notify.DiaryReminderShade
 
 /**
  * A profile's diary: a day read, and kept on the phone for a while so that it is there without a
@@ -71,6 +72,7 @@ class DiaryRepository @Inject constructor(
     private val queue: ChangeQueue,
     /** Where a whole day is written for the phone, read back and mapped: off the caller's thread. */
     @WorkDispatcher private val work: CoroutineDispatcher,
+    private val shade: DiaryReminderShade,
 ) {
     /** What [profileId]'s diary and weights say it really uses, and the correction proposed or kept. */
     suspend fun expenditure(profileId: String): Expenditure = apiCall(json) { api.expenditure(profileId) }.toDomain()
@@ -129,11 +131,11 @@ class DiaryRepository @Inject constructor(
 
     /**
      * Writes [entry] for the day of [date] of [profileId]'s diary: the entry as the API keeps it, with what it did to
-     * the plan's day, or kept to be sent in its turn.
+     * the plan's day, or kept to be sent in its turn. The phone's reminder to write that day down goes, sent or kept.
      */
     suspend fun add(profileId: String, date: LocalDate, entry: NewDiaryEntry): Submitted<DiaryWritten> {
         val queued = entry.toChange(profileId, date.toString())
-        return queue.submit(queued) { send(queued) }
+        return queue.submit(queued) { send(queued) }.also { shade.takeDown(profileId, date) }
     }
 
     /** Sends an entry written; answers it as the API keeps it, with what it did to the plan's day. */
@@ -190,6 +192,8 @@ class DiaryRepository @Inject constructor(
     suspend fun copy(profileId: String, from: LocalDate, to: LocalDate): DiaryCopied {
         val answer = apiCall(json) { api.copyDiaryDay(UUID.randomUUID().toString(), CopyDiaryDayRequest(profileId, from.toString(), to.toString())) }
         keep(answer.day)
+        // Entries copied write the day: the phone's reminder to write it down goes.
+        if (answer.copied > 0) shade.takeDown(profileId, to)
         return DiaryCopied(answer.copied, answer.day.toDomain(), answer.planChange?.toRebalanced())
     }
 

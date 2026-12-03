@@ -93,6 +93,7 @@ import net.whiteravens.dietapp.data.remote.KeepDayRequest
 import net.whiteravens.dietapp.domain.DayEventUndo
 import net.whiteravens.dietapp.domain.DayHistory
 import net.whiteravens.dietapp.domain.ScaleChange
+import net.whiteravens.dietapp.notify.DiaryReminderShade
 
 /**
  * Offline-first meal-plan access (docs/sync-strategy.md). Reads serve the Room
@@ -112,6 +113,7 @@ class MealPlanRepository @Inject constructor(
     private val queue: ChangeQueue,
     /** Where a whole plan is written for the phone, read back and mapped: off the caller's thread. */
     @WorkDispatcher private val work: CoroutineDispatcher,
+    private val shade: DiaryReminderShade,
 ) {
     /** The first page of a profile's plans as it was last fetched, or null before the first [plans]. */
     suspend fun cachedPlans(profileId: String): MealPlanPage? =
@@ -457,9 +459,17 @@ class MealPlanRepository @Inject constructor(
         return queue.submit(queued) { send(queued) }
     }
 
-    /** Sends a meal's eaten mark, for both people where it carries the other's meal; the plan as the server then has it is kept and given back. */
+    /**
+     * Sends a meal's eaten mark, for both people where it carries the other's meal; the plan as the server then has it is
+     * kept and given back. A meal eaten writes its day: the phone's reminder to write that day down goes.
+     */
     suspend fun send(change: QueuedChange.Eaten): Rebalanced =
         kept(apiCall(json) { api.setMealEaten(change.planId, change.mealId, SetMealEatenRequest(change.eaten, forAll = change.also != null)) })
+            .also { answer ->
+                if (!change.eaten) return@also
+                val day = answer.plan.days.firstOrNull { day -> day.meals.any { it.id == change.mealId } } ?: return@also
+                shade.takeDown(answer.plan.profileId, LocalDate.parse(day.date))
+            }
 
     /**
      * Adds a meal of the user's own to the day of [date] (yyyy-MM-dd); the day is balanced around it.
