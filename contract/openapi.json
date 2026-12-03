@@ -5041,6 +5041,61 @@
             "$ref": "#/components/responses/Refused"
           }
         }
+      },
+      "delete": {
+        "operationId": "Inventory_clear",
+        "tags": [
+          "inventory"
+        ],
+        "summary": "\"Wyczyść spiżarnię\": the profile's pantry loses what is fresh, and with `frozen=true` its packages in the freezer as well.",
+        "description": "\"Wyczyść spiżarnię\": the profile's pantry loses what is fresh, and with `frozen=true` its packages in the freezer as well. Each row goes as one taken out (`DELETE /inventory/{id}`): the profile's shopping lists follow, and the plans that named a package that went choose again. A pantry with nothing to clear is answered alike.\n\nAsked by an account.",
+        "security": [
+          {
+            "account": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "frozen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "false",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "X-Client-Date",
+            "in": "header",
+            "required": false,
+            "description": "The day it is for the client, as `2026-03-01`. Without it the route goes by the server's day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; the answer has no body."
+          },
+          "default": {
+            "$ref": "#/components/responses/Refused"
+          }
+        }
       }
     },
     "/api/inventory/{id}": {
@@ -13270,6 +13325,12 @@
               "recipes": {
                 "type": "integer"
               },
+              "recipesBase": {
+                "type": "integer"
+              },
+              "recipesOwn": {
+                "type": "integer"
+              },
               "substitutions": {
                 "type": "integer"
               }
@@ -13277,6 +13338,8 @@
             "required": [
               "ingredients",
               "recipes",
+              "recipesBase",
+              "recipesOwn",
               "substitutions"
             ],
             "additionalProperties": false
@@ -14552,6 +14615,48 @@
               }
             ]
           },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "calories": {
+                    "type": "integer"
+                  },
+                  "difference": {
+                    "type": "integer"
+                  },
+                  "proteinPerKg": {
+                    "type": "number"
+                  },
+                  "proteinOutside": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "under",
+                          "over"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "calories",
+                  "difference",
+                  "proteinPerKg",
+                  "proteinOutside"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "warnings": {
             "type": "array",
             "items": {
@@ -14579,6 +14684,7 @@
           "leastTypedTarget",
           "customSplitHeld",
           "proteinHeld",
+          "grams",
           "warnings"
         ],
         "additionalProperties": false
@@ -14657,6 +14763,17 @@
                 "type": "number",
                 "minimum": 0.8,
                 "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroGrams": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroGramsInput"
               },
               {
                 "type": "null"
@@ -15037,6 +15154,16 @@
           "targetMacros": {
             "$ref": "#/components/schemas/TargetMacros"
           },
+          "macroKinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKinds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "averageOff": {
             "type": "object",
             "properties": {
@@ -15160,6 +15287,7 @@
           "averageCountedCarbs",
           "averageDailyLabel",
           "targetMacros",
+          "macroKinds",
           "averageOff",
           "ingredientReuseScore",
           "packs",
@@ -15567,6 +15695,7 @@
         "enum": [
           "polish",
           "italian",
+          "greek",
           "asian",
           "mediterranean",
           "middle_eastern",
@@ -16706,6 +16835,16 @@
                     "type": "null"
                   }
                 ]
+              },
+              "kinds": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MacroKinds"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -16714,7 +16853,8 @@
               "carbs",
               "calories",
               "from",
-              "carbsFloor"
+              "carbsFloor",
+              "kinds"
             ],
             "additionalProperties": false
           },
@@ -20311,6 +20451,120 @@
         ],
         "additionalProperties": false
       },
+      "MacroGrams": {
+        "type": "object",
+        "properties": {
+          "protein": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 1200
+          },
+          "fat": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 500
+          },
+          "carbs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "additionalProperties": false
+      },
+      "MacroGramsInput": {
+        "type": "object",
+        "properties": {
+          "protein": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 1200
+          },
+          "fat": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 500
+          },
+          "carbs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
+      "MacroKinds": {
+        "type": "object",
+        "properties": {
+          "protein": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "least"
+            ]
+          },
+          "fat": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "most"
+            ]
+          },
+          "carbs": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "most"
+            ]
+          }
+        },
+        "required": [
+          "protein",
+          "fat",
+          "carbs"
+        ],
+        "additionalProperties": false
+      },
+      "MacroKindsInput": {
+        "type": "object",
+        "properties": {
+          "protein": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "least"
+            ]
+          },
+          "fat": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "most"
+            ]
+          },
+          "carbs": {
+            "type": "string",
+            "enum": [
+              "aim",
+              "most"
+            ]
+          }
+        },
+        "required": [
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
       "MacroName": {
         "type": "string",
         "enum": [
@@ -20814,6 +21068,16 @@
           "targetMacros": {
             "$ref": "#/components/schemas/TargetMacros"
           },
+          "macroKinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKinds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "averageOff": {
             "type": "object",
             "properties": {
@@ -20927,6 +21191,7 @@
           "averageCountedCarbs",
           "averageDailyLabel",
           "targetMacros",
+          "macroKinds",
           "averageOff",
           "ingredientReuseScore",
           "packs",
@@ -21018,6 +21283,16 @@
           "targetMacros": {
             "$ref": "#/components/schemas/TargetMacros"
           },
+          "macroKinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKinds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "calorieDelta": {
             "type": "number"
           },
@@ -21092,6 +21367,7 @@
           "diary",
           "calorieTarget",
           "targetMacros",
+          "macroKinds",
           "calorieDelta",
           "offTarget",
           "resizes",
@@ -23036,6 +23312,16 @@
               "target": {
                 "$ref": "#/components/schemas/TargetMacros"
               },
+              "kinds": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MacroKinds"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "countedCarbs": {
                 "$ref": "#/components/schemas/CountedCarbs"
               }
@@ -23043,6 +23329,7 @@
             "required": [
               "planned",
               "target",
+              "kinds",
               "countedCarbs"
             ],
             "additionalProperties": false
@@ -24570,6 +24857,10 @@
             "default": false,
             "type": "boolean"
           },
+          "diaryOnly": {
+            "default": false,
+            "type": "boolean"
+          },
           "customMacroSplit": {
             "default": null,
             "anyOf": [
@@ -24588,6 +24879,28 @@
                 "type": "number",
                 "minimum": 0.8,
                 "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroGrams": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroGrams"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroKinds": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKinds"
               },
               {
                 "type": "null"
@@ -24674,8 +24987,11 @@
           "weightReminderCadence",
           "cookingReminders",
           "waterReminders",
+          "diaryOnly",
           "customMacroSplit",
           "customProteinPerKg",
+          "macroGrams",
+          "macroKinds",
           "preferences",
           "id",
           "userId",
@@ -24801,6 +25117,10 @@
             "default": false,
             "type": "boolean"
           },
+          "diaryOnly": {
+            "default": false,
+            "type": "boolean"
+          },
           "customMacroSplit": {
             "default": null,
             "anyOf": [
@@ -24819,6 +25139,28 @@
                 "type": "number",
                 "minimum": 0.8,
                 "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroGrams": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroGramsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroKinds": {
+            "default": null,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKindsInput"
               },
               {
                 "type": "null"
@@ -24958,6 +25300,9 @@
           "waterReminders": {
             "type": "boolean"
           },
+          "diaryOnly": {
+            "type": "boolean"
+          },
           "customMacroSplit": {
             "anyOf": [
               {
@@ -24974,6 +25319,26 @@
                 "type": "number",
                 "minimum": 0.8,
                 "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroGrams": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroGramsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroKinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKindsInput"
               },
               {
                 "type": "null"
@@ -25026,7 +25391,7 @@
           },
           "preferredCuisines": {
             "default": [],
-            "maxItems": 8,
+            "maxItems": 9,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Cuisine"
@@ -25155,7 +25520,7 @@
           },
           "preferredCuisines": {
             "default": [],
-            "maxItems": 8,
+            "maxItems": 9,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Cuisine"
@@ -25263,7 +25628,7 @@
             }
           },
           "preferredCuisines": {
-            "maxItems": 8,
+            "maxItems": 9,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Cuisine"
@@ -25476,6 +25841,9 @@
           "waterReminders": {
             "type": "boolean"
           },
+          "diaryOnly": {
+            "type": "boolean"
+          },
           "customMacroSplit": {
             "anyOf": [
               {
@@ -25493,6 +25861,26 @@
                 "type": "number",
                 "minimum": 0.8,
                 "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroGrams": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroGramsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroKinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroKindsInput"
               },
               {
                 "type": "null"
@@ -25534,7 +25922,7 @@
                 }
               },
               "preferredCuisines": {
-                "maxItems": 8,
+                "maxItems": 9,
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Cuisine"
@@ -25967,6 +26355,83 @@
               "meatlessBreakfasts"
             ],
             "additionalProperties": false
+          },
+          "profiles": {
+            "type": "object",
+            "properties": {
+              "diaryOnly": {
+                "type": "boolean"
+              },
+              "macroGrams": {
+                "type": "boolean"
+              },
+              "macroKinds": {
+                "type": "object",
+                "properties": {
+                  "protein": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "aim",
+                        "least"
+                      ]
+                    }
+                  },
+                  "fat": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "aim",
+                        "most"
+                      ]
+                    }
+                  },
+                  "carbs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "aim",
+                        "most"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "protein",
+                  "fat",
+                  "carbs"
+                ],
+                "additionalProperties": false
+              },
+              "cuisines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Cuisine"
+                }
+              }
+            },
+            "required": [
+              "diaryOnly",
+              "macroGrams",
+              "macroKinds",
+              "cuisines"
+            ],
+            "additionalProperties": false
+          },
+          "pantry": {
+            "type": "object",
+            "properties": {
+              "clear": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "clear"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -25977,7 +26442,9 @@
           "catalogue",
           "accounts",
           "products",
-          "plans"
+          "plans",
+          "profiles",
+          "pantry"
         ],
         "additionalProperties": false
       },
@@ -30125,6 +30592,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "kinds": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MacroKinds"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -30132,7 +30609,8 @@
                   "fat",
                   "carbs",
                   "calories",
-                  "carbsFloor"
+                  "carbsFloor",
+                  "kinds"
                 ],
                 "additionalProperties": false
               },
