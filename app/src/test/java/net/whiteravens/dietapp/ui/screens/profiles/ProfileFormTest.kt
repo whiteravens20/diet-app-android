@@ -35,6 +35,7 @@ class ProfileFormTest {
         labelLimits: LabelLimits = LabelLimits(),
         waterTargetMl: Int? = 1500,
         waterTracking: Boolean = true,
+        diaryOnly: Boolean = false,
     ) = ProfileDetails(
         id = "p",
         figures = ProfileFigures(
@@ -42,7 +43,7 @@ class ProfileFormTest {
             activityLevel = "light", dietType = dietType, weeklyLossTarget = "0.5", manualCalorieTarget = null,
             mealCount = 4, weightReminderCadence = "daily", waterTargetMl = waterTargetMl, waterTracking = waterTracking,
             cookingReminders = false, waterReminders = true, customMacroSplit = split, allergens = listOf("gluten"),
-            customProteinPerKg = perKg,
+            customProteinPerKg = perKg, diaryOnly = diaryOnly,
         ),
         preferences = ProfilePreferences(
             favoriteIngredientIds = emptyList(), excludedIngredientIds = emptyList(), dislikedIngredientIds = emptyList(),
@@ -470,6 +471,20 @@ class ProfileFormTest {
         val dry = ProfileForm.of(kept(waterTargetMl = null), WeightUnit.KG)
         assertEquals("", dry.waterTarget)
         assertEquals(null, dry.figures(WeightUnit.KG)!!.waterTargetMl)
+    }
+
+    @Test
+    fun `a profile plans to begin with, keeps the diary alone where it says so, and a change of it is a choice kept at once`() {
+        assertFalse(filled.diaryOnly)
+        assertFalse(filled.figures(WeightUnit.KG)!!.diaryOnly)
+        val diary = ProfileForm.of(kept(diaryOnly = true), WeightUnit.KG)
+        assertTrue(diary.diaryOnly)
+        assertTrue(diary.figures(WeightUnit.KG)!!.diaryOnly)
+        assertTrue(filled.choseOtherwise(filled.copy(diaryOnly = true)))
+        // The planner's settings stay as the profile keeps them, out of sight.
+        val kept = kept()
+        val back = ProfileForm.of(kept, WeightUnit.KG).copy(diaryOnly = true).keepable(kept.figures, WeightUnit.KG)
+        assertEquals(kept.figures.copy(diaryOnly = true), back)
     }
 
     @Test

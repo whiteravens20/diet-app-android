@@ -272,6 +272,8 @@ data class ProfileForm(
     val waterTracking: Boolean = true,
     val cookingReminders: Boolean = true,
     val waterReminders: Boolean = false,
+    /** The profile keeps the diary alone: the planner's fields are out of sight, and keep what they hold. */
+    val diaryOnly: Boolean = false,
     val limits: LimitsTyped = LimitsTyped.of(ProfileChoices.FIRST_LIMITS),
     /** The limits from labels, each turned on or off. */
     val labels: Map<LabelLimit, LabelLimitTyped> = LabelLimitTyped.NONE,
@@ -360,6 +362,7 @@ data class ProfileForm(
             customMacroSplit = if (dietType == "custom") asked.customMacroSplit else keptSplit,
             allergens = ProfileChoices.ALLERGENS.filter { it in allergens },
             customProteinPerKg = if (dietType == "custom") asked.customProteinPerKg else keptPerKg,
+            diaryOnly = diaryOnly,
         )
     }
 
@@ -434,6 +437,7 @@ data class ProfileForm(
             waterReminders = if (waterTracking) waterReminders else kept.waterReminders,
             customMacroSplit = if (diet == "custom") split ?: kept.customMacroSplit else kept.customMacroSplit,
             customProteinPerKg = if (diet == "custom" && split != null) perKg else kept.customProteinPerKg,
+            diaryOnly = diaryOnly,
         )
     }
 
@@ -501,6 +505,7 @@ data class ProfileForm(
             waterTracking != after.waterTracking ||
             cookingReminders != after.cookingReminders ||
             waterReminders != after.waterReminders ||
+            diaryOnly != after.diaryOnly ||
             labels.mapValues { it.value.on } != after.labels.mapValues { it.value.on } ||
             limits.kindLimits.map { it.kind } != after.limits.kindLimits.map { it.kind }
 
@@ -571,6 +576,7 @@ data class ProfileForm(
                 waterTracking = figures.waterTracking,
                 cookingReminders = figures.cookingReminders,
                 waterReminders = figures.waterReminders,
+                diaryOnly = figures.diaryOnly,
                 limits = LimitsTyped.of(kept.preferences.limits),
                 labels = LabelLimit.entries.associateWith { LabelLimitTyped.of(it, kept.preferences.labelLimits[it]) },
                 keptWeightKg = figures.weightKg,

@@ -141,10 +141,15 @@ fun ProfileFormScreen(
                             if (ProfileSection.GOAL in opened) GoalFields(state, viewModel)
                             section(ProfileSection.FOOD, false)
                             if (ProfileSection.FOOD in opened) {
+                                // First in how the profile eats, where the instance names it.
+                                if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
                                 DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit))
                             }
-                            section(ProfileSection.VARIETY, false)
-                            if (ProfileSection.VARIETY in opened) LimitFields(form, marks, viewModel::edit)
+                            // The planner's variety is out of sight for the diary alone, and keeps what it holds.
+                            if (!form.diaryOnly) {
+                                section(ProfileSection.VARIETY, false)
+                                if (ProfileSection.VARIETY in opened) LimitFields(form, marks, viewModel::edit)
+                            }
                             section(ProfileSection.LABELS, false)
                             if (ProfileSection.LABELS in opened) {
                                 LabelLimitFields(form, marks, viewModel::edit, target = state.preview?.calculation?.dailyTarget)

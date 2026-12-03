@@ -706,6 +706,8 @@ data class ProfileDto(
     val cookingReminders: Boolean = true,
     /** Reminded to drink while the day's water falls behind its target. */
     val waterReminders: Boolean = false,
+    /** The profile keeps the diary alone: the planner's settings and cards out of sight; not from an API that does not say. */
+    val diaryOnly: Boolean = false,
     /** The split of energy on the `custom` diet; null on another diet that kept none. */
     val customMacroSplit: MacroSplitDto? = null,
     /** The custom diet's protein in grams a kilogram of the weight; null where the split is the way. */
@@ -747,6 +749,8 @@ data class NewProfileDto(
     val customMacroSplit: MacroSplitDto?,
     /** Sent only where protein is per kilogram: an API that came before it refuses no profile that leaves it out. */
     val customProteinPerKg: Double? = null,
+    /** Sent only where the profile keeps the diary alone, which only an instance that names it is offered. */
+    val diaryOnly: Boolean = false,
     val preferences: NewProfilePreferencesDto,
 )
 
@@ -813,6 +817,7 @@ data class ProfilePatchDto(
     val weightReminderCadence: JsonElement? = null,
     val cookingReminders: JsonElement? = null,
     val waterReminders: JsonElement? = null,
+    val diaryOnly: JsonElement? = null,
 )
 
 /**

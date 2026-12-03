@@ -1647,10 +1647,18 @@
     <string name="profile_wizard_step_food">Jak jesz</string>
     <string name="profile_wizard_body_lead">Wiek, wzrost, waga i to, ile się ruszasz, decydują o tym, ile energii Twój organizm zużywa w ciągu dnia.</string>
     <string name="profile_wizard_goal_lead">Wybierz tempo. Przy każdym widać, ile kalorii dziennie z niego wynika przy podanych danych. Cel możesz zmienić w każdej chwili w profilu.</string>
+    <string name="profile_use">Jak korzystasz z\u00A0profilu</string>
+    <string name="profile_use_planner">Planer i\u00A0dziennik</string>
+    <string name="profile_use_planner_hint">Plany posiłków, listy zakupów i\u00A0spiżarnia, a\u00A0do tego dziennik tego, co zjedzone.</string>
+    <string name="profile_use_diary">Sam dziennik</string>
+    <string name="profile_use_diary_hint">To, co zjedzone, na tle celu dnia. Ustawienia planera chowają się i\u00A0zostają zapisane, a\u00A0plan nadal można ułożyć w\u00A0„Plany posiłków”.</string>
     <string name="profile_wizard_food_lead">Dieta decyduje o tym, z których przepisów może korzystać plan i jak dzieli się energia dnia. Przepis z którymś z Twoich alergenów nigdy nie jest planowany.</string>
+    <string name="profile_wizard_food_lead_diary">Dieta decyduje o\u00A0tym, jak energia dnia dzieli się na białko, tłuszcz i\u00A0węglowodany.</string>
     <string name="profile_wizard_made">Profil „%1$s” jest gotowy</string>
     <string name="profile_wizard_made_next">Teraz pora na pierwszy plan posiłków. Ulubione produkty, kuchnie i produkty do unikania są niżej na tej stronie i mogą poczekać.</string>
     <string name="profile_wizard_made_cta">Ułóż mój pierwszy plan</string>
+    <string name="profile_wizard_made_next_diary">Dziennik czeka na pierwszy wpis. Gdyby jednak był potrzebny plan posiłków, jest w\u00A0„Plany posiłków”.</string>
+    <string name="profile_wizard_made_cta_diary">Otwórz dziennik</string>
     <string name="profile_preferences_title">Preferencje składników</string>
     <string name="profile_preferences_subhead">Listy przypisane do profilu, które wpływają na układanie planów. Pozycje z listy „unikaj” są pomijane; ulubione i lubiane kuchnie są delikatnie preferowane, a to, czego wolisz nie jeść, trafia do planu tylko wtedy, gdy nic innego nie pasuje. Alergeny są zawsze respektowane — przy generowaniu, zamianach posiłków i zamiennikach składników.</string>
     <string name="profile_allergens">Alergeny</string>
@@ -1660,6 +1668,7 @@
     <string name="profile_cuisines">Kuchnie, które lubię</string>
     <string name="profile_cuisines_hint">Planer chętniej sięga po przepisy z tych kuchni. Nic nie jest wykluczane, a wiele przepisów nie należy do żadnej konkretnej kuchni.</string>
     <string name="profile_cuisines_greek">Śródziemnomorska obejmuje też dania greckie.</string>
+    <string name="profile_preferences_diary_only">Ten profil prowadzi sam dziennik: alergeny, kuchnie i\u00A0produkty dla planera są ukryte i\u00A0zostają bez zmian.</string>
     <string name="profile_disliked">Produkty, których wolę nie jeść</string>
     <string name="profile_disliked_hint">Planer i zamiany sięgają po przepis z którymś z nich tylko wtedy, gdy nic innego nie pasuje do posiłku. Żeby wykluczyć produkt całkowicie, dodaj go do „Unikanych składników”.</string>
     <string name="profile_avoided">Unikane składniki</string>

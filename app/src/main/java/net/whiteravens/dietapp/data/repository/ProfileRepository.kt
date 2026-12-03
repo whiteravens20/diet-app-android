@@ -83,6 +83,7 @@ class ProfileRepository @Inject constructor(
                     waterReminders = figures.waterReminders,
                     customMacroSplit = figures.customMacroSplit?.toDto(),
                     customProteinPerKg = figures.customProteinPerKg,
+                    diaryOnly = figures.diaryOnly,
                     preferences = NewProfilePreferencesDto(
                         allergens = figures.allergens,
                         maxConsecutiveDaysSameMeal = limits?.maxConsecutiveDaysSameMeal,
@@ -131,6 +132,7 @@ class ProfileRepository @Inject constructor(
                     weightReminderCadence = part("weightReminderCadence", figures.weightReminderCadence) { JsonPrimitive(it) },
                     cookingReminders = part("cookingReminders", figures.cookingReminders) { JsonPrimitive(it) },
                     waterReminders = part("waterReminders", figures.waterReminders) { JsonPrimitive(it) },
+                    diaryOnly = part("diaryOnly", figures.diaryOnly) { JsonPrimitive(it) },
                 ),
             )
         }.toDetails()
@@ -231,6 +233,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         customMacroSplit = customMacroSplit?.let { MacroSplit(it.protein, it.fat, it.carbs) },
         allergens = preferences.allergens,
         customProteinPerKg = customProteinPerKg,
+        diaryOnly = diaryOnly,
     ),
     preferences = ProfilePreferences(
         favoriteIngredientIds = preferences.favoriteIngredientIds,

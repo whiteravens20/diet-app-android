@@ -203,6 +203,40 @@ class ProfilesTest {
     }
 
     @Test
+    fun aFirstProfileThatKeepsTheDiaryAloneEndsAtTheDiary() {
+        val account = Instance.newAccount()
+        screen.signIn(account)
+
+        screen.waitForText(text(R.string.dashboard_welcome))
+        screen.onNodeWithText(text(R.string.dashboard_create_first_profile_cta)).performClick()
+        screen.waitForText(text(R.string.profile_wizard_title))
+        type(text(R.string.profile_name), "Ola")
+        type(text(R.string.profile_age), "30")
+        type(text(R.string.profile_height_cm), "168")
+        type(text(R.string.profile_weight, unit.code), if (unit == WeightUnit.LB) "154" else "70")
+        press(text(R.string.common_next))
+        screen.waitForText(text(R.string.profile_wizard_goal_lead))
+        press(text(R.string.common_next))
+
+        // The last step asks first how the profile is used, where the instance names it; the diary alone leaves the
+        // planner's choices out of sight.
+        screen.waitForText(text(R.string.profile_use))
+        press(text(R.string.profile_use_diary))
+        screen.waitForText(text(R.string.profile_wizard_food_lead_diary))
+        screen.onAllNodesWithText(text(R.string.allergen_peanuts)).assertCountEquals(0)
+        screen.onAllNodesWithText(text(R.string.meatless_label)).assertCountEquals(0)
+        screen.onNodeWithText(text(R.string.profile_use)).performScrollTo()
+        screen.keepScreenshot("profiles-first-food-diary")
+        press(text(R.string.profile_create))
+
+        screen.waitForText(text(R.string.profile_wizard_made_next_diary))
+        screen.keepScreenshot("profiles-first-made-diary")
+        assertEquals(true, Instance.profiles(account).single().getBoolean("diaryOnly"))
+        press(text(R.string.profile_wizard_made_cta_diary))
+        screen.waitForText(text(R.string.diary_subhead))
+    }
+
+    @Test
     fun aProfileIsEditedItsPreferencesChangedInPlaceAndItIsDeleted() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")

@@ -66,6 +66,7 @@ internal fun sectionLine(section: ProfileSection, form: ProfileForm, unit: Weigh
     )
 
     ProfileSection.FOOD -> listOfNotNull(
+        stringResource(R.string.profile_use_diary).takeIf { form.diaryOnly },
         dietTypeLabel(form.dietType),
         pluralStringResource(R.plurals.dashboard_figures_meals, form.mealCount, form.mealCount.toString()),
         form.allergens.takeIf { it.isNotEmpty() }?.let { allergens ->

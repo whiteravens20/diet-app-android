@@ -81,6 +81,8 @@ fun ProfilesScreen(
     onAdd: () -> Unit,
     onEdit: (String) -> Unit,
     onFirstPlan: () -> Unit,
+    /** The diary of a first profile that keeps the diary alone. */
+    onOpenDiary: (profileId: String) -> Unit,
     viewModel: ProfilesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,7 +133,7 @@ fun ProfilesScreen(
                     }
                     if (list.isEmpty()) FirstProfile(rules = rules, onMade = viewModel::made)
 
-                    state.made?.takeIf { made -> list.any { it.id == made.id } }?.let { made -> MadeCard(made, onFirstPlan) }
+                    state.made?.takeIf { made -> list.any { it.id == made.id } }?.let { made -> MadeCard(made, onFirstPlan, onOpenDiary) }
 
                     if (list.isNotEmpty() && list.size < maxProfiles) {
                         Button(onClick = onAdd, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profiles_add)) }
@@ -259,21 +261,26 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
                 }
 
                 else -> {
-                    Lead(R.string.profile_wizard_food_lead)
+                    // First, where the instance names it: the diary alone ends the steps at the diary.
+                    if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
+                    Lead(if (form.diaryOnly) R.string.profile_wizard_food_lead_diary else R.string.profile_wizard_food_lead)
                     DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit))
-                    AllergenChoice(
-                        selected = form.allergens,
-                        onChange = { chosen -> viewModel.edit { it.copy(allergens = chosen.toSet()) } },
-                        enabled = !state.saving,
-                    )
-                    MeatlessBreakfasts(
-                        diet = form.dietType,
-                        checked = form.meatless,
-                        hint = stringResource(R.string.meatless_profile_hint),
-                        offer = rules?.meatlessBreakfasts,
-                        enabled = !state.saving,
-                        onChange = { meatless -> viewModel.edit { it.copy(meatless = meatless) } },
-                    )
+                    // The planner's choices, out of sight for the diary alone; what they hold is still sent.
+                    if (!form.diaryOnly) {
+                        AllergenChoice(
+                            selected = form.allergens,
+                            onChange = { chosen -> viewModel.edit { it.copy(allergens = chosen.toSet()) } },
+                            enabled = !state.saving,
+                        )
+                        MeatlessBreakfasts(
+                            diet = form.dietType,
+                            checked = form.meatless,
+                            hint = stringResource(R.string.meatless_profile_hint),
+                            offer = rules?.meatlessBreakfasts,
+                            enabled = !state.saving,
+                            onChange = { meatless -> viewModel.edit { it.copy(meatless = meatless) } },
+                        )
+                    }
                 }
             }
             state.error?.let { ErrorBanner(errorMessage(it)) }
@@ -319,9 +326,9 @@ private fun Lead(text: Int) {
     Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** What comes after the first profile: its first plan. */
+/** What comes after the first profile: its first plan, or its diary where it keeps the diary alone. */
 @Composable
-private fun MadeCard(made: Profile, onFirstPlan: () -> Unit) {
+private fun MadeCard(made: Profile, onFirstPlan: () -> Unit, onOpenDiary: (profileId: String) -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
@@ -331,11 +338,15 @@ private fun MadeCard(made: Profile, onFirstPlan: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.profile_wizard_made, made.name), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(R.string.profile_wizard_made_next),
+                stringResource(if (made.diaryOnly) R.string.profile_wizard_made_next_diary else R.string.profile_wizard_made_next),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onFirstPlan, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profile_wizard_made_cta)) }
+            if (made.diaryOnly) {
+                Button(onClick = { onOpenDiary(made.id) }, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profile_wizard_made_cta_diary)) }
+            } else {
+                Button(onClick = onFirstPlan, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profile_wizard_made_cta)) }
+            }
         }
     }
 }
@@ -358,19 +369,28 @@ private fun PreferencesCard(
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(profile.figures.name, style = MaterialTheme.typography.titleMedium)
-            AllergenChoice(selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
-            MeatlessBreakfasts(
-                diet = profile.figures.dietType,
-                checked = shown.meatless,
-                hint = stringResource(R.string.meatless_profile_hint),
-                offer = rules?.meatlessBreakfasts,
-                enabled = enabled,
-                onChange = { viewModel.changeMeatless(profile, it) },
-            )
-            IngredientPicker(profile, IngredientList.FAVOURITE, R.string.profile_favourites, R.string.profile_favourites_hint, shown, state, enabled, viewModel)
-            CuisineChoice(cuisines = rules.cuisinesOffered, selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)
-            IngredientPicker(profile, IngredientList.DISLIKED, R.string.profile_disliked, R.string.profile_disliked_hint, shown, state, enabled, viewModel)
-            IngredientPicker(profile, IngredientList.AVOIDED, R.string.profile_avoided, R.string.profile_avoided_hint, shown, state, enabled, viewModel)
+            // A profile that keeps the diary alone has the planner's preferences out of sight, kept as they are.
+            if (profile.figures.diaryOnly) {
+                Text(
+                    stringResource(R.string.profile_preferences_diary_only),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                AllergenChoice(selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
+                MeatlessBreakfasts(
+                    diet = profile.figures.dietType,
+                    checked = shown.meatless,
+                    hint = stringResource(R.string.meatless_profile_hint),
+                    offer = rules?.meatlessBreakfasts,
+                    enabled = enabled,
+                    onChange = { viewModel.changeMeatless(profile, it) },
+                )
+                IngredientPicker(profile, IngredientList.FAVOURITE, R.string.profile_favourites, R.string.profile_favourites_hint, shown, state, enabled, viewModel)
+                CuisineChoice(cuisines = rules.cuisinesOffered, selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)
+                IngredientPicker(profile, IngredientList.DISLIKED, R.string.profile_disliked, R.string.profile_disliked_hint, shown, state, enabled, viewModel)
+                IngredientPicker(profile, IngredientList.AVOIDED, R.string.profile_avoided, R.string.profile_avoided_hint, shown, state, enabled, viewModel)
+            }
         }
     }
 }

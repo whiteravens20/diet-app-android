@@ -368,6 +368,45 @@ internal fun PaceChoice(form: ProfileForm, unit: WeightUnit, paces: List<Calorie
 }
 
 /**
+ * How the profile is used: the planner with the diary, or the diary alone. The diary alone puts the planner's fields out
+ * of sight, where they keep what they hold. Offered only where the instance names it (`InstanceRules.diaryOnly`).
+ */
+@Composable
+internal fun UseChoice(form: ProfileForm, onEdit: FormEdit) {
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.profile_use), style = MaterialTheme.typography.titleSmall)
+        listOf(false, true).forEach { diary ->
+            val chosen = form.diaryOnly == diary
+            // The whole row chooses; its name is its title, and the line under it is what it says of it.
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = chosen, role = Role.RadioButton, onClick = { onEdit { it.copy(diaryOnly = diary) } }),
+            ) {
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = chosen, onClick = null)
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Text(
+                            stringResource(if (diary) R.string.profile_use_diary else R.string.profile_use_planner),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            stringResource(if (diary) R.string.profile_use_diary_hint else R.string.profile_use_planner_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * A pace by name: keeping the weight, or losing an amount a week. A quarter of a kilogram is said
  * to the hundredth; in pounds, where no pace is a round number, to the tenth.
  */
@@ -605,12 +644,15 @@ internal fun ReminderField(form: ProfileForm, onEdit: FormEdit) {
 /** The reminders to cook ahead and to drink, each with when it comes. */
 @Composable
 internal fun ReminderChoices(form: ProfileForm, onEdit: FormEdit) {
-    CheckRow(
-        label = stringResource(R.string.profile_cooking_reminders),
-        hint = stringResource(R.string.profile_cooking_reminders_hint),
-        checked = form.cookingReminders,
-        onChange = { ticked -> onEdit { it.copy(cookingReminders = ticked) } },
-    )
+    // The planner's, out of sight for the diary alone, and kept as it is.
+    if (!form.diaryOnly) {
+        CheckRow(
+            label = stringResource(R.string.profile_cooking_reminders),
+            hint = stringResource(R.string.profile_cooking_reminders_hint),
+            checked = form.cookingReminders,
+            onChange = { ticked -> onEdit { it.copy(cookingReminders = ticked) } },
+        )
+    }
     // Out of sight while water is not tracked, and kept as it is.
     if (form.waterTracking) {
         CheckRow(

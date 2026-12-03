@@ -176,6 +176,8 @@ data class Profile(
     val targetReachedLaterUntil: java.time.LocalDate? = null,
     /** Whether the profile tracks water: off, the app shows none of its water. */
     val waterTracking: Boolean = true,
+    /** The profile keeps the diary alone: the dashboard leaves the planner's cards out. */
+    val diaryOnly: Boolean = false,
 ) {
     /** The offer to keep the weight is due on [today]: the target weight reached, and the offer not put off past today. */
     fun offersToKeep(today: java.time.LocalDate): Boolean =
@@ -220,6 +222,8 @@ data class ProfileFigures(
      * carbohydrate the rest; null where the split is the way.
      */
     val customProteinPerKg: Double? = null,
+    /** The profile keeps the diary alone: the planner's settings out of sight, kept as they are. */
+    val diaryOnly: Boolean = false,
 )
 
 data class MacroSplit(val protein: Int, val fat: Int, val carbs: Int)

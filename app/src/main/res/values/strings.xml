@@ -1514,10 +1514,18 @@
     <string name="profile_wizard_step_food">How you eat</string>
     <string name="profile_wizard_body_lead">Your age, height, weight and how much you move decide how much energy your body uses in a day.</string>
     <string name="profile_wizard_goal_lead">Choose a pace. Each one says what it comes to in a day for the body you described. You can change your goal at any time in your profile.</string>
+    <string name="profile_use">How this profile is used</string>
+    <string name="profile_use_planner">Planner and diary</string>
+    <string name="profile_use_planner_hint">Meal plans, shopping lists and the pantry, with a diary of what was eaten.</string>
+    <string name="profile_use_diary">Diary only</string>
+    <string name="profile_use_diary_hint">What was eaten, against the day’s target. The planner’s settings go out of sight and keep what they hold; a plan can still be made under “Meal plans”.</string>
     <string name="profile_wizard_food_lead">The diet decides which recipes a plan may use and how a day’s energy is split. A recipe with one of your allergens is never planned.</string>
+    <string name="profile_wizard_food_lead_diary">The diet decides how the day’s energy is shared between protein, fat and carbohydrate.</string>
     <string name="profile_wizard_made">The profile “%1$s” is ready</string>
     <string name="profile_wizard_made_next">Next comes your first meal plan. Favourite foods, cuisines and foods to avoid are further down this page and can wait.</string>
     <string name="profile_wizard_made_cta">Make my first plan</string>
+    <string name="profile_wizard_made_next_diary">The diary is waiting for its first entry. Should a meal plan be wanted after all, it is under “Meal plans”.</string>
+    <string name="profile_wizard_made_cta_diary">Open the diary</string>
     <string name="profile_preferences_title">Ingredient preferences</string>
     <string name="profile_preferences_subhead">Per-profile lists that bias and constrain meal-plan generation. Avoid entries are skipped entirely; favourites and the cuisines you like are softly preferred, and what you would rather not eat is planned only where nothing else fits. Allergens are always honoured — across generation, swaps and substitutions.</string>
     <string name="profile_allergens">Allergens</string>
@@ -1527,6 +1535,7 @@
     <string name="profile_cuisines">Cuisines I like</string>
     <string name="profile_cuisines_hint">The planner leans towards recipes of these. Nothing is ruled out, and many recipes belong to no cuisine in particular.</string>
     <string name="profile_cuisines_greek">Mediterranean takes Greek dishes in as well.</string>
+    <string name="profile_preferences_diary_only">This profile keeps the diary only: its allergens, cuisines and foods for the planner are out of sight and stay as they are.</string>
     <string name="profile_disliked">Foods I would rather not eat</string>
     <string name="profile_disliked_hint">The planner and the swaps take a recipe with one of these only where nothing else fits the meal. To rule a food out altogether, put it under “Avoid ingredients”.</string>
     <string name="profile_avoided">Avoid ingredients</string>

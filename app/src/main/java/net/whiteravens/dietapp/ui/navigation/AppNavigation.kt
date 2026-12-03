@@ -471,6 +471,12 @@ private fun MainScaffold(
                                 launchSingleTop = true
                             }
                         },
+                        onOpenDiary = { profileId ->
+                            navController.navigate(DiaryRoute(profileId)) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
                 composable<ProfileFormRoute> { entry ->

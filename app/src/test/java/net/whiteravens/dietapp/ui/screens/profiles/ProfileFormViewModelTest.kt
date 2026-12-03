@@ -398,6 +398,19 @@ class ProfileFormViewModelTest {
     }
 
     @Test
+    fun `keeping the diary alone is kept the moment it is chosen, alone, and the planner's settings stay as they are`() = runTest(main) {
+        val (model, first) = editing()
+
+        model.edit { it.copy(diaryOnly = true) }
+        runCurrent()
+
+        coVerify(exactly = 1) {
+            profiles.change(first.id, match { it.diaryOnly && it.cookingReminders == first.figures.cookingReminders }, setOf("diaryOnly"))
+        }
+        coVerify(exactly = 0) { profiles.changeLimits(any(), any(), any(), any()) }
+    }
+
+    @Test
     fun `a part the API refuses is marked at its field, and the other parts are kept`() = runTest(main) {
         val (model, first) = editing()
         coEvery { profiles.change(first.id, any(), setOf("age")) } throws
@@ -629,6 +642,7 @@ private fun ProfileFigures.withParts(sent: ProfileFigures, parts: Set<String>): 
         waterTracking = part("waterTracking", waterTracking, sent.waterTracking),
         cookingReminders = part("cookingReminders", cookingReminders, sent.cookingReminders),
         waterReminders = part("waterReminders", waterReminders, sent.waterReminders),
+        diaryOnly = part("diaryOnly", diaryOnly, sent.diaryOnly),
         customMacroSplit = part("customMacroSplit", customMacroSplit, sent.customMacroSplit),
     )
 }
