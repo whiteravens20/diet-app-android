@@ -254,7 +254,13 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
 
                 1 -> {
                     Lead(R.string.profile_wizard_goal_lead)
-                    PaceChoice(form, state.unit, state.preview?.paces, viewModel::edit)
+                    PaceChoice(
+                        form,
+                        state.unit,
+                        state.preview?.paces,
+                        decidedBy = paceDecidedBy(state.preview?.calculation, typed = form.ownTarget.isNotBlank()),
+                        onEdit = viewModel::edit,
+                    )
                     RiskNote(reasons = state.risks)
                     TargetWeightField(form, state.unit, marks, viewModel::edit)
                     OwnTargetField(form, marks, viewModel::edit, least = state.preview?.calculation?.leastTypedTarget)

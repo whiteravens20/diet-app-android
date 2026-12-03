@@ -1411,6 +1411,8 @@
     <string name="profile_pace_held">on hold</string>
     <string name="profile_pace_held_for_age">counted as %1$s</string>
     <string name="profile_pace_slowed_note" formatted="false">A pace marked “slowed” would take more than a quarter of your maintenance or 1% of your body weight a week, or go under the lowest a calculated plan goes, so the plan takes less.</string>
+    <string name="profile_pace_decided_grams">With grams that stand, the pace does not change the calorie target.</string>
+    <string name="profile_pace_decided_typed">With a target typed by hand, the pace does not change the calorie target.</string>
     <string name="profile_pace_age_note">From 65\u00A0a plan is made for a loss of at most %1$s\u00A0a week, so that muscle is not lost with the fat.</string>
     <string name="profile_pace_older_note">At a body-mass index under 30\u00A0the nutrition guidelines for older people advise against losing weight. If you want to lose weight, talk to a doctor about it.</string>
     <string name="profile_pace_pregnancy_note">When pregnant or breastfeeding, do not plan a loss: ask a doctor.</string>

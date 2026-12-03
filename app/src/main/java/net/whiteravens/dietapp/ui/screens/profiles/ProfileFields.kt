@@ -310,6 +310,20 @@ private fun activityHint(level: String): String? = when (level) {
 /** A pace that a limit slowed: more than a quarter of maintenance, or under the floor. */
 private fun CalorieTarget.slowed(): Boolean = deficitCapped || safetyFloorApplied || maintenanceUnderFloor
 
+/** What sets the calorie target in the pace's place: a target typed by hand, or grams that stand. */
+enum class PaceDecidedBy { TYPED, GRAMS }
+
+/**
+ * What sets the calorie target of the figures a form came to ([calculation]) in the pace's place: a target typed by hand
+ * where the form holds one ([typed]), which goes before grams that stand, or else the grams, whether their energy is the
+ * target or a body planned no loss is held at its maintenance; null where the pace sets it.
+ */
+internal fun paceDecidedBy(calculation: CalorieTarget?, typed: Boolean): PaceDecidedBy? = when {
+    calculation == null || calculation.source != "manual_override" -> null
+    calculation.grams != null && !typed -> PaceDecidedBy.GRAMS
+    else -> PaceDecidedBy.TYPED
+}
+
 /**
  * The pace of loss, chosen among all of them, each saying what it comes to in a day for the body
  * the form describes ([paces], in the order of the choices, once they are known). A pace that a
@@ -318,7 +332,17 @@ private fun CalorieTarget.slowed(): Boolean = deficitCapped || safetyFloorApplie
  * as the slower one.
  */
 @Composable
-internal fun PaceChoice(form: ProfileForm, unit: WeightUnit, paces: List<CalorieTarget>?, onEdit: FormEdit) {
+internal fun PaceChoice(
+    form: ProfileForm,
+    unit: WeightUnit,
+    paces: List<CalorieTarget>?,
+    /**
+     * What sets the calorie target in the pace's place ([paceDecidedBy]): then no pace says what it comes to, which the
+     * target would not be, and a line says what sets it. The pace chosen stays, for when the pace sets the target again.
+     */
+    decidedBy: PaceDecidedBy? = null,
+    onEdit: FormEdit,
+) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.profile_pace), style = MaterialTheme.typography.titleSmall)
         ProfileChoices.PACES.forEachIndexed { index, pace ->
@@ -337,7 +361,7 @@ internal fun PaceChoice(form: ProfileForm, unit: WeightUnit, paces: List<Calorie
                     RadioButton(selected = chosen, onClick = null)
                     Column(Modifier.padding(start = 8.dp)) {
                         Text(paceLabel(pace, unit), style = MaterialTheme.typography.bodyMedium)
-                        if (at != null) {
+                        if (at != null && decidedBy == null) {
                             val mark = when {
                                 pace != null && at.goalHeld -> DOT + stringResource(R.string.profile_pace_held)
                                 at.paceHeldForAge ->
@@ -357,7 +381,10 @@ internal fun PaceChoice(form: ProfileForm, unit: WeightUnit, paces: List<Calorie
         }
         val anySlowed = paces?.withIndex()?.any { (index, at) -> ProfileChoices.PACES.getOrNull(index) != null && !at.goalHeld && at.slowed() } == true
         val notes = listOfNotNull(
-            stringResource(R.string.profile_pace_slowed_note).takeIf { anySlowed },
+            decidedBy?.let {
+                stringResource(if (it == PaceDecidedBy.GRAMS) R.string.profile_pace_decided_grams else R.string.profile_pace_decided_typed)
+            },
+            stringResource(R.string.profile_pace_slowed_note).takeIf { anySlowed && decidedBy == null },
             stringResource(R.string.profile_pace_age_note, weightAmount(OLDER_FASTEST_PACE_KG, unit))
                 .takeIf { paces?.any { it.paceHeldForAge } == true },
             stringResource(R.string.profile_pace_older_note).takeIf { paces?.firstOrNull()?.warnings?.contains("older") == true },

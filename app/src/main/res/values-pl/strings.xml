@@ -1540,6 +1540,8 @@
     <string name="profile_pace_held">wstrzymane</string>
     <string name="profile_pace_held_for_age">liczone jako %1$s</string>
     <string name="profile_pace_slowed_note" formatted="false">Tempo oznaczone jako „spowolnione” odebrałoby więcej niż jedną czwartą Twojego zapotrzebowania lub 1% masy ciała na tydzień albo zeszłoby poniżej najniższego celu, jaki wylicza plan. Dlatego plan odejmuje mniej.</string>
+    <string name="profile_pace_decided_grams">Przy gramach na stałe tempo nie zmienia celu kalorii.</string>
+    <string name="profile_pace_decided_typed">Przy celu wpisanym ręcznie tempo nie zmienia celu kalorii.</string>
     <string name="profile_pace_age_note">Od 65\u00A0lat plan zakłada redukcję najwyżej o\u00A0%1$s\u00A0na tydzień, żeby razem z\u00A0tłuszczem nie tracić mięśni.</string>
     <string name="profile_pace_older_note">Przy BMI poniżej 30\u00A0zalecenia żywieniowe dla osób starszych odradzają odchudzanie. Jeśli chcesz schudnąć, porozmawiaj o\u00A0tym z\u00A0lekarzem.</string>
     <string name="profile_pace_pregnancy_note">W\u00A0ciąży i\u00A0w\u00A0czasie karmienia piersią nie planuj redukcji: zapytaj lekarza.</string>

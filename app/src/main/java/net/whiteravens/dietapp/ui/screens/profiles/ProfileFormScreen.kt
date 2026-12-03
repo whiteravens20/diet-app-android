@@ -223,7 +223,13 @@ private fun FormSection(section: ProfileSection, line: String, open: Boolean, fi
 private fun GoalFields(state: ProfileFormViewModel.UiState, viewModel: ProfileFormViewModel) {
     val form = state.form
     val marks = state.marks
-    PaceChoice(form, state.unit, state.preview?.paces, viewModel::edit)
+    PaceChoice(
+        form,
+        state.unit,
+        state.preview?.paces,
+        decidedBy = paceDecidedBy(state.preview?.calculation, typed = form.ownTarget.isNotBlank()),
+        onEdit = viewModel::edit,
+    )
     TargetWeightField(form, state.unit, marks, viewModel::edit)
     WaterTrackingChoice(form, viewModel::edit)
     if (form.waterTracking) WaterTargetField(form, marks, viewModel::edit)
