@@ -2578,6 +2578,8 @@
     <!-- A running plan whose profile target moved -->
     <string name="plans_target_moved">The profile\'s target is now %1$d\u00A0kcal, this plan counts %2$d\u00A0kcal.</string>
     <string name="plans_moved_split">The profile has another split of the macros than this plan now.</string>
+    <string name="plans_moved_week">The profile now has other training or rest days than this plan.</string>
+    <string name="plans_retarget_week_note">The days from today get the kinds of the profile\'s week and the profile\'s targets, with the same dishes in other portions. Days set by hand and the days before today stay as they were.</string>
     <plurals name="plans_moved_meals">
         <item quantity="one">The profile eats %1$d\u00A0meal a day now, and this plan %2$d.</item>
         <item quantity="other">The profile eats %1$d\u00A0meals a day now, and this plan %2$d.</item>

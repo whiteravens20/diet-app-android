@@ -2756,6 +2756,8 @@
     <!-- A running plan whose profile target moved -->
     <string name="plans_target_moved">Cel profilu to teraz %1$d\u00A0kcal, ten plan liczy %2$d\u00A0kcal.</string>
     <string name="plans_moved_split">Profil ma teraz inny podział makroskładników niż ten plan.</string>
+    <string name="plans_moved_week">W\u00A0profilu są teraz inne dni treningowe lub odpoczynku niż w\u00A0tym planie.</string>
+    <string name="plans_retarget_week_note">Dni od dziś dostaną rodzaje z\u00A0tygodnia w\u00A0profilu i\u00A0cele z\u00A0profilu, z\u00A0tymi samymi daniami w\u00A0innych porcjach. Dni ustawione ręcznie i\u00A0wcześniejsze dni zostaną, jak były.</string>
     <plurals name="plans_moved_meals">
         <item quantity="one">Profil ma teraz %1$d\u00A0posiłek dziennie, a\u00A0ten plan %2$d.</item>
         <item quantity="few">Profil ma teraz %1$d\u00A0posiłki dziennie, a\u00A0ten plan %2$d.</item>

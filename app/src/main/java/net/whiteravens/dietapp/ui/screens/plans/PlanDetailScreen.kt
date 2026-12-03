@@ -611,11 +611,11 @@ fun PlanDetailScreen(
                     item { ErrorBanner(pluralStringResource(R.plurals.plans_conflicts_notice, plan.conflicts, plan.conflicts)) }
                 }
                 // The profile moved away from the plan since it was made: what moved said, and taken from today at a press.
-                if (plan.targetMoved != null || plan.splitMoved || plan.dietMoved != null || plan.mealCountMoved != null) {
+                if (plan.targetMoved != null || plan.splitMoved || plan.dietMoved != null || plan.mealCountMoved != null || plan.weekMoved) {
                     item(key = "profile-moved") {
                         val today = LocalDate.now().toString()
                         ProfileMovedNote(
-                            ProfileMoved(plan.targetMoved, plan.splitMoved, plan.dietMoved, plan.mealCountMoved),
+                            ProfileMoved(plan.targetMoved, plan.splitMoved, plan.dietMoved, plan.mealCountMoved, plan.weekMoved),
                             listed = plan.days.any { it.date >= today && !it.skipped && it.listed },
                             enabled = !readOnly && !busy,
                             onRetarget = viewModel::retarget,
@@ -2697,10 +2697,10 @@ private fun WeekLine(week: PlanWeek, enabled: Boolean, onEven: () -> Unit) {
 /**
  * One note for a running plan whose profile moved away from it since it was made, as the web says it: its target (a
  * change of activity, the newest weight, a correction of the real expenditure), its split on the custom diet, its diet
- * or its number of meals a day. It names each, and offers what takes them from today: where the diet moved, the whole
- * plan made again ("Ułóż dni od dziś od nowa", in the window that makes a plan again), which takes the diet, the number
- * of meals and the target together; otherwise "Przyjmij od dziś" for the target and the split and "Uzupełnij lub
- * odejmij" for the number of meals, both where both moved. Each says beforehand what it does, and what it does to a
+ * its number of meals a day or the kinds of the days of its week. It names each, and offers what takes them from today:
+ * where the diet moved, the whole plan made again ("Ułóż dni od dziś od nowa", in the window that makes a plan again),
+ * which takes the diet, the number of meals and the target together; otherwise "Przyjmij od dziś" for the target, the
+ * split and the week and "Uzupełnij lub odejmij" for the number of meals, both where both moved. Each says beforehand what it does, and what it does to a
  * shopping list.
  */
 @Composable
@@ -2719,11 +2719,13 @@ internal fun ProfileMovedNote(
             moved.mealCount?.let { Text(pluralStringResource(R.plurals.plans_moved_meals, it.profileCount, it.profileCount, it.planCount), style = said) }
             moved.target?.let { Text(stringResource(R.string.plans_target_moved, it.profileTarget, it.planTarget), style = said) }
             if (moved.split && moved.target == null) Text(stringResource(R.string.plans_moved_split), style = said)
+            if (moved.week) Text(stringResource(R.string.plans_moved_week), style = said)
             if (moved.diet != null) {
                 MovedAction(stringResource(R.string.plans_moved_reroll), stringResource(R.string.plans_moved_reroll_note), enabled, onReroll)
             } else {
-                if (moved.target != null || moved.split) {
-                    MovedAction(stringResource(R.string.plans_retarget), stringResource(R.string.plans_retarget_note), enabled, onRetarget)
+                if (moved.target != null || moved.split || moved.week) {
+                    val note = if (moved.week) R.string.plans_retarget_week_note else R.string.plans_retarget_note
+                    MovedAction(stringResource(R.string.plans_retarget), stringResource(note), enabled, onRetarget)
                 }
                 if (moved.mealCount != null) {
                     MovedAction(stringResource(R.string.plans_take_count), stringResource(R.string.plans_take_count_note), enabled, onTakeMealCount)
@@ -2734,8 +2736,17 @@ internal fun ProfileMovedNote(
     }
 }
 
-/** What of a running plan's profile moved since the plan was made: its target, its split, its diet, its number of meals. */
-internal data class ProfileMoved(val target: TargetMoved?, val split: Boolean, val diet: DietMoved?, val mealCount: MealCountMoved?)
+/**
+ * What of a running plan's profile moved since the plan was made: its target, its split, its diet, its number of meals,
+ * the kinds of the days of its week.
+ */
+internal data class ProfileMoved(
+    val target: TargetMoved?,
+    val split: Boolean,
+    val diet: DietMoved?,
+    val mealCount: MealCountMoved?,
+    val week: Boolean = false,
+)
 
 /** What takes a change of the profile into the plan from today, with what it does said under it. */
 @Composable
