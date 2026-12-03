@@ -1430,6 +1430,16 @@
     <string name="profile_split_grams_protein">Protein (g)</string>
     <string name="profile_split_grams_fat">Fat (g)</string>
     <string name="profile_split_grams_carbs">Carbohydrate (g)</string>
+    <string name="profile_targets_way">Macro targets</string>
+    <string name="profile_targets_way_diet">As the diet</string>
+    <string name="profile_targets_way_own">Your own split</string>
+    <string name="profile_targets_way_grams">Grams that stand</string>
+    <string name="profile_targets_way_grams_hint">Protein, fat and carbohydrate in grams that stay when the weight or the pace changes. The calorie target is what they come to, and a training or rest day moves carbohydrate alone.</string>
+    <string name="profile_grams_band">Grams that stand keep to no band of the diet: the diet chooses the recipes, and a day is judged against the grams. Its recipes hold little carbohydrate, so with more of it in the grams a plan may not reach them, and its days will say “Macros off target”.</string>
+    <string name="profile_grams_protein_least">At least %1$s\u00A0g of protein at this weight and with these grams.</string>
+    <string name="profile_grams_protein_most">At most %1$s\u00A0g of protein at this weight.</string>
+    <string name="profile_grams_fat_least">At least %1$s\u00A0g of fat with these grams.</string>
+    <string name="profile_grams_energy_least">These grams come to less than the least target this body may have: %1$s\u00A0kcal.</string>
     <string name="profile_grams_shares">These grams come to %1$s\u00A0kcal: %2$d%% protein, %3$d%% fat, %4$d%% carbohydrate.</string>
     <string name="profile_grams_at_target">At a target of %1$s\u00A0kcal that is %2$s\u00A0g of protein, %3$s\u00A0g of fat and %4$s\u00A0g of carbohydrate.</string>
     <string name="profile_split_out_of_limits">This split goes past the limits: protein %1$d–\u2060%2$d%%, fat %3$d–\u2060%4$d%%, carbohydrate %5$d–\u2060%6$d%%.</string>

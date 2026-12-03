@@ -8,7 +8,9 @@ import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
+import net.whiteravens.dietapp.domain.MacroGrams
 import net.whiteravens.dietapp.domain.MacroSplit
+import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfileFigures
@@ -106,6 +108,12 @@ enum class ProfileField(val path: String) {
     GRAMS_PROTEIN("grams.protein"),
     GRAMS_FAT("grams.fat"),
     GRAMS_CARBS("grams.carbs"),
+
+    /** Grams that stand as the targets: the three as a whole (the energy they come to), and each of them. */
+    STANDING("macroGrams"),
+    STANDING_PROTEIN("macroGrams.protein"),
+    STANDING_FAT("macroGrams.fat"),
+    STANDING_CARBS("macroGrams.carbs"),
     CONSECUTIVE_DAYS("preferences.maxConsecutiveDaysSameMeal"),
     TIMES_PER_WEEK("preferences.maxTimesPerWeekSameMeal"),
     KIND_PER_DAY("preferences.maxMealsPerDaySameKind"),
@@ -118,8 +126,11 @@ enum class ProfileField(val path: String) {
     ;
 
     companion object {
+        /** The fields of grams that stand. */
+        val STANDING_FIELDS = setOf(STANDING, STANDING_PROTEIN, STANDING_FAT, STANDING_CARBS)
+
         /** The fields a calorie target is worked out from, which the calorie preview is asked with. */
-        val QUESTION = setOf(AGE, HEIGHT, WEIGHT, OWN_TARGET, SPLIT, SPLIT_PROTEIN, SPLIT_FAT, SPLIT_CARBS, PER_KG)
+        val QUESTION = setOf(AGE, HEIGHT, WEIGHT, OWN_TARGET, SPLIT, SPLIT_PROTEIN, SPLIT_FAT, SPLIT_CARBS, PER_KG) + STANDING_FIELDS
 
         /** The fields of the custom diet's targets, whichever way they are typed in. */
         val OWN = setOf(SPLIT, SPLIT_PROTEIN, SPLIT_FAT, SPLIT_CARBS, PER_KG, GRAMS_PROTEIN, GRAMS_FAT, GRAMS_CARBS)
@@ -156,6 +167,34 @@ data class LabelLimitTyped(val on: Boolean, val grams: String, val touched: Bool
 
         /** Every limit turned off, as a new profile has them. */
         val NONE: Map<LabelLimit, LabelLimitTyped> = LabelLimit.entries.associateWith { of(it, null) }
+    }
+}
+
+/** How a profile's macro targets are set: as its diet splits a day (on the custom diet, its own split), or as grams that stand. */
+enum class TargetsWay { DIET, GRAMS }
+
+/** Grams that stand, as their fields hold them: whole grams a day; empty until the way is first chosen. */
+data class StandingTyped(val protein: String = "", val fat: String = "", val carbs: String = "") {
+    /** The grams, when each is a whole number; what the API takes of them is the API's to say. */
+    fun grams(): MacroGrams? = MacroGrams(
+        protein = protein.trim().toIntOrNull() ?: return null,
+        fat = fat.trim().toIntOrNull() ?: return null,
+        carbs = carbs.trim().toIntOrNull() ?: return null,
+    )
+
+    /** The fields that hold no whole number. */
+    val notWhole: Set<ProfileField>
+        get() = buildSet {
+            if (protein.trim().toIntOrNull() == null) add(ProfileField.STANDING_PROTEIN)
+            if (fat.trim().toIntOrNull() == null) add(ProfileField.STANDING_FAT)
+            if (carbs.trim().toIntOrNull() == null) add(ProfileField.STANDING_CARBS)
+        }
+
+    val empty: Boolean get() = protein.isBlank() && fat.isBlank() && carbs.isBlank()
+
+    companion object {
+        /** The grams a profile keeps, or empty fields where it keeps none. */
+        fun of(grams: MacroGrams?) = grams?.let { StandingTyped(it.protein.toString(), it.fat.toString(), it.carbs.toString()) } ?: StandingTyped()
     }
 }
 
@@ -260,8 +299,12 @@ data class ProfileForm(
     val ownTarget: String = "",
     val dietType: String = "balanced",
     val mealCount: Int = 3,
-    /** The custom diet's targets, shown while the diet is the custom one. */
+    /** The custom diet's targets, shown while the diet is the custom one and its targets are set the diet's way. */
     val own: OwnTargetsTyped = OwnTargetsTyped(),
+    /** How the macro targets are set: the diet's way, or grams that stand, on any diet. */
+    val targetsWay: TargetsWay = TargetsWay.DIET,
+    /** Grams that stand, shown while they set the targets. */
+    val standing: StandingTyped = StandingTyped(),
     val allergens: Set<String> = emptySet(),
     /** Breakfasts without meat or fish, as the first profile's steps set them; a profile's own are changed with its preferences. */
     val meatless: Boolean = false,
@@ -312,7 +355,10 @@ data class ProfileForm(
         if (height.number() == null) add(ProfileField.HEIGHT)
         if (weightKg(weight, keptWeightKg, unit) == null) add(ProfileField.WEIGHT)
         if (!ownTarget.emptyOrWhole()) add(ProfileField.OWN_TARGET)
-        if (dietType == "custom") addAll(own.notNumbers)
+        when {
+            targetsWay == TargetsWay.GRAMS -> addAll(standing.notWhole)
+            dietType == "custom" -> addAll(own.notNumbers)
+        }
     }
 
     /**
@@ -322,6 +368,8 @@ data class ProfileForm(
      */
     fun question(unit: WeightUnit): CalorieQuestion? {
         if (questionProblems(unit).isNotEmpty()) return null
+        // Grams that stand set the targets in place of the custom diet's split, which stays as it is kept.
+        val grams = targetsWay == TargetsWay.GRAMS
         return CalorieQuestion(
             age = age.trim().toInt(),
             sex = sex,
@@ -329,10 +377,11 @@ data class ProfileForm(
             weightKg = weightKg(weight, keptWeightKg, unit)!!,
             activityLevel = activityLevel,
             dietType = dietType,
-            customMacroSplit = if (dietType == "custom") own.split() else null,
+            customMacroSplit = if (!grams && dietType == "custom") own.split() else null,
             weeklyLossTarget = weeklyLossTarget,
             manualCalorieTarget = ownTarget.trim().toIntOrNull(),
-            customProteinPerKg = if (dietType == "custom") own.perKgValue() else null,
+            customProteinPerKg = if (!grams && dietType == "custom") own.perKgValue() else null,
+            macroGrams = if (grams) standing.grams() else null,
         )
     }
 
@@ -358,11 +407,13 @@ data class ProfileForm(
             waterTracking = waterTracking,
             cookingReminders = cookingReminders,
             waterReminders = if (waterTracking) waterReminders else keptWaterReminders,
-            // The custom diet's targets as the form shows them; on another diet the profile keeps the ones it has.
-            customMacroSplit = if (dietType == "custom") asked.customMacroSplit else keptSplit,
+            // The custom diet's targets as the form shows them; on another diet, and under grams that stand, the profile
+            // keeps the ones it has.
+            customMacroSplit = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customMacroSplit else keptSplit,
             allergens = ProfileChoices.ALLERGENS.filter { it in allergens },
-            customProteinPerKg = if (dietType == "custom") asked.customProteinPerKg else keptPerKg,
+            customProteinPerKg = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customProteinPerKg else keptPerKg,
             diaryOnly = diaryOnly,
+            macroGrams = asked.macroGrams,
         )
     }
 
@@ -394,8 +445,15 @@ data class ProfileForm(
      */
     fun keepable(kept: ProfileFigures, unit: WeightUnit, refused: Set<ProfileField> = emptySet(), target: Int? = null): ProfileFigures {
         fun <T> held(field: ProfileField, typed: T?, keptValue: T): T = if (field in refused || typed == null) keptValue else typed
-        val ownTyped = dietType == "custom" && own.notNumbers.isEmpty() && refused.none { it in ProfileField.OWN } &&
+        val gramsWay = targetsWay == TargetsWay.GRAMS
+        val ownTyped = !gramsWay && dietType == "custom" && own.notNumbers.isEmpty() && refused.none { it in ProfileField.OWN } &&
             own.fault(target, weightKg(weight, keptWeightKg, unit)) == null
+        // Grams that stand as typed, unless the API refused them as they are: then the ones the profile keeps.
+        val grams = when {
+            !gramsWay -> null
+            refused.any { it in ProfileField.STANDING_FIELDS } -> kept.macroGrams
+            else -> standing.grams() ?: kept.macroGrams
+        }
         val perKg = own.perKgValue()
         // Protein per kilogram with the fat the profile has is what it keeps, whatever its split comes to at today's weight.
         val split = when {
@@ -403,8 +461,9 @@ data class ProfileForm(
             perKg != null && perKg == kept.customProteinPerKg && own.split()?.fat == kept.customMacroSplit?.fat -> kept.customMacroSplit
             else -> own.split()
         }
-        // The custom diet comes with a split: the one it holds, or the one the profile keeps; with neither, the diet the profile has.
-        val diet = if (dietType == "custom" && split == null && kept.customMacroSplit == null) kept.dietType else dietType
+        // The custom diet comes with a split, or grams that stand in for one: the one it holds, or the one the profile
+        // keeps; with none of them, the diet the profile has.
+        val diet = if (dietType == "custom" && split == null && kept.customMacroSplit == null && grams == null) kept.dietType else dietType
         return kept.copy(
             name = held(ProfileField.NAME, name.trim().ifEmpty { null }, kept.name),
             age = held(ProfileField.AGE, age.trim().toIntOrNull(), kept.age),
@@ -438,6 +497,7 @@ data class ProfileForm(
             customMacroSplit = if (diet == "custom") split ?: kept.customMacroSplit else kept.customMacroSplit,
             customProteinPerKg = if (diet == "custom" && split != null) perKg else kept.customProteinPerKg,
             diaryOnly = diaryOnly,
+            macroGrams = grams,
         )
     }
 
@@ -481,7 +541,7 @@ data class ProfileForm(
     fun notKept(unit: WeightUnit, target: Int? = null): Set<ProfileField> = buildSet {
         addAll(problems(unit))
         if (name.isBlank()) add(ProfileField.NAME)
-        if (dietType == "custom") {
+        if (dietType == "custom" && targetsWay == TargetsWay.DIET) {
             when (own.fault(target, weightKg(weight, keptWeightKg, unit))) {
                 OwnFault.SUM, OwnFault.LIMITS -> add(ProfileField.SPLIT)
                 OwnFault.PER_KG -> add(ProfileField.PER_KG)
@@ -500,6 +560,7 @@ data class ProfileForm(
             weeklyLossTarget != after.weeklyLossTarget ||
             dietType != after.dietType ||
             own.way != after.own.way ||
+            targetsWay != after.targetsWay ||
             mealCount != after.mealCount ||
             weightReminderCadence != after.weightReminderCadence ||
             waterTracking != after.waterTracking ||
@@ -526,6 +587,19 @@ data class ProfileForm(
         },
     )
 
+    /**
+     * The targets set [now]: grams that stand begin with those typed before, or else with what the targets come to [at]
+     * the figures as they are, in whole grams.
+     */
+    fun inTargetsWay(now: TargetsWay, at: Nutrition?): ProfileForm = when {
+        now == targetsWay -> this
+        now == TargetsWay.GRAMS && standing.empty && at != null -> copy(
+            targetsWay = now,
+            standing = StandingTyped(at.protein.roundToInt().toString(), at.fat.roundToInt().toString(), at.carbs.roundToInt().toString()),
+        )
+        else -> copy(targetsWay = now)
+    }
+
     /** What the field holds as typed: the split as a whole, or a part of it, or another field. */
     fun valueOf(field: ProfileField): Any = when (field) {
         ProfileField.NAME -> name
@@ -544,6 +618,10 @@ data class ProfileForm(
         ProfileField.GRAMS_PROTEIN -> own.grams.protein
         ProfileField.GRAMS_FAT -> own.grams.fat
         ProfileField.GRAMS_CARBS -> own.grams.carbs
+        ProfileField.STANDING -> standing
+        ProfileField.STANDING_PROTEIN -> standing.protein
+        ProfileField.STANDING_FAT -> standing.fat
+        ProfileField.STANDING_CARBS -> standing.carbs
         ProfileField.CONSECUTIVE_DAYS -> limits.consecutiveDays
         ProfileField.TIMES_PER_WEEK -> limits.timesPerWeek
         ProfileField.KIND_PER_DAY -> limits.kindPerDay
@@ -570,6 +648,8 @@ data class ProfileForm(
                 dietType = figures.dietType,
                 mealCount = figures.mealCount,
                 own = OwnTargetsTyped.of(figures.customMacroSplit, figures.customProteinPerKg),
+                targetsWay = if (figures.macroGrams != null) TargetsWay.GRAMS else TargetsWay.DIET,
+                standing = StandingTyped.of(figures.macroGrams),
                 allergens = figures.allergens.toSet(),
                 weightReminderCadence = figures.weightReminderCadence,
                 waterTarget = figures.waterTargetMl?.toString().orEmpty(),

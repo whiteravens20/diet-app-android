@@ -1559,6 +1559,16 @@
     <string name="profile_split_grams_protein">Białko (g)</string>
     <string name="profile_split_grams_fat">Tłuszcz (g)</string>
     <string name="profile_split_grams_carbs">Węglowodany (g)</string>
+    <string name="profile_targets_way">Cele makro</string>
+    <string name="profile_targets_way_diet">Jak dieta</string>
+    <string name="profile_targets_way_own">Własny podział</string>
+    <string name="profile_targets_way_grams">Gramy na stałe</string>
+    <string name="profile_targets_way_grams_hint">Białko, tłuszcz i\u00A0węglowodany w\u00A0gramach, które zostają, gdy zmienia się waga albo tempo. Cel kalorii to ich suma, a\u00A0dzień treningowy lub odpoczynku zmienia tylko węglowodany.</string>
+    <string name="profile_grams_band">Gramy na stałe nie trzymają się pasma diety: dieta wybiera przepisy, a\u00A0dzień ocenia się wobec gramów. Przepisy tej diety mają mało węglowodanów, więc przy większej ich ilości w\u00A0gramach plan może do nich nie dojść, a\u00A0dni pokażą „Makro poza celem”.</string>
+    <string name="profile_grams_protein_least">Białka co najmniej %1$s\u00A0g przy tej wadze i\u00A0tych gramach.</string>
+    <string name="profile_grams_protein_most">Białka najwyżej %1$s\u00A0g przy tej wadze.</string>
+    <string name="profile_grams_fat_least">Tłuszczu co najmniej %1$s\u00A0g przy tych gramach.</string>
+    <string name="profile_grams_energy_least">Te gramy dają mniej niż najmniejszy cel dla tego ciała: %1$s\u00A0kcal.</string>
     <string name="profile_grams_shares">Te gramy to %1$s\u00A0kcal: %2$d%% białka, %3$d%% tłuszczu, %4$d%% węglowodanów.</string>
     <string name="profile_grams_at_target">Przy celu %1$s\u00A0kcal to %2$s\u00A0g białka, %3$s\u00A0g tłuszczu i\u00A0%4$s\u00A0g węglowodanów.</string>
     <string name="profile_split_out_of_limits">Taki podział wychodzi poza granice: białko %1$d–\u2060%2$d%%, tłuszcz %3$d–\u2060%4$d%%, węglowodany %5$d–\u2060%6$d%%.</string>

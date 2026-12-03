@@ -489,6 +489,7 @@ class ProfileFormViewModel @Inject constructor(
                 ProfileField.GRAMS_CARBS,
             ),
             "customProteinPerKg" to setOf(ProfileField.PER_KG),
+            "macroGrams" to ProfileField.STANDING_FIELDS,
             "maxConsecutiveDaysSameMeal" to setOf(ProfileField.CONSECUTIVE_DAYS),
             "maxTimesPerWeekSameMeal" to setOf(ProfileField.TIMES_PER_WEEK),
             "maxMealsPerDaySameKind" to setOf(ProfileField.KIND_PER_DAY),
@@ -499,7 +500,10 @@ class ProfileFormViewModel @Inject constructor(
         /**
          * The parts of a profile [after] has otherwise than [before], each to be sent alone: the custom diet with its
          * targets. Protein per kilogram goes with the split where either has it, so that an API that came before it
-         * is never sent it, and a split named alone is the split's way.
+         * is never sent it, and a split named alone is the split's way. The split named without grams that stand leaves
+         * them (the API's rule): under grams the split is never named, and grams are sent before the diet, so that a move
+         * to the custom diet finds them; leaving grams on the custom diet goes with its split, so that the profile holds
+         * one or the other at every step.
          */
         internal fun partsChanged(before: ProfileFigures, after: ProfileFigures): List<Set<String>> = buildList {
             fun part(name: String, changed: Boolean) {
@@ -518,9 +522,26 @@ class ProfileFormViewModel @Inject constructor(
             } else {
                 setOf("customMacroSplit")
             }
-            if (toCustom) add(setOf("dietType") + targets) else part("dietType", before.dietType != after.dietType)
             val targetsChanged = before.customMacroSplit != after.customMacroSplit || before.customProteinPerKg != after.customProteinPerKg
-            if (!toCustom && targetsChanged) add(targets)
+            val gramsChanged = before.macroGrams != after.macroGrams
+            if (after.macroGrams != null) {
+                part("macroGrams", gramsChanged)
+                part("dietType", before.dietType != after.dietType)
+            } else {
+                val leaving = if (gramsChanged) setOf("macroGrams") else emptySet()
+                when {
+                    toCustom -> add(setOf("dietType") + targets + leaving)
+                    after.dietType == "custom" && (targetsChanged || gramsChanged) -> {
+                        part("dietType", before.dietType != after.dietType)
+                        add(targets + leaving)
+                    }
+                    else -> {
+                        part("dietType", before.dietType != after.dietType)
+                        if (targetsChanged) add(targets)
+                        if (gramsChanged) add(leaving)
+                    }
+                }
+            }
             part("weeklyLossTarget", before.weeklyLossTarget != after.weeklyLossTarget)
             part("manualCalorieTarget", before.manualCalorieTarget != after.manualCalorieTarget)
             part("mealCount", before.mealCount != after.mealCount)
@@ -555,7 +576,7 @@ class ProfileFormViewModel @Inject constructor(
         val STEPS: List<Set<ProfileField>> = listOf(
             setOf(ProfileField.NAME, ProfileField.AGE, ProfileField.HEIGHT, ProfileField.WEIGHT),
             setOf(ProfileField.TARGET_WEIGHT, ProfileField.OWN_TARGET),
-            ProfileField.OWN,
+            ProfileField.OWN + ProfileField.STANDING_FIELDS,
         )
     }
 }

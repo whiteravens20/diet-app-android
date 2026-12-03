@@ -224,6 +224,8 @@ data class ProfileFigures(
     val customProteinPerKg: Double? = null,
     /** The profile keeps the diary alone: the planner's settings out of sight, kept as they are. */
     val diaryOnly: Boolean = false,
+    /** Grams that stand as the macro targets, on any diet; null for the diet's targets (on the custom diet its split). */
+    val macroGrams: MacroGrams? = null,
 )
 
 data class MacroSplit(val protein: Int, val fat: Int, val carbs: Int)
@@ -319,6 +321,8 @@ data class CalorieQuestion(
     val weeklyLossTarget: String?,
     val manualCalorieTarget: Int?,
     val customProteinPerKg: Double? = null,
+    /** Grams that stand, where they set the targets: the target is what they come to, or the one typed beside them. */
+    val macroGrams: MacroGrams? = null,
 )
 
 /** What figures come to: their calculation, and the same body at each pace of loss, slowest first. */

@@ -31,6 +31,7 @@ internal fun sectionOf(field: ProfileField): ProfileSection = when (field) {
     ProfileField.TARGET_WEIGHT, ProfileField.WATER_TARGET, ProfileField.OWN_TARGET -> ProfileSection.GOAL
     ProfileField.SPLIT, ProfileField.SPLIT_PROTEIN, ProfileField.SPLIT_FAT, ProfileField.SPLIT_CARBS, ProfileField.PER_KG,
     ProfileField.GRAMS_PROTEIN, ProfileField.GRAMS_FAT, ProfileField.GRAMS_CARBS,
+    ProfileField.STANDING, ProfileField.STANDING_PROTEIN, ProfileField.STANDING_FAT, ProfileField.STANDING_CARBS,
     -> ProfileSection.FOOD
     ProfileField.CONSECUTIVE_DAYS, ProfileField.TIMES_PER_WEEK, ProfileField.KIND_PER_DAY, ProfileField.KIND_PER_WEEK,
     ProfileField.PANTRY_COOL_DOWN,

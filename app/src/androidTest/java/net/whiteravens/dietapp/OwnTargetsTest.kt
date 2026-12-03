@@ -68,6 +68,37 @@ class OwnTargetsTest {
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id).substringBefore("%")
 
     @Test
+    fun gramsThatStandAreChosenAsTheTargetsBeginningWithWhatTheTargetsComeToAndTakenAwayByTheDietsWay() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.profiles_title)).performClick()
+        screen.waitForText("Ala")
+        press(text(R.string.common_edit))
+        screen.waitForText(text(R.string.profiles_editing, "Ala"))
+
+        // Where the instance names them, grams that stand are a way of the targets, kept the moment it is chosen and
+        // beginning with what the diet's targets come to once the figures are known.
+        screen.openProfileSection(R.string.profile_section_food)
+        screen.waitForText(text(R.string.calorie_preview_daily_target))
+        press(text(R.string.profile_targets_way_grams))
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONObject("macroGrams") != null }
+        // The way chosen and the grams it begins with, in one picture.
+        screen.onNode(field(text(R.string.profile_split_grams_protein))).performScrollTo()
+        screen.keepScreenshot("own-targets-grams-stand")
+
+        // A gram typed is kept as it is typed.
+        typeInto(text(R.string.profile_split_grams_protein), "180")
+        leave(text(R.string.profile_split_grams_protein))
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONObject("macroGrams")?.optInt("protein") == 180 }
+
+        // The diet's way takes them away.
+        press(text(R.string.profile_targets_way_diet))
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).isNull("macroGrams") }
+    }
+
+    @Test
     fun theCustomDietsTargetsAreSetAsASplitInPerCentOrGramsOrAsProteinPerKilogramAndKeptAsTheyAreMade() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")

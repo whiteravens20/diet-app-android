@@ -264,7 +264,7 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
                     // First, where the instance names it: the diary alone ends the steps at the diary.
                     if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
                     Lead(if (form.diaryOnly) R.string.profile_wizard_food_lead_diary else R.string.profile_wizard_food_lead)
-                    DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit))
+                    DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit), gramsNow = state.preview?.calculation?.targetMacros)
                     // The planner's choices, out of sight for the diary alone; what they hold is still sent.
                     if (!form.diaryOnly) {
                         AllergenChoice(

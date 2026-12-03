@@ -3,8 +3,10 @@
 package net.whiteravens.dietapp.ui.screens.profiles
 
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.MacroGrams
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.KindLimit
+import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfileFigures
@@ -392,6 +394,64 @@ class ProfileFormTest {
         assertEquals(form.own.percent, past.inUnit(SplitUnit.PERCENT, 2209).percent)
         // Without a target the grams are left to be typed.
         assertEquals(SplitTyped("", "", ""), form.own.inUnit(SplitUnit.GRAMS, null).grams)
+    }
+
+    @Test
+    fun `grams that stand begin with what the targets come to, in whole grams, and set the targets in place of the custom diet's split`() {
+        val split = MacroSplit(25, 30, 45)
+        val form = ProfileForm.of(kept(dietType = "custom", split = split), WeightUnit.KG)
+        val now = Nutrition(calories = 2200.0, protein = 137.6, fat = 73.3, carbs = 247.4)
+
+        val grams = form.inTargetsWay(TargetsWay.GRAMS, now)
+        assertEquals(StandingTyped("138", "73", "247"), grams.standing)
+        assertTrue(form.choseOtherwise(grams))
+        // The target is what they come to; the custom diet's split stays as kept, and is not asked with.
+        val asked = grams.question(WeightUnit.KG)!!
+        assertEquals(MacroGrams(138, 73, 247), asked.macroGrams)
+        assertNull(asked.customMacroSplit)
+        assertEquals(MacroGrams(138, 73, 247), grams.figures(WeightUnit.KG)!!.macroGrams)
+        assertEquals(split, grams.figures(WeightUnit.KG)!!.customMacroSplit)
+        // Grams typed before stay through a way and back.
+        val typed = grams.copy(standing = StandingTyped("150", "70", "200"))
+        assertEquals(StandingTyped("150", "70", "200"), typed.inTargetsWay(TargetsWay.DIET, now).inTargetsWay(TargetsWay.GRAMS, now).standing)
+        // A field that holds no whole number holds the form back.
+        assertEquals(setOf(ProfileField.STANDING_FAT), grams.copy(standing = StandingTyped("138", "7,5", "247")).problems(WeightUnit.KG))
+    }
+
+    @Test
+    fun `a kept profile's grams that stand show as its way, and the diet's way takes them away`() {
+        val kept = kept().let { it.copy(figures = it.figures.copy(macroGrams = MacroGrams(140, 70, 220))) }
+        val form = ProfileForm.of(kept, WeightUnit.KG)
+        assertEquals(TargetsWay.GRAMS, form.targetsWay)
+        assertEquals(StandingTyped("140", "70", "220"), form.standing)
+
+        assertEquals(kept.figures, form.keepable(kept.figures, WeightUnit.KG))
+        assertEquals(MacroGrams(150, 70, 220), form.copy(standing = form.standing.copy(protein = "150")).keepable(kept.figures, WeightUnit.KG).macroGrams)
+        assertNull(form.inTargetsWay(TargetsWay.DIET, null).keepable(kept.figures, WeightUnit.KG).macroGrams)
+        // Grams the API refused stay as kept until they change.
+        val refused = form.copy(standing = form.standing.copy(protein = "300"))
+        assertEquals(MacroGrams(140, 70, 220), refused.keepable(kept.figures, WeightUnit.KG, refused = setOf(ProfileField.STANDING_PROTEIN)).macroGrams)
+    }
+
+    @Test
+    fun `grams that stand are sent before a move of the diet, never with the split, and leave the custom diet with its split`() {
+        val balanced = kept().figures
+        val grams = balanced.copy(macroGrams = MacroGrams(140, 70, 220))
+        val split = MacroSplit(25, 30, 45)
+
+        assertEquals(listOf(setOf("macroGrams")), ProfileFormViewModel.partsChanged(balanced, grams))
+        assertEquals(listOf(setOf("macroGrams")), ProfileFormViewModel.partsChanged(grams, balanced))
+        // To the custom diet under grams: the grams first, then the diet alone, so that the profile holds one or the other.
+        assertEquals(
+            listOf(setOf("macroGrams"), setOf("dietType")),
+            ProfileFormViewModel.partsChanged(balanced, grams.copy(dietType = "custom")),
+        )
+        // Leaving grams on the custom diet goes with its split.
+        val customGrams = grams.copy(dietType = "custom", customMacroSplit = null)
+        assertEquals(
+            listOf(setOf("customMacroSplit", "macroGrams")),
+            ProfileFormViewModel.partsChanged(customGrams, customGrams.copy(macroGrams = null, customMacroSplit = split)),
+        )
     }
 
     @Test

@@ -66,9 +66,11 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieTarget
+import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.LabelLimit
+import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.OLDER_FASTEST_PACE_KG
 import net.whiteravens.dietapp.domain.SupplyLevel
 import net.whiteravens.dietapp.domain.notes
@@ -527,6 +529,8 @@ internal fun DietFields(
     /** The day's calorie target the form's figures come to, and the weight they hold: what the custom diet's grams are worked out at. */
     target: Int? = null,
     weightKg: Double? = null,
+    /** What the targets the form shows come to now: what a switch to grams that stand begins with. */
+    gramsNow: Nutrition? = null,
 ) {
     ChoiceField(
         label = stringResource(R.string.profile_diet_type),
@@ -558,14 +562,19 @@ internal fun DietFields(
             SupplyNote(rules, form.dietType, form.mealCount)
         }
     }
-    // What a day of the diet chosen aims at, what choosing it switches on, and its caution, under the choice.
+    // What a day of the diet chosen aims at, unless grams that stand set the targets, what choosing it switches on, and
+    // its caution, under the choice.
     DietAbout(
         form.dietType,
-        rules?.dietSplits?.get(form.dietType),
+        rules?.dietSplits?.get(form.dietType)?.takeIf { form.targetsWay == TargetsWay.DIET },
         limitsOn = meals,
         lessFibre = rules?.carbsLessFibre?.contains(form.dietType) == true,
     )
-    if (form.dietType == "custom") {
+    // Grams that stand, where the instance names them.
+    if (rules?.macroGrams == true) TargetsWayChoice(form, onEdit, gramsNow)
+    if (form.targetsWay == TargetsWay.GRAMS) {
+        StandingGramsFields(form, marks, onEdit)
+    } else if (form.dietType == "custom") {
         OwnTargetsFields(
             own = form.own,
             target = target,
@@ -575,6 +584,100 @@ internal fun DietFields(
             onEdit = { change -> onEdit { it.copy(own = change(it.own)) } },
         )
     }
+}
+
+/**
+ * How the profile's macro targets are set: as its diet splits a day (on the custom diet, its own split or protein per
+ * kilogram), or as grams that stand, which begin with what the targets come to [now]. Kept the moment it is chosen.
+ */
+@Composable
+private fun TargetsWayChoice(form: ProfileForm, onEdit: FormEdit, now: Nutrition?) {
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.profile_targets_way), style = MaterialTheme.typography.titleSmall)
+        TargetsWay.entries.forEach { way ->
+            val chosen = form.targetsWay == way
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = chosen, role = Role.RadioButton, onClick = { onEdit { it.inTargetsWay(way, now) } }),
+            ) {
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = chosen, onClick = null)
+                    Text(
+                        stringResource(
+                            when {
+                                way == TargetsWay.GRAMS -> R.string.profile_targets_way_grams
+                                form.dietType == "custom" -> R.string.profile_targets_way_own
+                                else -> R.string.profile_targets_way_diet
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.profile_targets_way_grams_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Protein, fat and carbohydrate in grams that stand, whole grams; the body's own bounds are the API's to say, which the
+ * fields word as bounds of the body ([standingRefusal]). On keto and low-carb a line says that they keep to no band.
+ */
+@Composable
+private fun StandingGramsFields(form: ProfileForm, marks: ProfileMarks, onEdit: FormEdit) {
+    val standing = form.standing
+    // A bound the API named is said as a bound of the body; anything else as the field says it.
+    val protein = marks.refusals.fields[ProfileField.STANDING_PROTEIN]?.let { standingRefusal(ProfileField.STANDING_PROTEIN, it) }
+        ?: marks.of(ProfileField.STANDING_PROTEIN)
+    val fat = marks.refusals.fields[ProfileField.STANDING_FAT]?.let { standingRefusal(ProfileField.STANDING_FAT, it) }
+        ?: marks.of(ProfileField.STANDING_FAT)
+    val carbs = marks.of(ProfileField.STANDING_CARBS)
+    // Fields line up at their frames where a label takes two lines.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        FormField(standing.protein, { typed -> onEdit { it.copy(standing = it.standing.copy(protein = typed)) } }, stringResource(R.string.profile_split_grams_protein), Modifier.weight(1f), problem = protein, keyboardType = KeyboardType.Number)
+        FormField(standing.fat, { typed -> onEdit { it.copy(standing = it.standing.copy(fat = typed)) } }, stringResource(R.string.profile_split_grams_fat), Modifier.weight(1f), problem = fat, keyboardType = KeyboardType.Number)
+        FormField(standing.carbs, { typed -> onEdit { it.copy(standing = it.standing.copy(carbs = typed)) } }, stringResource(R.string.profile_split_grams_carbs), Modifier.weight(1f), problem = carbs, keyboardType = KeyboardType.Number)
+    }
+    // The energy they come to under what this body may have: said of the three together.
+    marks.refusals.fields[ProfileField.STANDING]?.let { refusal ->
+        Text(
+            standingRefusal(ProfileField.STANDING, refusal) ?: stringResource(R.string.refusal_other),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+    if (form.dietType in CARB_CEILING_DIETS) {
+        Text(stringResource(R.string.profile_grams_band), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * What the API said of grams that stand it refused, as a bound of the body: the least or the most of protein and the
+ * least of fat at this weight and these grams, or the least energy; null for any other refusal, said in the field's
+ * own words.
+ */
+@Composable
+private fun standingRefusal(field: ProfileField, refusal: FieldRefusal): String? = when {
+    field == ProfileField.STANDING_PROTEIN && refusal is FieldRefusal.TooSmall ->
+        stringResource(R.string.profile_grams_protein_least, formatNumber(refusal.least.roundToInt()))
+    field == ProfileField.STANDING_PROTEIN && refusal is FieldRefusal.TooBig ->
+        stringResource(R.string.profile_grams_protein_most, formatNumber(refusal.most.roundToInt()))
+    field == ProfileField.STANDING_FAT && refusal is FieldRefusal.TooSmall ->
+        stringResource(R.string.profile_grams_fat_least, formatNumber(refusal.least.roundToInt()))
+    field == ProfileField.STANDING && refusal is FieldRefusal.TooSmall ->
+        stringResource(R.string.profile_grams_energy_least, formatNumber(refusal.least.roundToInt()))
+    else -> null
 }
 
 /**

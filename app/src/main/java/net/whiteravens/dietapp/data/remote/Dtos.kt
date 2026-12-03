@@ -579,6 +579,10 @@ data class CalorieCalculationDto(
     val proteinHeld: ProteinHeldDto? = null,
 )
 
+/** Protein, fat and carbohydrate in whole grams a day that stand whatever the weight, the pace or the diet (`macroGrams`). */
+@Serializable
+data class MacroGramsDto(val protein: Int, val fat: Int, val carbs: Int)
+
 /**
  * A named diet's protein held for the body: the diet's share of the target came under the body's least (`lifted`) or
  * over its most (`cut`), and the targets hold it there.
@@ -708,6 +712,8 @@ data class ProfileDto(
     val waterReminders: Boolean = false,
     /** The profile keeps the diary alone: the planner's settings and cards out of sight; not from an API that does not say. */
     val diaryOnly: Boolean = false,
+    /** Grams that stand as the macro targets; null for the diet's targets, and from an API that does not say. */
+    val macroGrams: MacroGramsDto? = null,
     /** The split of energy on the `custom` diet; null on another diet that kept none. */
     val customMacroSplit: MacroSplitDto? = null,
     /** The custom diet's protein in grams a kilogram of the weight; null where the split is the way. */
@@ -751,6 +757,8 @@ data class NewProfileDto(
     val customProteinPerKg: Double? = null,
     /** Sent only where the profile keeps the diary alone, which only an instance that names it is offered. */
     val diaryOnly: Boolean = false,
+    /** Sent only where grams that stand set the targets, which only an instance that names them is offered. */
+    val macroGrams: MacroGramsDto? = null,
     val preferences: NewProfilePreferencesDto,
 )
 
@@ -818,6 +826,7 @@ data class ProfilePatchDto(
     val cookingReminders: JsonElement? = null,
     val waterReminders: JsonElement? = null,
     val diaryOnly: JsonElement? = null,
+    val macroGrams: JsonElement? = null,
 )
 
 /**
@@ -837,6 +846,8 @@ data class CaloriePreviewRequestDto(
     val manualCalorieTarget: Int?,
     /** Sent only where protein is per kilogram. */
     val customProteinPerKg: Double? = null,
+    /** Sent only where grams that stand set the targets. */
+    val macroGrams: MacroGramsDto? = null,
 )
 
 /** The calculation for the typed figures, and the same body at each pace of loss, slowest first. */
