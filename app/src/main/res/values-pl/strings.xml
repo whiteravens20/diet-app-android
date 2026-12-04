@@ -2128,6 +2128,7 @@
     <string name="diary_add_to">Dodaj wpis do posiłku: %1$s</string>
     <string name="diary_eaten_title">Zjedzone</string>
     <string name="diary_eaten_line">%1$s z %2$s kcal</string>
+    <string name="diary_eaten_alcohol">W tym alkohol: %1$s g, %2$s kcal</string>
     <string name="macros_carbs_of">węglowodany %1$s z %2$s g</string>
     <string name="macro_amount_of">%1$s z %2$s g</string>
     <string name="macro_amount_least_under">%1$s g, poniżej normy od %2$s g</string>
@@ -2171,6 +2172,7 @@
     <string name="diary_day_setting_own_line">Ten dzień ma własny cel z\u00A0„Ustawień dnia”.</string>
     <string name="diary_day_setting_normal_line">Ten dzień ustawiono jako zwykły.</string>
     <string name="diary_estimated_note">≈ Część wartości to szacunek: posiłek wpisany po samych kaloriach ma białko, tłuszcz i węglowodany oszacowane z proporcji celu dnia.</string>
+    <string name="diary_alcohol_note">Alkohol liczy się z etykiet produktów, które go podają (7 kcal w gramie). Jego kalorie są w zjedzonych, ale nie w białku, tłuszczu ani węglowodanach.</string>
     <string name="diary_plan_over">Ponad cel</string>
     <string name="diary_plan_under">Poniżej celu</string>
     <string name="diary_meal_topping">Z\u00A0dodatkiem: %1$s, %2$s</string>
@@ -2313,6 +2315,8 @@
     <string name="diary_label_sugars">w tym cukry</string>
     <string name="diary_label_fiber">Błonnik</string>
     <string name="diary_label_salt">Sól</string>
+    <string name="diary_label_alcohol">Alkohol</string>
+    <string name="diary_label_by_volume">%1$s%% obj.</string>
     <string name="diary_label_unknown">brak</string>
     <string name="diary_label_grams">%1$s g</string>
     <string name="diary_entry_source_own">Dane: własny produkt</string>
@@ -2657,6 +2661,7 @@
     <string name="products_sugars">w tym cukry (g)</string>
     <string name="products_fiber">Błonnik (g)</string>
     <string name="products_salt">Sól (g)</string>
+    <string name="products_alcohol" formatted="false">Alkohol (% obj.)</string>
     <string name="products_err_code">To nie jest kod EAN ani UPC: sprawdź cyfry.</string>
     <string name="products_err_name">Nazwa musi mieć literę lub cyfrę.</string>
     <string name="products_err_amount">Liczba większa od 0, najwyżej 100000.</string>

@@ -75,6 +75,28 @@ class OwnProductDraftTest {
     }
 
     @Test
+    fun `takes the alcohol in % vol, and none where it is left empty`() {
+        assertEquals(4.5, enough.copy(alcohol = "4,5").toNew()?.alcoholByVolume)
+        assertNull(enough.toNew()?.alcoholByVolume)
+    }
+
+    @Test
+    fun `holds the alcohol to what a share of the whole can be`() {
+        assertEquals(OwnProblem.FIGURE, problemOf(enough.copy(alcohol = "140"), OwnField.ALCOHOL))
+        assertEquals(OwnProblem.FIGURE, problemOf(enough.copy(alcohol = "-1"), OwnField.ALCOHOL))
+        assertNull(problemOf(enough.copy(alcohol = "40"), OwnField.ALCOHOL))
+    }
+
+    @Test
+    fun `a change starts from the alcohol the product says`() {
+        val beer = Product(
+            "p", null, "Piwo jasne", null, "0,5 l", "ml", 500.0, 500.0,
+            43.0, 0.5, 0.0, 3.6, null, null, null, null, false, false, ProductSource.OWN, alcoholByVolume = 5.0,
+        )
+        assertEquals("5", OwnProductDraft.of(beer, "").alcohol)
+    }
+
+    @Test
     fun `a change starts from the product as it stands, and a new one from the code it is written for`() {
         val product = Product(
             "p", "5900512320359", "Mleko", "Marka", "1 l", "ml", 1000.0, 250.0,

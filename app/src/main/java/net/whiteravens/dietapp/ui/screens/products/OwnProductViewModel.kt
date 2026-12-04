@@ -6,11 +6,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.repository.ProductRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.OwnProduct
 import net.whiteravens.dietapp.domain.Product
 import net.whiteravens.dietapp.ui.common.attempt
@@ -23,7 +27,13 @@ import javax.inject.Inject
 @HiltViewModel
 class OwnProductViewModel @Inject constructor(
     private val products: ProductRepository,
+    server: ServerRepository,
 ) : ViewModel() {
+
+    /** Whether the instance takes a product's alcohol: an older one would leave it out, so it is not asked there. */
+    val takesAlcohol: StateFlow<Boolean> = server.rules
+        .map { it?.productAlcohol == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, server.rules.value?.productAlcohol == true)
 
     data class UiState(
         val id: String? = null,

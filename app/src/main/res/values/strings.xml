@@ -1971,6 +1971,7 @@
     <string name="diary_add_to">Add an entry to %1$s</string>
     <string name="diary_eaten_title">Eaten</string>
     <string name="diary_eaten_line">%1$s of %2$s kcal</string>
+    <string name="diary_eaten_alcohol">Of which alcohol: %1$s g, %2$s kcal</string>
     <string name="macros_carbs_of">carbs %1$s of %2$s g</string>
     <string name="macro_amount_of">%1$s of %2$s g</string>
     <string name="macro_amount_least_under">%1$s g, below the minimum of %2$s g</string>
@@ -2014,6 +2015,7 @@
     <string name="diary_day_setting_own_line">This day has a calorie target of its own from its settings.</string>
     <string name="diary_day_setting_normal_line">This day is set as a usual day.</string>
     <string name="diary_estimated_note">≈ Some figures are estimates: a meal written by its calories alone has its protein, fat and carbohydrate estimated from the proportions of the day\'s target.</string>
+    <string name="diary_alcohol_note">Alcohol counts from the labels of the products that state it (7 kcal a gram). Its calories are in what was eaten, but not in the protein, fat or carbohydrate.</string>
     <string name="diary_plan_over">Over target</string>
     <string name="diary_plan_under">Under target</string>
     <string name="diary_meal_topping">With a topping: %1$s, %2$s</string>
@@ -2148,6 +2150,8 @@
     <string name="diary_label_sugars">of which sugars</string>
     <string name="diary_label_fiber">Fibre</string>
     <string name="diary_label_salt">Salt</string>
+    <string name="diary_label_alcohol">Alcohol</string>
+    <string name="diary_label_by_volume">%1$s%% vol</string>
     <string name="diary_label_unknown">not given</string>
     <string name="diary_label_grams">%1$s g</string>
     <string name="diary_entry_source_own">Data: your own product</string>
@@ -2487,6 +2491,7 @@
     <string name="products_sugars">of which sugars (g)</string>
     <string name="products_fiber">Fibre (g)</string>
     <string name="products_salt">Salt (g)</string>
+    <string name="products_alcohol" formatted="false">Alcohol (% vol)</string>
     <string name="products_err_code">This is no EAN or UPC code: check the digits.</string>
     <string name="products_err_name">A name needs a letter or a digit.</string>
     <string name="products_err_amount">A number above 0, at most 100000.</string>

@@ -10,7 +10,7 @@ import net.whiteravens.dietapp.ui.screens.diary.number
 import net.whiteravens.dietapp.ui.screens.diary.plainNumber
 
 /** A field of the form, by what it holds. */
-enum class OwnField { CODE, NAME, PACK_AMOUNT, SERVING_AMOUNT, CALORIES, PROTEIN, FAT, SATURATED, CARBS, SUGARS, FIBER, SALT }
+enum class OwnField { CODE, NAME, PACK_AMOUNT, SERVING_AMOUNT, CALORIES, PROTEIN, FAT, SATURATED, CARBS, SUGARS, FIBER, SALT, ALCOHOL }
 
 /** What is wrong with what a field holds. */
 enum class OwnProblem { CODE, NAME, AMOUNT, CALORIES, FIGURE, MACROS, SUGARS, SATURATED }
@@ -35,6 +35,8 @@ data class OwnProductDraft(
     val sugars: String = "",
     val fiber: String = "",
     val salt: String = "",
+    /** Its alcohol in % vol, as the pack says it. */
+    val alcohol: String = "",
 ) {
     fun problems(): Map<OwnField, OwnProblem> = buildMap {
         if (code.isNotBlank() && productCodeOf(code) == null) put(OwnField.CODE, OwnProblem.CODE)
@@ -63,6 +65,8 @@ data class OwnProductDraft(
         OwnField.SUGARS to sugars,
         OwnField.FIBER to fiber,
         OwnField.SALT to salt,
+        // A share of the volume, from none to the whole of it, as a figure is in grams of 100.
+        OwnField.ALCOHOL to alcohol,
     )
 
     private fun isMoreThanItsWhole(part: String, whole: String): Boolean {
@@ -91,6 +95,7 @@ data class OwnProductDraft(
             sugars = sugars.number(),
             fiber = fiber.number(),
             salt = salt.number(),
+            alcoholByVolume = alcohol.number(),
         )
     }
 
@@ -115,6 +120,7 @@ data class OwnProductDraft(
                 sugars = typed(product.sugars),
                 fiber = typed(product.fiber),
                 salt = typed(product.salt),
+                alcohol = typed(product.alcoholByVolume),
             )
         } ?: OwnProductDraft(code = code)
     }

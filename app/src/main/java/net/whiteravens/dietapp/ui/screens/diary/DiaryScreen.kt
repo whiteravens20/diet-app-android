@@ -543,6 +543,7 @@ private fun DaySummary(
                         ),
                     )
                     if (day.estimated) Note(stringResource(R.string.diary_estimated_note))
+                    if (day.eatenAlcohol != null) Note(stringResource(R.string.diary_alcohol_note))
                     day.eatenLabel?.let { LabelLegend(it) }
                 }
             }
@@ -551,19 +552,30 @@ private fun DaySummary(
 }
 
 /**
- * What was eaten of a day against its target: the energy in figures and as a bar, each macronutrient as a figure
- * against what the day aims at, on low-carb and keto carbohydrate against the diet's band, the label's line (where
- * [labelLine]; the dashboard leaves it to the diary) and the limits it crosses, which hold the day's own figures, and
- * how many changes that wait to be sent the figures leave out.
+ * What was eaten of a day against its target: the energy in figures and as a bar, with the alcohol it holds (where
+ * [alcoholLine]: the diary's alone), each macronutrient as a figure against what the day aims at, on low-carb and
+ * keto carbohydrate against the diet's band, the label's line (where [labelLine]; the dashboard leaves it to the
+ * diary) and the limits it crosses, which hold the day's own figures, and how many changes that wait to be sent the
+ * figures leave out.
  */
 @Composable
-internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true) {
+internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, alcoholLine: Boolean = true) {
     val share = if (day.target.calories > 0) (day.eaten.calories / day.target.calories).coerceIn(0.0, 1.0).toFloat() else 0f
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val line = stringResource(R.string.diary_eaten_line, formatNumber(day.eaten.calories.roundToInt()), formatNumber(day.target.calories.roundToInt()))
         Text(if (day.estimated) "≈ $line" else line, style = MaterialTheme.typography.headlineSmall)
         // The line above says it in figures.
         LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
+        // What of the day's energy is alcohol, from the labels that give it: in none of its macronutrients.
+        if (alcoholLine) {
+            day.eatenAlcohol?.let { alcohol ->
+                Text(
+                    stringResource(R.string.diary_eaten_alcohol, plainNumber(alcohol.grams), formatNumber(alcohol.calories.roundToInt())),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Each macro by its kind, as the profile kept it on the day; carbohydrate by the diet's band where there is one.
             val kinds = day.kinds.ofDay(day.target.carbsFloor)

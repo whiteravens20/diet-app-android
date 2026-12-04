@@ -45,7 +45,7 @@ internal fun TodayCard(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.diary_today_title), style = MaterialTheme.typography.titleMedium)
             when {
-                day != null -> DayFigures(day, leftOut, labelLine = false)
+                day != null -> DayFigures(day, leftOut, labelLine = false, alcoholLine = false)
                 stats.todayError != null -> Text(
                     errorMessage(stats.todayError),
                     style = MaterialTheme.typography.bodySmall,

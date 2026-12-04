@@ -4,14 +4,18 @@ package net.whiteravens.dietapp.ui.screens.products
 
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.ProductRepository
+import net.whiteravens.dietapp.data.repository.ServerRepository
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.OwnProduct
 import net.whiteravens.dietapp.domain.OwnProductState
 import net.whiteravens.dietapp.domain.Product
@@ -29,6 +33,7 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class OwnProductViewModelTest {
     private val products = mockk<ProductRepository>()
+    private val server = mockk<ServerRepository>().also { every { it.rules } returns MutableStateFlow(null) }
     private val base = Product("b", "5900512320359", "Mleko", null, null, "ml", null, null, 60.0, null, null, null, null, null, null, null, false, false)
     private val mine = OwnProduct(base.copy(id = "m", source = ProductSource.OWN, name = "Moje"), OwnProductState.OWN, null)
 
@@ -38,14 +43,27 @@ class OwnProductViewModelTest {
     @After
     fun reset() = Dispatchers.resetMain()
 
-    private fun model(code: String = "5900512320359") = OwnProductViewModel(products).apply {
+    private fun model(code: String = "5900512320359") = OwnProductViewModel(products, server).apply {
         open(null, code)
         type { it.copy(name = "Moje", calories = "60") }
     }
 
     @Test
+    fun `asks for a product's alcohol only where the instance takes it, once the instance is known`() {
+        val rules = MutableStateFlow<InstanceRules?>(null)
+        every { server.rules } returns rules
+        val model = OwnProductViewModel(products, server)
+
+        assertFalse(model.takesAlcohol.value)
+        rules.value = InstanceRules(maxProfiles = 2, catalogueSupply = emptyMap(), productsOffered = true)
+        assertFalse(model.takesAlcohol.value)
+        rules.value = InstanceRules(maxProfiles = 2, catalogueSupply = emptyMap(), productsOffered = true, productAlcohol = true)
+        assertTrue(model.takesAlcohol.value)
+    }
+
+    @Test
     fun `says what is wrong only once it was sent, and sends nothing wrong`() {
-        val model = OwnProductViewModel(products)
+        val model = OwnProductViewModel(products, server)
         model.open(null, "")
         assertFalse(model.state.value.showProblems)
 
@@ -72,7 +90,7 @@ class OwnProductViewModelTest {
     @Test
     fun `changes the product it was opened on and no other`() {
         coEvery { products.change("m", any()) } returns mine
-        val model = OwnProductViewModel(products)
+        val model = OwnProductViewModel(products, server)
         model.open(mine, "")
 
         model.save()
@@ -84,7 +102,7 @@ class OwnProductViewModelTest {
     @Test
     fun `starts a correction from what the base says of the product, its code included, and writes it as a product of one's own`() {
         coEvery { products.write(any()) } returns mine
-        val model = OwnProductViewModel(products)
+        val model = OwnProductViewModel(products, server)
         model.open(null, "", from = base.copy(protein = 3.0, packAmount = 1000.0))
 
         assertEquals("5900512320359", model.state.value.draft.code)

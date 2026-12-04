@@ -6,6 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,6 +70,7 @@ fun OwnProductDialog(
     viewModel: OwnProductViewModel = hiltViewModel(key = "own-product-${product?.product?.id ?: from?.id ?: code}"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val takesAlcohol by viewModel.takesAlcohol.collectAsStateWithLifecycle()
     val web = rememberWebPages()
     LaunchedEffect(product?.product?.id, from?.id, code) { viewModel.open(product, code, from) }
     LaunchedEffect(state.saved) { viewModel.state.value.saved?.let(onSaved) }
@@ -209,6 +211,13 @@ fun OwnProductDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     figure(OwnField.FIBER, R.string.products_fiber, draft.fiber, Modifier.weight(1f)) { copy(fiber = it) }
                     figure(OwnField.SALT, R.string.products_salt, draft.salt, Modifier.weight(1f)) { copy(salt = it) }
+                }
+                // An instance that does not take a product's alcohol would leave it out: the field is not offered there.
+                if (takesAlcohol) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        figure(OwnField.ALCOHOL, R.string.products_alcohol, draft.alcohol, Modifier.weight(1f)) { copy(alcohol = it) }
+                        Spacer(Modifier.weight(1f))
+                    }
                 }
                 if (product?.state == OwnProductState.SENT) Note(stringResource(R.string.products_change_leaves_queue))
                 Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -166,6 +166,10 @@ internal fun PickedProduct(product: Product, host: EntryWindow) {
                 LabelRow(stringResource(R.string.diary_label_sugars), grams(product.sugars), inner = true)
                 LabelRow(stringResource(R.string.diary_label_fiber), grams(product.fiber))
                 LabelRow(stringResource(R.string.diary_label_salt), grams(product.salt))
+                // Alcohol only where the label gives it: most say nothing of it, which is none to speak of.
+                product.alcoholByVolume?.let { share ->
+                    LabelRow(stringResource(R.string.diary_label_alcohol), stringResource(R.string.diary_label_by_volume, plainNumber(share)))
+                }
             }
             if (product.doubtful && energy != null) {
                 Text(stringResource(R.string.diary_product_doubtful), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
