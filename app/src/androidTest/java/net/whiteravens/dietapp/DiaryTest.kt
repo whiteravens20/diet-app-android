@@ -217,8 +217,8 @@ class DiaryTest {
         screen.waitForText(text(R.string.refusal_at_most, number(5000)))
         screen.keepScreenshot("diary-the-window-refusing")
         screen.onNode(inTheWindow(text(R.string.common_cancel))).performClick()
-        // Below the day's water card: reached, not waited for.
-        screen.scrollToText(text(R.string.diary_empty_title))
+        // The day's last meal of the profile, below the rest of the day: reached, not waited for.
+        screen.scrollTo(hasContentDescription(text(R.string.diary_add_to, text(R.string.meal_dinner))))
     }
 
     @Test

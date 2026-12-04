@@ -401,6 +401,18 @@ class ProfileFormViewModelTest {
     }
 
     @Test
+    fun `the shares of the meals are kept the moment they are ticked, alone`() = runTest(main) {
+        val (model, first) = editing()
+
+        model.edit { it.copy(mealShares = true) }
+        runCurrent()
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.mealShares && it.mealCount == first.figures.mealCount }, setOf("mealShares")) }
+        model.edit { it.copy(mealShares = false) }
+        runCurrent()
+        coVerify(exactly = 1) { profiles.change(first.id, match { !it.mealShares }, setOf("mealShares")) }
+    }
+
+    @Test
     fun `the pace the day asks for is kept at the press that chooses it, and a change after it leaves it chosen`() = runTest(main) {
         val (model, first) = editing()
         val other = ProfileChoices.PACES.filterNotNull().first { it != first.figures.weeklyLossTarget }
@@ -694,6 +706,7 @@ private fun ProfileFigures.withParts(sent: ProfileFigures, parts: Set<String>): 
         diaryReminders = part("diaryReminders", diaryReminders, sent.diaryReminders),
         diaryReminderHour = part("diaryReminderHour", diaryReminderHour, sent.diaryReminderHour),
         targetWeightBy = part("targetWeightBy", targetWeightBy, sent.targetWeightBy),
+        mealShares = part("mealShares", mealShares, sent.mealShares),
     )
 }
 

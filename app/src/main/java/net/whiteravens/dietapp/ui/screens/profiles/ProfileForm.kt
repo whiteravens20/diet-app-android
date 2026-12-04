@@ -304,6 +304,8 @@ data class ProfileForm(
     val targetWeight: String = "",
     /** The day the profile wants to weigh its target weight by, chosen in a calendar; none where it names none. */
     val targetWeightBy: LocalDate? = null,
+    /** Whether the diary shows each meal's share of the day on a day no plan holds. */
+    val mealShares: Boolean = false,
     val activityLevel: String = "moderate",
     val weeklyLossTarget: String? = "0.5",
     val ownTarget: String = "",
@@ -511,6 +513,7 @@ data class ProfileForm(
                 held(ProfileField.TARGET_WEIGHT, weightKg(targetWeight, keptTargetWeightKg, unit), kept.targetWeightKg)
             },
             targetWeightBy = targetWeightBy,
+            mealShares = mealShares,
             activityLevel = activityLevel,
             dietType = diet,
             weeklyLossTarget = weeklyLossTarget,
@@ -600,6 +603,7 @@ data class ProfileForm(
             activityLevel != after.activityLevel ||
             weeklyLossTarget != after.weeklyLossTarget ||
             targetWeightBy != after.targetWeightBy ||
+            mealShares != after.mealShares ||
             dietType != after.dietType ||
             own.way != after.own.way ||
             targetsWay != after.targetsWay ||
@@ -695,6 +699,7 @@ data class ProfileForm(
                 weight = unit.shownToOne(figures.weightKg).plain(),
                 targetWeight = figures.targetWeightKg?.let { unit.shownToOne(it).plain() }.orEmpty(),
                 targetWeightBy = figures.targetWeightBy,
+                mealShares = figures.mealShares,
                 activityLevel = figures.activityLevel,
                 weeklyLossTarget = figures.weeklyLossTarget,
                 ownTarget = figures.manualCalorieTarget?.toString().orEmpty(),

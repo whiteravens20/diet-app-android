@@ -1398,6 +1398,9 @@
     <string name="profile_goal_pace_chosen">The pace chosen is enough.</string>
     <string name="profile_goal_too_near">That is faster than a safe pace. At the fastest safe one, %1$s a week, the weight reaches the target around %2$s.</string>
     <string name="profile_goal_set_pace">Use this pace</string>
+    <string name="profile_meal_shares">Each meal\'s share of the day</string>
+    <string name="profile_meal_shares_hint">On days without a plan the diary shows each meal\'s part of the day\'s target, as the planner shares it.</string>
+    <string name="diary_meal_share">%1$s of %2$d kcal</string>
     <string name="profile_activity_level">Activity level</string>
     <string name="profile_activity_hint_sedentary">Mostly sitting, little or no exercise.</string>
     <string name="profile_activity_hint_light">Light exercise or long walks on one to three days a week.</string>

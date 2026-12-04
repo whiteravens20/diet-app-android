@@ -539,6 +539,17 @@ internal fun GoalAdviceNote(advice: GoalAdvice?, unit: WeightUnit, onPace: (Stri
     }
 }
 
+/** Whether the diary shows each meal of the profile with its share of the day, on a day no plan holds. */
+@Composable
+internal fun MealSharesChoice(form: ProfileForm, onEdit: FormEdit) {
+    CheckRow(
+        label = stringResource(R.string.profile_meal_shares),
+        hint = stringResource(R.string.profile_meal_shares_hint),
+        checked = form.mealShares,
+        onChange = { ticked -> onEdit { it.copy(mealShares = ticked) } },
+    )
+}
+
 /** Whether the profile tracks water, and what that switches: its water card, its week's water, its reminder to drink. */
 @Composable
 internal fun WaterTrackingChoice(form: ProfileForm, onEdit: FormEdit) {

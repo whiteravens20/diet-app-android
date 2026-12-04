@@ -145,6 +145,8 @@ fun ProfileFormScreen(
                                 // First in how the profile eats, where the instance names it.
                                 if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
                                 DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit), gramsNow = state.preview?.calculation?.targetMacros)
+                                // Each meal's share of the day in the diary, in the form of a kept profile where the instance names it.
+                                if (rules?.mealShares == true && state.editingId != null) MealSharesChoice(form, viewModel::edit)
                             }
                             // The planner's variety is out of sight for the diary alone, and keeps what it holds.
                             if (!form.diaryOnly) {

@@ -648,9 +648,23 @@ private fun MealSection(
     onRemove: (DiaryEntry) -> Unit,
 ) {
     val name = mealTypeLabel(slot)
+    // The meal's share of the day's target, where the profile shows the shares: what was eaten against it, "≈" where an
+    // entry's figures are an estimate, as the day says it.
+    val share = state.day?.meals?.firstOrNull { it.mealType == slot }?.target
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                if (share != null) {
+                    val eaten = entries.sumOf { it.calories ?: 0.0 } + others.sumOf { it.meal.calories ?: 0.0 }
+                    val said = (if (entries.any { it.estimated }) "\u2248 " else "") + formatNumber(eaten.roundToInt().toDouble())
+                    Text(
+                        stringResource(R.string.diary_meal_share, said, share),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             if (state.canAdd) {
                 val addTo = stringResource(R.string.diary_add_to, name)
                 TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = addTo }) {
@@ -658,7 +672,8 @@ private fun MealSection(
                 }
             }
         }
-        AppCard {
+        // A meal of the profile with nothing in it yet is its name and its button alone.
+        if (meals.isNotEmpty() || others.isNotEmpty() || entries.isNotEmpty()) AppCard {
             meals.forEachIndexed { index, meal ->
                 if (index > 0) HorizontalDivider()
                 PlanMealRow(

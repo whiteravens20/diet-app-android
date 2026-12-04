@@ -188,7 +188,9 @@ class DiaryViewModel @Inject constructor(
 
         /** The meals the day has, those of its plan and those something was written for, in the order they are eaten. */
         val slots: List<String> get() = MEAL_TYPES.filter { slot ->
-            planMeals.any { it.slot == slot } || entries.any { it.slot == slot } || day?.otherPlans.orEmpty().any { it.meal.slot == slot }
+            planMeals.any { it.slot == slot } || entries.any { it.slot == slot } || day?.otherPlans.orEmpty().any { it.meal.slot == slot } ||
+                // A day the profile's target rules shows the profile's meals even with nothing in them.
+                day?.meals.orEmpty().any { it.mealType == slot }
         }
 
         /** The day holds the most entries it may. */

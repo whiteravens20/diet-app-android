@@ -1527,6 +1527,9 @@
     <string name="profile_goal_pace_chosen">Wybrane tempo wystarczy.</string>
     <string name="profile_goal_too_near">To szybciej, niż pozwala bezpieczne tempo. Przy najszybszym bezpiecznym, %1$s na tydzień, waga dojdzie do celu około %2$s.</string>
     <string name="profile_goal_set_pace">Ustaw to tempo</string>
+    <string name="profile_meal_shares">Udział posiłków w dniu</string>
+    <string name="profile_meal_shares_hint">W dniach bez planu dziennik pokazuje przy każdym posiłku jego część celu dnia, tak jak dzieli ją planer.</string>
+    <string name="diary_meal_share">%1$s z %2$d kcal</string>
     <string name="profile_activity_level">Poziom aktywności</string>
     <string name="profile_activity_hint_sedentary">Głównie siedzenie, mało ruchu albo wcale.</string>
     <string name="profile_activity_hint_light">Lekki wysiłek albo dłuższe spacery od jednego do trzech dni w tygodniu.</string>

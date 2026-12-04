@@ -516,6 +516,7 @@ class ProfileFormViewModel @Inject constructor(
             part("weightKg", before.weightKg != after.weightKg)
             part("targetWeightKg", before.targetWeightKg != after.targetWeightKg)
             part("targetWeightBy", before.targetWeightBy != after.targetWeightBy)
+            part("mealShares", before.mealShares != after.mealShares)
             part("activityLevel", before.activityLevel != after.activityLevel)
             val toCustom = before.dietType != after.dietType && after.dietType == "custom"
             val targets = if (before.customProteinPerKg != null || after.customProteinPerKg != null) {
