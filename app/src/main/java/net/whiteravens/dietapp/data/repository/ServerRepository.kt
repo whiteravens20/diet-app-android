@@ -141,6 +141,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 cuisines = config.profiles.cuisines,
                 weekKinds = config.profiles.weekKinds,
                 diaryReminders = config.profiles.diaryReminders,
+                goalDate = config.profiles.goalDate,
                 pantryClear = config.pantry.clear,
                 diaryRecent = config.diary.recent,
                 catalogueSupply = config.catalogue.supply.mapValues { (_, byCount) ->

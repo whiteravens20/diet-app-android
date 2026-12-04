@@ -6,6 +6,8 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -31,6 +33,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
 
 /** A profile as the app makes, keeps and previews it, against a local server answering what a running backend answered. */
 class ProfileRepositoryTest {
@@ -271,6 +274,30 @@ class ProfileRepositoryTest {
         val changed = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
         assertEquals(setOf("diaryReminderHour"), changed.keys)
         assertEquals("19", changed.getValue("diaryReminderHour").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `the day of the target weight is read as the API has it, none from an API that does not say, and changed alone, taken away as null`() {
+        val withDay = json.parseToJsonElement(fixture("profile")).jsonObject.let { JsonObject(it + ("targetWeightBy" to JsonPrimitive("2027-03-01"))) }
+        server.enqueue(answer(fixture("profile")))
+        server.enqueue(answer(withDay.toString()))
+        server.enqueue(answer(withDay.toString()))
+        server.enqueue(answer(fixture("profile")))
+
+        val before = runBlocking { repository().profile("p") }
+        server.takeRequest()
+        assertNull(before.figures.targetWeightBy)
+        val kept = runBlocking { repository().profile("p") }
+        server.takeRequest()
+        assertEquals(LocalDate.of(2027, 3, 1), kept.figures.targetWeightBy)
+
+        runBlocking { repository().change(kept.id, kept.figures.copy(targetWeightBy = LocalDate.of(2027, 6, 30), weightKg = 99.0), setOf("targetWeightBy")) }
+        val set = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals(setOf("targetWeightBy"), set.keys)
+        assertEquals("2027-06-30", set.getValue("targetWeightBy").jsonPrimitive.content)
+
+        runBlocking { repository().change(kept.id, kept.figures.copy(targetWeightBy = null), setOf("targetWeightBy")) }
+        assertEquals(JsonNull, json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject.getValue("targetWeightBy"))
     }
 
     @Test

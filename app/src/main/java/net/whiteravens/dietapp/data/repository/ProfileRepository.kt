@@ -35,6 +35,7 @@ import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfileFigures
 import net.whiteravens.dietapp.domain.ProfilePreferences
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -147,6 +148,7 @@ class ProfileRepository @Inject constructor(
                     weekKinds = part("weekKinds", figures.weekKinds) { json.encodeToJsonElement(it) },
                     diaryReminders = part("diaryReminders", figures.diaryReminders) { JsonPrimitive(it) },
                     diaryReminderHour = part("diaryReminderHour", figures.diaryReminderHour) { JsonPrimitive(it) },
+                    targetWeightBy = part("targetWeightBy", figures.targetWeightBy) { JsonPrimitive(it.toString()) },
                 ),
             )
         }.toDetails()
@@ -258,6 +260,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         weekKinds = weekKinds,
         diaryReminders = diaryReminders,
         diaryReminderHour = diaryReminderHour,
+        targetWeightBy = targetWeightBy?.let(LocalDate::parse),
     ),
     preferences = ProfilePreferences(
         favoriteIngredientIds = preferences.favoriteIngredientIds,

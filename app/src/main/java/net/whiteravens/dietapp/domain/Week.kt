@@ -10,8 +10,17 @@ const val WEEK_DAYS = 7
 /** The water of a week: the [counted] days that hold some, their average, the target a day, and how many reached it. */
 data class WeekWater(val counted: Int, val averageMl: Int?, val target: Int?, val reached: Int)
 
-/** Where a profile's weights lead: the pace a week of the fitted line, the weight worked towards, the day it is reached. */
-data class WeightTrend(val kgPerWeek: Double?, val targetKg: Double?, val reachesTargetOn: LocalDate?)
+/**
+ * Where a profile's weights lead: the pace a week of the fitted line, the weight worked towards, the day it is reached,
+ * the day the profile wants to weigh it by, and how many weeks before that day the line gets there (negative after).
+ */
+data class WeightTrend(
+    val kgPerWeek: Double?,
+    val targetKg: Double?,
+    val reachesTargetOn: LocalDate?,
+    val targetBy: LocalDate? = null,
+    val weeksBeforeTargetBy: Int? = null,
+)
 
 /**
  * What the diary and the weights say of what a profile really uses ([estimate], kcal a day) against

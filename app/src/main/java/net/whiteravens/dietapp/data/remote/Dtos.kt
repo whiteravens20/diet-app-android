@@ -95,6 +95,11 @@ data class ProfilesConfigDto(
      * `diaryReminderHour`); not from an instance that does not say, which refuses both.
      */
     val diaryReminders: Boolean = false,
+    /**
+     * A profile may name the day it wants to weigh its target weight by (`targetWeightBy`), and the week's summary says
+     * how far its trend lands from it; not from an instance that does not say, which keeps no such day.
+     */
+    val goalDate: Boolean = false,
 )
 
 /** The kinds each macro target may take: protein an aim or a least, fat and carbohydrate an aim or a most. */
@@ -757,6 +762,8 @@ data class ProfileDto(
     val weightKg: Double,
     /** The weight the profile works towards, in kg; null when it named none. */
     val targetWeightKg: Double? = null,
+    /** The day (`YYYY-MM-DD`) the profile wants to weigh it by; null where it named none, or the instance keeps none. */
+    val targetWeightBy: String? = null,
     /** `sedentary` | `light` | `moderate` | `active` | `very_active`. */
     val activityLevel: String,
     /** Platform `DietType` enum, e.g. `balanced` | `high_protein` | `keto` | `custom` … */
@@ -899,6 +906,7 @@ data class ProfilePatchDto(
     val heightCm: JsonElement? = null,
     val weightKg: JsonElement? = null,
     val targetWeightKg: JsonElement? = null,
+    val targetWeightBy: JsonElement? = null,
     val waterTargetMl: JsonElement? = null,
     val waterTracking: JsonElement? = null,
     val activityLevel: JsonElement? = null,
@@ -1078,6 +1086,10 @@ data class WeightTrendDto(
     val targetKg: Double?,
     /** The day (`YYYY-MM-DD`) the line reaches the target weight; null where it is flat or leads away. */
     val reachesTargetOn: String?,
+    /** The day (`YYYY-MM-DD`) the profile wants to weigh its target weight by; null where it names none. */
+    val targetBy: String? = null,
+    /** How many weeks, rounded, before that day the line reaches the target weight: negative after it; null where either day is not known. */
+    val weeksBeforeTargetBy: Int? = null,
 )
 
 /** What the days of a week aim at on average, with the band and the kinds of the macros of its last day. */

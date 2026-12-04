@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -575,6 +576,24 @@ class DiaryRepositoryTest {
         assertEquals(null, empty.eaten)
         assertEquals(null, empty.water!!.averageMl)
         assertEquals(WeightTrend(null, 63.5, null), empty.weight)
+    }
+
+    @Test
+    fun `a week in sum reads the day of the target weight and how many weeks before it the weight gets there, after it as under nothing`() {
+        fun withGoal(weeks: Int) = json.parseToJsonElement(fixture("week-summary")).jsonObject.let { week ->
+            val weight = week.getValue("weight").jsonObject
+            JsonObject(week + ("weight" to JsonObject(weight + mapOf("targetBy" to JsonPrimitive("2027-03-20"), "weeksBeforeTargetBy" to JsonPrimitive(weeks)))))
+        }.toString()
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(withGoal(2)))
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(withGoal(-3)))
+
+        val ahead = runBlocking { repository().week(profileId, LocalDate.parse("2026-11-06")) }.weight
+        val behind = runBlocking { repository().week(profileId, LocalDate.parse("2026-11-06")) }.weight
+
+        assertEquals(LocalDate.parse("2027-03-20"), ahead.targetBy)
+        assertEquals(2, ahead.weeksBeforeTargetBy)
+        assertEquals(-3, behind.weeksBeforeTargetBy)
+        assertEquals(LocalDate.parse("2027-04-03"), ahead.reachesTargetOn)
     }
 
     @Test

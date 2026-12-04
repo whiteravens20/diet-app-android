@@ -379,7 +379,13 @@ private fun WeekSummaryDto.toDomain() = WeekSummary(
     kinds = target?.kinds?.toDomain(),
     withinTarget = withinTarget,
     water = water?.let { WeekWater(it.counted, it.averageMl, it.target, it.reached) },
-    weight = WeightTrend(weight.kgPerWeek, weight.targetKg, weight.reachesTargetOn?.let(LocalDate::parse)),
+    weight = WeightTrend(
+        weight.kgPerWeek,
+        weight.targetKg,
+        weight.reachesTargetOn?.let(LocalDate::parse),
+        targetBy = weight.targetBy?.let(LocalDate::parse),
+        weeksBeforeTargetBy = weight.weeksBeforeTargetBy,
+    ),
 )
 
 private fun ExpenditureDto.toDomain() = Expenditure(

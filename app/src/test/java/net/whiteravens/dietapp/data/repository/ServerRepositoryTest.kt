@@ -104,6 +104,21 @@ class ServerRepositoryTest {
     }
 
     @Test
+    fun `a profile may name the day of its target weight where the instance says so, and not where it says nothing`() {
+        // The answer captured came from an instance that named nothing of profiles.
+        val captured = json.parseToJsonElement(fixture("config")).jsonObject
+        val profiles = captured["profiles"]?.jsonObject ?: JsonObject(emptyMap())
+        server.enqueue(answer(JsonObject(captured + ("profiles" to JsonObject(profiles + ("goalDate" to JsonPrimitive(true))))).toString()))
+        server.enqueue(answer(JsonObject(captured + ("profiles" to JsonObject(profiles - "goalDate"))).toString()))
+        val repository = repository()
+
+        runBlocking { repository.refresh() }
+        assertTrue(checkNotNull(repository.rules.value).goalDate)
+        runBlocking { repository.refresh() }
+        assertFalse(checkNotNull(repository.rules.value).goalDate)
+    }
+
+    @Test
     fun `what a plan that wastes less does on each diet is kept as the instance measured it`() {
         server.enqueue(answer(fixture("config")))
         val repository = repository()

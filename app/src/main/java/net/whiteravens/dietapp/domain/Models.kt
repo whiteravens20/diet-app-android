@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.domain
 
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Domain models — the app's own representation, decoupled from wire DTOs.
@@ -238,6 +239,8 @@ data class ProfileFigures(
     val diaryReminders: Boolean = false,
     /** The hour of the evening that reminder comes at ([DIARY_REMINDER_HOURS]), by the account's time zone. */
     val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
+    /** The day the profile wants to weigh [targetWeightKg] by; null where it names none. */
+    val targetWeightBy: LocalDate? = null,
 )
 
 /** The kinds of day a profile's week and a day of the diary may have: how much of the week's energy each takes. */
