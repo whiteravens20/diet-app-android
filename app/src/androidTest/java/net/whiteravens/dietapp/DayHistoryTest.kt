@@ -2,8 +2,10 @@
 
 package net.whiteravens.dietapp
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
+import net.whiteravens.dietapp.testing.assertAboveTheNavigationBar
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.startSignedIn
@@ -65,6 +68,11 @@ class DayHistoryTest {
         // The way to it is a link at the end of the list's sentence.
         screen.waitUntil(30_000) { screen.onAllNodes(hasText(list, substring = true)).fetchSemanticsNodes().isNotEmpty() }
         screen.keepScreenshot("history-the-card-after-a-change")
+        // The card stands above the system's navigation bar, its edge with it: the plan's screen has no tabs under it.
+        screen.assertAboveTheNavigationBar(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and
+                hasAnyDescendant(hasText(text(R.string.plans_rebalance_dismiss))),
+        )
 
         // The history from the card: the day sized again is its latest change, the user's choice it ended said with it.
         clickTheCardsHistory()

@@ -198,6 +198,28 @@ private fun keyboardHeight(): Int {
     return height
 }
 
+/** The height of the window in front, and how much of it the system's navigation bar covers, in pixels. */
+private fun windowAndNavigationBar(): Pair<Int, Int> {
+    var window = 0
+    var bar = 0
+    Espresso.onView(isRoot()).check { root, _ ->
+        window = root.height
+        bar = ViewCompat.getRootWindowInsets(root)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+    }
+    return window to bar
+}
+
+/**
+ * What [matcher] finds stands wholly above the system's navigation bar: what goes under the bar at the bottom of a
+ * screen cannot be pressed there.
+ */
+fun ComposeTestRule.assertAboveTheNavigationBar(matcher: SemanticsMatcher) {
+    val (window, bar) = windowAndNavigationBar()
+    assertTrue("the window shows no navigation bar to stand above", bar > 0)
+    val bottom = onNode(matcher).fetchSemanticsNode().boundsInWindow.bottom
+    assertTrue("its bottom at $bottom px goes under the navigation bar, from ${window - bar} px", bottom <= window - bar + 0.5f)
+}
+
 /** [scrollTo] what shows [sought], or a text holding it where [substring], looked for as the screen shows it ([shown]). */
 fun ComposeTestRule.scrollToText(sought: String, substring: Boolean = false, timeoutMillis: Long = 20_000) =
     scrollTo(hasText(shown(sought), substring = substring), timeoutMillis)
