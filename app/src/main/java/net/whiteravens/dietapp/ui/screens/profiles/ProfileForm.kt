@@ -3,10 +3,12 @@
 package net.whiteravens.dietapp.ui.screens.profiles
 
 import net.whiteravens.dietapp.domain.CalorieQuestion
+import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.DEFAULT_WATER_TARGET_ML
 import net.whiteravens.dietapp.domain.DIARY_REMINDER_DEFAULT_HOUR
 import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.GoalAdvice
 import net.whiteravens.dietapp.domain.KindLimit
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
@@ -14,10 +16,13 @@ import net.whiteravens.dietapp.domain.MacroGrams
 import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.Nutrition
+import net.whiteravens.dietapp.domain.PACES_OF_LOSS
 import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfileFigures
+import net.whiteravens.dietapp.domain.goalAdvice
 import net.whiteravens.dietapp.ui.common.Bound
+import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -67,7 +72,7 @@ object ProfileChoices {
     const val LEAST_TYPED_TARGET = 1200.0
 
     /** The paces of loss, slowest first: none at all, then the four in kilograms a week. */
-    val PACES: List<String?> = listOf(null, "0.25", "0.5", "0.75", "1.0")
+    val PACES: List<String?> = PACES_OF_LOSS
     val ACTIVITY_LEVELS = listOf("sedentary", "light", "moderate", "active", "very_active")
 
     /** The diets with a split of their own, and the custom one whose split the profile says. */
@@ -297,6 +302,8 @@ data class ProfileForm(
     val height: String = "",
     val weight: String = "",
     val targetWeight: String = "",
+    /** The day the profile wants to weigh its target weight by, chosen in a calendar; none where it names none. */
+    val targetWeightBy: LocalDate? = null,
     val activityLevel: String = "moderate",
     val weeklyLossTarget: String? = "0.5",
     val ownTarget: String = "",
@@ -395,6 +402,20 @@ data class ProfileForm(
         )
     }
 
+    /**
+     * What the day of the target weight asks of the pace, as the form holds them ([goalAdvice]): [paces] the preview's,
+     * [paceSets] whether the pace sets the calorie target.
+     */
+    fun goal(unit: WeightUnit, today: LocalDate, paces: List<CalorieTarget>?, paceSets: Boolean): GoalAdvice? = goalAdvice(
+        weightKg = weightKg(weight, keptWeightKg, unit),
+        targetKg = weightKg(targetWeight, keptTargetWeightKg, unit),
+        by = targetWeightBy,
+        today = today,
+        paces = paces,
+        paceSets = paceSets,
+        chosen = weeklyLossTarget,
+    )
+
     /** The figures the form holds, as a profile keeps them, or null while a field holds no number where one is needed. */
     fun figures(unit: WeightUnit): ProfileFigures? {
         val asked = question(unit) ?: return null
@@ -489,6 +510,7 @@ data class ProfileForm(
             } else {
                 held(ProfileField.TARGET_WEIGHT, weightKg(targetWeight, keptTargetWeightKg, unit), kept.targetWeightKg)
             },
+            targetWeightBy = targetWeightBy,
             activityLevel = activityLevel,
             dietType = diet,
             weeklyLossTarget = weeklyLossTarget,
@@ -577,6 +599,7 @@ data class ProfileForm(
         sex != after.sex ||
             activityLevel != after.activityLevel ||
             weeklyLossTarget != after.weeklyLossTarget ||
+            targetWeightBy != after.targetWeightBy ||
             dietType != after.dietType ||
             own.way != after.own.way ||
             targetsWay != after.targetsWay ||
@@ -671,6 +694,7 @@ data class ProfileForm(
                 height = figures.heightCm.plain(),
                 weight = unit.shownToOne(figures.weightKg).plain(),
                 targetWeight = figures.targetWeightKg?.let { unit.shownToOne(it).plain() }.orEmpty(),
+                targetWeightBy = figures.targetWeightBy,
                 activityLevel = figures.activityLevel,
                 weeklyLossTarget = figures.weeklyLossTarget,
                 ownTarget = figures.manualCalorieTarget?.toString().orEmpty(),

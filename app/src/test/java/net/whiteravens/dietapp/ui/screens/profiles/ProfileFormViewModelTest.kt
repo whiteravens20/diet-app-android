@@ -54,6 +54,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileFormViewModelTest {
@@ -383,6 +384,39 @@ class ProfileFormViewModelTest {
     }
 
     @Test
+    fun `the day of the target weight is kept the moment it is chosen in the calendar, alone, and taken away alone`() = runTest(main) {
+        val (model, first) = editing()
+        val day = LocalDate.of(2027, 3, 1)
+
+        model.edit { it.copy(targetWeightBy = day) }
+        runCurrent()
+        coVerify(exactly = 1) {
+            profiles.change(first.id, match { it.targetWeightBy == day && it.weeklyLossTarget == first.figures.weeklyLossTarget }, setOf("targetWeightBy"))
+        }
+        assertEquals(day, model.state.value.form.targetWeightBy)
+
+        model.edit { it.copy(targetWeightBy = null) }
+        runCurrent()
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.targetWeightBy == null }, setOf("targetWeightBy")) }
+    }
+
+    @Test
+    fun `the pace the day asks for is kept at the press that chooses it, and a change after it leaves it chosen`() = runTest(main) {
+        val (model, first) = editing()
+        val other = ProfileChoices.PACES.filterNotNull().first { it != first.figures.weeklyLossTarget }
+
+        // What the advice's button does: the pace chosen, as a press on it in the list would.
+        model.edit { it.copy(weeklyLossTarget = other) }
+        runCurrent()
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.weeklyLossTarget == other }, setOf("weeklyLossTarget")) }
+
+        model.edit { it.copy(activityLevel = "active") }
+        runCurrent()
+        coVerify(exactly = 1) { profiles.change(first.id, match { it.activityLevel == "active" && it.weeklyLossTarget == other }, setOf("activityLevel")) }
+        assertEquals(other, model.state.value.form.weeklyLossTarget)
+    }
+
+    @Test
     fun `a choice of a kept profile is kept the moment it is made, the custom diet with its split`() = runTest(main) {
         val (model, first) = editing()
 
@@ -659,6 +693,7 @@ private fun ProfileFigures.withParts(sent: ProfileFigures, parts: Set<String>): 
         customMacroSplit = part("customMacroSplit", customMacroSplit, sent.customMacroSplit),
         diaryReminders = part("diaryReminders", diaryReminders, sent.diaryReminders),
         diaryReminderHour = part("diaryReminderHour", diaryReminderHour, sent.diaryReminderHour),
+        targetWeightBy = part("targetWeightBy", targetWeightBy, sent.targetWeightBy),
     )
 }
 

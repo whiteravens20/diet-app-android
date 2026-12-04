@@ -1519,6 +1519,14 @@
     <string name="profile_weight">Waga (%1$s)</string>
     <string name="profile_target_weight">Waga docelowa (%1$s)</string>
     <string name="profile_target_weight_hint">Wykres wagi rysuje ją jako linię.</string>
+    <string name="profile_goal_date">Do kiedy</string>
+    <string name="profile_goal_date_hint">Podpowiemy tempo, które pozwoli zdążyć.</string>
+    <string name="profile_goal_passed">Ta data już minęła.</string>
+    <string name="profile_goal_needs">Żeby zdążyć, waga musi spadać o około %1$s na tydzień.</string>
+    <string name="profile_goal_pace">Wystarczy tempo %1$s na tydzień.</string>
+    <string name="profile_goal_pace_chosen">Wybrane tempo wystarczy.</string>
+    <string name="profile_goal_too_near">To szybciej, niż pozwala bezpieczne tempo. Przy najszybszym bezpiecznym, %1$s na tydzień, waga dojdzie do celu około %2$s.</string>
+    <string name="profile_goal_set_pace">Ustaw to tempo</string>
     <string name="profile_activity_level">Poziom aktywności</string>
     <string name="profile_activity_hint_sedentary">Głównie siedzenie, mało ruchu albo wcale.</string>
     <string name="profile_activity_hint_light">Lekki wysiłek albo dłuższe spacery od jednego do trzech dni w tygodniu.</string>
@@ -2723,6 +2731,19 @@
     <string name="week_trend_none">Trend wagi pojawi się po co najmniej 3\u00A0ważeniach w ciągu 14\u00A0dni.</string>
     <string name="week_reaches">Przy tym tempie waga dojdzie do %1$s około %2$s.</string>
     <string name="week_leads_away">Przy tym tempie waga nie zbliża się do %1$s.</string>
+    <plurals name="week_goal_ahead">
+        <item quantity="one">To tydzień przed datą celu (%1$s).</item>
+        <item quantity="few">To %2$d tygodnie przed datą celu (%1$s).</item>
+        <item quantity="many">To %2$d tygodni przed datą celu (%1$s).</item>
+        <item quantity="other">To %2$d tygodnia przed datą celu (%1$s).</item>
+    </plurals>
+    <plurals name="week_goal_behind">
+        <item quantity="one">To tydzień po dacie celu (%1$s).</item>
+        <item quantity="few">To %2$d tygodnie po dacie celu (%1$s).</item>
+        <item quantity="many">To %2$d tygodni po dacie celu (%1$s).</item>
+        <item quantity="other">To %2$d tygodnia po dacie celu (%1$s).</item>
+    </plurals>
+    <string name="week_goal_on_time">To zgadza się z datą celu (%1$s).</string>
     <string name="week_previous">Poprzedni tydzień</string>
     <string name="week_next">Następny tydzień</string>
     <string name="week_read_failed">Nie udało się wczytać tygodnia.</string>

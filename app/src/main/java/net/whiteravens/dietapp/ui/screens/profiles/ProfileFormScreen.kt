@@ -52,6 +52,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import java.time.LocalDate
 
 /**
  * A profile's form, for a new profile or one kept, in four parts: the body, the goal, the food and
@@ -224,14 +225,18 @@ private fun GoalFields(state: ProfileFormViewModel.UiState, viewModel: ProfileFo
     val form = state.form
     val marks = state.marks
     val rules by viewModel.rules.collectAsStateWithLifecycle()
-    PaceChoice(
-        form,
-        state.unit,
-        state.preview?.paces,
-        decidedBy = paceDecidedBy(state.preview?.calculation, typed = form.ownTarget.isNotBlank()),
-        onEdit = viewModel::edit,
-    )
+    val decidedBy = paceDecidedBy(state.preview?.calculation, typed = form.ownTarget.isNotBlank())
+    PaceChoice(form, state.unit, state.preview?.paces, decidedBy = decidedBy, onEdit = viewModel::edit)
     TargetWeightField(form, state.unit, marks, viewModel::edit)
+    // The day to weigh it by, in the form of a kept profile where the instance names it, and what it asks of the pace.
+    if (rules?.goalDate == true && state.editingId != null) {
+        GoalDateField(form, viewModel::edit)
+        GoalAdviceNote(
+            form.goal(state.unit, LocalDate.now(), state.preview?.paces, paceSets = decidedBy == null),
+            state.unit,
+            onPace = { pace -> viewModel.edit { it.copy(weeklyLossTarget = pace) } },
+        )
+    }
     WaterTrackingChoice(form, viewModel::edit)
     if (form.waterTracking) WaterTargetField(form, marks, viewModel::edit)
     OwnTargetField(form, marks, viewModel::edit, least = state.preview?.calculation?.leastTypedTarget)

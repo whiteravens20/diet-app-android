@@ -33,7 +33,7 @@ import java.time.ZoneOffset
 
 /**
  * A field that shows a day, none where [day] is null, and opens a calendar to choose another, of the
- * years [years], and not after [latest] where one is named.
+ * years [years], and not after [latest] where one is named; [hint] under it, as other fields say theirs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +45,7 @@ fun DateField(
     years: IntRange = DatePickerDefaults.YearRange,
     latest: LocalDate? = null,
     optional: Boolean = false,
+    hint: String? = null,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     Box(modifier) {
@@ -56,6 +57,7 @@ fun DateField(
             label = { Text(label) },
             trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
             singleLine = true,
+            supportingText = hint?.let { { Text(it) } },
             shape = MaterialTheme.shapes.medium,
             colors = OutlinedTextFieldDefaults.colors(
                 disabledTextColor = MaterialTheme.colorScheme.onSurface,

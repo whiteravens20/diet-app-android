@@ -70,7 +70,9 @@ import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.DIARY_REMINDER_HOURS
 import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.GoalAdvice
 import net.whiteravens.dietapp.domain.InstanceRules
+import net.whiteravens.dietapp.domain.LAST_DIARY_DAY
 import net.whiteravens.dietapp.domain.MacroKindChoices
 import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MacroSplit
@@ -84,6 +86,7 @@ import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.activityLevelLabel
 import net.whiteravens.dietapp.ui.common.allergenLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
+import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatHour
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.noteText
@@ -94,6 +97,7 @@ import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.reminderCadenceLabel
 import net.whiteravens.dietapp.ui.common.sexLabel
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.FieldRow
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -102,6 +106,7 @@ import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
@@ -463,6 +468,75 @@ internal fun TargetWeightField(form: ProfileForm, unit: WeightUnit, marks: Profi
         problem = marks.of(ProfileField.TARGET_WEIGHT, unit.refusalBound, whole = false),
         keyboardType = KeyboardType.Decimal,
     )
+}
+
+/**
+ * The day the profile wants to weigh its target weight by, chosen in a calendar from this year (or from a day gone it
+ * still names) to the last the application is for, and taken away where there is one.
+ */
+@Composable
+internal fun GoalDateField(form: ProfileForm, onEdit: FormEdit) {
+    val day = form.targetWeightBy
+    val thisYear = LocalDate.now().year
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DateField(
+            stringResource(R.string.profile_goal_date),
+            day,
+            onPick = { picked -> onEdit { it.copy(targetWeightBy = picked) } },
+            Modifier.weight(1f),
+            years = minOf(day?.year ?: thisYear, thisYear)..LAST_DIARY_DAY.year,
+            optional = true,
+            hint = stringResource(R.string.profile_goal_date_hint),
+        )
+        if (day != null) {
+            TextButton(onClick = { onEdit { it.copy(targetWeightBy = null) } }, modifier = Modifier.padding(top = 8.dp)) {
+                Text(stringResource(R.string.common_clear))
+            }
+        }
+    }
+}
+
+/**
+ * What the day of the target weight asks of the pace ([goalAdvice]), under the day: what a week has to lose, the pace
+ * that gets there or the day the fastest one does, and a button that chooses that pace. Nothing changes by itself.
+ */
+@Composable
+internal fun GoalAdviceNote(advice: GoalAdvice?, unit: WeightUnit, onPace: (String) -> Unit) {
+    if (advice == null) return
+    val lines = buildList {
+        when (advice) {
+            GoalAdvice.Passed -> add(stringResource(R.string.profile_goal_passed))
+            is GoalAdvice.Needs -> add(stringResource(R.string.profile_goal_needs, weightAmount(advice.neededKg, unit)))
+            is GoalAdvice.Pace -> {
+                add(stringResource(R.string.profile_goal_needs, weightAmount(advice.neededKg, unit)))
+                add(
+                    if (advice.chosen) {
+                        stringResource(R.string.profile_goal_pace_chosen)
+                    } else {
+                        stringResource(R.string.profile_goal_pace, weightAmount(advice.pace.toDouble(), unit))
+                    },
+                )
+            }
+            is GoalAdvice.TooNear -> {
+                advice.neededKg?.let { add(stringResource(R.string.profile_goal_needs, weightAmount(it, unit))) }
+                add(stringResource(R.string.profile_goal_too_near, weightAmount(advice.lossKg, unit), formatDate(advice.reachedOn.toString())))
+            }
+        }
+    }
+    val offered = when (advice) {
+        is GoalAdvice.Pace -> advice.pace.takeUnless { advice.chosen }
+        is GoalAdvice.TooNear -> advice.pace.takeUnless { advice.chosen }
+        else -> null
+    }
+    // Said as the form changes it, for whoever cannot see it change.
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        if (offered != null) {
+            OutlinedButton(onClick = { onPace(offered) }, shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.profile_goal_set_pace))
+            }
+        }
+    }
 }
 
 /** Whether the profile tracks water, and what that switches: its water card, its week's water, its reminder to drink. */

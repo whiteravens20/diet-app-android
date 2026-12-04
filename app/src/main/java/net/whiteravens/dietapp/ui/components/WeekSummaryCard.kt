@@ -190,7 +190,20 @@ private fun WeekLines(week: WeekSummary, unit: WeightUnit) {
             trend.reachesTargetOn != null -> stringResource(R.string.week_reaches, weight(aim, unit), formatDate(trend.reachesTargetOn.toString()))
             else -> stringResource(R.string.week_leads_away, weight(aim, unit))
         }
-        Text(listOfNotNull(first, then).joinToString(" "), style = MaterialTheme.typography.bodyMedium)
+        // How far that lands from the day the profile wants to weigh it by.
+        val by = trend.targetBy
+        val weeks = trend.weeksBeforeTargetBy
+        val goal = if (aim == null || by == null || weeks == null) {
+            null
+        } else {
+            val day = formatDate(by.toString())
+            when {
+                weeks > 0 -> pluralStringResource(R.plurals.week_goal_ahead, weeks, day, weeks)
+                weeks < 0 -> pluralStringResource(R.plurals.week_goal_behind, -weeks, day, -weeks)
+                else -> stringResource(R.string.week_goal_on_time, day)
+            }
+        }
+        Text(listOfNotNull(first, then, goal).joinToString(" "), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

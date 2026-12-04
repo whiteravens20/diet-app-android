@@ -1390,6 +1390,14 @@
     <string name="profile_weight">Weight (%1$s)</string>
     <string name="profile_target_weight">Weight to work towards (%1$s)</string>
     <string name="profile_target_weight_hint">The chart of your weights draws it as a line.</string>
+    <string name="profile_goal_date">By when</string>
+    <string name="profile_goal_date_hint">We suggest a pace that gets you there.</string>
+    <string name="profile_goal_passed">This date has passed.</string>
+    <string name="profile_goal_needs">To get there, the weight has to fall by about %1$s a week.</string>
+    <string name="profile_goal_pace">A pace of %1$s a week is enough.</string>
+    <string name="profile_goal_pace_chosen">The pace chosen is enough.</string>
+    <string name="profile_goal_too_near">That is faster than a safe pace. At the fastest safe one, %1$s a week, the weight reaches the target around %2$s.</string>
+    <string name="profile_goal_set_pace">Use this pace</string>
     <string name="profile_activity_level">Activity level</string>
     <string name="profile_activity_hint_sedentary">Mostly sitting, little or no exercise.</string>
     <string name="profile_activity_hint_light">Light exercise or long walks on one to three days a week.</string>
@@ -2551,6 +2559,15 @@
     <string name="week_trend_none">The weight\'s trend shows after at least 3\u00A0weighings within 14\u00A0days.</string>
     <string name="week_reaches">At this pace the weight reaches %1$s around %2$s.</string>
     <string name="week_leads_away">At this pace the weight comes no nearer %1$s.</string>
+    <plurals name="week_goal_ahead">
+        <item quantity="one">That is a week before the goal date (%1$s).</item>
+        <item quantity="other">That is %2$d weeks before the goal date (%1$s).</item>
+    </plurals>
+    <plurals name="week_goal_behind">
+        <item quantity="one">That is a week after the goal date (%1$s).</item>
+        <item quantity="other">That is %2$d weeks after the goal date (%1$s).</item>
+    </plurals>
+    <string name="week_goal_on_time">That matches the goal date (%1$s).</string>
     <string name="week_previous">Previous week</string>
     <string name="week_next">Next week</string>
     <string name="week_read_failed">The week could not be read.</string>
