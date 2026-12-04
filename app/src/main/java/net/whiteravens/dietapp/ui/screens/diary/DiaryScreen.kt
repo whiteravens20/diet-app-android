@@ -770,7 +770,7 @@ internal fun entryLine(entry: DiaryEntry): String {
 
 /** Servings as a person reads them: whole ones counted in the language's own forms, a part of one to the hundredth. */
 @Composable
-private fun servingsLabel(servings: Double): String {
+internal fun servingsLabel(servings: Double): String {
     val rounded = (servings * 100).roundToInt() / 100.0
     return if (rounded % 1.0 == 0.0) {
         pluralStringResource(R.plurals.diary_servings, rounded.toInt(), rounded.toInt())

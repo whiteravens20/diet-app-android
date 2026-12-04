@@ -2047,6 +2047,9 @@
     <string name="diary_kind_recipe">A recipe</string>
     <string name="diary_kind_ingredient">An ingredient</string>
     <string name="diary_kind_meal">A meal of my own</string>
+    <string name="diary_recent_often">Often at this meal</string>
+    <string name="diary_recent_lately">Lately</string>
+    <string name="diary_recent_row">%1$s\u00A0· %2$s\u00A0kcal</string>
     <string name="diary_meal_label">Meal</string>
     <string name="diary_search_recipe">Find a recipe</string>
     <string name="diary_search_ingredient">Find an ingredient</string>

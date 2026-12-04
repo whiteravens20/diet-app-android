@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import net.whiteravens.dietapp.data.repository.DiaryRepository
 import net.whiteravens.dietapp.data.repository.RecipeRepository
+import net.whiteravens.dietapp.domain.EatenBefore
 import net.whiteravens.dietapp.domain.DiaryIngredient
 import net.whiteravens.dietapp.domain.DiaryLimits
 import net.whiteravens.dietapp.domain.FieldRefusal
@@ -123,13 +124,63 @@ class EntryWindow(
     val add: () -> Unit,
     /** Puts the window away. */
     val close: () -> Unit,
+    /** The profile whose diary the window writes in, whose things eaten before it offers; null where it offers none. */
+    private val offeredFor: () -> String? = { null },
 ) {
     /** A search, or a question about a code, on its way to the window. */
     private var searching: Job? = null
 
+    /** What was eaten before, on its way to the window. */
+    private var offering: Job? = null
+
     /** Lets an answer on its way to the window go unheard: the window closes, or opens anew. */
     fun stop() {
         searching?.cancel()
+        offering?.cancel()
+    }
+
+    /**
+     * Reads what the profile ate often at the window's meal and lately, where the instance offers it: the window shows
+     * it while nothing is chosen. One that cannot be read is simply not there.
+     */
+    fun offer() {
+        offering?.cancel()
+        val profileId = offeredFor() ?: return
+        if (rules.value?.diaryRecent != true) return
+        val slot = read().form?.slot ?: return
+        offering = scope.launch {
+            val offered = attempt { diary.eatenBefore(profileId, slot) }.getOrNull() ?: return@launch
+            changeForm { form -> if (form.slot == slot) form.copy(offered = offered) else form }
+        }
+    }
+
+    /** Takes [item], eaten before, as if it had been found: in the amount it was eaten in last; nothing is written yet. */
+    fun pickOffered(item: EatenBefore) {
+        searching?.cancel()
+        changeForm { form ->
+            val cleared = form.copy(search = "", recipes = emptyList(), ingredients = emptyList(), products = emptyList(), searched = false, searchFailed = null)
+            when (item) {
+                is EatenBefore.OfRecipe -> cleared.copy(kind = EntryKind.RECIPE, recipe = item.recipe, servings = shownNumber(item.servings))
+                is EatenBefore.OfIngredient -> cleared.copy(
+                    kind = EntryKind.INGREDIENT,
+                    ingredient = item.ingredient,
+                    quantity = shownNumber(item.quantity),
+                    // A unit the food is no longer given in is its first.
+                    unit = item.unit.takeIf { it in item.ingredient.units } ?: item.ingredient.units.first(),
+                )
+                is EatenBefore.OfProduct -> cleared.copy(kind = EntryKind.PRODUCT, product = item.product, quantity = shownNumber(item.quantity))
+                is EatenBefore.OwnMeal -> cleared.copy(
+                    kind = EntryKind.MEAL,
+                    name = item.name,
+                    servings = shownNumber(item.servings),
+                    calories = shownNumber(item.perServing),
+                    protein = shownNumber(item.protein),
+                    fat = shownNumber(item.fat),
+                    carbs = shownNumber(item.carbs),
+                )
+            }
+        }
+        write { it.copy(showProblems = false, refused = emptyMap()) }
     }
 
     /**
@@ -261,7 +312,11 @@ class EntryWindow(
         write { it.copy(showProblems = false, refused = emptyMap()) }
     }
 
-    fun chooseSlot(slot: String) = changeForm { it.copy(slot = slot) }
+    /** Puts the entry under the meal [slot]; what was eaten often is read again, of that meal. */
+    fun chooseSlot(slot: String) {
+        changeForm { it.copy(slot = slot, offered = null) }
+        offer()
+    }
 
     /** Looks for what is typed once two letters are typed and typing pauses, as the pantry's search does. */
     fun search(text: String) {

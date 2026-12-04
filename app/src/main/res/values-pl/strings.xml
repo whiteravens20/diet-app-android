@@ -2204,6 +2204,9 @@
     <string name="diary_kind_recipe">Przepis</string>
     <string name="diary_kind_ingredient">Składnik</string>
     <string name="diary_kind_meal">Własny posiłek</string>
+    <string name="diary_recent_often">Często przy tym posiłku</string>
+    <string name="diary_recent_lately">Ostatnio</string>
+    <string name="diary_recent_row">%1$s\u00A0· %2$s\u00A0kcal</string>
     <string name="diary_meal_label">Posiłek</string>
     <string name="diary_search_recipe">Znajdź przepis</string>
     <string name="diary_search_ingredient">Znajdź składnik</string>

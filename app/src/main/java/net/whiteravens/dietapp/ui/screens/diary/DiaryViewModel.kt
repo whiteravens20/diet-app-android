@@ -280,6 +280,7 @@ class DiaryViewModel @Inject constructor(
         open = ::openWindowNow,
         add = ::addEntry,
         close = ::closeWindow,
+        offeredFor = { _state.value.profileId },
     )
 
     private val again = ReadingAnew()
@@ -452,6 +453,8 @@ class DiaryViewModel @Inject constructor(
                 windowError = null,
             )
         }
+        // What was eaten often at the meal and lately, offered while nothing is chosen; nothing without a network.
+        if (!_state.value.offline) window.offer()
     }
 
     /** Opens the window at the meal the phone's clock says, or at the first the day has where it is another day. */

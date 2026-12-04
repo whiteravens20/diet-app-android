@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -25,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,6 +52,8 @@ import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.ProductSource
 import net.whiteravens.dietapp.domain.Recipe
+import net.whiteravens.dietapp.domain.EatenBefore
+import net.whiteravens.dietapp.domain.EatenOftenAndLately
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDayDate
@@ -56,6 +61,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.unitName
+import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.ScreenDialog
@@ -99,6 +105,8 @@ internal fun AddEntryDialog(form: EntryForm, date: LocalDate, window: EntryWindo
                 Text(formatDayDate(date.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // What was eaten often at the meal and lately, above the kinds, while nothing is chosen.
+                form.offered?.takeIf { form.untouched && !it.isEmpty }?.let { offered -> EatenBeforeList(offered, host::pickOffered) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KindChip(EntryKind.RECIPE, R.string.diary_kind_recipe, form, host)
                     KindChip(EntryKind.INGREDIENT, R.string.diary_kind_ingredient, form, host)
@@ -548,3 +556,55 @@ internal fun EntryWindowOverlays(window: EntryWindowState, host: EntryWindow) {
     // After the window it goes over: the window that opens last is the one on top.
     if (window.scanning) ScannerDialog(host::scanned, host::closeScanner)
 }
+
+/** What was eaten often at the window's meal, then lately: a press takes one into the window, in the amount it was eaten in last. */
+@Composable
+private fun EatenBeforeList(offered: EatenOftenAndLately, onPick: (EatenBefore) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        EatenBeforePart(stringResource(R.string.diary_recent_often), offered.often, onPick)
+        EatenBeforePart(stringResource(R.string.diary_recent_lately), offered.lately, onPick)
+    }
+}
+
+@Composable
+private fun EatenBeforePart(title: String, items: List<EatenBefore>, onPick: (EatenBefore) -> Unit) {
+    if (items.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)) {
+            items.forEachIndexed { at, item ->
+                if (at > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(item) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(eatenName(item), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.diary_recent_row, eatenAmount(item), formatNumber(item.calories)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The name a thing eaten before is offered under. */
+private fun eatenName(item: EatenBefore): String = when (item) {
+    is EatenBefore.OfRecipe -> item.recipe.title
+    is EatenBefore.OfIngredient -> item.ingredient.name
+    is EatenBefore.OfProduct -> item.product.fullName
+    is EatenBefore.OwnMeal -> item.name
+}
+
+/** How much of it was eaten last, as the diary says an entry's amount. */
+@Composable
+private fun eatenAmount(item: EatenBefore): String = when (item) {
+    is EatenBefore.OfRecipe -> servingsLabel(item.servings)
+    is EatenBefore.OwnMeal -> servingsLabel(item.servings)
+    is EatenBefore.OfIngredient -> amountLabel(item.quantity, item.unit)
+    is EatenBefore.OfProduct -> amountLabel(item.quantity, item.product.unit)
+}
+

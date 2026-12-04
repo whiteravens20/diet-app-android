@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.ui.screens.diary
 
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionChangeDto
+import net.whiteravens.dietapp.domain.EatenOftenAndLately
 import net.whiteravens.dietapp.domain.DiaryLimits
 import net.whiteravens.dietapp.domain.DiaryEntry
 import net.whiteravens.dietapp.domain.DiaryIngredient
@@ -76,6 +77,8 @@ data class EntryForm(
     val protein: String = "",
     val fat: String = "",
     val carbs: String = "",
+    /** What was eaten often at the window's meal and lately, offered while nothing is chosen; null until read, or where none is offered. */
+    val offered: EatenOftenAndLately? = null,
 ) {
     /** Nothing was picked or typed yet: the window may still open on another kind. */
     val untouched: Boolean
@@ -281,5 +284,5 @@ private fun quantityProblem(typed: Double, unit: String): EntryProblem? {
 internal fun String.number(): Double? = trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
 /** A number as a field holds it: in the language's own way, without grouping, to the hundredth; nothing for none. */
-private fun shownNumber(value: Double?): String =
+internal fun shownNumber(value: Double?): String =
     value?.let { NumberFormat.getNumberInstance(Locale.getDefault()).apply { isGroupingUsed = false; maximumFractionDigits = 2 }.format(it) }.orEmpty()

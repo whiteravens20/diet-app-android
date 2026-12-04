@@ -79,6 +79,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import net.whiteravens.dietapp.domain.PlanEffects
 import net.whiteravens.dietapp.domain.EffectList
+import net.whiteravens.dietapp.domain.EatenBefore
+import net.whiteravens.dietapp.domain.EatenOftenAndLately
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiaryViewModelTest {
@@ -313,6 +315,42 @@ class DiaryViewModelTest {
 
         assertTrue(model.state.value.form?.slot == before || model.state.value.form?.slot == mealAt(LocalTime.now()))
         assertEquals(false, handle.get<Boolean>("adding"))
+    }
+
+    @Test
+    fun `the window offers what was eaten often at its meal and lately, reads it again for another meal, and takes one in at a press`() {
+        every { server.rules } returns MutableStateFlow(
+            InstanceRules(maxProfiles = 2, catalogueSupply = emptyMap(), productsOffered = true, productLookups = true, diaryRecent = true),
+        )
+        val egg = DiaryIngredient("egg", "Large egg", listOf("g", "piece"), "egg", "g", 143.0)
+        val coffee = EatenBefore.OwnMeal("Coffee with milk", 1.0, 60.0, 3.0, null, null, 60)
+        coEvery { diary.eatenBefore("a", "breakfast") } returns EatenOftenAndLately(listOf(EatenBefore.OfIngredient(egg, 2.0, "piece", 143)), listOf(coffee))
+        coEvery { diary.eatenBefore("a", "snack") } returns EatenOftenAndLately(emptyList(), emptyList())
+        val model = model()
+
+        model.openWindow("breakfast")
+        assertEquals(listOf("Large egg"), model.state.value.form?.offered?.often?.map { (it as EatenBefore.OfIngredient).ingredient.name })
+        model.window.chooseSlot("snack")
+        coVerify(exactly = 1) { diary.eatenBefore("a", "snack") }
+        assertEquals(true, model.state.value.form?.offered?.isEmpty)
+        model.window.chooseSlot("breakfast")
+
+        // Taken in as if found, in its last amount; the estimated figures left to be estimated again.
+        model.window.pickOffered(coffee)
+        val form = model.state.value.form!!
+        assertEquals(listOf(EntryKind.MEAL, "Coffee with milk", "1", "60", "3", "", ""), listOf(form.kind, form.name, form.servings, form.calories, form.protein, form.fat, form.carbs))
+        model.window.pickOffered(EatenBefore.OfIngredient(egg, 2.0, "piece", 143))
+        assertEquals(listOf(EntryKind.INGREDIENT, "Large egg", "2", "piece"), with(model.state.value.form!!) { listOf(kind, ingredient?.name, quantity, unit) })
+    }
+
+    @Test
+    fun `an instance that does not offer what was eaten before is not asked for it`() {
+        val model = model()
+
+        model.openWindow("breakfast")
+
+        coVerify(exactly = 0) { diary.eatenBefore(any(), any()) }
+        assertNull(model.state.value.form?.offered)
     }
 
     @Test
