@@ -344,6 +344,22 @@ class DiaryViewModelTest {
     }
 
     @Test
+    fun `a window opened before the instance is known offers what was eaten before once it is`() {
+        val rules = MutableStateFlow<InstanceRules?>(null)
+        every { server.rules } returns rules
+        val coffee = EatenBefore.OwnMeal("Coffee with milk", 1.0, 60.0, 3.0, null, null, 60)
+        coEvery { diary.eatenBefore("a", "dinner") } returns EatenOftenAndLately(listOf(coffee), emptyList())
+        val model = model()
+
+        model.openWindow("dinner")
+        coVerify(exactly = 0) { diary.eatenBefore(any(), any()) }
+
+        rules.value = InstanceRules(maxProfiles = 2, catalogueSupply = emptyMap(), productsOffered = true, productLookups = true, diaryRecent = true)
+        coVerify(exactly = 1) { diary.eatenBefore("a", "dinner") }
+        assertEquals(listOf<EatenBefore>(coffee), model.state.value.form?.offered?.often)
+    }
+
+    @Test
     fun `an instance that does not offer what was eaten before is not asked for it`() {
         val model = model()
 

@@ -283,6 +283,15 @@ class DiaryViewModel @Inject constructor(
         offeredFor = { _state.value.profileId },
     )
 
+    init {
+        // What was eaten before is offered once the instance is known: a window opened as the app starts comes before it.
+        viewModelScope.launch {
+            server.rules.first { it != null }
+            val open = _state.value.form
+            if (open != null && open.untouched && open.offered == null && !_state.value.offline) window.offer()
+        }
+    }
+
     private val again = ReadingAnew()
 
     /** What was written and taken back while it waited: it leaves the queue unsent. */
