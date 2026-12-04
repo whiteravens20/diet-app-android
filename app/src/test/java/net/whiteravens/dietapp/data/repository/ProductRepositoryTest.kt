@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.di.AppModule
+import kotlinx.serialization.json.jsonObject
 import net.whiteravens.dietapp.domain.NewOwnProduct
 import net.whiteravens.dietapp.domain.OwnProductState
 import net.whiteravens.dietapp.domain.ProductSource
@@ -85,6 +86,25 @@ class ProductRepositoryTest {
             json.parseToJsonElement("""{"name":"Chleb","unit":"g","per100":{"calories":245.0,"protein":8.0}}"""),
             json.parseToJsonElement(asked.body.readUtf8()),
         )
+    }
+
+    @Test
+    fun `sends the alcohol a product of one's own says`() {
+        server.enqueue(answer(201, own()))
+
+        runBlocking { repository().write(written.copy(alcoholByVolume = 5.0)) }
+
+        assertEquals(
+            json.parseToJsonElement("5.0"),
+            json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["alcoholByVolume"],
+        )
+    }
+
+    @Test
+    fun `reads the alcohol a product of one's own says with it`() {
+        server.enqueue(answer(200, """{"items":[${own().replace("\"energyWorkedOut\"", "\"alcoholByVolume\":5,\"energyWorkedOut\"")}]}"""))
+
+        assertEquals(5.0, runBlocking { repository().mine() }.single().product.alcoholByVolume)
     }
 
     @Test

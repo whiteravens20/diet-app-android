@@ -153,6 +153,22 @@ class ServerRepositoryTest {
     }
 
     @Test
+    fun `a product of one's own says its alcohol only where the instance takes it`() {
+        val config = { alcohol: String ->
+            "{\"instance\":{\"version\":\"0.1.0\"},\"turnstile\":{\"enabled\":false},\"products\":{\"offered\":true,\"lookups\":false$alcohol}}"
+        }
+        server.enqueue(answer(config(",\"alcohol\":true")))
+        val repository = repository()
+
+        runBlocking { repository.refresh() }
+        assertEquals(true, repository.rules.value?.productAlcohol)
+
+        server.enqueue(answer(config("")))
+        runBlocking { repository.refresh() }
+        assertEquals(false, repository.rules.value?.productAlcohol)
+    }
+
+    @Test
     fun `the catalogue's supply is kept as the API says it, and a level this version does not know is left out`() {
         val captured = json.parseToJsonElement(fixture("config")).jsonObject
         val vegan = json.parseToJsonElement(

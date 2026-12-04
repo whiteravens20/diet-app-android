@@ -28,6 +28,8 @@ data class InstanceRules(
     /** Whether the instance offers products with a barcode, and whether a code it does not hold is asked of Open Food Facts. */
     val productsOffered: Boolean = false,
     val productLookups: Boolean = false,
+    /** A product of one's own may say its alcohol: the instance takes it, and older ones do not. */
+    val productAlcohol: Boolean = false,
     /** What a plan that wastes less does on each diet with a split of its own, as the instance measured it. */
     val lessWaste: Map<String, LessWasteEffect> = emptyMap(),
     /** What a plan that wastes nothing does on each diet with a split of its own, as the instance measured it. */

@@ -161,12 +161,12 @@ data class OperatorAiTermsDto(
 )
 
 /**
- * What the instance offers of products with a barcode: whether it has any way to know one, and
- * whether a code it does not hold is asked of Open Food Facts. An instance that says nothing of them
- * offers none.
+ * What the instance offers of products with a barcode: whether it has any way to know one, whether
+ * a code it does not hold is asked of Open Food Facts, and whether a product of one's own may say
+ * its alcohol. An instance that says nothing of them offers none.
  */
 @Serializable
-data class ProductsConfigDto(val offered: Boolean = false, val lookups: Boolean = false)
+data class ProductsConfigDto(val offered: Boolean = false, val lookups: Boolean = false, val alcohol: Boolean = false)
 
 /**
  * What the instance says of plans: the most a recipe repeats in a plan that names no number, where
@@ -3049,6 +3049,8 @@ data class ProductDto(
     val packAmount: Double? = null,
     val servingAmount: Double? = null,
     val per100: ProductPer100Dto,
+    /** Its alcohol as the label says it, in % vol; null where it says nothing of it, and from an API that does not say. */
+    val alcoholByVolume: Double? = null,
     val energyWorkedOut: Boolean,
     val doubtful: Boolean,
     /** A product of the reader's own for a code the base holds: their figures in place of the base's, never sent. */
@@ -3067,6 +3069,7 @@ data class OwnProductDto(
     val packAmount: Double? = null,
     val servingAmount: Double? = null,
     val per100: ProductPer100Dto,
+    val alcoholByVolume: Double? = null,
     val energyWorkedOut: Boolean,
     val doubtful: Boolean,
     val correction: Boolean = false,
@@ -3100,6 +3103,8 @@ data class OwnProductBodyDto(
     val packAmount: Double? = null,
     val servingAmount: Double? = null,
     val per100: OwnProductPer100Dto,
+    /** Its alcohol as the pack says it, in % vol; sent only to an instance that takes it ([ProductsConfigDto.alcohol]). */
+    val alcoholByVolume: Double? = null,
 )
 
 /** What a search of the products the instance holds found, those people scan most first. */
@@ -3205,6 +3210,10 @@ data class DiaryDayPlanDto(
     val resizes: Boolean = true,
 )
 
+/** The grams of alcohol a day's entries hold, and the energy in them. */
+@Serializable
+data class EatenAlcoholDto(val grams: Double, val calories: Double)
+
 /** GET `/diary/day`: a day of a profile's diary. */
 @Serializable
 data class DiaryDayDto(
@@ -3222,6 +3231,8 @@ data class DiaryDayDto(
     val estimated: Boolean,
     /** Fibre, sugars, salt and saturated fat of what was eaten. */
     val eatenLabel: LabelTotalsDto? = null,
+    /** The alcohol of the entries that say it, a part of [eaten]'s energy; null on a day none holds any, and from an API that does not say. */
+    val eatenAlcohol: EatenAlcoholDto? = null,
     /** The limits of the profile the day crosses. */
     val labelNotes: List<LabelLimitNoteDto> = emptyList(),
     /** What was eaten on the day from the profile's other plans, counted in [eaten]; none from an API that does not say it. */

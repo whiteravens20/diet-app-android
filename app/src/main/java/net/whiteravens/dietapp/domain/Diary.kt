@@ -69,6 +69,8 @@ data class DiaryDay(
     val syncedAt: Long? = null,
     /** Fibre, sugars, salt and saturated fat of what was eaten; none from an instance that does not give them. */
     val eatenLabel: LabelTotals? = null,
+    /** The alcohol of what was eaten, a part of [eaten]'s energy; null on a day nothing holds any, and from an older instance. */
+    val eatenAlcohol: EatenAlcohol? = null,
     /** The limits of the profile the day crosses. */
     val labelNotes: List<LabelLimitNote> = emptyList(),
     /** What was eaten on the day from the profile's other plans, counted in [eaten]. */
@@ -82,6 +84,9 @@ data class DiaryDay(
     /** The day's own setting ("Ustawienia dnia"); null where it has none, and where a plan holds the day. */
     val setting: DaySetting? = null,
 )
+
+/** The grams of alcohol a day's entries hold, and the energy in them. */
+data class EatenAlcohol(val grams: Double, val calories: Double)
 
 /** A day's own kind ([DayKind]) or calorie target, one of the two. */
 data class DaySetting(val dayType: String? = null, val calorieTarget: Int? = null)
@@ -256,6 +261,8 @@ data class Product(
     val source: ProductSource = ProductSource.OPEN_FOOD_FACTS,
     /** The reader's own figures for a code the base holds, for the reader alone. */
     val correction: Boolean = false,
+    /** Its alcohol as the label says it, in % vol; null where it says nothing of it. */
+    val alcoholByVolume: Double? = null,
 ) {
     /** A product of the base, whose label the reader can correct for themselves. */
     val correctable: Boolean get() = source != ProductSource.OWN && code != null

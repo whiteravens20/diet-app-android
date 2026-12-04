@@ -39,6 +39,7 @@ import net.whiteravens.dietapp.domain.DiaryIngredient
 import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.DiaryTopping
 import net.whiteravens.dietapp.domain.DiaryWritten
+import net.whiteravens.dietapp.domain.EatenAlcohol
 import net.whiteravens.dietapp.domain.EatenBefore
 import net.whiteravens.dietapp.domain.EatenOftenAndLately
 import net.whiteravens.dietapp.domain.Macros
@@ -307,6 +308,7 @@ private fun DiaryDayDto.toDomain(syncedAt: Long? = null) = DiaryDay(
     estimated = estimated,
     syncedAt = syncedAt,
     eatenLabel = eatenLabel?.toDomain(),
+    eatenAlcohol = eatenAlcohol?.let { EatenAlcohol(it.grams, it.calories) },
     labelNotes = labelNotes.toNotes(),
     otherPlans = otherPlans.map { it.toDomain() },
     weekKind = weekKind,
@@ -360,6 +362,7 @@ internal fun ProductDto.toDomain() = Product(
     sugars = per100.sugars,
     salt = per100.salt,
     saturatedFat = per100.saturatedFat,
+    alcoholByVolume = alcoholByVolume,
     energyWorkedOut = energyWorkedOut,
     doubtful = doubtful,
     correction = correction,

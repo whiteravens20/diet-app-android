@@ -131,6 +131,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 operatorAi = config.ai.operator?.let { OperatorAiTerms(it.dataPolicy, it.access, it.monthlyLimit, it.instanceMonthlyLimit) },
                 productsOffered = config.products.offered,
                 productLookups = config.products.lookups,
+                productAlcohol = config.products.alcohol,
                 dietSplits = config.plans.splits.mapValues { (_, split) -> MacroSplit(split.protein, split.fat, split.carbs) },
                 carbsLessFibre = config.plans.carbsLessFibre.toSet(),
                 meatlessBreakfasts = config.plans.meatlessBreakfasts?.let { MeatlessOffer(it.least, it.byDiet) },

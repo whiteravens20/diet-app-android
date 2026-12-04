@@ -33,6 +33,7 @@ import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.WeekSummary
 import net.whiteravens.dietapp.domain.WeekWater
 import net.whiteravens.dietapp.domain.WeightTrend
+import net.whiteravens.dietapp.domain.EatenAlcohol
 import net.whiteravens.dietapp.domain.EatenBefore
 import net.whiteravens.dietapp.testing.MemoryChanges
 import net.whiteravens.dietapp.testing.MemoryKeptReads
@@ -147,6 +148,18 @@ class DiaryRepositoryTest {
         assertEquals(DiaryTopping("Large egg", 2.0, "piece", 110.0), read.meals.first().topping)
         assertEquals(448.0, read.meals.first().calories)
         assertNull(read.meals[1].topping)
+    }
+
+    @Test
+    fun `a day says the alcohol of what was eaten where its products hold some, and nothing of it elsewhere`() {
+        val answer = json.parseToJsonElement(fixture("diary-day")).jsonObject
+        val body = JsonObject(answer + ("eatenAlcohol" to json.parseToJsonElement("""{"grams":19.7,"calories":138}""")))
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body.toString()))
+
+        assertEquals(EatenAlcohol(19.7, 138.0), runBlocking { repository().day(profileId, day) }.eatenAlcohol)
+
+        server.enqueue(answer(200, "diary-day"))
+        assertNull(runBlocking { repository().day(profileId, day) }.eatenAlcohol)
     }
 
     @Test

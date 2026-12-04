@@ -32,6 +32,8 @@ data class NewOwnProduct(
     val sugars: Double?,
     val fiber: Double?,
     val salt: Double?,
+    /** Its alcohol in % vol, as the pack says it; null where it is not given. */
+    val alcoholByVolume: Double? = null,
 )
 
 /** What the API holds a product of an account's own to. */

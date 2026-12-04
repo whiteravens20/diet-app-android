@@ -58,6 +58,7 @@ private fun NewOwnProduct.toBody() = OwnProductBodyDto(
     packAmount = packAmount,
     servingAmount = servingAmount,
     per100 = OwnProductPer100Dto(calories, protein, fat, saturatedFat, carbs, sugars, fiber, salt),
+    alcoholByVolume = alcoholByVolume,
 )
 
 private fun OwnProductDto.toDomain() = OwnProduct(
@@ -72,6 +73,7 @@ private fun OwnProductDto.toDomain() = OwnProduct(
         packAmount = packAmount,
         servingAmount = servingAmount,
         per100 = per100,
+        alcoholByVolume = alcoholByVolume,
         energyWorkedOut = energyWorkedOut,
         doubtful = doubtful,
         correction = correction,
