@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isOn
@@ -459,6 +460,55 @@ class DiaryTest {
     private fun typeAgainForAProduct(words: String) {
         screen.onNode(hasText(text(R.string.diary_product_field)) and hasSetTextAction()).performScrollTo().performTextReplacement(words)
     }
+
+    @Test
+    fun aBeerOfOnesOwnSaysItsAlcoholOnItsLabelAndTheDaySaysWhatOfItWasAlcohol() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        screen.startSignedIn(account)
+
+        openTheDiary()
+        pressAdd()
+        screen.waitForText(text(R.string.diary_search_recipe))
+        typeForAProduct("piwo jasne")
+        screen.waitForText(text(R.string.diary_product_nothing_here))
+        screen.onNode(inTheWindow(text(R.string.diary_product_add_own))).performScrollTo().performClick()
+
+        // The instance takes a product's alcohol: the form asks for it, in % vol.
+        screen.waitForText(text(R.string.products_add_title))
+        screen.onNode(hasText(text(R.string.products_name)) and hasSetTextAction()).performScrollTo().performTextReplacement("Piwo jasne")
+        screen.onNode(hasText(text(R.string.products_calories)) and hasSetTextAction()).performScrollTo().performTextReplacement("43")
+        screen.onNode(hasText(text(R.string.products_alcohol)) and hasSetTextAction()).performScrollTo().performTextReplacement("5")
+        screen.putKeyboardAway()
+        screen.keepScreenshot("alcohol-the-form")
+        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+
+        // Picked at once: its label in the window says its alcohol.
+        screen.waitForText(text(R.string.diary_product_source_own))
+        screen.onNode(hasText(text(R.string.diary_label_by_volume, decimal(5.0))) and hasAnyAncestor(isDialog())).performScrollTo()
+        screen.onNode(hasText(text(R.string.diary_label_alcohol)) and hasAnyAncestor(isDialog())).assertExists()
+        screen.keepScreenshot("alcohol-the-label")
+        screen.onNode(hasText("${text(R.string.diary_quantity)} (g)") and hasSetTextAction()).performScrollTo().performTextReplacement("500")
+        screen.putKeyboardAway()
+        submit()
+        screen.waitForTheApi { Instance.diaryEntries(account, profileId) == listOf("Piwo jasne") }
+
+        // The day says what of what was eaten was alcohol: 5 % vol of 500 hold 19.7 g, 138 kcal.
+        screen.scrollToText(text(R.string.diary_eaten_alcohol, decimal(19.7), number(138)))
+        screen.keepScreenshot("alcohol-the-day")
+
+        // The diary alone says it: today's card on the dashboard gives the day's figures without it.
+        goBack()
+        screen.openTab(text(R.string.tab_dashboard))
+        // The beer's macronutrients are estimated from its energy: the day's figure says so.
+        screen.waitForText("≈ ${text(R.string.diary_eaten_line, number(215), number(Instance.dailyTarget(account, profileId)))}")
+        val alcohol = text(R.string.diary_eaten_alcohol, "", "").substringBefore(":")
+        screen.onAllNodes(hasText(alcohol, substring = true)).assertCountEquals(0)
+    }
+
+    /** A figure with its fraction as the app shows it in the phone's language. */
+    private fun decimal(value: Double) =
+        NumberFormat.getNumberInstance(Locale.getDefault()).apply { isGroupingUsed = false; maximumFractionDigits = 2 }.format(value)
 
     @Test
     fun aProductOfOnesOwnIsWrittenWhereNothingIsFoundAndGoesIntoTheDay() {
