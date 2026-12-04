@@ -789,6 +789,17 @@ object Instance {
         )
     }
 
+    /** Writes [entry] (its kind and what it is of) at [mealType] of the day [date] of a profile's diary, as the web application's window writes it. */
+    fun writeEntry(account: Account, profileId: String, entry: JSONObject, date: LocalDate, mealType: String) {
+        call(
+            "POST",
+            "diary/entries",
+            entry.put("profileId", profileId).put("date", date.toString()).put("mealType", mealType),
+            token = account.accessToken,
+            expect = 201,
+        )
+    }
+
     /** Writes a meal of one's own of [calories] for the day [date] of a profile's diary, as the web application's window writes it. */
     fun writeInTheDiary(account: Account, profileId: String, name: String, calories: Int, date: LocalDate = LocalDate.now()) {
         call(
