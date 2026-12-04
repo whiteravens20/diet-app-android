@@ -149,6 +149,7 @@ class ProfileRepository @Inject constructor(
                     diaryReminders = part("diaryReminders", figures.diaryReminders) { JsonPrimitive(it) },
                     diaryReminderHour = part("diaryReminderHour", figures.diaryReminderHour) { JsonPrimitive(it) },
                     targetWeightBy = part("targetWeightBy", figures.targetWeightBy) { JsonPrimitive(it.toString()) },
+                    mealShares = part("mealShares", figures.mealShares) { JsonPrimitive(it) },
                 ),
             )
         }.toDetails()
@@ -261,6 +262,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         diaryReminders = diaryReminders,
         diaryReminderHour = diaryReminderHour,
         targetWeightBy = targetWeightBy?.let(LocalDate::parse),
+        mealShares = mealShares,
     ),
     preferences = ProfilePreferences(
         favoriteIngredientIds = preferences.favoriteIngredientIds,

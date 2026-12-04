@@ -100,6 +100,8 @@ data class ProfilesConfigDto(
      * how far its trend lands from it; not from an instance that does not say, which keeps no such day.
      */
     val goalDate: Boolean = false,
+    /** A profile may show each meal's share of the day in the diary (`mealShares`); not from an instance that does not say. */
+    val mealShares: Boolean = false,
 )
 
 /** The kinds each macro target may take: protein an aim or a least, fat and carbohydrate an aim or a most. */
@@ -764,6 +766,8 @@ data class ProfileDto(
     val targetWeightKg: Double? = null,
     /** The day (`YYYY-MM-DD`) the profile wants to weigh it by; null where it named none, or the instance keeps none. */
     val targetWeightBy: String? = null,
+    /** Whether the diary shows each meal's share of the day on a day no plan holds; off from an instance that does not say. */
+    val mealShares: Boolean = false,
     /** `sedentary` | `light` | `moderate` | `active` | `very_active`. */
     val activityLevel: String,
     /** Platform `DietType` enum, e.g. `balanced` | `high_protein` | `keto` | `custom` … */
@@ -907,6 +911,7 @@ data class ProfilePatchDto(
     val weightKg: JsonElement? = null,
     val targetWeightKg: JsonElement? = null,
     val targetWeightBy: JsonElement? = null,
+    val mealShares: JsonElement? = null,
     val waterTargetMl: JsonElement? = null,
     val waterTracking: JsonElement? = null,
     val activityLevel: JsonElement? = null,
@@ -3256,7 +3261,16 @@ data class DiaryDayDto(
     val weekKind: String? = null,
     /** The day's own setting ("Ustawienia dnia"); null where it has none, where a plan holds the day, and from an API that does not say. */
     val setting: DiaryDaySettingDto? = null,
+    /**
+     * The meals a day the profile's target rules shows even with nothing in them, each with its share of the day's target
+     * in kcal where the profile shows the shares; null where a plan holds the day, or the instance does not say.
+     */
+    val meals: List<DayMealDto>? = null,
 )
+
+/** A meal of the profile a day shows, and its share of the day's target where the profile shows the shares. */
+@Serializable
+data class DayMealDto(val mealType: String, val target: Int? = null)
 
 /** A day's own kind (`normal`, `rest`, `training`) or calorie target, one of the two. */
 @Serializable

@@ -25,6 +25,7 @@ import net.whiteravens.dietapp.data.sync.Drained
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.DayMeal
 import net.whiteravens.dietapp.domain.DiaryAmount
 import net.whiteravens.dietapp.domain.DiaryTopping
 import net.whiteravens.dietapp.domain.Macros
@@ -161,6 +162,20 @@ class DiaryRepositoryTest {
 
         server.enqueue(answer(200, "diary-day"))
         assertNull(runBlocking { repository().day(profileId, day) }.eatenAlcohol)
+    }
+
+    @Test
+    fun `a day reads the profile's meals with their shares, none from an instance that does not say`() {
+        val withMeals = json.parseToJsonElement(fixture("diary-day")).jsonObject.let { day ->
+            JsonObject(
+                day + ("meals" to json.parseToJsonElement("""[{"mealType":"breakfast","target":593},{"mealType":"lunch","target":null}]""")),
+            )
+        }.toString()
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(withMeals))
+        server.enqueue(answer(200, "diary-day"))
+
+        assertEquals(listOf(DayMeal("breakfast", 593), DayMeal("lunch", null)), runBlocking { repository().day(profileId, day) }.meals)
+        assertNull(runBlocking { repository().day(profileId, day) }.meals)
     }
 
     @Test

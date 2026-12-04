@@ -241,6 +241,8 @@ data class ProfileFigures(
     val diaryReminderHour: Int = DIARY_REMINDER_DEFAULT_HOUR,
     /** The day the profile wants to weigh [targetWeightKg] by; null where it names none. */
     val targetWeightBy: LocalDate? = null,
+    /** Whether the diary shows each meal's share of the day on a day no plan holds. */
+    val mealShares: Boolean = false,
 )
 
 /** The kinds of day a profile's week and a day of the diary may have: how much of the week's energy each takes. */

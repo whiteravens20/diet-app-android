@@ -65,6 +65,8 @@ data class InstanceRules(
     val diaryRecent: Boolean = false,
     /** A profile may name the day it wants to weigh its target weight by; not where the instance does not say, which keeps none. */
     val goalDate: Boolean = false,
+    /** A profile may show each meal's share of the day in the diary; not where the instance does not say. */
+    val mealShares: Boolean = false,
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)

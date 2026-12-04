@@ -83,7 +83,12 @@ data class DiaryDay(
     val weekKind: String? = null,
     /** The day's own setting ("Ustawienia dnia"); null where it has none, and where a plan holds the day. */
     val setting: DaySetting? = null,
+    /** The meals of the profile a day no plan holds shows, each with its share of the day's target where it shows them; null on a plan's day. */
+    val meals: List<DayMeal>? = null,
 )
+
+/** A meal of the profile a day shows, and its share of the day's target in kcal where the profile shows the shares. */
+data class DayMeal(val mealType: String, val target: Int?)
 
 /** The grams of alcohol a day's entries hold, and the energy in them. */
 data class EatenAlcohol(val grams: Double, val calories: Double)

@@ -301,6 +301,25 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun `the shares of the meals are read as the API has them, off from an API that does not say, and changed alone`() {
+        val on = json.parseToJsonElement(fixture("profile")).jsonObject.let { JsonObject(it + ("mealShares" to JsonPrimitive(true))) }
+        server.enqueue(answer(fixture("profile")))
+        server.enqueue(answer(on.toString()))
+        server.enqueue(answer(on.toString()))
+
+        assertFalse(runBlocking { repository().profile("p") }.figures.mealShares)
+        server.takeRequest()
+        val kept = runBlocking { repository().profile("p") }
+        server.takeRequest()
+        assertTrue(kept.figures.mealShares)
+
+        runBlocking { repository().change(kept.id, kept.figures.copy(mealShares = false, weightKg = 99.0), setOf("mealShares")) }
+        val sent = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals(setOf("mealShares"), sent.keys)
+        assertEquals("false", sent.getValue("mealShares").jsonPrimitive.content)
+    }
+
+    @Test
     fun `a profile that does not track water is read so, with the target it keeps out of sight`() {
         server.enqueue(answer(fixture("profile-not-tracking-water")))
 

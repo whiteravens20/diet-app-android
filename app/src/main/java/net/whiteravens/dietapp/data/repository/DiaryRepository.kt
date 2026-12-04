@@ -29,6 +29,7 @@ import net.whiteravens.dietapp.data.remote.apiCall
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
+import net.whiteravens.dietapp.domain.DayMeal
 import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.domain.DiaryAmount
 import net.whiteravens.dietapp.domain.DiaryCopied
@@ -313,6 +314,7 @@ private fun DiaryDayDto.toDomain(syncedAt: Long? = null) = DiaryDay(
     otherPlans = otherPlans.map { it.toDomain() },
     weekKind = weekKind,
     setting = setting?.let { DaySetting(it.dayType, it.calorieTarget) },
+    meals = meals?.map { DayMeal(it.mealType, it.target) },
 )
 
 /** An entry as it was written or changed, with what it did to the day of the plan the diary shows. */
