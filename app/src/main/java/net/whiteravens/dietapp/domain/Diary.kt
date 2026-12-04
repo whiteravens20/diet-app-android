@@ -187,6 +187,36 @@ data class DiaryIngredient(
     val caloriesPer100: Double?,
 )
 
+/**
+ * Something eaten before, as the diary's add window offers it again: in the amount it was eaten in last at the window's
+ * meal, and the energy that amount holds now ([calories], kcal).
+ */
+sealed interface EatenBefore {
+    val calories: Int
+
+    data class OfRecipe(val recipe: Recipe, val servings: Double, override val calories: Int) : EatenBefore
+
+    data class OfIngredient(val ingredient: DiaryIngredient, val quantity: Double, val unit: String, override val calories: Int) : EatenBefore
+
+    data class OfProduct(val product: Product, val quantity: Double, override val calories: Int) : EatenBefore
+
+    /** A meal of one's own by its name, with the figures of a serving that were given; one estimated is null, to be estimated again. */
+    data class OwnMeal(
+        val name: String,
+        val servings: Double,
+        val perServing: Double,
+        val protein: Double?,
+        val fat: Double?,
+        val carbs: Double?,
+        override val calories: Int,
+    ) : EatenBefore
+}
+
+/** What the add window of a meal offers before anything is chosen: what was eaten [often] at that meal, then [lately]. */
+data class EatenOftenAndLately(val often: List<EatenBefore>, val lately: List<EatenBefore>) {
+    val isEmpty: Boolean get() = often.isEmpty() && lately.isEmpty()
+}
+
 /** What a copy of a day did: how many entries it wrote, and the day as it is now. */
 data class DiaryCopied(val copied: Int, val day: DiaryDay, val planChange: Rebalanced? = null)
 

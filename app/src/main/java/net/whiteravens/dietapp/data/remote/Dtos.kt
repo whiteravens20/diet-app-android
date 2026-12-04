@@ -67,6 +67,8 @@ data class PublicConfigDto(
     val ai: AiConfigDto = AiConfigDto(),
     val profiles: ProfilesConfigDto = ProfilesConfigDto(),
     val pantry: PantryConfigDto = PantryConfigDto(),
+    /** What the diary offers besides its days; nothing from an instance that does not say. */
+    val diary: DiaryConfigDto = DiaryConfigDto(),
 )
 
 /**
@@ -102,6 +104,44 @@ data class MacroKindChoicesDto(val protein: List<String>, val fat: List<String>,
 /** Whether the pantry may be cleared at once (`DELETE /inventory`); not from an instance that does not say. */
 @Serializable
 data class PantryConfigDto(val clear: Boolean = false)
+
+/** The diary's add window may offer what a profile ate often and lately (`GET /diary/recent`). */
+@Serializable
+data class DiaryConfigDto(val recent: Boolean = false)
+
+/**
+ * What the add window of a meal offers before anything is chosen (`GET /diary/recent`): what was eaten often at that
+ * meal, then lately, at most six of each.
+ */
+@Serializable
+data class DiaryRecentDto(val frequent: List<DiaryRecentItemDto> = emptyList(), val recent: List<DiaryRecentItemDto> = emptyList())
+
+/**
+ * Something eaten before, by its `kind`: a recipe in servings, an ingredient in its amount, a product in grams or
+ * millilitres, or a meal of one's own by its name with the figures of a serving that were given; each with the energy
+ * that amount holds now (`calories`).
+ */
+@Serializable
+data class DiaryRecentItemDto(
+    val kind: String,
+    val recipe: RecipeDto? = null,
+    val ingredient: IngredientDto? = null,
+    val product: ProductDto? = null,
+    val servings: Double? = null,
+    val amount: DiaryRecentAmountDto? = null,
+    val quantity: Double? = null,
+    val name: String? = null,
+    val nutrition: DiaryRecentNutritionDto? = null,
+    val calories: Int,
+)
+
+/** An amount of an ingredient as it was eaten last. */
+@Serializable
+data class DiaryRecentAmountDto(val quantity: Double, val unit: String)
+
+/** The figures of a serving of a meal of one's own that were given; one estimated is not there. */
+@Serializable
+data class DiaryRecentNutritionDto(val calories: Double, val protein: Double? = null, val fat: Double? = null, val carbs: Double? = null)
 
 /** What the instance says of AI: the terms of its own, where it offers one; an instance that says nothing of them names none. */
 @Serializable

@@ -33,6 +33,7 @@ import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.WeekSummary
 import net.whiteravens.dietapp.domain.WeekWater
 import net.whiteravens.dietapp.domain.WeightTrend
+import net.whiteravens.dietapp.domain.EatenBefore
 import net.whiteravens.dietapp.testing.MemoryChanges
 import net.whiteravens.dietapp.testing.MemoryKeptReads
 import net.whiteravens.dietapp.testing.changeQueue
@@ -271,6 +272,25 @@ class DiaryRepositoryTest {
         // Nothing copied writes nothing.
         runBlocking { diary.copy(profileId, day.minusDays(1), to) }
         verify(exactly = 1) { shade.takeDown(profileId, to) }
+    }
+
+    @Test
+    fun `what was eaten often at a meal and lately is read for the meal asked, each in its last amount, a kind this version does not know left out`() {
+        server.enqueue(answer(200, "diary-recent"))
+
+        val offered = runBlocking { repository().eatenBefore(profileId, "breakfast") }
+
+        val asked = server.takeRequest().requestUrl!!
+        assertEquals("/api/diary/recent", asked.encodedPath)
+        assertEquals(profileId, asked.queryParameter("profileId"))
+        assertEquals("breakfast", asked.queryParameter("mealType"))
+        val egg = offered.often[0] as EatenBefore.OfIngredient
+        assertEquals(listOf("Large egg", 2.0, "piece", 143), listOf(egg.ingredient.name, egg.quantity, egg.unit, egg.calories))
+        // A meal of one's own with the figures that were given; those estimated are not there.
+        assertEquals(EatenBefore.OwnMeal("Coffee with milk", 1.0, 60.0, 3.0, null, null, 60), offered.often[1])
+        assertEquals(2, offered.lately.size)
+        assertEquals(1.5, (offered.lately[0] as EatenBefore.OfRecipe).servings, 0.0)
+        assertEquals(30.0, (offered.lately[1] as EatenBefore.OfProduct).quantity, 0.0)
     }
 
     @Test

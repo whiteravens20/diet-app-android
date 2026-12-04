@@ -141,6 +141,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 weekKinds = config.profiles.weekKinds,
                 diaryReminders = config.profiles.diaryReminders,
                 pantryClear = config.pantry.clear,
+                diaryRecent = config.diary.recent,
                 catalogueSupply = config.catalogue.supply.mapValues { (_, byCount) ->
                     // A level this version does not know says nothing it could show.
                     byCount.mapNotNull { (count, supply) ->

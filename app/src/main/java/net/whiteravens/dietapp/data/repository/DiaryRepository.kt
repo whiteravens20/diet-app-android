@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.data.remote.DiaryDaySettingRequest
 import net.whiteravens.dietapp.data.remote.DiaryEntryDto
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionChangeDto
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionDto
+import net.whiteravens.dietapp.data.remote.DiaryRecentItemDto
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.IngredientDto
 import net.whiteravens.dietapp.data.remote.ProductDto
@@ -38,6 +39,8 @@ import net.whiteravens.dietapp.domain.DiaryIngredient
 import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.DiaryTopping
 import net.whiteravens.dietapp.domain.DiaryWritten
+import net.whiteravens.dietapp.domain.EatenBefore
+import net.whiteravens.dietapp.domain.EatenOftenAndLately
 import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.NewDiaryEntry
 import net.whiteravens.dietapp.domain.Nutrition
@@ -125,6 +128,27 @@ class DiaryRepository @Inject constructor(
 
     /** The product of a barcode, in the form Open Food Facts keeps it: from the instance, which asks for what it does not hold. */
     suspend fun product(code: String): Product = apiCall(json) { api.productByCode(code) }.toDomain()
+
+    /**
+     * What the add window of the meal [slot] of [profileId]'s diary offers before anything is chosen: what was eaten often
+     * there, then lately. An item this version cannot read is left out.
+     */
+    suspend fun eatenBefore(profileId: String, slot: String): EatenOftenAndLately =
+        apiCall(json) { api.diaryRecent(profileId, slot) }.let { answer ->
+            EatenOftenAndLately(answer.frequent.mapNotNull { it.toDomain() }, answer.recent.mapNotNull { it.toDomain() })
+        }
+
+    private fun DiaryRecentItemDto.toDomain(): EatenBefore? = when (kind) {
+        "recipe" -> recipe?.let { r -> servings?.let { EatenBefore.OfRecipe(r.toDomain(), it, calories) } }
+        "ingredient" -> ingredient?.let { i -> amount?.let { EatenBefore.OfIngredient(i.toDiary(), it.quantity, it.unit, calories) } }
+        "product" -> product?.let { p -> quantity?.let { EatenBefore.OfProduct(p.toDomain(), it, calories) } }
+        "meal" -> name?.let { n ->
+            nutrition?.let { figures ->
+                EatenBefore.OwnMeal(n, servings ?: 1.0, figures.calories, figures.protein, figures.fat, figures.carbs, calories)
+            }
+        }
+        else -> null
+    }
 
     /** The products the instance holds that have the words of [search] in their name or brand, and can go into a diary. */
     suspend fun products(search: String): List<Product> = apiCall(json) { api.searchProducts(search) }.items.map { it.toDomain() }

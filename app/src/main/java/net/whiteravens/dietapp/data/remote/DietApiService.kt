@@ -252,6 +252,10 @@ interface DietApiService {
     @GET("diary/day")
     suspend fun diaryDay(@Query("profileId") profileId: String, @Query("date") date: String): DiaryDayDto
 
+    /** What the add window of the meal [mealType] offers before anything is chosen: what was eaten often there, then lately. */
+    @GET("diary/recent")
+    suspend fun diaryRecent(@Query("profileId") profileId: String, @Query("mealType") mealType: String): DiaryRecentDto
+
     /** Gives a day no plan holds a kind or a calorie target of its own ("Ustawienia dnia"); answered with the day. */
     @PUT("diary/day-setting")
     suspend fun setDiaryDay(@Body body: DiaryDaySettingRequest): DiaryDayDto

@@ -59,6 +59,8 @@ data class InstanceRules(
     val weekKinds: Boolean = false,
     /** A profile may be reminded in the evening to write its day down, at an hour of its choice; not where the instance does not say, which refuses both. */
     val diaryReminders: Boolean = false,
+    /** The diary's add window may offer what a profile ate often and lately; not where the instance does not say. */
+    val diaryRecent: Boolean = false,
 ) {
     /** How well the catalogue serves [diet] at [mealCount] meals a day; null where the API does not say. */
     fun supplyOf(diet: String, mealCount: Int): Supply? = catalogueSupply[diet]?.get(mealCount)
