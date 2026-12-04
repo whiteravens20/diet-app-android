@@ -319,8 +319,10 @@ private fun MainScaffold(
         },
         bottomBar = {
             // An address not confirmed is said over the bottom of the screen, as the web says it: it comes once the
-            // account is read, and a screen that gets shorter at its bottom keeps what is on it where it is.
-            Column {
+            // account is read, and a screen that gets shorter at its bottom keeps what is on it where it is. A screen
+            // without the tabs and without that notice has no bar at all: an empty one would be a bar of no height,
+            // and the screen would then go on under the system's navigation bar, what stands at its bottom with it.
+            if (onTopLevel || confirmation.waiting != null) Column {
                 ConfirmEmailNotice(
                     confirmation,
                     onResend = confirmEmail::resend,
