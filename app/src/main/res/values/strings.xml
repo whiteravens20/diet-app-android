@@ -2603,11 +2603,13 @@
     <string name="profile_diary_reminder_hour">Hour of the reminder</string>
     <!-- The reminders of water and of cooking ahead, as the web says them -->
     <string name="notifications_water_reminder">Water today: %1$s of %2$s.</string>
+    <string name="notifications_water_reminder_day">Water on %1$s: %2$s of %3$s.</string>
     <string name="notifications_cooking_reminder">Tomorrow you cook ahead: %1$s.</string>
     <string name="notifications_cooking_group">%1$s, also for %2$s</string>
     <string name="notifications_thaw_reminder">Take out of the freezer tonight for tomorrow: %1$s.</string>
     <string name="notifications_thaw_item">%1$s, a portion of %2$s</string>
     <string name="notifications_diary_reminder">Nothing is in the diary today yet: write down what was eaten.</string>
+    <string name="notifications_diary_reminder_day">Nothing is in the diary for %1$s: write down what was eaten.</string>
     <string name="notifications_diary_go">Open the diary</string>
     <string name="notifications_thaw_item_meal">%1$s, a portion of %2$s for %3$s</string>
     <string name="notifications_cooking_cover_next_day">the day after</string>

@@ -41,6 +41,7 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.ui.common.formatDayDate
+import net.whiteravens.dietapp.ui.common.notificationText
 import net.whiteravens.dietapp.ui.components.DOT
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -128,7 +129,8 @@ class DiaryReminderTest {
         val account = reminded("diary")
         val ola = Instance.remindedOfTheDiary(account, "Ola")!!
         screen.startSignedIn(account)
-        val said = "Ola$DOT${text(R.string.notifications_diary_reminder)}"
+        // As the app says it: of today, or naming its day where the account's evening was the day before.
+        val said = "Ola$DOT${notificationText(context.resources, NotificationAbout.DiaryReminder(ola.day))}"
         val open = hasText(text(R.string.notifications_diary_go)) and hasClickAction() and hasParent(hasAnyDescendant(hasText(said)))
 
         // The reminder says the day holds nothing yet, with the way to that day of the diary under it.
@@ -159,7 +161,7 @@ class DiaryReminderTest {
 
         // Ola's, by the profile it names: the phone may show Ala's beside it, saying the same.
         val manager = context.getSystemService(NotificationManager::class.java)
-        val said = text(R.string.notifications_diary_reminder).replace('\u00A0', ' ')
+        val said = notificationText(context.resources, NotificationAbout.DiaryReminder(day)).replace('\u00A0', ' ')
         fun posted() = manager.activeNotifications.firstOrNull {
             it.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() == "Ola" &&
                 it.notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString().replace('\u00A0', ' ') == said

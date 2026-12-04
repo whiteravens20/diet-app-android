@@ -26,6 +26,8 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.ui.components.DOT
+import net.whiteravens.dietapp.domain.NotificationAbout
+import net.whiteravens.dietapp.ui.common.notificationText
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -129,8 +131,11 @@ class NotificationsTest {
         val day = Instance.remindedToDrinkOn(account)!!
         val profileId = Instance.profiles(account).single().getString("id")
         screen.startSignedIn(account)
-        val liter = text(R.string.unit_liter)
-        val reminder = text(R.string.notifications_water_reminder, "0\u00A0$liter", "2\u00A0$liter")
+        // As the app says it: of today, or naming its day where the account's afternoon fell on another date than the phone's.
+        val reminder = notificationText(
+            InstrumentationRegistry.getInstrumentation().targetContext.resources,
+            NotificationAbout.WaterReminder(day, 0, 2000),
+        )
         val amount = hasText(text(R.string.water_add_ml, 250)) and hasClickAction()
 
         // The reminder carries the water card's amounts, and the way to the card under them.

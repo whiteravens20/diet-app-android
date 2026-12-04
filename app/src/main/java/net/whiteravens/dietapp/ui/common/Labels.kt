@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.common
 import android.content.res.Resources
 import android.icu.text.DateFormat
 import android.icu.text.DateIntervalFormat
+import android.icu.text.DateTimePatternGenerator
 import android.icu.text.ListFormatter
 import android.icu.util.DateInterval
 import android.icu.util.TimeZone
@@ -505,13 +506,30 @@ fun notificationText(resources: Resources, about: NotificationAbout): String = w
         if (about.fromOpenFoodFacts) R.string.notifications_product_replaced_open_food_facts else R.string.notifications_product_replaced_instance,
         about.name,
     )
-    is NotificationAbout.WaterReminder -> resources.getString(R.string.notifications_water_reminder, liters(resources, about.ml), liters(resources, about.target))
+    // A reminder of a day gone, read after it, names its day.
+    is NotificationAbout.WaterReminder ->
+        if (about.day == LocalDate.now()) {
+            resources.getString(R.string.notifications_water_reminder, liters(resources, about.ml), liters(resources, about.target))
+        } else {
+            resources.getString(R.string.notifications_water_reminder_day, dayMonth(resources, about.day), liters(resources, about.ml), liters(resources, about.target))
+        }
     is NotificationAbout.CookingReminder -> listOfNotNull(
         about.dishes.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_cooking_reminder, cookedAhead(resources, about)) },
         about.thaw.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_thaw_reminder, thawed(resources, it)) },
     ).joinToString(" ")
-    is NotificationAbout.DiaryReminder -> resources.getString(R.string.notifications_diary_reminder)
+    is NotificationAbout.DiaryReminder ->
+        if (about.day == LocalDate.now()) {
+            resources.getString(R.string.notifications_diary_reminder)
+        } else {
+            resources.getString(R.string.notifications_diary_reminder_day, dayMonth(resources, about.day))
+        }
     is NotificationAbout.Other -> resources.getString(R.string.notifications_unknown)
+}
+
+/** A calendar day by its day and its month in words, as a sentence of the app's language names it: `2 grudnia`, `December 2`. */
+fun dayMonth(resources: Resources, day: LocalDate): String {
+    val locale = resources.configuration.locales[0]
+    return day.format(DateTimeFormatter.ofPattern(DateTimePatternGenerator.getInstance(locale).getBestPattern("dMMMM"), locale))
 }
 
 /** Millilitres in litres, to two decimals at most, kept with their unit: `0.5 L`. */
