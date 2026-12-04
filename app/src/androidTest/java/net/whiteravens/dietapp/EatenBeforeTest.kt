@@ -80,4 +80,25 @@ class EatenBeforeTest {
         screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
         screen.waitForTheApi(20_000) { Instance.diaryEntries(account, profileId, today).contains("Coffee with milk") }
     }
+
+    @Test
+    fun aWindowOpenedFromTheDashboardOffersWhatWasEatenOftenWithoutTheMealBeingChosen() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        val today = LocalDate.now()
+        // Coffee with milk twice at every meal: whichever the window opens at, by the hour, it is frequent there.
+        val coffee = { JSONObject().put("kind", "meal").put("name", "Coffee with milk").put("nutrition", JSONObject().put("calories", 60)) }
+        for (meal in listOf("breakfast", "second_breakfast", "lunch", "snack", "dinner")) {
+            Instance.writeEntry(account, profileId, coffee(), today.minusDays(1), meal)
+            Instance.writeEntry(account, profileId, coffee(), today.minusDays(2), meal)
+        }
+        screen.startSignedIn(account)
+
+        // Today's card on the dashboard opens the diary's window at the meal of the hour; the meal is not touched.
+        val add = hasText(text(R.string.diary_add)) and hasClickAction()
+        screen.scrollTo(add)
+        screen.onNode(add).performScrollTo().performClick()
+        screen.waitForText(text(R.string.diary_recent_often))
+        screen.waitForText("Coffee with milk")
+    }
 }
