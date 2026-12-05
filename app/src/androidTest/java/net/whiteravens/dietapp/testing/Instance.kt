@@ -587,6 +587,38 @@ object Instance {
         return planId to toppedToday(account, planId)
     }
 
+    /**
+     * A plan of three days from today for [profileId] alone, made again until today has a topping on a plate, eight times
+     * at most: the plan's id and that meal, null where no draw gave one.
+     */
+    fun toppedPlan(account: Account, profileId: String): Pair<String, Topped?> {
+        val today = LocalDate.now()
+        val planId = call(
+            "POST",
+            "meal-plans/generate",
+            JSONObject().put("profileId", profileId).put("startDate", today.toString()).put("durationDays", 3),
+            token = account.accessToken,
+            expect = 201,
+        ).getString("id")
+        repeat(8) {
+            toppedToday(account, planId)?.let { return planId to it }
+            call(
+                "POST",
+                "meal-plans/$planId/regenerate",
+                JSONObject().put("from", today.toString()).put("to", today.plusDays(2).toString()).put("includePast", true),
+                token = account.accessToken,
+                expect = 201,
+            )
+        }
+        return planId to toppedToday(account, planId)
+    }
+
+    /** Leaves the ingredients of the catalogue called [english] in English out of [profileId]'s plans. */
+    fun leaveOut(account: Account, profileId: String, english: List<String>) {
+        val ids = english.map { ingredient(account, it, "en").first }
+        call("PATCH", "profiles/$profileId/preferences", JSONObject().put("excludedIngredientIds", JSONArray(ids)), token = account.accessToken)
+    }
+
     private fun toppedToday(account: Account, planId: String): Topped? {
         val day = call("GET", "meal-plans/$planId", token = account.accessToken).getJSONArray("days").getJSONObject(0)
         val meals = day.getJSONArray("meals")

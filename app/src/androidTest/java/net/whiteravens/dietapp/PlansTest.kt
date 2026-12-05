@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -1224,6 +1225,38 @@ class PlansTest {
     }
 
     @Test
+    fun aLowCarbDayUnderItsBandIsGivenASideOfCarbohydrateNamedAsASideInAPlanOfOne() {
+        val account = Instance.newAccount()
+        // Low-carb without the grains, legumes and roots its recipes take most of their carbohydrate from: its days fall
+        // under the band's floor, and the planner gives one of them a side of good carbohydrate.
+        val me = Instance.newProfile(account, dietType = "low_carb", mealCount = 4)
+        Instance.leaveOut(account, me, LOW_CARB_STARCHES)
+        val (_, found) = Instance.toppedPlan(account, me)
+        val topped = checkNotNull(found) { "eight draws gave no side on today's plate" }
+        screen.startSignedIn(account)
+        val inAWindow = hasAnyAncestor(isDialog())
+
+        screen.openTab(text(R.string.tab_meal_plans))
+        val card = formatDate(LocalDate.now().toString())
+        screen.scrollToText(card, substring = true)
+        screen.onNodeWithText(card, substring = true).performClick()
+
+        // The meal says what goes beside its dish, as one person's plan says it: no plate of one of two, no pot.
+        val line = text(R.string.plans_topping_line_own, "\u0000", "\u0000", 0).substringBefore("\u0000") + shown(topped.topping)
+        screen.scrollToText(line, substring = true)
+        val together = text(R.string.plans_topping_line, "\u0000", "\u0000", 0).substringBefore("\u0000")
+        screen.onAllNodesWithText(together, substring = true).assertCountEquals(0)
+        screen.keepScreenshot("plans-a-side")
+
+        screen.onAllNodesWithText(shown(topped.title))[0].performScrollTo().performClick()
+        val note = text(R.string.plans_topping_note_own, "\u0000", "\u0000", 0).substringBefore("\u0000") + shown(topped.topping)
+        screen.waitForText(note, substring = true)
+        screen.onNode(hasText(note, substring = true) and inAWindow).performScrollTo()
+        screen.keepScreenshot("plans-a-side-in-the-meal")
+        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).performClick()
+    }
+
+    @Test
     fun aSharedDishIsServedOnEachPersonsOwnPlateItsWindowSaysBothPlatesAndAPartIsSplitByThem() {
         val account = Instance.newAccount()
         // Adam eats high in protein, Ewa as most do: a dish both eat is served on two plates of their own.
@@ -1386,3 +1419,20 @@ class PlansTest {
         screen.waitForTheApi(20_000) { Instance.firstDayRecipes(account, planId, language).count { it == recipe } == before + 1 }
     }
 }
+
+/**
+ * The grains, legumes and roots that carry most of the carbohydrate of the catalogue's low-carb recipes, by their English
+ * names: left out, a low-carb plan's days fall under the band's floor often enough for a journey to find one today
+ * (8 draws in 12 gave today a side on instance A, 2026-12-05).
+ */
+private val LOW_CARB_STARCHES = listOf(
+    "Quinoa",
+    "Sweet potato",
+    "Edamame",
+    "Black beans",
+    "Kidney beans",
+    "Red lentils",
+    "Whole-grain bread",
+    "Potato",
+    "Apple",
+)
