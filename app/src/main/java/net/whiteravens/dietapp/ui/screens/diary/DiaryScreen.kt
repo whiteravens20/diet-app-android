@@ -419,6 +419,8 @@ private fun LazyListScope.day(
     // the day shown changes.
     if (profileId != null) {
         item(key = "week") { WeekSummaryCard(profileId = profileId, weeks = true, changed = state.day, folded = true) }
+        // The diary of a span as files for a spreadsheet, folded at first.
+        item(key = "files") { DiaryFilesCard(profileId = profileId, viewModel = viewModel) }
     }
 }
 

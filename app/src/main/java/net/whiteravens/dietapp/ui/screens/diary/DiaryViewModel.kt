@@ -819,6 +819,25 @@ class DiaryViewModel @Inject constructor(
                 .onFailure { e -> _state.update { it.copy(copying = false, failed = Failure.COPY to e) } }
         }
     }
+
+    /**
+     * Writes the diary of [profileId] from [from] to [to] into [uri], the place the person chose in the system's save
+     * window, as [text] makes it of the span; whether it was written. Nothing goes elsewhere.
+     */
+    suspend fun saveFile(
+        uri: android.net.Uri,
+        resolver: android.content.ContentResolver,
+        profileId: String,
+        from: java.time.LocalDate,
+        to: java.time.LocalDate,
+        text: (net.whiteravens.dietapp.data.remote.DiaryExportDto) -> String,
+    ): Boolean = runCatching {
+        val file = diary.export(profileId, from, to)
+        val bytes = text(file).toByteArray(Charsets.UTF_8)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            checkNotNull(resolver.openOutputStream(uri)) { "No stream for the file chosen" }.use { it.write(bytes) }
+        }
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.isSuccess
 }
 
 /** The day [this] names, one a request may name; null for any other. */
