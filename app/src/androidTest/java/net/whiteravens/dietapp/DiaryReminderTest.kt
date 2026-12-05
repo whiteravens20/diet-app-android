@@ -40,6 +40,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.waitUntilInTheApp
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.notificationText
 import net.whiteravens.dietapp.ui.components.DOT
@@ -94,7 +95,7 @@ class DiaryReminderTest {
     /** The diary open on [day] of the profile [name]: its chip chosen (the first profile is chosen where nothing says), the day's line under the date. */
     private fun diaryOf(name: String, day: LocalDate) {
         screen.waitForText(text(R.string.diary_subhead))
-        screen.waitUntil(20_000) { screen.onAllNodes(hasText(name) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+        screen.waitUntilInTheApp(20_000) { screen.onAllNodes(hasText(name) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         screen.waitForText(formatDayDate(day.toString()))
     }
 

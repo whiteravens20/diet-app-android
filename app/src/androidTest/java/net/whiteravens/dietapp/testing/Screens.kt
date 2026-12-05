@@ -28,6 +28,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot as isComposeRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -96,8 +97,32 @@ fun plural(@PluralsRes id: Int, count: Int, vararg args: Any): String =
  * screen to load. Looked for as the screen shows it ([shown]).
  */
 fun ComposeTestRule.waitForText(sought: String, timeoutMillis: Long = 20_000, substring: Boolean = false) {
-    waitUntil(timeoutMillis) { onAllNodesWithText(shown(sought), substring = substring).fetchSemanticsNodes().isNotEmpty() }
+    waitUntilInTheApp(timeoutMillis) { onAllNodesWithText(shown(sought), substring = substring).fetchSemanticsNodes().isNotEmpty() }
 }
+
+/**
+ * Waits until [condition] holds, as [waitUntil] does, also through a moment when the application's screen cannot be
+ * read: while another activity stands in front of it, as the one a tap on a notification goes through does, or while
+ * the activity is paused to take a new intent. Compose counts a screen only while its activity is resumed, and a reading
+ * that finds none throws, also when the screen goes between Compose's look for it and the reading; such a moment is a
+ * "not yet". Anything else that throws still ends the wait.
+ */
+fun ComposeTestRule.waitUntilInTheApp(timeoutMillis: Long, condition: () -> Boolean) {
+    waitUntil(timeoutMillis) {
+        try {
+            !noScreenNow() && condition()
+        } catch (e: IllegalStateException) {
+            if (e.message?.startsWith(NO_SCREEN) == true) false else throw e
+        }
+    }
+}
+
+/** How Compose's reading of the screen says that there was none to read. */
+private const val NO_SCREEN = "No compose hierarchies found"
+
+/** Whether no screen of the application can be read at this moment. */
+private fun ComposeTestRule.noScreenNow(): Boolean =
+    onAllNodes(isComposeRoot()).fetchSemanticsNodes(atLeastOneRootRequired = false).isEmpty()
 
 /**
  * Scrolls the screen's list until it shows what [sought] matches, once the list has it, as a person
@@ -337,7 +362,7 @@ private fun awaitDrawnFrames() {
  * click that found no node is tried again.
  */
 fun ComposeTestRule.clickFirst(matcher: SemanticsMatcher, timeoutMillis: Long = 20_000) {
-    waitUntil(timeoutMillis) {
+    waitUntilInTheApp(timeoutMillis) {
         onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() && runCatching { onAllNodes(matcher)[0].performClick() }.isSuccess
     }
 }
@@ -365,7 +390,7 @@ private const val API_PAUSE_MILLIS = 1_000L
 
 /** Waits until a button reading [label] can be pressed. */
 fun ComposeTestRule.waitForEnabled(label: String, timeoutMillis: Long = 20_000) {
-    waitUntil(timeoutMillis) { onAllNodes(hasText(label) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntilInTheApp(timeoutMillis) { onAllNodes(hasText(label) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
 }
 
 /**
@@ -412,7 +437,7 @@ fun ComposeTestRule.startSignedIn(account: Account) {
  * without. The dashboard's title is not on an empty one, which welcomes the account instead.
  */
 fun ComposeTestRule.waitForTheShell() {
-    waitUntil(20_000) {
+    waitUntilInTheApp(20_000) {
         onAllNodes(hasText(text(R.string.tab_dashboard)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
             .fetchSemanticsNodes().isNotEmpty()
     }
@@ -439,14 +464,14 @@ fun ComposeTestRule.openAccountSection(account: Account, @StringRes name: Int) {
     openAccountSettings(account)
     val row = hasText(text(name)) and hasClickAction()
     onNode(row).performScrollTo().performClick()
-    waitUntil(20_000) { onAllNodes(hasText(text(R.string.account_group_general))).fetchSemanticsNodes().isEmpty() }
+    waitUntilInTheApp(20_000) { onAllNodes(hasText(text(R.string.account_group_general))).fetchSemanticsNodes().isEmpty() }
 }
 
 /** Opens the section of a profile's form headed [title], where it stands folded to one line; an open one stays open. */
 fun ComposeTestRule.openProfileSection(@StringRes title: Int) {
     val folded = hasText(text(title)) and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
     if (onAllNodes(folded).fetchSemanticsNodes().isNotEmpty()) onNode(folded).performScrollTo().performClick()
-    waitUntil(5_000) { onAllNodes(folded).fetchSemanticsNodes().isEmpty() }
+    waitUntilInTheApp(5_000) { onAllNodes(folded).fetchSemanticsNodes().isEmpty() }
 }
 
 /** The button of the sign-in screen, whose title says the same words. */
@@ -454,7 +479,7 @@ fun ComposeTestRule.pressToSignIn() {
     // Waited for, not taken as there: on Android 17 the form is out of the tree for a moment while the keyboard's
     // insets settle, after the app comes back to the front or the keyboard is put away (a press there found no button).
     val press = hasText(text(R.string.auth_sign_in_button)) and hasClickAction()
-    waitUntil(20_000) { onAllNodes(press).fetchSemanticsNodes().isNotEmpty() }
+    waitUntilInTheApp(20_000) { onAllNodes(press).fetchSemanticsNodes().isNotEmpty() }
     onNode(press).performScrollTo().performClick()
 }
 

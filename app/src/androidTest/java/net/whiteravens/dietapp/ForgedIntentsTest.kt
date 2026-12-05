@@ -18,6 +18,7 @@ import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
+import net.whiteravens.dietapp.testing.waitUntilInTheApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -100,6 +101,6 @@ class ForgedIntentsTest {
 
         // The application's own tap opens the list.
         context.startActivity(PhoneNotifier.opening(context))
-        screen.waitUntil(20_000) { runCatching { listShown() }.getOrDefault(false) }
+        screen.waitUntilInTheApp(20_000) { listShown() }
     }
 }

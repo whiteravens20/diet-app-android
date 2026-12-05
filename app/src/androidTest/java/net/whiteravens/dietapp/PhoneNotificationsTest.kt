@@ -37,6 +37,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.waitUntilInTheApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -134,10 +135,7 @@ class PhoneNotificationsTest {
         // A tap opens the application's list of them. The activity takes the tap as a new intent, paused
         // for it and resumed, and for that moment there is no screen to read.
         context.startActivity(PhoneNotifier.opening(context))
-        screen.waitUntil(20_000) {
-            runCatching { screen.onAllNodesWithText(text(R.string.notifications_title)).fetchSemanticsNodes().isNotEmpty() }
-                .getOrDefault(false)
-        }
+        screen.waitUntilInTheApp(20_000) { screen.onAllNodesWithText(text(R.string.notifications_title)).fetchSemanticsNodes().isNotEmpty() }
 
         // Turned off, the work stops.
         screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()
