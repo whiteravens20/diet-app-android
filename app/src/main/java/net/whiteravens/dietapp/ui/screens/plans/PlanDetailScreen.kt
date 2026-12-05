@@ -385,6 +385,7 @@ fun PlanDetailScreen(
             toCook = toCook,
             cooking = mealsOfCooking(plan, meal),
             ownName = state.profileName ?: stringResource(R.string.plans_portion_you),
+            joint = plan.joint != null,
             dietType = plan.dietType,
             onOpenRecipe = meal.recipeId?.let { id -> { openMealId = null; onOpenRecipe(id, toCook.servings, toCook.whole) } },
             // The window opened for the diary goes back to it on closing: the plan was only its way there.
@@ -762,6 +763,7 @@ fun PlanDetailScreen(
                             frozen = frozenAt[meal.id].orEmpty(),
                             onKeepFrozen = keepFrozen,
                             onlyFor = state.profileName.takeIf { plan.joint != null },
+                            joint = plan.joint != null,
                         )
                     }
                     // What the diary holds for this meal of the day follows its last meal of that kind.
@@ -1512,6 +1514,8 @@ internal fun MealCard(
     onKeepFrozen: ((FrozenRest) -> Unit)? = null,
     /** Of a plan made together: the name of its person, which marks a meal only they eat; null for a plan of one. */
     onlyFor: String? = null,
+    /** Whether the plan is made together: its topping goes on this person's plate alone, beside a dish both eat. */
+    joint: Boolean = false,
 ) {
     val markEaten = stringResource(R.string.plans_action_for, stringResource(R.string.plans_mark_eaten), mealName(meal))
     AppCard(onClick = onOpen) {
@@ -1568,10 +1572,11 @@ internal fun MealCard(
                 potLine(meal)?.let { Hint(it) }
                 sameAgainHint(meal)?.let { Hint(it) }
                 frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
-                // What is put on this person's plate beside the dish both eat: the day counts it, the dish's figures do not.
+                // What is put beside the dish, on this person's plate alone where both eat it: the day counts it, the dish's
+                // figures do not.
                 meal.topping?.let {
                     Text(
-                        toppingWords(R.string.plans_topping_line, it),
+                        toppingWords(if (joint) R.string.plans_topping_line else R.string.plans_topping_line_own, it),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )
@@ -2232,6 +2237,8 @@ internal fun MealDialog(
     onDismiss: () -> Unit,
     /** What this plan's portion of a pot both people cook is called beside the other's. */
     ownName: String = "",
+    /** Whether the plan is made together: its topping goes on this person's plate alone, never in the pot. */
+    joint: Boolean = false,
 ) {
     val today = LocalDate.now().toString()
     // A pot both people cook is split into both portions of each meal it is eaten at; a leftover is in its containers already.
@@ -2299,8 +2306,13 @@ internal fun MealDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                // The topping is this person's alone: never in the pot, nor in what it is split into.
-                meal.topping?.let { Text(toppingWords(R.string.plans_topping_note, it), style = MaterialTheme.typography.bodyMedium) }
+                // The topping of a plan made together is this person's alone: never in the pot, nor in what it is split into.
+                meal.topping?.let {
+                    Text(
+                        toppingWords(if (joint) R.string.plans_topping_note else R.string.plans_topping_note_own, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 // Whose plates differ from the recipe: those of the pot, or of a dish each person cooks apart.
                 val plated = toCook.pot?.let { it.name to it.plates } ?: meal.shared?.let { it.with.profileName to platesOf(meal) }
                 plated?.takeIf { it.second.isNotEmpty() }?.let { (name, plates) -> Plates(name, plates, pot, apart = meal.shared?.apart == true) }

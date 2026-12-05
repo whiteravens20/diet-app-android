@@ -2517,6 +2517,8 @@
     <string name="plans_leftover_title">Resztka na następny dzień</string>
     <string name="plans_topping_line">Dodatek na Twój talerz: %1$s, %2$s, %3$d\u00A0kcal</string>
     <string name="plans_topping_note">Dodatek tylko na Twój talerz, poza garnkiem: %1$s, %2$s, %3$d\u00A0kcal.</string>
+    <string name="plans_topping_line_own">Dodatek: %1$s, %2$s, %3$d\u00A0kcal</string>
+    <string name="plans_topping_note_own">Dodatek: %1$s, %2$s, %3$d\u00A0kcal.</string>
     <string name="plans_offer_topping">Model wybrał też dodatek na Twój talerz: %1$s. Ilość dobierze plan, tak by dzień trzymał cel.</string>
     <string name="plans_leftover_intro">%1$s: to, co zostało, zajmie miejsce posiłku następnego dnia. Danie jest już ugotowane, więc nie trafi na listę zakupów, a jego porcja się nie zmieni.</string>
     <string name="plans_leftover_eaten_legend">Czy coś zjedzono?</string>
