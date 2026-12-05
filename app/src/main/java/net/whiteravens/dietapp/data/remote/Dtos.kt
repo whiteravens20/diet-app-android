@@ -531,10 +531,18 @@ data class AiTestConnectionResponseDto(
 /**
  * Macronutrient triple, grams. On what a day aims at on a diet whose carbohydrate is a ceiling (low-carb,
  * keto), [carbsFloor] is the least the diet holds a day to and [carbs] the ceiling; fat is then what
- * protein and the day's carbohydrate leave. Null elsewhere.
+ * protein and the day's carbohydrate leave. Null elsewhere. On a profile's target (`CalorieTargetMacros`),
+ * [fatCeiling] is the fat of a day whose carbohydrate is at the floor: with [fat], at the ceiling, the range
+ * a day's fat moves in; null without a band, and from an API that does not say.
  */
 @Serializable
-data class MacrosDto(val protein: Double, val fat: Double, val carbs: Double, val carbsFloor: Double? = null)
+data class MacrosDto(
+    val protein: Double,
+    val fat: Double,
+    val carbs: Double,
+    val carbsFloor: Double? = null,
+    val fatCeiling: Double? = null,
+)
 
 /** What a plan holds and what it aims at. */
 @Serializable

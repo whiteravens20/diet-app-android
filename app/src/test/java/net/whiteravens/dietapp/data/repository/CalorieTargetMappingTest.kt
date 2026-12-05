@@ -31,4 +31,13 @@ class CalorieTargetMappingTest {
     fun `has no band where carbohydrate is an aim`() {
         assertNull(calculation("""{"protein":144,"fat":77,"carbs":259,"carbsFloor":null}""").targetMacros.carbsFloor)
     }
+
+    @Test
+    fun `keeps the most fat the band leaves, and none from an API that does not name it`() {
+        val named = calculation("""{"protein":171,"fat":126,"carbs":114,"carbsFloor":57,"fatCeiling":152}""").targetMacros
+        assertEquals(126.0, named.fat, 0.0)
+        assertEquals(152.0, named.fatCeiling!!, 0.0)
+        assertNull(calculation("""{"protein":171,"fat":126,"carbs":114,"carbsFloor":57}""").targetMacros.fatCeiling)
+        assertNull(calculation("""{"protein":144,"fat":77,"carbs":259,"carbsFloor":null,"fatCeiling":null}""").targetMacros.fatCeiling)
+    }
 }

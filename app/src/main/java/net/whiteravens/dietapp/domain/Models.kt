@@ -387,6 +387,8 @@ data class Nutrition(
     val carbs: Double,
     /** On what a day aims at, as [Macros] has it. */
     val carbsFloor: Double? = null,
+    /** On a profile's target, the fat of a day whose carbohydrate is at [carbsFloor] (`MacrosDto.fatCeiling`). */
+    val fatCeiling: Double? = null,
 )
 
 /**

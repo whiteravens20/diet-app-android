@@ -51,9 +51,12 @@ import java.time.LocalDate
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.notes
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
+import net.whiteravens.dietapp.ui.common.carbsAmount
 import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
+import net.whiteravens.dietapp.ui.common.fatTarget
+import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -75,6 +78,7 @@ import net.whiteravens.dietapp.ui.components.WeekSummaryCard
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.notifications.NotificationsBell
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
+import kotlin.math.roundToInt
 
 /**
  * A profile's day, its target, what its plan of the moment comes to, its water and its weights, one
@@ -351,6 +355,12 @@ private fun ProfileSummary(
                                 target.targetMacros.protein,
                                 target.targetMacros.fat,
                                 target.targetMacros.carbs,
+                            ),
+                            // On a diet whose carbohydrate is a band: carbohydrate as the band, fat as the range it leaves.
+                            amounts = listOf(
+                                "${formatNumber(target.targetMacros.protein.roundToInt())}\u00A0g",
+                                "${fatTarget(target.targetMacros.fat, target.targetMacros.fatCeiling)}\u00A0g",
+                                carbsAmount(target.targetMacros.carbs, target.targetMacros.carbsFloor),
                             ),
                         )
                         // Protein per kilogram past a limit at the weight and the target of today: the split holds it there.

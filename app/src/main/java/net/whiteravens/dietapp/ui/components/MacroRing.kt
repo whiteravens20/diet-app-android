@@ -86,7 +86,13 @@ fun MacroRing(
 
 /** Legend row for [MacroRing]: coloured dot, grams, and the macro's name with its share of the energy. */
 @Composable
-fun MacroLegend(labels: List<String>, grams: List<Double>, modifier: Modifier = Modifier) {
+fun MacroLegend(
+    labels: List<String>,
+    grams: List<Double>,
+    modifier: Modifier = Modifier,
+    /** What to say of each part's grams in place of its grams alone, as a band or a range says them; the shares stay the grams'. */
+    amounts: List<String>? = null,
+) {
     val colors = macroColors()
     val percents = energyPercents(grams)
     // A macro that does not fit beside the others goes to the next line, as with a large font: no name breaks.
@@ -99,7 +105,7 @@ fun MacroLegend(labels: List<String>, grams: List<Double>, modifier: Modifier = 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(colors[i]))
                 Column(Modifier.padding(start = 6.dp)) {
-                    Text("${grams[i].roundToInt()}\u00A0g", style = MaterialTheme.typography.labelLarge)
+                    Text(amounts?.getOrNull(i) ?: "${grams[i].roundToInt()}\u00A0g", style = MaterialTheme.typography.labelLarge)
                     Text(
                         percents?.let { "$label$DOT${it[i]}%" } ?: label,
                         style = MaterialTheme.typography.labelSmall,

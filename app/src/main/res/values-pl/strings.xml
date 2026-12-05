@@ -163,6 +163,7 @@
     </plurals>
     <string name="overview_day_of">%1$s z %2$s kcal</string>
     <string name="dashboard_kcal_per_day">kcal/dzień</string>
+    <string name="macro_legend_at_most">do %1$s\u00A0g</string>
 
     <!-- Macros & units -->
     <string name="macro_protein">Białko</string>

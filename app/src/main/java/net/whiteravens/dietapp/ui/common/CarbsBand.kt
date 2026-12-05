@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.ui.common
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import net.whiteravens.dietapp.R
 import kotlin.math.roundToInt
@@ -76,6 +77,35 @@ internal fun carbsStanding(carbs: Double, ceiling: Double, floor: Double?): Carb
         grams > ceiling.roundToInt() -> CarbsStanding.OVER
         grams < floor.roundToInt() -> CarbsStanding.UNDER
         else -> CarbsStanding.IN
+    }
+}
+
+/**
+ * Fat beside a band of carbohydrate: from what protein and the band's ceiling leave ([fat]) up to what protein and its
+ * floor leave ([fatCeiling]), where the two differ in whole grams, the dash held to the number after it; the fat alone
+ * elsewhere. Numbers as [number] writes them.
+ */
+internal fun fatRange(fat: Double, fatCeiling: Double?, number: (Int) -> String): String {
+    val low = fat.roundToInt()
+    val high = fatCeiling?.roundToInt()
+    return if (high != null && high > low) "${number(low)}\u2013\u2060${number(high)}" else number(low)
+}
+
+/** The same as the screen writes its numbers. */
+@Composable
+internal fun fatTarget(fat: Double, fatCeiling: Double?): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return fatRange(fat, fatCeiling) { numberIn(locale, it) }
+}
+
+/** What a legend says of carbohydrate's grams: the diet's band, its ceiling alone on keto, else the grams. */
+@Composable
+internal fun carbsAmount(ceiling: Double, floor: Double?): String {
+    val most = formatNumber(ceiling.roundToInt())
+    return when {
+        floor == null -> "$most\u00A0g"
+        floor > 0 -> "${formatNumber(floor.roundToInt())}\u2013\u2060$most\u00A0g"
+        else -> stringResource(R.string.macro_legend_at_most, most)
     }
 }
 

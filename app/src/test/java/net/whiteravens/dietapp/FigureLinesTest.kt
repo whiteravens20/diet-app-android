@@ -192,7 +192,11 @@ class FigureLinesTest {
                         "plans_plan_macros" to texts.getValue("plans_plan_macros").format(amount, amount, carbs),
                         "week_macros" to texts.getValue("week_macros").format(amount, amount, carbs),
                     ).map { (line, text) -> "$line with $kind and $part" to pieces(shown(text)) }
-                } + ("calorie_preview_macros with $part" to pieces(shown(texts.getValue("calorie_preview_macros").format(widest, widest, carbs))))
+                } + (
+                    // Fat beside a band reads as the range it moves in (`fatRange`), at its widest.
+                    "calorie_preview_macros with $part" to
+                        pieces(shown(texts.getValue("calorie_preview_macros").format(widest, "$widest\u2013\u2060$widest", carbs)))
+                    )
             } + listOf("plans_ways_day_line", "plans_ways_day_line_less_fibre").map { key ->
                 key to pieces(shown(texts.getValue(key).format("8888", "8888", widest, widest, widest)))
             }

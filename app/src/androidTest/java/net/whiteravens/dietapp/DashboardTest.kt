@@ -52,6 +52,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -185,6 +186,21 @@ class DashboardTest {
         // has the name with the dot after it.
         screen.onNode(hasText(lessFibre + DOT, substring = true)).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-target")
+    }
+
+    @Test
+    fun onLowCarbTheTargetsSplitSaysCarbohydrateAsTheDietsBand() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala", dietType = "low_carb")
+        val macros = Instance.profileCalories(account, profileId).getJSONObject("targetMacros")
+        val band = "${macros.getDouble("carbsFloor").roundToInt()}\u2013\u2060${macros.getDouble("carbs").roundToInt()}\u00A0g"
+        screen.signIn(account)
+
+        // The legend says carbohydrate as the diet's band, from its floor up to its ceiling.
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.dashboard_macro_split))
+        screen.onNode(hasText(band)).performScrollTo().assertIsDisplayed()
+        screen.keepScreenshot("dashboard-low-carb-the-target")
     }
 
     @Test

@@ -82,6 +82,7 @@ import net.whiteravens.dietapp.domain.OLDER_FASTEST_PACE_KG
 import net.whiteravens.dietapp.domain.SupplyLevel
 import net.whiteravens.dietapp.domain.notes
 import net.whiteravens.dietapp.ui.common.carbsTarget
+import net.whiteravens.dietapp.ui.common.fatTarget
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.activityLevelLabel
 import net.whiteravens.dietapp.ui.common.allergenLabel
@@ -1349,7 +1350,8 @@ internal fun CaloriePreviewCard(
                         stringResource(
                             R.string.calorie_preview_macros,
                             formatNumber(c.targetMacros.protein, 3),
-                            formatNumber(c.targetMacros.fat, 3),
+                            // Fat as the range a day's moves in as its carbohydrate does inside the band.
+                            fatTarget(c.targetMacros.fat, c.targetMacros.fatCeiling),
                             carbsTarget(c.targetMacros.carbs, c.targetMacros.carbsFloor, carbsLessFibre),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
