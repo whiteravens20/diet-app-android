@@ -147,6 +147,10 @@ object Instance {
     /** A profile of [account], as the API keeps it. */
     fun profile(account: Account, profileId: String): JSONObject = call("GET", "profiles/$profileId", token = account.accessToken)
 
+    /** What the figures of a profile of [account] come to, as the API works them out (`CalorieCalculation`). */
+    fun profileCalories(account: Account, profileId: String): JSONObject =
+        call("GET", "profiles/$profileId/calories", token = account.accessToken)
+
     /** The daily target of a profile of [account], in kcal, as the API works it out. */
     fun profileTarget(account: Account, profileId: String): Double =
         call("GET", "profiles/$profileId/calories", token = account.accessToken).getDouble("dailyTarget")

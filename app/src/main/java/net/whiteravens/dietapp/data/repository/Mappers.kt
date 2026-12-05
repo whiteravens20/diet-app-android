@@ -178,6 +178,8 @@ fun CalorieCalculationDto.toDomain() = CalorieTarget(
         protein = targetMacros.protein,
         fat = targetMacros.fat,
         carbs = targetMacros.carbs,
+        // The diet's band, which what the figures come to says.
+        carbsFloor = targetMacros.carbsFloor,
     ),
     source = source,
     safetyFloor = safetyFloor,

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,12 +29,14 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.waitUntilInTheApp
 import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 /**
  * The custom diet's targets as an account holder sets them: in the profile's form the split in per cent and in
@@ -66,6 +69,30 @@ class OwnTargetsTest {
     /** The beginning of a text of the app's that holds figures, up to its first one, read as it is written. */
     private fun startOf(id: Int): String =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id).substringBefore("%")
+
+    @Test
+    fun onLowCarbWhatTheFiguresComeToSaysTheDietsBandOfCarbohydrateNotItsCeilingAlone() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        Instance.moveProfile(account, profileId, dietType = "low_carb")
+        val macros = Instance.profileCalories(account, profileId).getJSONObject("targetMacros")
+        val floor = macros.getDouble("carbsFloor").roundToInt().toString()
+        val ceiling = macros.getDouble("carbs").roundToInt().toString()
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.profiles_title)).performClick()
+        screen.waitForText("Ala")
+        press(text(R.string.common_edit))
+        screen.waitForText(text(R.string.profiles_editing, "Ala"))
+        screen.openProfileSection(R.string.profile_section_food)
+        screen.waitForText(text(R.string.calorie_preview_daily_target))
+
+        // The band as the API names it, from its floor up to its ceiling, named by how the instance counts it.
+        val band = listOf(R.string.macros_carbs_less_fibre_target_band, R.string.macros_carbs_target_band).map { text(it, floor, ceiling) }
+        screen.waitUntilInTheApp(20_000) { band.any { screen.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
+        screen.onNode(hasText(band[0], substring = true) or hasText(band[1], substring = true)).performScrollTo()
+        screen.keepScreenshot("own-targets-low-carb-band")
+    }
 
     @Test
     fun gramsThatStandAreChosenAsTheTargetsBeginningWithWhatTheTargetsComeToAndTakenAwayByTheDietsWay() {
