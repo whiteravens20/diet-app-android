@@ -2186,8 +2186,8 @@
     <string name="macros_carbs_less_fibre_band_under">węglowodany bez błonnika %1$s g, poniżej normy %2$s–\u2060%3$s g</string>
     <string name="macros_carbs_less_fibre_ceiling">węglowodany bez błonnika %1$s g, w normie do %2$s g</string>
     <string name="macros_carbs_less_fibre_ceiling_over">węglowodany bez błonnika %1$s g, ponad normę do %2$s g</string>
-    <string name="macros_carbs_less_fibre_target_band">węglowodany bez błonnika %1$s–\u2060%2$s g</string>
-    <string name="macros_carbs_less_fibre_target_ceiling">węglowodany bez błonnika do %1$s g</string>
+    <string name="macros_carbs_less_fibre_target_band">węglowodany bez błonnika %1$s–\u2060%2$s g</string>
+    <string name="macros_carbs_less_fibre_target_ceiling">węglowodany bez błonnika do %1$s g</string>
     <string name="carbs_less_fibre">Węglowodany bez błonnika</string>
     <string name="diary_of_target">z %1$s g</string>
     <string name="diary_of_least_under">poniżej normy od %1$s g</string>

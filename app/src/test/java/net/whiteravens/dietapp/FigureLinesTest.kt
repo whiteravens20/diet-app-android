@@ -169,6 +169,12 @@ class FigureLinesTest {
     private val widest = "888"
     private val longest = 36
 
+    /**
+     * The panel of what a profile's figures come to is narrower than the screen: its line holds about 30 characters on a
+     * screen of 320 dp, as the web's panel on a screen of 320 px does (measured 2026-12-05 on the web).
+     */
+    private val narrowest = mapOf("calorie_preview_macros" to 30)
+
     /** The carbohydrate a line says, each way it can, filled with [widest] figures. */
     private fun carbsParts(texts: Map<String, String>): Map<String, String> =
         listOf("", "_less_fibre").flatMap { kind ->
@@ -193,14 +199,27 @@ class FigureLinesTest {
                         "week_macros" to texts.getValue("week_macros").format(amount, amount, carbs),
                     ).map { (line, text) -> "$line with $kind and $part" to pieces(shown(text)) }
                 } + (
-                    // Fat beside a band reads as the range it moves in (`fatRange`), at its widest.
-                    "calorie_preview_macros with $part" to
-                        pieces(shown(texts.getValue("calorie_preview_macros").format(widest, "$widest\u2013\u2060$widest", carbs)))
+                    // What a profile's figures come to says a target (`carbsTarget`), and fat beside a band as the range it
+                    // moves in (`fatRange`), at its widest.
+                    if ("_target_" in part) {
+                        listOf(
+                            "calorie_preview_macros with $part" to
+                                pieces(shown(texts.getValue("calorie_preview_macros").format(widest, "$widest\u2013\u2060$widest", carbs))),
+                        )
+                    } else {
+                        emptyList()
+                    }
                     )
             } + listOf("plans_ways_day_line", "plans_ways_day_line_less_fibre").map { key ->
                 key to pieces(shown(texts.getValue(key).format("8888", "8888", widest, widest, widest)))
             }
-            assertEquals(folder, emptyList<String>(), lines.flatMap { (line, pieces) -> pieces.filter { it.length > longest }.map { "$line: $it" } })
+            assertEquals(
+                folder,
+                emptyList<String>(),
+                lines.flatMap { (line, pieces) ->
+                    pieces.filter { it.length > (narrowest[line.substringBefore(' ')] ?: longest) }.map { "$line: $it" }
+                },
+            )
             // A name of a macronutrient never ends a piece: it goes to a line with its figure.
             assertEquals(folder, emptyList<String>(), lines.flatMap { (line, pieces) -> pieces.filter { names.containsMatchIn(it) }.map { "$line: $it" } })
         }

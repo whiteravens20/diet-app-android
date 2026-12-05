@@ -2029,8 +2029,8 @@
     <string name="macros_carbs_less_fibre_band_under">carbs less fibre %1$s g, below the range %2$s–\u2060%3$s g</string>
     <string name="macros_carbs_less_fibre_ceiling">carbs less fibre %1$s g, at most %2$s g</string>
     <string name="macros_carbs_less_fibre_ceiling_over">carbs less fibre %1$s g, above the limit of %2$s g</string>
-    <string name="macros_carbs_less_fibre_target_band">carbs less fibre %1$s–\u2060%2$s g</string>
-    <string name="macros_carbs_less_fibre_target_ceiling">carbs less fibre at most %1$s g</string>
+    <string name="macros_carbs_less_fibre_target_band">carbs less fibre %1$s–\u2060%2$s g</string>
+    <string name="macros_carbs_less_fibre_target_ceiling">carbs less fibre at most %1$s g</string>
     <string name="carbs_less_fibre">Carbs less fibre</string>
     <string name="diary_of_target">of %1$s g</string>
     <string name="diary_of_least_under">below the minimum of %1$s g</string>
