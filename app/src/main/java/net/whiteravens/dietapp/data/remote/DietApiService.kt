@@ -248,6 +248,10 @@ interface DietApiService {
     @GET("diary/week")
     suspend fun weekSummary(@Query("profileId") profileId: String, @Query("to") to: String? = null): WeekSummaryDto
 
+    /** The diary of a profile from [from] to [to] (`YYYY-MM-DD`) as its two files take it: its days and everything eaten. */
+    @GET("diary/export")
+    suspend fun diaryExport(@Query("profileId") profileId: String, @Query("from") from: String, @Query("to") to: String): DiaryExportDto
+
     /** A day of a profile's diary: the entries written for it, the plan's meals, and what was eaten against its target. */
     @GET("diary/day")
     suspend fun diaryDay(@Query("profileId") profileId: String, @Query("date") date: String): DiaryDayDto

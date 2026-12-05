@@ -12,6 +12,7 @@ import net.whiteravens.dietapp.data.remote.CopyDiaryDayRequest
 import net.whiteravens.dietapp.data.remote.CreateDiaryEntryRequest
 import net.whiteravens.dietapp.data.remote.DiaryAmountRequest
 import net.whiteravens.dietapp.data.remote.DiaryDayDto
+import net.whiteravens.dietapp.data.remote.DiaryExportDto
 import net.whiteravens.dietapp.data.remote.DiaryDaySettingRequest
 import net.whiteravens.dietapp.data.remote.DiaryEntryDto
 import net.whiteravens.dietapp.data.remote.DiaryMealNutritionChangeDto
@@ -97,6 +98,10 @@ class DiaryRepository @Inject constructor(
     /** [profileId]'s week in sum: the seven days that end with [to]. */
     suspend fun week(profileId: String, to: LocalDate): WeekSummary =
         apiCall(json) { api.weekSummary(profileId, to.toString()) }.toDomain()
+
+    /** The diary of a profile from [from] to [to] as its two files take it: its days and everything eaten on them. */
+    suspend fun export(profileId: String, from: LocalDate, to: LocalDate): DiaryExportDto =
+        apiCall(json) { api.diaryExport(profileId, from.toString(), to.toString()) }
 
     /** The day as it was last read on this phone; null where it was not, or not for a while. */
     suspend fun keptDay(profileId: String, date: LocalDate): DiaryDay? = kept.diaryDay(profileId, date.toString())?.let { row ->

@@ -3293,3 +3293,40 @@ data class DiaryCopyResultDto(
     /** Where the copy is into today, what it did to the day of the plan the diary shows (`WrittenDiaryCopy`). */
     val planChange: RebalanceResultDto? = null,
 )
+
+/** Energy and the three macros of a day of the diary's files, in kcal and grams. */
+@Serializable
+data class ExportFiguresDto(val calories: Double, val protein: Double, val fat: Double, val carbs: Double)
+
+/** A day of the diary's files: what it aimed at and ate, the water drunk and the last weight noted (null where none). */
+@Serializable
+data class ExportDayDto(
+    val date: String,
+    val target: ExportFiguresDto,
+    val eaten: ExportFiguresDto,
+    val waterMl: Int? = null,
+    val weightKg: Double? = null,
+)
+
+/** A thing eaten of the diary's files: an entry, or a meal of a plan marked eaten. */
+@Serializable
+data class ExportEntryDto(
+    val date: String,
+    val mealType: String,
+    val name: String,
+    val servings: Double? = null,
+    val quantity: Double? = null,
+    val unit: String? = null,
+    val calories: Double,
+    val protein: Double,
+    val fat: Double,
+    val carbs: Double,
+    /** Grams of alcohol, where what was eaten says it. */
+    val alcohol: Double? = null,
+    val estimated: Boolean = false,
+    val fromPlan: Boolean = false,
+)
+
+/** The diary of a span as its two files take it (`GET /diary/export`). */
+@Serializable
+data class DiaryExportDto(val from: String, val to: String, val days: List<ExportDayDto>, val entries: List<ExportEntryDto>)

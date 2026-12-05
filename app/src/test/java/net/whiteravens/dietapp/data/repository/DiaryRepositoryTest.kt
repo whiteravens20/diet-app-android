@@ -562,6 +562,21 @@ class DiaryRepositoryTest {
     }
 
     @Test
+    fun `the diary's files are asked for by the profile and the span, and read with their days and everything eaten`() {
+        val body = """{"from":"2026-11-05","to":"2026-12-04","days":[{"date":"2026-12-04","target":{"calories":2135,"protein":120,"fat":70,"carbs":250},"eaten":{"calories":320,"protein":20,"fat":11,"carbs":36},"waterMl":null,"weightKg":71.6}],"entries":[{"date":"2026-12-04","mealType":"lunch","name":"Soup","servings":1,"quantity":null,"unit":null,"calories":320,"protein":20,"fat":11,"carbs":36,"alcohol":null,"estimated":true,"fromPlan":false}]}"""
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body))
+
+        val file = runBlocking { repository().export(profileId, LocalDate.parse("2026-11-05"), LocalDate.parse("2026-12-04")) }
+
+        val asked = server.takeRequest().requestUrl!!
+        assertEquals("/api/diary/export", asked.encodedPath)
+        assertEquals(mapOf("profileId" to profileId, "from" to "2026-11-05", "to" to "2026-12-04"), asked.queryParameterNames.associateWith { asked.queryParameter(it) })
+        assertEquals(71.6, file.days.single().weightKg)
+        assertEquals("Soup", file.entries.single().name)
+        assertTrue(file.entries.single().estimated)
+    }
+
+    @Test
     fun `a week in sum is asked for by its profile and its last day, and read with what it ate, drank and where the weight leads`() {
         server.enqueue(answer(200, "week-summary"))
         server.enqueue(answer(200, "week-summary-empty"))
