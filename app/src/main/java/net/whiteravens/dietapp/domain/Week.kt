@@ -25,7 +25,7 @@ data class WeightTrend(
 /**
  * What the diary and the weights say of what a profile really uses ([estimate], kcal a day) against
  * the formula's [maintenance], and the [correction] of the target proposed or kept: [state] is
- * `too_little`, `near`, `proposed`, `later` or `kept`.
+ * `too_little`, `too_fast`, `near`, `proposed`, `later` or `kept`.
  */
 data class Expenditure(
     val state: String,
@@ -36,9 +36,14 @@ data class Expenditure(
     val targetCorrected: Int?,
     /** The correction would take the target lower than the engine lets it go, and it stops there. */
     val held: Boolean = false,
+    /** How much the fitted weight changed a week, in kg, falling below zero; null where none was fitted. */
+    val kgPerWeek: Double? = null,
 ) {
     /** A correction is proposed, with what it comes of. */
     val proposed: Boolean get() = state == "proposed" && estimate != null && correction != null
+
+    /** The weight changes too fast to go by: nothing is proposed, and the card says so. */
+    val tooFast: Boolean get() = state == "too_fast" && kgPerWeek != null
 }
 
 /**

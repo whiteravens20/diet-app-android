@@ -21,17 +21,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.Expenditure
 import net.whiteravens.dietapp.ui.common.errorMessage
+import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import kotlin.math.abs
 
 /**
  * A corrected target the diary and the weights propose, on the dashboard, as the web's card says it:
  * what the body seems to use against what the formula says, and the target that would come of it,
- * to accept or put off. Nothing where nothing is proposed. [onDecided] is told once a decision is
- * saved, so that the profile's target is read again.
+ * to accept or put off. A weight changing too fast to go by says so in the account's [unit], with
+ * nothing to decide. Nothing in the other states. [onDecided] is told once a decision is saved, so
+ * that the profile's target is read again.
  */
 @Composable
 fun ExpenditureCard(
     profileId: String,
+    unit: WeightUnit,
     onDecided: () -> Unit,
     viewModel: ExpenditureViewModel = hiltViewModel(key = "expenditure-$profileId"),
 ) {
@@ -42,7 +46,12 @@ fun ExpenditureCard(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.decided) { if (state.decided > 0) onDecided() }
-    val shown = state.expenditure?.takeIf { it.proposed } ?: return
+    val shown = state.expenditure ?: return
+    if (shown.tooFast) {
+        ExpenditureTooFast(shown, unit)
+        return
+    }
+    if (!shown.proposed) return
     ExpenditureProposal(
         shown = shown,
         deciding = state.deciding,
@@ -86,6 +95,24 @@ internal fun ExpenditureProposal(shown: Expenditure, deciding: Boolean, failed: 
                 OutlinedButton(onClick = onLater, enabled = !deciding) { Text(stringResource(R.string.expenditure_later)) }
             }
             failed?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        }
+    }
+}
+
+/** The card of a weight [shown] changing too fast to go by: by how much a week, in [unit], and that it cannot be judged yet. */
+@Composable
+internal fun ExpenditureTooFast(shown: Expenditure, unit: WeightUnit) {
+    val pace = shown.kgPerWeek ?: return
+    AppCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.expenditure_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(
+                    if (pace < 0) R.string.expenditure_too_fast_falling else R.string.expenditure_too_fast_rising,
+                    held("${formatNumber(unit.shown(abs(pace)), 1)}\u00A0${unit.code}"),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

@@ -316,7 +316,7 @@ private fun ProfileSummary(
 
         KeepWeightCard(profile = profile, unit = unit, onDecided = onProfileChanged)
 
-        ExpenditureCard(profileId = profile.id, onDecided = onTargetChanged)
+        ExpenditureCard(profileId = profile.id, unit = unit, onDecided = onTargetChanged)
 
         if (!profile.diaryOnly) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
 

@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,6 +14,7 @@ import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.ProteinHeld
 import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.ui.components.ExpenditureProposal
+import net.whiteravens.dietapp.ui.components.ExpenditureTooFast
 import net.whiteravens.dietapp.ui.screens.profiles.DietAbout
 import net.whiteravens.dietapp.ui.screens.profiles.CaloriePreviewCard
 import net.whiteravens.dietapp.ui.screens.profiles.OwnTargetField
@@ -30,8 +32,8 @@ import org.junit.runner.RunWith
 /**
  * What the goal's safety says on the phone: a body under 18 or underweight told that no loss is planned, with nothing
  * to tick; the paces from 65, a faster pace kept counted as the slower one, and what a slowed pace loses at first; the
- * least a target typed by hand may be; protein raised or held for the body; and the real expenditure's proposal stopped
- * at the body's rest. In English, then in Polish, each kept for the eye.
+ * least a target typed by hand may be; protein raised or held for the body; the real expenditure's proposal stopped at
+ * the body's rest, and a weight changing too fast for it. In English, then in Polish, each kept for the eye.
  */
 @RunWith(AndroidJUnit4::class)
 class GoalSafetyLinesTest {
@@ -129,6 +131,34 @@ class GoalSafetyLinesTest {
             val caution = if (language == "en") "A diary with days written in part gives a figure too low." else "Dziennik z dniami zapisanymi tylko w części daje za niską liczbę."
             assertTrue(lines.toString(), held in lines)
             assertTrue(lines.toString(), lines.any { it.startsWith(caution) })
+        }
+    }
+
+    @Test
+    fun aWeightChangingTooFastIsSaidToBeTooEarlyToGoByInTheAccountsUnitWithNothingToDecide() {
+        val falling = Expenditure(state = "too_fast", estimate = 3530, maintenance = 2828, correction = null, target = 2278, targetCorrected = null, kgPerWeek = -1.41)
+        eye.show {
+            ExpenditureTooFast(falling, WeightUnit.KG)
+            ExpenditureTooFast(falling.copy(kgPerWeek = 1.06), WeightUnit.LB)
+        }
+
+        eye.check("dashboard-expenditure-too-fast") { language, lines ->
+            val (down, up, why) = if (language == "en") {
+                Triple(
+                    "Your weight is falling by 1.4 kg a week, faster than 1% of your body weight.",
+                    "Your weight is rising by 2.3 lb a week, faster than 1% of your body weight.",
+                    "With a change this fast much of it may be water, so your real expenditure cannot be judged yet. The app looks again in a week.",
+                )
+            } else {
+                Triple(
+                    "Waga spada o 1,4 kg na tydzień, szybciej niż o 1% masy ciała.",
+                    "Waga rośnie o 2,3 lb na tydzień, szybciej niż o 1% masy ciała.",
+                    "Przy tak szybkiej zmianie dużą jej część może stanowić woda, więc rzeczywistego wydatku nie da się jeszcze ocenić. Aplikacja sprawdzi to znowu za tydzień.",
+                )
+            }
+            assertTrue(lines.toString(), lines.any { it == "$down $why" })
+            assertTrue(lines.toString(), lines.any { it == "$up $why" })
+            assertTrue(compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().isEmpty())
         }
     }
 

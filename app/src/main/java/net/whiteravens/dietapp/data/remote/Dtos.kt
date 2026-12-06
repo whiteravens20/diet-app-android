@@ -1064,6 +1064,8 @@ data class ExpenditureDto(
     val weights: Int,
     /** The expenditure worked out, in kcal a day; null with too little to go by. */
     val estimate: Int?,
+    /** How much the fitted weight changed a week, in kg, falling below zero; null where none was fitted, and from an older instance. */
+    val kgPerWeek: Double? = null,
     /** The formula's maintenance, with no correction. */
     val maintenance: Int,
     /** The correction proposed or kept, in kcal a day against the formula; null where there is none. */

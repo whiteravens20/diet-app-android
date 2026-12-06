@@ -2619,6 +2619,8 @@
     <string name="expenditure_title">Real expenditure</string>
     <string name="expenditure_proposed_more">Your diary and weights of the last 4\u00A0weeks come to about %1$d\u00A0kcal a day, %2$d\u00A0kcal more than the formula says. The daily target would be %3$d\u00A0kcal instead of %4$d.</string>
     <string name="expenditure_proposed_less">Your diary and weights of the last 4\u00A0weeks come to about %1$d\u00A0kcal a day, %2$d\u00A0kcal less than the formula says. The daily target would be %3$d\u00A0kcal instead of %4$d.</string>
+    <string name="expenditure_too_fast_falling">Your weight is falling by %1$s a week, faster than 1%% of your body weight. With a change this fast much of it may be water, so your real expenditure cannot be judged yet. The app looks again in a week.</string>
+    <string name="expenditure_too_fast_rising">Your weight is rising by %1$s a week, faster than 1%% of your body weight. With a change this fast much of it may be water, so your real expenditure cannot be judged yet. The app looks again in a week.</string>
     <string name="expenditure_note">Only a proposal. Plans already made keep their target.</string>
     <string name="expenditure_caution">A diary with days written in part gives a figure too low. Before you accept, check that you write down everything you eat.</string>
     <string name="expenditure_held" tools:ignore="PluralsCandidate">The application goes no lower: the target stops at %1$d\u00A0kcal.</string>

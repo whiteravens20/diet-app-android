@@ -403,4 +403,5 @@ private fun ExpenditureDto.toDomain() = Expenditure(
     target = target,
     targetCorrected = targetCorrected,
     held = held,
+    kgPerWeek = kgPerWeek,
 )

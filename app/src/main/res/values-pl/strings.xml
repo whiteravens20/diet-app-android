@@ -2801,6 +2801,8 @@
     <string name="expenditure_title">Rzeczywisty wydatek</string>
     <string name="expenditure_proposed_more">Z dziennika i wag z ostatnich 4\u00A0tygodni wychodzi około %1$d\u00A0kcal dziennie, o %2$d\u00A0kcal więcej niż liczy wzór. Cel dzienny byłby %3$d\u00A0kcal zamiast %4$d.</string>
     <string name="expenditure_proposed_less">Z dziennika i wag z ostatnich 4\u00A0tygodni wychodzi około %1$d\u00A0kcal dziennie, o %2$d\u00A0kcal mniej niż liczy wzór. Cel dzienny byłby %3$d\u00A0kcal zamiast %4$d.</string>
+    <string name="expenditure_too_fast_falling">Waga spada o\u00A0%1$s na tydzień, szybciej niż o\u00A01%% masy ciała. Przy tak szybkiej zmianie dużą jej część może stanowić woda, więc rzeczywistego wydatku nie da się jeszcze ocenić. Aplikacja sprawdzi to znowu za tydzień.</string>
+    <string name="expenditure_too_fast_rising">Waga rośnie o\u00A0%1$s na tydzień, szybciej niż o\u00A01%% masy ciała. Przy tak szybkiej zmianie dużą jej część może stanowić woda, więc rzeczywistego wydatku nie da się jeszcze ocenić. Aplikacja sprawdzi to znowu za tydzień.</string>
     <string name="expenditure_note">To tylko propozycja. Plany już ułożone zostają przy swoim celu.</string>
     <string name="expenditure_caution">Dziennik z\u00A0dniami zapisanymi tylko w\u00A0części daje za niską liczbę. Zanim przyjmiesz, sprawdź, czy zapisujesz wszystko, co jesz.</string>
     <string name="expenditure_held">Niżej aplikacja nie zejdzie: cel zatrzymuje się na %1$d\u00A0kcal.</string>
