@@ -49,6 +49,7 @@ import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.ui.common.formatDate
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -327,22 +328,18 @@ class DashboardTest {
     }
 
     @Test
-    fun threeWeeksWrittenProposeTheRealExpenditureWhichIsTakenAndTheWeekSaysThemInSum() {
+    fun aProfileBegunTodayIsProposedNothingOfItsRealExpenditureAndTheWeekSaysItsDaysInSum() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")
         val today = LocalDate.now()
-        // Sixteen of the 21 days before today written, and five weights over them: more is eaten than the formula says, and the weight holds.
-        (1..21).filter { it % 4 != 0 }.forEach { back -> Instance.writeInTheDiary(account, profileId, "Day's meals", 3200, today.minusDays(back.toLong())) }
-        listOf(20, 15, 10, 5, 1).forEach { back -> Instance.logWeight(account, profileId, 80.0, today.minusDays(back.toLong())) }
+        // Twenty-one of the 28 days before today written, more than the formula says, and five weights over them
+        // holding: a figure there would be, but the profile began today, and its first two weeks count for nothing.
+        (1..28).filter { it % 4 != 0 }.forEach { back -> Instance.writeInTheDiary(account, profileId, "Day's meals", 3200, today.minusDays(back.toLong())) }
+        listOf(27, 20, 13, 6, 1).forEach { back -> Instance.logWeight(account, profileId, 80.0, today.minusDays(back.toLong())) }
         screen.startSignedIn(account)
 
-        // A proposal, said to be one, which the dashboard asks about.
-        screen.scrollToText(text(R.string.expenditure_title))
-        screen.scrollToText(text(R.string.expenditure_note))
-        screen.keepScreenshot("dashboard-real-expenditure")
-
         // The week before today in sum: what was eaten against the target, the days counted and the weight's way,
-        // its last line, brought into view with the card above it.
+        // its last line, brought into view.
         screen.openTheDashboardsMore()
         screen.scrollToText(text(R.string.week_title))
         val (trend, _) = text(R.string.week_trend, "\u0000").split("\u0000")
@@ -350,11 +347,9 @@ class DashboardTest {
         screen.onNodeWithText(trend, substring = true).performScrollTo()
         screen.keepScreenshot("dashboard-the-week-in-sum")
 
-        // Taken: the profile keeps the correction, and nothing is proposed any more.
-        screen.scrollToText(text(R.string.expenditure_note))
-        screen.onNode(hasText(text(R.string.expenditure_accept)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForTheApi(20_000) { !Instance.profile(account, profileId).isNull("expenditureCorrectionKcal") }
-        screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.expenditure_title)).fetchSemanticsNodes().isEmpty() }
+        // Worked out, with too little to go by: the dashboard shows no card of it.
+        screen.waitForTheApi(20_000) { Instance.expenditure(account, profileId).getString("state") == "too_little" }
+        assertTrue(screen.onAllNodesWithText(text(R.string.expenditure_title)).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

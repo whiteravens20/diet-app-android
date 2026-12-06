@@ -229,6 +229,10 @@ object Instance {
     fun weekSummary(account: Account, profileId: String): JSONObject =
         call("GET", "diary/week?profileId=$profileId", token = account.accessToken)
 
+    /** The real expenditure of a profile of [account], worked out as the dashboard asks for it. */
+    fun expenditure(account: Account, profileId: String): JSONObject =
+        call("GET", "diary/expenditure?profileId=$profileId", token = account.accessToken)
+
     /** The weights a profile of [account] logged, in kilograms, the newest first. */
     fun weights(account: Account, profileId: String): List<Double> {
         val list = JSONArray(send("GET", "weights?profileId=$profileId", null, account.accessToken, 200, null))
