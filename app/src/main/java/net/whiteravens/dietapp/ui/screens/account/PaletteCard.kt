@@ -76,5 +76,6 @@ internal fun paletteName(palette: Palette): String = stringResource(
         Palette.SUNSET -> R.string.appearance_palette_sunset
         Palette.MONO -> R.string.appearance_palette_mono
         Palette.ROSE -> R.string.appearance_palette_rose
+        Palette.LAVENDER -> R.string.appearance_palette_lavender
     },
 )

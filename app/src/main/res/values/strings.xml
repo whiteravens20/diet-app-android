@@ -1030,6 +1030,7 @@
     <string name="appearance_palette_sunset">Sunset</string>
     <string name="appearance_palette_mono">Mono</string>
     <string name="appearance_palette_rose">Rose</string>
+    <string name="appearance_palette_lavender">Lavender</string>
     <string name="appearance_palette_hint">Until you choose another here, the app takes the scheme set for your account in the web application. A choice made here stays on this phone; light or dark follows the phone\'s setting.</string>
     <string name="updates_title">New versions of the app</string>
     <string name="updates_ask">Check for a new version</string>

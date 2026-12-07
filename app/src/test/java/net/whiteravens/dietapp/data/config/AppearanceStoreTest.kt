@@ -67,7 +67,7 @@ class AppearanceStoreTest {
 
     @Test
     fun `a scheme of the account this version does not know is drawn as the default`() = runBlocking {
-        store.heard("lavender")
+        store.heard("midnight")
         assertEquals(Palette.DEFAULT, store.palette.first())
         assertEquals(Palette.DEFAULT, store.account.first())
     }

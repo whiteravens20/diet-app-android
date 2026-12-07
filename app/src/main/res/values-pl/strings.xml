@@ -1120,6 +1120,7 @@
     <string name="appearance_palette_sunset">Zachód słońca</string>
     <string name="appearance_palette_mono">Mono</string>
     <string name="appearance_palette_rose">Róż</string>
+    <string name="appearance_palette_lavender">Lawenda</string>
     <string name="appearance_palette_hint">Dopóki nie wybierzesz tu innego, aplikacja ma schemat ustawiony dla konta w aplikacji webowej. Wybór zrobiony tutaj zostaje na tym telefonie, a jasny lub ciemny wygląd zależy od ustawienia telefonu.</string>
     <string name="updates_title">Nowe wersje aplikacji</string>
     <string name="updates_ask">Sprawdzaj, czy jest nowa wersja</string>

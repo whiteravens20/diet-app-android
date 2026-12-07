@@ -13,6 +13,7 @@ enum class Palette(val wire: String) {
     SUNSET("sunset"),
     MONO("mono"),
     ROSE("rose"),
+    LAVENDER("lavender"),
     ;
 
     companion object {

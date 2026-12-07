@@ -230,6 +230,33 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             eatenLine = Oklch(0.86, 0.05, 200.0),
         )
     }
+    Palette.LAVENDER -> if (dark) {
+        defaultDark.copy(
+            background = Oklch(0.19, 0.018, 300.0),
+            card = Oklch(0.23, 0.02, 300.0),
+            muted = Oklch(0.28, 0.02, 300.0),
+            mutedForeground = Oklch(0.7, 0.02, 300.0),
+            border = Oklch(0.32, 0.02, 300.0),
+            primary = Oklch(0.74, 0.13, 300.0),
+            primaryForeground = Oklch(0.19, 0.018, 300.0),
+            accent = Oklch(0.76, 0.11, 270.0),
+            eaten = Oklch(0.77, 0.12, 190.0),
+            eatenSoft = Oklch(0.245, 0.03, 190.0),
+            eatenLine = Oklch(0.38, 0.06, 190.0),
+        )
+    } else {
+        defaultLight.copy(
+            background = Oklch(0.99, 0.008, 300.0),
+            muted = Oklch(0.96, 0.015, 300.0),
+            border = Oklch(0.91, 0.015, 300.0),
+            primary = Oklch(0.54, 0.14, 300.0),
+            primaryForeground = Oklch(0.99, 0.01, 300.0),
+            accent = Oklch(0.72, 0.11, 270.0),
+            eaten = Oklch(0.5, 0.16, 190.0),
+            eatenSoft = Oklch(0.975, 0.016, 190.0),
+            eatenLine = Oklch(0.86, 0.05, 190.0),
+        )
+    }
 }
 
 /** What the day has eaten, set apart from the plan: the colour, the tint of its card and the card's edge. */
