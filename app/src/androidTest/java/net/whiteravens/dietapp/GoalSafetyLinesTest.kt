@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.ui.components.ExpenditureProposal
 import net.whiteravens.dietapp.ui.components.ExpenditureTooFast
 import net.whiteravens.dietapp.ui.screens.profiles.DietAbout
+import net.whiteravens.dietapp.ui.screens.profiles.LimitFields
 import net.whiteravens.dietapp.ui.screens.profiles.CaloriePreviewCard
 import net.whiteravens.dietapp.ui.screens.profiles.OwnTargetField
 import net.whiteravens.dietapp.ui.screens.profiles.PaceChoice
@@ -33,7 +34,8 @@ import org.junit.runner.RunWith
  * What the goal's safety says on the phone: a body under 18 or underweight told that no loss is planned, with nothing
  * to tick; the paces from 65, a faster pace kept counted as the slower one, and what a slowed pace loses at first; the
  * least a target typed by hand may be; protein raised or held for the body; the real expenditure's proposal stopped at
- * the body's rest, and a weight changing too fast for it. In English, then in Polish, each kept for the eye.
+ * the body's rest, and a weight changing too fast for it; and what a limit of one kind of protein costs a vegan day.
+ * In English, then in Polish, each kept for the eye.
  */
 @RunWith(AndroidJUnit4::class)
 class GoalSafetyLinesTest {
@@ -131,6 +133,32 @@ class GoalSafetyLinesTest {
             val caution = if (language == "en") "A diary with days written in part gives a figure too low." else "Dziennik z dniami zapisanymi tylko w części daje za niską liczbę."
             assertTrue(lines.toString(), held in lines)
             assertTrue(lines.toString(), lines.any { it.startsWith(caution) })
+        }
+    }
+
+    @Test
+    fun aVeganProfileIsToldThatALimitOfOneKindOfProteinMayLeaveADayShortOfItsProtein() {
+        eye.show { LimitFields(ProfileForm(dietType = "vegan"), ProfileMarks(), {}) }
+
+        eye.check("profiles-same-kind-vegan") { language, lines ->
+            val vegan = if (language == "en") {
+                "On the vegan diet most protein comes from legumes (tofu included). Dishes without them hold less, so with a limit a day may fall short of its protein target."
+            } else {
+                "Na diecie wegańskiej większość białka dają strączki (z tofu). Dania bez nich mają mniej białka, więc z limitem dzień może wyjść poniżej celu białka."
+            }
+            assertTrue(lines.toString(), vegan in lines)
+        }
+    }
+
+    @Test
+    fun aVegetarianProfileIsToldNothingOfIt() {
+        eye.show { LimitFields(ProfileForm(dietType = "vegetarian"), ProfileMarks(), {}) }
+
+        eye.check("profiles-same-kind-vegetarian") { language, lines ->
+            val vegan = if (language == "en") "On the vegan diet most protein comes from legumes" else "Na diecie wegańskiej większość białka"
+            val kinds = if (language == "en") "Kinds of protein:" else "Rodzaje białka:"
+            assertTrue(lines.toString(), lines.any { it.startsWith(kinds) })
+            assertTrue(lines.toString(), lines.none { it.startsWith(vegan) })
         }
     }
 

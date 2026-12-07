@@ -1170,6 +1170,14 @@ internal fun LimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: FormEdi
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    // On the vegan diet most protein comes from one kind: what a limit costs the day's protein.
+    if (form.dietType == "vegan") {
+        Text(
+            stringResource(R.string.profile_same_kind_vegan_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     KindLimitRows(limits.kindLimits, marks, onEdit)
     FormField(
         value = limits.pantryCoolDown,
