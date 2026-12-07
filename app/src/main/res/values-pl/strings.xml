@@ -1678,6 +1678,7 @@
     <string name="profile_same_kind_hint">Rodzaje białka: kurczak, indyk, wołowina, wieprzowina (z boczkiem), ryby, owoce morza, jajka, nabiał i strączki (z tofu). Posiłek liczy się do każdego rodzaju, który daje co najmniej piątą część jego białka. Puste pole oznacza brak limitu.</string>
     <string name="profile_same_kind_blocks_hint">Gdy przepisy diety nie pozwolą zmieścić się w limicie (najczęściej na diecie wegańskiej, wegetariańskiej i keto), plan powstanie dopiero wtedy, gdy pozwolisz go przekroczyć.</string>
     <string name="profile_same_kind_vegan_hint">Na diecie wegańskiej większość białka dają strączki (z\u00A0tofu). Dania bez nich mają mniej białka, więc z\u00A0limitem dzień może wyjść poniżej celu białka.</string>
+    <string name="profile_same_kind_vegetarian_hint">Na diecie wegetariańskiej większość białka dają jajka, nabiał i\u00A0strączki (z\u00A0tofu). Dania bez nich mają mniej białka, więc przy ścisłych limitach na wszystkie trzy rodzaje część dni może wyjść poniżej celu białka.</string>
     <string name="profile_no_limit">bez limitu</string>
     <string name="profile_kind_limits">Wyjątki dla rodzajów białka</string>
     <string name="profile_kind_limits_hint">Własne liczby dla jednego rodzaju, np. ryby najwyżej raz dziennie. Puste pole w wyjątku oznacza liczbę ustawioną wyżej.</string>

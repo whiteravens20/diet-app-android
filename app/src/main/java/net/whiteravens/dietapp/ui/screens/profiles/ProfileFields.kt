@@ -1178,6 +1178,14 @@ internal fun LimitFields(form: ProfileForm, marks: ProfileMarks, onEdit: FormEdi
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // On the vegetarian diet from three: what strict limits on all of them cost some days' protein.
+    if (form.dietType == "vegetarian") {
+        Text(
+            stringResource(R.string.profile_same_kind_vegetarian_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     KindLimitRows(limits.kindLimits, marks, onEdit)
     FormField(
         value = limits.pantryCoolDown,
