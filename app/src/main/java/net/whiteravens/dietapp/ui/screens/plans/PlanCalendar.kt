@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,6 +60,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +74,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.Text
@@ -139,19 +143,7 @@ internal fun PlanCalendar(
             ErrorBanner(errorMessage(error))
             TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                calendar.weeks.first().forEach { date ->
-                    val long = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-                    Text(
-                        date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f).semantics { contentDescription = long },
-                    )
-                }
-            }
+            WeekHead(calendar.weeks.first(), locale)
             calendar.weeks.forEach { week ->
                 Row(horizontalArrangement = Arrangement.spacedBy(GAP), modifier = Modifier.padding(top = GAP)) {
                     week.forEach { date ->
@@ -282,6 +274,36 @@ private fun DayCell(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (eaten) 1f else 0f)) {
             Icon(Icons.Default.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(9.dp))
             Fitted(if (eaten) "${day!!.mealsEaten}/${day.meals}" else "0/0", quiet)
+        }
+    }
+}
+
+/**
+ * The weekdays over the calendar's columns: each one's short name, or, where a column is narrower than the longest of
+ * them ("niedz." at a large font, or on a narrow phone), each one's letter, as the web does under 360 px: the letter of a
+ * day standing alone, a capital in Polish, where the one inside a sentence is small. Its full name is what is read either
+ * way.
+ */
+@Composable
+internal fun WeekHead(week: List<LocalDate>, locale: Locale) {
+    val style = MaterialTheme.typography.labelSmall
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = with(LocalDensity.current) { ((maxWidth - GAP * (week.size - 1)) / week.size).roundToPx() }
+        val short = week.map { it.dayOfWeek.getDisplayName(TextStyle.SHORT, locale) }
+        val fits = short.all { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= room }
+        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+            week.forEachIndexed { at, date ->
+                val long = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+                Text(
+                    if (fits) short[at] else date.dayOfWeek.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
+                    style = style,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f).semantics { contentDescription = long },
+                )
+            }
         }
     }
 }
