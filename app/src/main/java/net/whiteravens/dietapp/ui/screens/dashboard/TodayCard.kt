@@ -41,7 +41,8 @@ internal fun TodayCard(
 ) {
     // A day read before midnight is not today's, however long the application stays open.
     val day = stats.today?.takeIf { it.date == LocalDate.now().toString() }
-    AppCard {
+    // What the day has eaten, tinted apart from the plan's cards.
+    AppCard(eaten = true) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.diary_today_title), style = MaterialTheme.typography.titleMedium)
             when {

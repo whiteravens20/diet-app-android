@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import net.whiteravens.dietapp.domain.Palette
 import org.junit.Assert.assertEquals
@@ -68,6 +69,34 @@ class PalettesTest {
                     Triple("on an error", s.onError, s.error),
                     Triple("on an error's container", s.onErrorContainer, s.errorContainer),
                     Triple("a notice on its tint", s.onTertiaryContainer, s.tertiaryContainer),
+                )
+            },
+        )
+    }
+
+    @Test
+    fun `the day's eaten card keeps its text readable on its tint and its bar and marks apart`() {
+        val eaten = { palette: Palette, dark: Boolean -> eatenColorsOf(palette, dark) }
+        val shortOf = { least: Double, pairs: (ColorScheme, EatenColors) -> List<Triple<String, Color, Color>> ->
+            Palette.entries.flatMap { palette ->
+                listOf(false, true).flatMap { dark ->
+                    pairs(colorSchemeOf(palette, dark), eaten(palette, dark))
+                        .filter { (_, text, behind) -> contrast(text, behind) < least }
+                        .map { (name, text, behind) -> "${palette.wire} ${if (dark) "dark" else "light"}: $name ${"%.2f".format(contrast(text, behind))}" }
+                }
+            }
+        }
+        assertEquals(
+            emptyList<String>(),
+            shortOf(4.5) { s, e -> listOf(Triple("text on the tint", s.onSurface, e.soft), Triple("muted text on the tint", s.onSurfaceVariant, e.soft)) },
+        )
+        assertEquals(
+            emptyList<String>(),
+            shortOf(3.0) { s, e ->
+                listOf(
+                    Triple("edge of a control on the tint", s.outline, e.soft),
+                    Triple("the bar on its track", e.color, e.line.copy(alpha = 0.5f).compositeOver(e.soft)),
+                    Triple("a mark on the tint", e.color, e.soft),
                 )
             },
         )

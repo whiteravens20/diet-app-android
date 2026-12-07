@@ -52,6 +52,10 @@ internal data class SchemeTokens(
     val destructive: Oklch,
     val destructiveForeground: Oklch,
     val warning: Oklch,
+    /** What the day has eaten, set apart from the plan: the colour itself, the tint of its card, the card's edge. */
+    val eaten: Oklch,
+    val eatenSoft: Oklch,
+    val eatenLine: Oklch,
 )
 
 private val defaultLight = SchemeTokens(
@@ -67,6 +71,9 @@ private val defaultLight = SchemeTokens(
     destructive = Oklch(0.495, 0.2, 27.0),
     destructiveForeground = Oklch(0.99, 0.01, 27.0),
     warning = Oklch(0.49, 0.12, 70.0),
+    eaten = Oklch(0.5, 0.16, 268.0),
+    eatenSoft = Oklch(0.975, 0.016, 268.0),
+    eatenLine = Oklch(0.86, 0.05, 268.0),
 )
 
 private val defaultDark = SchemeTokens(
@@ -82,6 +89,9 @@ private val defaultDark = SchemeTokens(
     destructive = Oklch(0.78, 0.14, 27.0),
     destructiveForeground = Oklch(0.18, 0.02, 27.0),
     warning = Oklch(0.8, 0.13, 80.0),
+    eaten = Oklch(0.77, 0.12, 268.0),
+    eatenSoft = Oklch(0.245, 0.03, 268.0),
+    eatenLine = Oklch(0.38, 0.06, 268.0),
 )
 
 /** The tokens of [palette] in light or [dark] mode: the scheme's own, over the default scheme's where it has none, as on the web. */
@@ -97,6 +107,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.7, 0.15, 240.0),
             primaryForeground = Oklch(0.18, 0.02, 240.0),
             accent = Oklch(0.74, 0.12, 200.0),
+            eaten = Oklch(0.77, 0.12, 310.0),
+            eatenSoft = Oklch(0.245, 0.03, 310.0),
+            eatenLine = Oklch(0.38, 0.06, 310.0),
         )
     } else {
         defaultLight.copy(
@@ -106,6 +119,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.525, 0.15, 240.0),
             primaryForeground = Oklch(0.99, 0.01, 240.0),
             accent = Oklch(0.72, 0.12, 200.0),
+            eaten = Oklch(0.5, 0.16, 310.0),
+            eatenSoft = Oklch(0.975, 0.016, 310.0),
+            eatenLine = Oklch(0.86, 0.05, 310.0),
         )
     }
     Palette.FOREST -> if (dark) {
@@ -139,6 +155,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.74, 0.15, 55.0),
             primaryForeground = Oklch(0.19, 0.02, 50.0),
             accent = Oklch(0.76, 0.14, 25.0),
+            eaten = Oklch(0.77, 0.12, 260.0),
+            eatenSoft = Oklch(0.245, 0.03, 260.0),
+            eatenLine = Oklch(0.38, 0.06, 260.0),
         )
     } else {
         defaultLight.copy(
@@ -148,6 +167,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.55, 0.16, 50.0),
             primaryForeground = Oklch(0.99, 0.01, 60.0),
             accent = Oklch(0.7, 0.15, 25.0),
+            eaten = Oklch(0.5, 0.16, 260.0),
+            eatenSoft = Oklch(0.975, 0.016, 260.0),
+            eatenLine = Oklch(0.86, 0.05, 260.0),
         )
     }
     Palette.MONO -> if (dark) {
@@ -161,6 +183,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.85, 0.0, 0.0),
             primaryForeground = Oklch(0.17, 0.0, 0.0),
             accent = Oklch(0.65, 0.0, 0.0),
+            eaten = Oklch(0.8, 0.0, 0.0),
+            eatenSoft = Oklch(0.26, 0.0, 0.0),
+            eatenLine = Oklch(0.42, 0.0, 0.0),
         )
     } else {
         defaultLight.copy(
@@ -173,6 +198,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.3, 0.0, 0.0),
             primaryForeground = Oklch(0.99, 0.0, 0.0),
             accent = Oklch(0.55, 0.0, 0.0),
+            eaten = Oklch(0.42, 0.0, 0.0),
+            eatenSoft = Oklch(0.955, 0.0, 0.0),
+            eatenLine = Oklch(0.84, 0.0, 0.0),
         )
     }
     Palette.ROSE -> if (dark) {
@@ -185,6 +213,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.72, 0.16, 5.0),
             primaryForeground = Oklch(0.19, 0.015, 10.0),
             accent = Oklch(0.76, 0.13, 330.0),
+            eaten = Oklch(0.77, 0.12, 200.0),
+            eatenSoft = Oklch(0.245, 0.03, 200.0),
+            eatenLine = Oklch(0.38, 0.06, 200.0),
         )
     } else {
         defaultLight.copy(
@@ -194,8 +225,20 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.55, 0.17, 5.0),
             primaryForeground = Oklch(0.99, 0.01, 10.0),
             accent = Oklch(0.72, 0.13, 330.0),
+            eaten = Oklch(0.5, 0.16, 200.0),
+            eatenSoft = Oklch(0.975, 0.016, 200.0),
+            eatenLine = Oklch(0.86, 0.05, 200.0),
         )
     }
+}
+
+/** What the day has eaten, set apart from the plan: the colour, the tint of its card and the card's edge. */
+data class EatenColors(val color: Color, val soft: Color, val line: Color)
+
+/** The eaten colours of [palette] in light or [dark] mode, the web's `--eaten` tokens. */
+fun eatenColorsOf(palette: Palette, dark: Boolean): EatenColors {
+    val tokens = tokensOf(palette, dark)
+    return EatenColors(tokens.eaten.color, tokens.eatenSoft.color, tokens.eatenLine.color)
 }
 
 /**

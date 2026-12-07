@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,17 +35,22 @@ private val AppTypography = Typography().let { t ->
     )
 }
 
-/** App-wide Material 3 theme: the colour scheme [palette], light or dark as the phone is set. */
+/** What the day has eaten, in the colours of the theme's palette and mode ([eatenColorsOf]). */
+val LocalEatenColors = staticCompositionLocalOf { eatenColorsOf(Palette.DEFAULT, dark = false) }
+
+/** App-wide Material 3 theme: the colour scheme [palette], light or dark as the phone is set, and its eaten colours. */
 @Composable
 fun DietAppTheme(
     palette: Palette = Palette.DEFAULT,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = remember(palette, darkTheme) { colorSchemeOf(palette, darkTheme) },
-        shapes = AppShapes,
-        typography = AppTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalEatenColors provides remember(palette, darkTheme) { eatenColorsOf(palette, darkTheme) }) {
+        MaterialTheme(
+            colorScheme = remember(palette, darkTheme) { colorSchemeOf(palette, darkTheme) },
+            shapes = AppShapes,
+            typography = AppTypography,
+            content = content,
+        )
+    }
 }

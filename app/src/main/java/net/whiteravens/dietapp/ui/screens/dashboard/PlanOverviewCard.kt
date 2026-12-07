@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
 /**
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
@@ -115,8 +117,8 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
                 stringResource(R.string.overview_energy_hint, formatNumber(overview.energyTarget.roundToInt())),
             ),
             // Nothing was due before the first day of a plan: there is no share to name yet.
-            if (overview.eaten.of == 0) Figure(stringResource(R.string.overview_eaten), "—", stringResource(R.string.overview_eaten_not_yet_hint))
-            else Figure(stringResource(R.string.overview_eaten), formatPercent(overview.eaten.part), stringResource(R.string.overview_eaten_hint, formatNumber(overview.eaten.meals), meals(overview.eaten))),
+            if (overview.eaten.of == 0) Figure(stringResource(R.string.overview_eaten), "—", stringResource(R.string.overview_eaten_not_yet_hint), eaten = true)
+            else Figure(stringResource(R.string.overview_eaten), formatPercent(overview.eaten.part), stringResource(R.string.overview_eaten_hint, formatNumber(overview.eaten.meals), meals(overview.eaten)), eaten = true),
             if (!shopping) Figure(stringResource(R.string.overview_shopping), "—", stringResource(R.string.overview_shopping_none_hint))
             else Figure(
                 stringResource(R.string.overview_shopping),
@@ -237,7 +239,8 @@ private fun BandBar(share: Float, from: Float) {
 }
 
 /** A figure of the card: what it is, what it comes to, and how to read it. */
-private data class Figure(val label: String, val value: String, val hint: String)
+/** A figure of the plan; an [eaten] one, what of the plan is eaten, in the tint of the day's eaten. */
+private data class Figure(val label: String, val value: String, val hint: String, val eaten: Boolean = false)
 
 /**
  * The figures one under another, each in a box of its own as wide as the card: three of them two to a row
@@ -247,9 +250,11 @@ private data class Figure(val label: String, val value: String, val hint: String
 private fun Figures(figures: List<Figure>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         figures.forEach { figure ->
+            val tint = LocalEatenColors.current
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
+                color = if (figure.eaten) tint.soft else MaterialTheme.colorScheme.surface,
+                border = if (figure.eaten) BorderStroke(1.dp, tint.line) else null,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -133,6 +135,7 @@ import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
+import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
 /**
  * The diary, as the web's page keeps it: of a profile and a day, what was eaten against the day's
@@ -470,7 +473,8 @@ private fun DaySummary(
     val written = day.entries.isNotEmpty()
     // A meal from a recipe that is not eaten yet is all a rebalance moves, where the server says that would move one.
     val resizable = plan?.resizes == true && plan.meals.any { !it.eaten && it.recipeId != null }
-    AppCard {
+    // What the day has eaten, tinted apart from the plan's meals below.
+    AppCard(eaten = true) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.diary_eaten_title), style = MaterialTheme.typography.titleMedium)
             DayFigures(day, state.leftOut)
@@ -566,8 +570,15 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val line = stringResource(R.string.diary_eaten_line, formatNumber(day.eaten.calories.roundToInt()), formatNumber(day.target.calories.roundToInt()))
         Text(if (day.estimated) "≈ $line" else line, style = MaterialTheme.typography.headlineSmall)
-        // The line above says it in figures.
-        LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
+        // The line above says it in figures: in the eaten colour, on a track of its edge at half over the card's tint.
+        val tint = LocalEatenColors.current
+        LinearProgressIndicator(
+            progress = { share },
+            modifier = Modifier.fillMaxWidth(),
+            color = tint.color,
+            trackColor = tint.line.copy(alpha = 0.5f).compositeOver(tint.soft),
+            drawStopIndicator = {},
+        )
         // What of the day's energy is alcohol, from the labels that give it: in none of its macronutrients.
         if (alcoholLine) {
             day.eatenAlcohol?.let { alcohol ->
@@ -726,7 +737,14 @@ private fun PlanMealRow(meal: DiaryPlanMeal, waiting: Boolean, enabled: Boolean,
             meal.topping?.let { Note(stringResource(R.string.diary_meal_topping, it.name, amountLabel(it.quantity, it.unit, it.grams))) }
             if (waiting) WaitingMark(Modifier.padding(top = 4.dp))
         }
-        Checkbox(checked = meal.eaten, onCheckedChange = { onEaten() }, enabled = enabled, modifier = Modifier.semantics { contentDescription = eaten })
+        val tint = LocalEatenColors.current
+        Checkbox(
+            checked = meal.eaten,
+            onCheckedChange = { onEaten() },
+            enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = eaten },
+            colors = CheckboxDefaults.colors(checkedColor = tint.color, checkmarkColor = tint.soft),
+        )
     }
 }
 
