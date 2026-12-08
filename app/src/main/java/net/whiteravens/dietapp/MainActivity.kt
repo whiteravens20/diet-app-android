@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.notify.PhoneNotificationsSwitch
 import net.whiteravens.dietapp.data.sync.ChangeQueue
-import net.whiteravens.dietapp.data.update.UpdateInstaller
+import net.whiteravens.dietapp.data.update.Installer
 import net.whiteravens.dietapp.data.update.Updates
 import net.whiteravens.dietapp.domain.Palette
 import net.whiteravens.dietapp.notify.Taps
@@ -39,7 +39,7 @@ import javax.inject.Inject
 /**
  * Single-activity host; all navigation is Compose-based (ui/navigation). It is the launcher, so any application can
  * start it with an intent of its choosing: it acts on none. What the application's own notifications ask for comes
- * through [Taps], and what the system's installer asks through [UpdateInstaller.question].
+ * through [Taps], and what the system's installer asks through [Installer.question].
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
     lateinit var updates: Updates
 
     @Inject
-    lateinit var installer: UpdateInstaller
+    lateinit var installer: Installer
 
     @Inject
     lateinit var taps: Taps

@@ -133,7 +133,8 @@ fun AboutScreen(
                     Said(stringResource(R.string.about_privacy_permissions))
                     Said(stringResource(R.string.about_privacy_none))
                     Said(stringResource(R.string.about_privacy_session))
-                    Said(stringResource(R.string.about_privacy_updates))
+                    // A build that asks nowhere for a newer one, as the Play build, which Google Play updates, says nothing of it.
+                    if (update.hasChannel) Said(stringResource(R.string.about_privacy_updates))
                     Said(stringResource(R.string.about_privacy_unlock))
                 }
                 TextButton(onClick = { web.openPublic("privacy") }) { Text(stringResource(R.string.about_privacy_page)) }

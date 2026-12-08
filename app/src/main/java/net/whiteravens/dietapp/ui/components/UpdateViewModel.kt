@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.update.Asked
-import net.whiteravens.dietapp.data.update.UpdateInstaller
+import net.whiteravens.dietapp.data.update.Installer
 import net.whiteravens.dietapp.data.update.UpdateStep
 import net.whiteravens.dietapp.data.update.Updates
 import net.whiteravens.dietapp.data.update.VersionFile
@@ -23,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class UpdateViewModel @Inject constructor(
     private val updates: Updates,
-    private val installer: UpdateInstaller,
+    private val installer: Installer,
 ) : ViewModel() {
     /** Whether this build asks anywhere at all. */
     val hasChannel: Boolean = updates.hasChannel()

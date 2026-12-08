@@ -35,9 +35,13 @@ produces — it never computes nutrition itself. The backend is the single sourc
   reminder of water's amount does without opening the app (`WaterReminderReceiver`), and the
   icon's shortcuts that add water (`WaterShortcuts`, started through `WaterShortcutActivity`, an
   activity with nothing to show).
-- `data/update/` asks the build's channel for the version file beside its APK (`Updates`),
-  and downloads, checks and hands a newer build to Android's installer (`UpdateInstaller`).
-  A build's channel is a `BuildConfig` field set per build type in `app/build.gradle.kts`.
+- `data/update/` asks the build's channel for the version file beside its APK (`Updates`).
+  Every build but the one for Google Play downloads, checks and hands a newer build to
+  Android's installer (`UpdateInstaller`, with the receiver of its answers, in
+  `src/selfUpdate`); the Play build (`-Pplay`) has `NoInstaller` (`src/play`) behind the same
+  `Installer`, for Google Play updates it, and its manifest drops the permission to install
+  packages. A build's channel is a `BuildConfig` field set per build type in
+  `app/build.gradle.kts`.
 - `di/` holds the Hilt modules that wire the network, JSON, the tokens and the cache's
   database together.
 

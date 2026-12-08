@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play build's texts (`-Pplay`) where the release's speak of the application's own updates. -->
+<resources>
+    <string name="about_privacy_permissions">The app may use the internet, the camera (the scanner reads a code on the phone), notifications, the local network (a server at home) and the fingerprint (the optional unlock).</string>
+</resources>

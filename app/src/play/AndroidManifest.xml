@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play build's (`-Pplay`, app/build.gradle.kts): what Google Play allows no application on it, and what no code of
+     the application uses, leaves the merged manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Google Play updates the application: it installs no build of its own, nor takes the system's answers about one. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- WorkManager's, for work in the foreground, which the application never asks for. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <!-- androidx.biometric's, for the fingerprint of Android 9 and earlier; the application starts at Android 10. -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+
+    <application>
+        <receiver
+            android:name=".data.update.UpdateStatusReceiver"
+            tools:node="remove" />
+    </application>
+</manifest>

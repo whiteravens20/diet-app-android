@@ -27,41 +27,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Why getting a newer build stopped. */
-enum class UpdateFailure {
-    /** The version file names a file outside the channel's addresses: nothing was fetched. */
-    NOT_FROM_CHANNEL,
-
-    /** The download failed or was cut short. */
-    DOWNLOAD,
-
-    /** The file downloaded is not the one the version file describes. */
-    CHECKSUM,
-
-    /** The file is another application, or this one signed with another key. */
-    NOT_OURS,
-
-    /** The system's installer refused it. */
-    INSTALL,
-
-    /** The user said no to the system's question. */
-    CANCELLED,
-}
-
-/** Where getting a newer build stands. */
-sealed interface UpdateStep {
-    data object Idle : UpdateStep
-
-    data class Downloading(val done: Long, val of: Long) : UpdateStep
-
-    data object Checking : UpdateStep
-
-    /** The file is with the system's installer, which asks the user. */
-    data object Handed : UpdateStep
-
-    data class Failed(val why: UpdateFailure, val detail: String? = null) : UpdateStep
-}
-
 internal class UpdateException(val why: UpdateFailure, message: String? = null) : Exception(message)
 
 /** What an answer of the system's installer means for the application. */
@@ -153,27 +118,23 @@ internal class ApkCheck(private val context: Context) {
  * has it, and when the user puts the build off.
  */
 @Singleton
-class UpdateInstaller @Inject constructor(@ApplicationContext private val context: Context) {
+class UpdateInstaller @Inject constructor(@ApplicationContext private val context: Context) : Installer {
     private val download = ApkDownload(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build())
     private val check = ApkCheck(context)
     private val folder get() = File(context.cacheDir, "updates")
 
     private val _step = MutableStateFlow<UpdateStep>(UpdateStep.Idle)
-    val step: StateFlow<UpdateStep> = _step.asStateFlow()
+    override val step: StateFlow<UpdateStep> = _step.asStateFlow()
 
     private val _question = MutableStateFlow<Intent?>(null)
 
-    /** The question the system's installer asks the user, until the application's screen in front starts it. */
-    val question: StateFlow<Intent?> = _question.asStateFlow()
+    override val question: StateFlow<Intent?> = _question.asStateFlow()
 
-    /** Whether the phone lets this application install applications. */
-    fun allowed(): Boolean = context.packageManager.canRequestPackageInstalls()
+    override fun allowed(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** The system's page where this application is allowed to install applications. */
-    fun allowance(): Intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
+    override fun allowance(): Intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
 
-    /** Downloads the build [version] names, checks it and hands it to the system's installer. */
-    suspend fun get(version: VersionFile) {
+    override suspend fun get(version: VersionFile) {
         if (_step.value is UpdateStep.Downloading || _step.value == UpdateStep.Checking) return
         _step.value = UpdateStep.Downloading(0, version.size)
         _step.value = runCatching { withContext(Dispatchers.IO) { fetchAndHand(version) } }.fold(
@@ -249,13 +210,11 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
         }
     }
 
-    /** The screen in front started the system's question: it is not asked again. */
-    fun asked() {
+    override fun asked() {
         _question.value = null
     }
 
-    /** Back to the start, with no file, no session and no question left behind. */
-    fun reset() {
+    override fun reset() {
         folder.deleteRecursively()
         abandonSessions()
         _question.value = null
