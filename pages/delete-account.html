@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diet App: deleting an account</title>
+<style>
+:root { --bg: #fbfcf9; --fg: #17201b; --muted: #55665c; --line: #dce5de; --accent: #1c7a54; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c140f; --fg: #e3ebe6; --muted: #9db0a5; --line: #26332b; --accent: #5cc493; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 20px 48px; display: grid; gap: 22px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-size: 18px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+section { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+ol, ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Deleting a Diet App account</h1>
+    <p class="muted">Diet App for Android, by White Ravens. Your account lives on the Diet App server, the instance, you signed up on, and is deleted there. <a href="#po-polsku" lang="pl">Po polsku</a></p>
+  </header>
+
+  <section lang="en">
+    <h2>In the app</h2>
+    <ol>
+      <li>Open More &rarr; Account settings and, under Account and data, Delete account.</li>
+      <li>Type your email address again and your password.</li>
+      <li>Tap Delete forever. The app then forgets the account and shows the sign-in.</li>
+    </ol>
+  </section>
+
+  <section lang="en">
+    <h2>On the web, without the app</h2>
+    <ol>
+      <li>Open your instance's address in a browser and sign in.</li>
+      <li>Open Settings &rarr; Account and data &rarr; Delete account.</li>
+      <li>Type your email address again and your password, and choose Delete forever.</li>
+    </ol>
+    <p>If you can no longer sign in, write to whoever runs your instance: the address is on its privacy page, at <code>/privacy</code> under the instance's address.</p>
+  </section>
+
+  <section lang="en">
+    <h2>What goes, and what stays</h2>
+    <p>Deleting the account removes it at once with every profile, meal plan with the history of its days, diary entry, favourite, shopping list, product of your own and AI key that belongs to it. Products accepted into the instance's base stay there, without saying who added them. Copies in the instance's backups stay until they are replaced, for as long as its privacy page says. It cannot be undone.</p>
+    <p class="muted">The app's <a href="privacy.html">privacy policy</a> says what it keeps on the phone and sends.</p>
+  </section>
+
+  <section lang="pl" id="po-polsku">
+    <h2>Po polsku: usuwanie konta</h2>
+    <p>Konto jest zapisane na serwerze Diet App (instancji), na którym powstało. Tam też jest usuwane.</p>
+    <ul>
+      <li>W aplikacji: Więcej &rarr; Ustawienia konta, w części Konto i dane Usuń konto. Wpisz jeszcze raz swój e-mail i hasło, a potem stuknij Usuń na zawsze.</li>
+      <li>W przeglądarce: otwórz adres swojej instancji, zaloguj się i wybierz Ustawienia &rarr; Konto i dane &rarr; Usuń konto.</li>
+      <li>Jeśli nie możesz się zalogować, napisz do osoby, która prowadzi twoją instancję: adres jest na jej stronie prywatności, pod <code>/privacy</code>.</li>
+    </ul>
+    <p>Usunięcie od razu kasuje konto z każdym profilem, planem posiłków z historią jego dni, wpisem dziennika, ulubionym przepisem, listą zakupów, własnym produktem i kluczem AI. Produkty przyjęte do bazy instancji zostają w niej, bez informacji, kto je dodał. Kopie zapasowe instancji zostają, dopóki nie zostaną zastąpione. Tej operacji nie można cofnąć.</p>
+  </section>
+</main>
+</body>
+</html>

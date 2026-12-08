@@ -135,8 +135,8 @@ account once you say on the page that the account it names is yours.
   language of its mails, its theme and palette and its data in a file, are the web
   application's, which More and the account's settings open in the browser.
   Under About, what the instance and the app are: the server's version and what the
-  instance allows, its operator's address, its help page and terms, the app's version, the
-  legal notices the licence asks for and the licences of the libraries the app ships.
+  instance allows, its operator's address, its help page and terms, the app's version, its
+  own privacy policy, the legal notices the licence asks for and the licences of the libraries the app ships.
 - **Favourites.** The recipes a profile marked as a favourite, as eaten often or to avoid,
   narrowed by words, meal, mark and tag and put in order; each recipe's mark and tags
   changed, or its mark taken off.

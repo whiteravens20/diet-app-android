@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diet App for Android: privacy policy</title>
+<style>
+:root { --bg: #fbfcf9; --fg: #17201b; --muted: #55665c; --line: #dce5de; --accent: #1c7a54; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c140f; --fg: #e3ebe6; --muted: #9db0a5; --line: #26332b; --accent: #5cc493; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 20px 48px; display: grid; gap: 22px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-size: 18px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+section { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Privacy policy of Diet App for Android</h1>
+    <p class="muted">For each build of the app: the one for Google Play, the one from GitHub, and Diet App Edge, the build the testers try. Made by <a href="https://whiteravens.net">White Ravens</a>; the source code is at <a href="https://github.com/whiteravens20/diet-app-android">github.com/whiteravens20/diet-app-android</a>.</p>
+  </header>
+
+  <section>
+    <h2>Where your data goes</h2>
+    <p>Diet App for Android is a client of a Diet App server, an instance, which you choose on the app's first screen and sign in to. The app sends your data to that instance alone. Whoever runs the instance keeps your account and what you enter, under that instance's own privacy page, which the app opens from About &rarr; This instance's privacy. White Ravens receives nothing through the app, unless the instance you chose is one White Ravens runs; then that instance's page says what it keeps.</p>
+  </section>
+
+  <section>
+    <h2>What the app sends to your instance</h2>
+    <ul>
+      <li>Your account: your email address and name, your password when you sign up, sign in or delete the account, and the tokens of your session.</li>
+      <li>What you enter and do: your profiles (such as age, sex, height, weight, goals and food preferences), weights, water, your diary, meal plans, shopping lists, pantry, products and recipes of your own, the keys of AI providers you add, the notifications you read.</li>
+      <li>The phone's time zone and the language of the app's texts, and with every request the app's version and the Android version.</li>
+      <li>Codes of the products you scan, which your instance looks up: the app itself asks no food database.</li>
+    </ul>
+    <p>A build handed out talks to your instance over HTTPS only.</p>
+  </section>
+
+  <section>
+    <h2>What the app keeps on the phone</h2>
+    <ul>
+      <li>Your session, sealed with a key the phone's Android Keystore holds and never lets out.</li>
+      <li>Copies of what you read, so that the app works without a network: your profiles, days of the diary, meal plans and shopping lists, and the changes you made offline that wait to be sent.</li>
+      <li>Your choices on the phone, such as the colours, the phone's notifications and the fingerprint unlock.</li>
+    </ul>
+    <p>None of it goes into Android's backup. Signing out or deleting the account removes it from the phone, the colours chosen on it aside; uninstalling the app removes everything.</p>
+  </section>
+
+  <section>
+    <h2>The camera and notifications</h2>
+    <p>The barcode scanner reads a code on the phone: the camera's picture is neither sent nor kept. Reminders and notices are asked of your instance by the app in the background and shown by the phone; no push service, of Google or anyone else, is used.</p>
+  </section>
+
+  <section>
+    <h2>Whom else the app talks to</h2>
+    <ul>
+      <li><strong>Cloudflare</strong>, only where your instance asks for its anti-abuse check (Turnstile) when you sign up or sign in: the check runs in the app and Cloudflare receives your IP address, your device's TLS fingerprint and user agent, as its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy addendum</a> says.</li>
+      <li><strong>GitHub</strong>, only in builds from GitHub and in Diet App Edge, not in the build from Google Play: the app asks GitHub for the newest version and, when you choose, downloads it. Nothing about your account goes with it, and it can be turned off in the account settings.</li>
+      <li><strong>Google Play</strong>, for the app installed from it: Google Play installs and updates the app, under Google's own terms.</li>
+    </ul>
+    <p>The app uses no Google Play services, no analytics, no advertising and no crash reporting.</p>
+  </section>
+
+  <section>
+    <h2>Your choices</h2>
+    <ul>
+      <li>Delete your account in the app, in the account settings (Delete account), or in your instance's web application: <a href="delete-account.html">how to delete an account</a>. It removes the account and what it holds from the instance at once.</li>
+      <li>Download everything your account holds as a file from your instance's web application (Settings &rarr; Account and data).</li>
+      <li>For what an instance keeps, its backups included, write to whoever runs it: the address is on its privacy page.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Security</h2>
+    <p>The session's tokens are sealed on the phone; an optional unlock asks for your fingerprint or the phone's screen lock when the app starts, and then hides the app's screen among the recent apps. The app's code is open, and how it keeps the session and talks to the instance is written down in its <a href="https://github.com/whiteravens20/diet-app-android/blob/HEAD/SECURITY.md">security policy</a>.</p>
+  </section>
+
+  <section>
+    <h2>Changes and contact</h2>
+    <p>This policy changes with the app's code; its history is in the repository. Questions about it: <a href="mailto:admin@whiteravens.net">admin@whiteravens.net</a>.</p>
+  </section>
+</main>
+</body>
+</html>

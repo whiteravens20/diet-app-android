@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.ui.common.COPYRIGHT
 import net.whiteravens.dietapp.ui.common.HOME_NAME
 import net.whiteravens.dietapp.ui.common.HOME_URL
 import net.whiteravens.dietapp.ui.common.LICENCE_URL
+import net.whiteravens.dietapp.ui.common.PRIVACY_POLICY_URL
 import net.whiteravens.dietapp.ui.common.SOURCE_URL
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.formatMoment
@@ -137,6 +138,7 @@ fun AboutScreen(
                     if (update.hasChannel) Said(stringResource(R.string.about_privacy_updates))
                     Said(stringResource(R.string.about_privacy_unlock))
                 }
+                TextButton(onClick = { web.openOutside(PRIVACY_POLICY_URL) }) { Text(stringResource(R.string.about_privacy_policy)) }
                 TextButton(onClick = { web.openPublic("privacy") }) { Text(stringResource(R.string.about_privacy_page)) }
             }
 

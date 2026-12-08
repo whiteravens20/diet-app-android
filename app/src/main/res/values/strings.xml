@@ -1948,6 +1948,7 @@
     <string name="about_privacy_session">The session is sealed by a key of the phone\'s keystore. Signing out removes it with what the app kept of the account.</string>
     <string name="about_privacy_updates">It asks GitHub for a newer version and sends nothing of the account with it; this can be turned off in the account settings.</string>
     <string name="about_privacy_unlock">The fingerprint unlock in the account settings hides the app on the recent apps screen.</string>
+    <string name="about_privacy_policy">The app\'s privacy policy</string>
     <string name="about_privacy_page">This instance\'s privacy</string>
     <string name="about_legal">Legal notices</string>
     <!-- The copyright line as NOTICE writes it. -->

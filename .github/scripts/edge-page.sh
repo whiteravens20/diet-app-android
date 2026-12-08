@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Writes the GitHub Pages site of an edge build into <directory>: the APK under a name that stays the
 # same from build to build, its SHA-256 in the form `sha256sum -c` reads, `version.json`, which the
-# application reads to learn of a newer build, and a page that says what the build is and how to
-# check it. Used by .github/workflows/edge-apk.yml.
+# application reads to learn of a newer build, a page that says what the build is and how to check
+# it, and the pages the application links to (pages/). Used by .github/workflows/edge-apk.yml.
 #
 # Usage: .github/scripts/edge-page.sh <apk> <directory> <version name> <version code> <commit> <signer's SHA-256> [preset]
 # `preset` when the build starts with the testers' server set (EDGE_SERVER in the workflow).
@@ -113,10 +113,16 @@ ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
     </ol>
     <p class="muted">Nazwy menu mogą się różnić w zależności od producenta i modelu telefonu.</p>
   </section>
+  <footer class="muted">
+    <p><a href="privacy.html">Privacy policy</a> &middot; <a href="delete-account.html">Deleting an account</a></p>
+  </footer>
 </main>
 </body>
 </html>
 HTML
+# The pages the application links to, beside the build: its own privacy policy and how to delete an account.
+cp pages/privacy.html pages/delete-account.html "$site/"
+
 # What the application compares its own version code with, and checks a download against.
 cat > "$site/version.json" <<JSON
 {"versionCode":$code,"versionName":"$version","apiVersion":"$api","apk":"diet-app-edge.apk","sha256":"$sha256","size":$bytes}

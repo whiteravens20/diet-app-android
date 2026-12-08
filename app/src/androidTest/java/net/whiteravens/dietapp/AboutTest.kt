@@ -22,6 +22,7 @@ import net.whiteravens.dietapp.ui.common.ATTRIBUTION_URL
 import net.whiteravens.dietapp.ui.common.COPYRIGHT
 import net.whiteravens.dietapp.ui.common.HOME_URL
 import net.whiteravens.dietapp.ui.common.LICENCE_URL
+import net.whiteravens.dietapp.ui.common.PRIVACY_POLICY_URL
 import net.whiteravens.dietapp.ui.common.SOURCE_URL
 import org.junit.Rule
 import org.junit.Test
@@ -87,6 +88,10 @@ class AboutTest {
         screen.keepScreenshot("about-privacy")
         opensTheBrowserAt("${webApp}privacy") {
             screen.onNodeWithText(text(R.string.about_privacy_page)).performScrollTo().performClick()
+        }
+        // The app's own privacy policy, wherever the app was installed from, is a page outside the instance.
+        opensTheBrowserAt(PRIVACY_POLICY_URL) {
+            screen.onNodeWithText(text(R.string.about_privacy_policy)).performScrollTo().performClick()
         }
 
         // The libraries the application ships, with their licences, as the build listed them.

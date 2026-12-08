@@ -9,6 +9,13 @@ package net.whiteravens.dietapp.ui.common
 const val SOURCE_URL = "https://github.com/whiteravens20/diet-app-android"
 
 /**
+ * Where this application's own privacy policy is published, on the project's GitHub Pages site beside the edge build:
+ * what the application keeps and sends wherever it is installed from, as against an instance's own page. A changed
+ * version points it at its own.
+ */
+const val PRIVACY_POLICY_URL = "https://whiteravens20.github.io/diet-app-android/privacy.html"
+
+/**
  * The attribution the additional term of the licence (NOTICE) keeps in the legal notices the
  * application shows, with the address of the original source code. Unlike [SOURCE_URL], a changed
  * version leaves both as they are.
