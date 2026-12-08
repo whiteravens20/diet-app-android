@@ -59,6 +59,16 @@ host's LAN IP:
 The debug build allows cleartext HTTP so a plain `http://…:4000` backend works during
 development; release builds do not.
 
+The build for Google Play is the release made as an App Bundle, without the app's own
+updater and its permission to install packages, which Play does not allow:
+
+```bash
+./gradlew bundleRelease -Pplay   # -> app/build/outputs/bundle/release/app-release.aab
+```
+
+It is built unsigned; CI builds it on every push, in a job of its own, and checks it with
+`.github/scripts/check-play-bundle.sh`.
+
 The baked-in value is only the default: the server address is editable **in the app**
 — the **Server:** button under the sign-in form, which shows the address, or More →
 Account settings → Server once signed in. You type the server's address alone, with `http://`

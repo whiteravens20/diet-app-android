@@ -71,6 +71,49 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # The build for Google Play (-Pplay in app/build.gradle.kts), as an App Bundle, unsigned and sent nowhere, beside
+  # `build` so that its own R8 run adds nothing to the wait. With no cache of its own yet, setup-gradle restores the
+  # newest another job saved.
+  play:
+    name: Play bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        # Saved whole, as the build's (above).
+        with:
+          cache-cleanup: never
+
+      # The manifest of the release built without -Pplay, the build handed out on GitHub, kept before the bundle's
+      # build writes the Play build's in its place.
+      - name: Merge the release's manifest
+        run: |
+          ./gradlew :app:processReleaseMainManifest
+          cp app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml "$RUNNER_TEMP/release-manifest.xml"
+
+      - name: Build the Play bundle
+        run: ./gradlew bundleRelease -Pplay
+
+      # No updater of its own, no permission the app never uses, no Google library and native code for 16 KB pages in
+      # the Play build; the release keeps its updater.
+      - name: Check the Play bundle
+        run: >-
+          .github/scripts/check-play-bundle.sh
+          app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+          "$RUNNER_TEMP/release-manifest.xml"
+          app/build/outputs/bundle/release/app-release.aab
+          app/gradle.lockfile
+
   # A push to dev of a commit whose dry run passed (this workflow started by hand on a temporary
   # branch, every screens job green): the same code, contract and instance, so its screens are
   # not run again; the build and its checks above are. On every other event, on main, and
