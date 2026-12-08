@@ -343,7 +343,10 @@ class DiaryTest {
         screen.startSignedIn(account)
         openTheDiary()
 
-        screen.onNodeWithContentDescription(text(R.string.diary_edit_label, "Soup")).performScrollTo().performClick()
+        // The day's entries come after the diary's head: the entry is reached once the list has it.
+        val edit = hasContentDescription(text(R.string.diary_edit_label, "Soup"))
+        screen.scrollTo(edit)
+        screen.onNode(edit).performScrollTo().performClick()
         screen.waitForText(text(R.string.diary_edit_title))
         val calories = hasText(text(R.string.diary_calories)) and hasSetTextAction()
         val protein = hasText(text(R.string.diary_protein)) and hasSetTextAction()
