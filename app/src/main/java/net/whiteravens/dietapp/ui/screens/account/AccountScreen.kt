@@ -76,6 +76,7 @@ fun AccountScreen(
     appearance: AppearanceViewModel = hiltViewModel(),
     update: UpdateViewModel = hiltViewModel(),
     unlock: UnlockViewModel = hiltViewModel(),
+    deletion: AccountDeletionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val twoStep by secondFactor.state.collectAsStateWithLifecycle()
@@ -193,6 +194,7 @@ fun AccountScreen(
                     )
 
                     AccountSection.SESSIONS -> SessionsCard(signedIn, onEnd = sessions::end, onEndAll = sessions::endAll, onRetry = sessions::load)
+                    AccountSection.DELETE -> state.user?.let { user -> AccountDeletionCard(user.email, deletion) }
                     AccountSection.WEB -> AppCard {
                         Text(
                             stringResource(R.string.account_settings_hint),
@@ -342,6 +344,8 @@ fun AccountScreen(
                         SettingRow(stringResource(R.string.account_web_settings), stringResource(R.string.account_web_settings_where)) {
                             open(AccountSection.WEB)
                         }
+                        RowLine()
+                        SettingRow(stringResource(R.string.account_delete), null) { open(AccountSection.DELETE) }
                     }
                 }
             }

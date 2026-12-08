@@ -1147,7 +1147,15 @@
     <string name="about_update_never">Jeszcze nie sprawdzano, czy jest nowa wersja.</string>
     <string name="about_update_off">Sprawdzanie nowej wersji jest wyłączone w ustawieniach konta.</string>
     <string name="account_weight_unit_failed">Nie udało się zapisać jednostki.</string>
-    <string name="account_settings_hint">Hasło, adres e-mail, nazwa konta, język maili, dane konta w pliku i usunięcie konta są w aplikacji webowej.</string>
+    <string name="account_settings_hint">Hasło, adres e-mail, nazwa konta, język maili i dane konta w pliku są w aplikacji webowej.</string>
+    <string name="account_delete">Usuń konto</string>
+    <string name="account_delete_what">Trwale usuń swoje konto wraz z każdym profilem, planem posiłków z historią jego dni, wpisem dziennika, ulubionym przepisem, listą zakupów, własnym produktem i kluczem AI. Produkty przyjęte do bazy zostają w niej, bez informacji, kto je dodał. Tej operacji nie można cofnąć.</string>
+    <string name="account_delete_type_email">Wpisz swój e-mail, aby potwierdzić.</string>
+    <string name="account_delete_email">E-mail</string>
+    <string name="account_delete_password">Hasło</string>
+    <string name="account_delete_confirm">Usuń na zawsze</string>
+    <string name="account_delete_deleting">Usuwanie…</string>
+    <string name="account_delete_failed">Nie udało się usunąć konta.</string>
     <string name="account_group_general">Ogólne</string>
     <string name="account_group_ai">AI</string>
     <string name="account_group_security">Bezpieczeństwo</string>

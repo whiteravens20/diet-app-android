@@ -11,6 +11,7 @@ import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.local.CachedProfile
 import net.whiteravens.dietapp.data.local.KeptReadsDao
 import net.whiteravens.dietapp.data.remote.CalorieCalculationDto
+import net.whiteravens.dietapp.data.remote.DeleteAccountRequest
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.TimeZoneRequest
 import net.whiteravens.dietapp.data.remote.UpdateUserSettingsRequest
@@ -67,6 +68,9 @@ class UserRepository @Inject constructor(
 
     /** Sends the mail that confirms the account's address again. */
     suspend fun resendVerification() = apiCall(json) { api.resendVerification() }
+
+    /** Deletes the account and everything it holds on the server, for its [currentPassword]. */
+    suspend fun deleteAccount(currentPassword: String) = apiCall(json) { api.deleteAccount(DeleteAccountRequest(currentPassword)) }
 
     /** The account's profiles, as the API keeps them; what a screen needs of them is kept for a start without a network. */
     suspend fun profiles(): List<Profile> {

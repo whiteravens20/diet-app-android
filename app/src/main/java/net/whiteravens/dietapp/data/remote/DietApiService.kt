@@ -43,6 +43,10 @@ interface DietApiService {
     @POST("users/me/email/resend-verification")
     suspend fun resendVerification()
 
+    /** Deletes the account and everything it holds, for its password; answered 204. */
+    @HTTP(method = "DELETE", path = "users/me", hasBody = true)
+    suspend fun deleteAccount(@Body body: DeleteAccountRequest)
+
     /** Whether the account signs in with a second step, since when, and how many recovery codes it has left. */
     @GET("users/me/second-factor")
     suspend fun secondFactor(): SecondFactorStateDto

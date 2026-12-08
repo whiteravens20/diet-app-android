@@ -1057,7 +1057,15 @@
     <string name="about_update_never">Not checked for a new version yet.</string>
     <string name="about_update_off">Checking for a new version is turned off in the account\'s settings.</string>
     <string name="account_weight_unit_failed">Could not save the unit.</string>
-    <string name="account_settings_hint">The password, the address, the name, the language of the mails, the account\'s data in a file and deleting the account are in the web application.</string>
+    <string name="account_settings_hint">The password, the address, the name, the language of the mails and the account\'s data in a file are in the web application.</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_what">Permanently delete your account and every profile, meal plan with the history of its days, diary entry, favourite, shopping list, product of your own and AI key that belongs to it. Products accepted into the base stay there, without saying who added them. This cannot be undone.</string>
+    <string name="account_delete_type_email">Type your email to confirm.</string>
+    <string name="account_delete_email">Email</string>
+    <string name="account_delete_password">Password</string>
+    <string name="account_delete_confirm">Delete forever</string>
+    <string name="account_delete_deleting">Deleting…</string>
+    <string name="account_delete_failed">Could not delete the account.</string>
     <string name="account_group_general">General</string>
     <string name="account_group_ai">AI</string>
     <string name="account_group_security">Security</string>

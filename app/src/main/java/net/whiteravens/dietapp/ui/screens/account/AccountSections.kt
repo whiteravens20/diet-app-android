@@ -47,6 +47,7 @@ enum class AccountSection(@StringRes val title: Int) {
     SECOND_FACTOR(R.string.account_second_factor),
     SESSIONS(R.string.account_sessions),
     WEB(R.string.account_web_settings),
+    DELETE(R.string.account_delete),
 }
 
 /** The heading of a group of the list, named as the web's tab of the same settings. */

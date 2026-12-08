@@ -5,7 +5,10 @@ package net.whiteravens.dietapp
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
@@ -26,7 +30,9 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +80,41 @@ class AccountTest {
         screen.onNode(hasText(text(R.string.account_sign_out)) and SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
             .performScrollTo().performClick()
         screen.waitForText(text(R.string.auth_sign_in_title))
+    }
+
+    @Test
+    fun theAccountIsDeletedForItsPasswordOnceItsAddressIsTypedAgainAndTheSignInFollows() {
+        val account = Instance.newAccount()
+        screen.signIn(account)
+
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.account_title)).performClick()
+        screen.waitForText(account.email)
+        screen.onNode(hasText(text(R.string.account_delete)) and hasClickAction()).performScrollTo().performClick()
+        screen.waitForText(text(R.string.account_delete_what))
+        screen.keepScreenshot("account-delete")
+
+        // As on the web, the button waits for the account's address typed again, case and spaces aside, and a password.
+        val button = hasText(text(R.string.account_delete_confirm)) and hasClickAction()
+        screen.onNode(button).performScrollTo().assertIsNotEnabled()
+        screen.onNode(hasText(text(R.string.account_delete_email)) and hasSetTextAction()).performScrollTo()
+            .performTextInput(" ${account.email.uppercase()} ")
+        val password = hasText(text(R.string.account_delete_password)) and hasSetTextAction()
+        screen.onNode(password).performScrollTo().performTextInput("not-${account.password}")
+        screen.putKeyboardAway()
+
+        // A wrong password is refused and said, and the account stays.
+        screen.onNode(button).performScrollTo().assertIsEnabled().performClick()
+        screen.waitForText(text(R.string.account_delete_failed), substring = true)
+        screen.keepScreenshot("account-delete-refused")
+        assertTrue(Instance.stillSignedIn(account.accessToken))
+
+        // The right one deletes it: its sessions end with it, and the phone is back at the sign-in.
+        screen.onNode(password).performScrollTo().performTextReplacement(account.password)
+        screen.putKeyboardAway()
+        screen.onNode(button).performScrollTo().performClick()
+        screen.waitForText(text(R.string.auth_sign_in_title))
+        assertFalse(Instance.stillSignedIn(account.accessToken))
     }
 
     @Test
