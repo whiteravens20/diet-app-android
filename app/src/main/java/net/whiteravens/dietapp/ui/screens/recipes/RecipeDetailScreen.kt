@@ -90,7 +90,8 @@ import kotlin.math.roundToInt
 
 /**
  * Full recipe: meta chips, how each profile marked it, per-serving nutrition, ingredients, steps; one
- * of the account's own to [onEdit], or to delete, after which the screen goes [onBack].
+ * of the account's own to [onEdit], or to delete, after which the screen goes [onBack]. Beside the
+ * list of the recipes, in a wide window ([inAPane]), it has no way back of its own.
  */
 @Composable
 fun RecipeDetailScreen(
@@ -99,6 +100,7 @@ fun RecipeDetailScreen(
     whole: Boolean = false,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
+    inAPane: Boolean = false,
     viewModel: RecipeDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -119,11 +121,13 @@ fun RecipeDetailScreen(
         ) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                        )
+                    if (!inAPane) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back),
+                            )
+                        }
                     }
                     Text(
                         recipe?.title ?: stringResource(R.string.nav_recipes),

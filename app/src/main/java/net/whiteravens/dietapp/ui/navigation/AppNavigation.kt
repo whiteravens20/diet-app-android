@@ -72,6 +72,7 @@ import net.whiteravens.dietapp.ui.components.RefusedChangesNotice
 import net.whiteravens.dietapp.ui.components.ConfirmEmailViewModel
 import net.whiteravens.dietapp.ui.components.LocalBrowserCode
 import net.whiteravens.dietapp.ui.components.LocalNetworkDialog
+import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LocalWebApp
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
@@ -98,6 +99,7 @@ import net.whiteravens.dietapp.ui.screens.plans.PlanDetailScreen
 import net.whiteravens.dietapp.ui.screens.profiles.ProfileFormScreen
 import net.whiteravens.dietapp.ui.screens.profiles.ProfileSection
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesScreen
+import net.whiteravens.dietapp.ui.screens.recipes.RecipeBesideTheList
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailScreen
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeFormScreen
 import net.whiteravens.dietapp.ui.screens.recipes.RecipesScreen
@@ -144,6 +146,9 @@ private const val SHOW_WEIGHT_OF = "showWeightOf"
 
 /** The profile whose water the dashboard brings into view, which a reminder of water opened leaves it. */
 private const val SHOW_WATER_OF = "showWaterOf"
+
+/** What a list's screen has open beside it in a wide window: the id, kept with the list. */
+private const val OPEN_BESIDE = "openBeside"
 
 /**
  * Signed-in state for the root switch (null while the token store loads), the version of the
@@ -428,15 +433,59 @@ private fun MainScaffold(
                             onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
                         )
                     }
-                    composable<RecipesRoute> {
-                        RecipesScreen(
-                            onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
-                            onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
-                            onWrite = { navController.navigate(RecipeFormRoute()) },
+                    composable<RecipesRoute> { entry ->
+                        val wide = wideWindow()
+                        // In a wide window a recipe opens beside the list, which keeps which one it is.
+                        val open by entry.savedStateHandle.getStateFlow<String?>(OPEN_BESIDE, null).collectAsStateWithLifecycle()
+                        // Narrowed with a recipe open beside the list, the recipe goes on on a screen of its own.
+                        LaunchedEffect(wide, open) {
+                            val id = open
+                            if (!wide && id != null) {
+                                entry.savedStateHandle[OPEN_BESIDE] = null
+                                navController.navigate(RecipeDetailRoute(id))
+                            }
+                        }
+                        Panes(
+                            startWidth = LIST_PANE,
+                            start = {
+                                RecipesScreen(
+                                    onOpenRecipe = { id ->
+                                        if (wide) {
+                                            entry.savedStateHandle[OPEN_BESIDE] = id
+                                        } else {
+                                            navController.navigate(RecipeDetailRoute(id))
+                                        }
+                                    },
+                                    onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                                    onWrite = { navController.navigate(RecipeFormRoute()) },
+                                    beside = wide,
+                                    open = open,
+                                )
+                            },
+                            end = if (wide) {
+                                {
+                                    RecipeBesideTheList(
+                                        open,
+                                        onClose = { entry.savedStateHandle[OPEN_BESIDE] = null },
+                                        onEdit = { navController.navigate(RecipeFormRoute(it)) },
+                                    )
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
                     composable<RecipeDetailRoute> { entry ->
                         val route = entry.toRoute<RecipeDetailRoute>()
+                        // Widened over the list of the recipes it was opened from, the recipe goes beside the list.
+                        val wide = wideWindow()
+                        LaunchedEffect(wide) {
+                            val list = navController.previousBackStackEntry
+                            if (wide && navController.currentBackStackEntry == entry && list?.destination?.hasRoute(RecipesRoute::class) == true) {
+                                list.savedStateHandle[OPEN_BESIDE] = route.recipeId
+                                navController.popBackStack()
+                            }
+                        }
                         RecipeDetailScreen(
                             portion = route.portion?.toDoubleOrNull(),
                             whole = route.whole,

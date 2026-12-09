@@ -582,6 +582,7 @@
 
     <!-- Recipes -->
     <string name="recipes_subtitle">The curated recipe library — every calorie and macro is computed from the database.</string>
+    <string name="recipes_pick">Choose a recipe from the list, and it opens here.</string>
     <string name="recipes_search_placeholder">Recipe title…</string>
     <string name="recipes_tab_library">Library</string>
     <string name="recipes_tab_mine">My recipes</string>

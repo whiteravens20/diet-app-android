@@ -632,6 +632,7 @@
 
     <!-- Recipes -->
     <string name="recipes_subtitle">Starannie dobrana biblioteka przepisów — każda kaloria i każdy makroskładnik są wyliczane z bazy danych.</string>
+    <string name="recipes_pick">Wybierz przepis z listy, a otworzy się tutaj.</string>
     <string name="recipes_search_placeholder">Tytuł przepisu…</string>
     <string name="recipes_tab_library">Biblioteka</string>
     <string name="recipes_tab_mine">Moje przepisy</string>

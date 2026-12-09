@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,14 +25,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.Instance
+import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
@@ -49,10 +55,10 @@ import java.time.LocalDate
 /**
  * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
  * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; the
- * account's settings stand beside the section open, which has the screen in a window made narrower, and the pantry
- * beside the shopping list; a phone held sideways, however wide, keeps the bar. The workflow's tablet runs these told
- * that its window is wide (`wide=true`), so that one that is not fails them; on a phone the tablet's journeys are
- * skipped, and on a tablet the phone's.
+ * account's settings stand beside the section open, the pantry beside the shopping list and a recipe beside the list of
+ * them; a window made narrower has each on a screen of its own; a phone held sideways, however wide, keeps the bar. The
+ * workflow's tablet runs these told that its window is wide (`wide=true`), so that one that is not fails them; on a
+ * phone the tablet's journeys are skipped, and on a tablet the phone's.
  */
 @RunWith(AndroidJUnit4::class)
 class WideScreenTest {
@@ -216,6 +222,45 @@ class WideScreenTest {
         screen.waitForText(egg, substring = true)
         assertEquals(0, screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().size)
         screen.keepScreenshot("wide-shopping-and-pantry")
+    }
+
+    @Test
+    fun aRecipeOpensBesideTheListAndGoesOnOnItsOwnScreenInANarrowerWindow() {
+        inAWideWindow()
+        val account = Instance.newAccount()
+        val (title, ingredient) = Instance.aRecipe(account, text(R.string.api_language))
+        screen.signIn(account)
+        screen.waitForTheShell()
+        screen.openTab(text(R.string.nav_recipes))
+
+        // Nothing open yet: the pane beside the list says what opens there.
+        screen.waitForText(text(R.string.recipes_pick))
+        screen.onNodeWithText(text(R.string.recipes_search_placeholder)).performTextInput(title)
+        val card = hasText(shown(title)) and hasClickAction() and !hasSetTextAction()
+        val list = screen.onNode(hasScrollToNodeAction())
+        screen.waitUntil(30_000) { runCatching { list.performScrollToNode(card) }.isSuccess }
+        screen.putKeyboardAway()
+        screen.clickFirst(card)
+
+        // The recipe beside the list, which marks its card; the rail stays, and the recipe has no way back of its own.
+        screen.waitForText(ingredient)
+        screen.onAllNodes(card)[0].assertIsSelected()
+        assertEquals(5, tabs().size)
+        assertEquals(0, screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().size)
+        screen.keepScreenshot("wide-recipes-a-recipe")
+
+        // A narrower window: the recipe goes on on a screen of its own, which goes back to the list.
+        inANarrowerWindow {
+            screen.waitUntil(20_000) { screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().isNotEmpty() }
+            screen.waitForText(ingredient)
+            assertEquals(emptyList<Rect>(), tabs())
+            screen.keepScreenshot("narrower-a-recipe")
+        }
+
+        // Wide again, the recipe is back beside the list, which marks it.
+        screen.waitUntil(20_000) { tabs().size == 5 }
+        screen.waitForText(ingredient)
+        screen.onAllNodes(card)[0].assertIsSelected()
     }
 
     @Test

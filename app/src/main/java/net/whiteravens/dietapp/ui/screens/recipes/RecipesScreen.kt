@@ -82,6 +82,9 @@ fun RecipesScreen(
     onOpenRecipe: (String) -> Unit,
     onTurnAiOn: () -> Unit,
     onWrite: () -> Unit,
+    /** Beside a recipe open in a wide window, the list marks it: the id of the one open, none until one is. */
+    beside: Boolean = false,
+    open: String? = null,
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -245,6 +248,7 @@ fun RecipesScreen(
                             busy = state.changing != null,
                             onSubmit = { submitting = recipe.id },
                             onDelete = { deleting = recipe.id },
+                            chosen = if (beside) recipe.id == open else null,
                         )
                     }
                     if (state.loadingMore) {
@@ -274,8 +278,16 @@ fun RecipesScreen(
 /** A recipe of the list: what it is, what a serving holds and takes, a model's part, its diets; and, of one's own, what can be done with it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecipeCard(recipe: Recipe, onClick: () -> Unit, mine: Boolean, busy: Boolean, onSubmit: () -> Unit, onDelete: () -> Unit) {
-    AppCard(onClick = onClick) {
+private fun RecipeCard(
+    recipe: Recipe,
+    onClick: () -> Unit,
+    mine: Boolean,
+    busy: Boolean,
+    onSubmit: () -> Unit,
+    onDelete: () -> Unit,
+    chosen: Boolean? = null,
+) {
+    AppCard(onClick = onClick, chosen = chosen) {
         Text(recipe.title, style = MaterialTheme.typography.titleMedium)
         if (recipe.description.isNotBlank()) {
             Text(
