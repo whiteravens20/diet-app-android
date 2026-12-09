@@ -126,6 +126,8 @@
     <string name="overview_none">Nie ma jeszcze planu</string>
     <string name="overview_none_body">Ułóż plan dla tego profilu, a tu zobaczysz, jak plan ma się do swojego celu.</string>
     <string name="overview_none_cta">Ułóż plan</string>
+    <string name="overview_new_plan">Ułóż nowy</string>
+    <string name="overview_details">Szczegóły planu</string>
     <string name="overview_failed">Nie udało się odczytać podsumowania planu.</string>
     <string name="overview_energy">Energia na dzień</string>
     <string name="overview_energy_value">%1$s kcal</string>
@@ -146,7 +148,6 @@
     <string name="overview_days">Dzień po dniu</string>
     <string name="overview_series_planned">Zaplanowane</string>
     <string name="overview_series_target">Cel</string>
-    <string name="dashboard_generate_plan">Ułóż plan posiłków</string>
     <string name="overview_eaten_hint">%1$s z %2$s zaplanowanych do dziś.</string>
     <string name="overview_shopping_hint">Odhaczono %1$s z %2$s na listach planu.</string>
     <plurals name="overview_meals">

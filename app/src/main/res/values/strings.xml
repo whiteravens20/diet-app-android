@@ -126,6 +126,8 @@
     <string name="overview_none">No plan yet</string>
     <string name="overview_none_body">Make a plan for this profile, and this is where it says how the plan stands against its target.</string>
     <string name="overview_none_cta">Make a plan</string>
+    <string name="overview_new_plan">Make a new one</string>
+    <string name="overview_details">Plan details</string>
     <string name="overview_failed">Could not read what the plan comes to.</string>
     <string name="overview_energy">Energy a day</string>
     <string name="overview_energy_value">%1$s kcal</string>
@@ -146,7 +148,6 @@
     <string name="overview_days">Day by day</string>
     <string name="overview_series_planned">Planned</string>
     <string name="overview_series_target">Target</string>
-    <string name="dashboard_generate_plan">Make a meal plan</string>
     <string name="overview_eaten_hint">%1$s of the %2$s that were due by today.</string>
     <string name="overview_shopping_hint">%1$s of %2$s ticked on the plan’s lists.</string>
     <plurals name="overview_meals">

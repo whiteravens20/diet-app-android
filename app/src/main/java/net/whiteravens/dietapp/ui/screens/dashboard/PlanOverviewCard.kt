@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,11 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,10 +62,11 @@ import net.whiteravens.dietapp.ui.common.formatPercent
 import net.whiteravens.dietapp.ui.common.kindStanding
 import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.AppCard
-import java.time.LocalDate
-import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.Folded
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
+import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /**
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
@@ -79,14 +88,15 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
                     Text(stringResource(R.string.overview_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
                 }
-                else -> Overview(overview, onOpen = { onOpen(overview.planId) })
+                else -> Overview(overview, onOpen = { onOpen(overview.planId) }, onNewPlan = onNewPlan)
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
+private fun Overview(overview: PlanOverview, onOpen: () -> Unit, onNewPlan: () -> Unit) {
     val first = LocalDate.parse(overview.startDate)
     val last = first.plusDays(overview.durationDays - 1L)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -106,7 +116,27 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.overview_open)) }
+    val past = overview.status == "past"
+    // Making a plan is here, where the plan stands: the next one first where this one has ended.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (past) Button(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
+        OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.overview_open)) }
+        if (!past) TextButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_new_plan)) }
+    }
+    // A plan ended with no other after it is folded to its line: its figures are the past's.
+    if (past) {
+        var unfolded by rememberSaveable { mutableStateOf(false) }
+        Folded(stringResource(R.string.overview_details), open = unfolded, onOpen = { unfolded = it }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Details(overview) }
+        }
+    } else {
+        Details(overview)
+    }
+}
+
+/** What the plan comes to: its figures, its macronutrients and its days. */
+@Composable
+private fun Details(overview: PlanOverview) {
 
     val shopping = overview.shoppingLists > 0
     Figures(
@@ -202,8 +232,10 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit) {
         }
     }
 
-    // A chart of days that hold the same says nothing: drawn where they differ.
+    // A chart of days that hold the same says nothing: drawn where they differ, set apart from the macronutrients above
+    // it by a line.
     if (daysDiffer(overview.days)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(stringResource(R.string.overview_days), style = MaterialTheme.typography.titleSmall)
         DaysChart(overview.days)
     }

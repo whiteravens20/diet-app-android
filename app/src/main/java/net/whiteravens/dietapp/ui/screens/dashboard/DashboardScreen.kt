@@ -288,8 +288,6 @@ private fun ProfileSummary(
         ) {
             Text(profile.name, style = MaterialTheme.typography.titleMedium)
             AccentChip(dietTypeLabel(profile.dietType))
-            // A profile that keeps the diary alone is shown none of the planner's cards: the planner stays in its tab.
-            if (!profile.diaryOnly) OutlinedButton(onClick = onNewPlan) { Text(stringResource(R.string.dashboard_generate_plan)) }
         }
 
         // What the day holds so far, with the target's figures in a line under it.

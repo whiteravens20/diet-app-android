@@ -240,7 +240,7 @@ class ProfilesTest {
         // The diary has no bar of tabs: its way back leads to the dashboard it was opened over.
         screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
         screen.scrollToText(text(R.string.dashboard_more_diary))
-        screen.onAllNodesWithText(text(R.string.dashboard_generate_plan)).assertCountEquals(0)
+        screen.onAllNodesWithText(text(R.string.overview_none_cta)).assertCountEquals(0)
         screen.onAllNodesWithText(text(R.string.dashboard_more)).assertCountEquals(0)
         screen.onNodeWithText(text(R.string.dashboard_more_diary)).performScrollTo()
         screen.keepScreenshot("dashboard-diary-only")
