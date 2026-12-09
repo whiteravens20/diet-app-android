@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.screens.account
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -61,15 +63,22 @@ internal fun SettingsHeading(@StringRes name: Int) {
     )
 }
 
-/** A row of the list: a setting's [name] and what it is set to, [value]; a press opens it. */
+/**
+ * A row of the list: a setting's [name] and what it is set to, [value]; a press opens it. Beside the section open,
+ * [chosen] says whether the row is its, and the open one is marked; null where the list has the screen to itself.
+ */
 @Composable
-internal fun SettingRow(name: String, value: String?, onOpen: () -> Unit) {
+internal fun SettingRow(name: String, value: String?, chosen: Boolean? = null, onOpen: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .then(
+                if (chosen == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small) else Modifier,
+            )
             .clickable(role = Role.Button, onClick = onOpen)
+            .then(if (chosen != null) Modifier.semantics { selected = chosen }.padding(horizontal = 8.dp) else Modifier)
             .padding(vertical = 8.dp),
     ) {
         Column(Modifier.weight(1f)) {

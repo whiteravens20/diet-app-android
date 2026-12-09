@@ -4,21 +4,27 @@ package net.whiteravens.dietapp
 
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.Instance
@@ -40,10 +46,10 @@ import org.junit.runner.RunWith
 
 /**
  * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
- * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; a
- * phone held sideways, however wide, keeps the bar. The workflow's tablet runs these told that its window is wide
- * (`wide=true`), so that one that is not fails them; on a phone the tablet's journey is skipped, and on a tablet the
- * phone's.
+ * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; the
+ * account's settings stand beside the section open, which has the screen in a window made narrower; a phone held
+ * sideways, however wide, keeps the bar. The workflow's tablet runs these told that its window is wide (`wide=true`),
+ * so that one that is not fails them; on a phone the tablet's journeys are skipped, and on a tablet the phone's.
  */
 @RunWith(AndroidJUnit4::class)
 class WideScreenTest {
@@ -59,10 +65,32 @@ class WideScreenTest {
         return (width / density).dp to (height / density).dp
     }
 
-    /** The labels of the app's five tabs; a screen's own tabs, such as the recipes' library and own ones, are not among them. */
+    /** The labels of the app's five tabs, which a screen's own tabs, such as the recipes' two, are not among. */
     private val labels by lazy {
         listOf(R.string.tab_dashboard, R.string.tab_meal_plans, R.string.nav_recipes, R.string.nav_shopping, R.string.nav_more)
             .map { shown(text(it)) }
+    }
+
+    /**
+     * Runs [narrowed] in a window 800 dp across, as a tablet folded or a window made narrower has it, the window's own
+     * size again afterwards, however [narrowed] ends.
+     */
+    private fun inANarrowerWindow(narrowed: () -> Unit) {
+        val density = screen.activity.resources.displayMetrics.density
+        val (_, height) = window()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Read to its end: the command has done its work once its output closes.
+        fun wm(size: String) = ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("wm size $size")).use { it.readBytes() }
+        wm("${(800 * density).toInt()}x${(height.value * density).toInt()}")
+        // Read while the activity starts again for the new size, which it may be doing when asked.
+        fun wideNow() = runCatching { window().let { (width, height) -> isWide(width, height) } }.getOrNull()
+        try {
+            screen.waitUntil(10_000) { wideNow() == false }
+            narrowed()
+        } finally {
+            wm("reset")
+            screen.waitUntil(10_000) { wideNow() == true }
+        }
     }
 
     /** Where each of the app's tabs stands in the window, in their order. */
@@ -70,14 +98,19 @@ class WideScreenTest {
         .filter { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text in labels } }
         .map { it.boundsInRoot }
 
-    @Test
-    fun theTabsStandInARailDownTheWindowsStartAndEachOpensItsScreenBesideIt() {
+    /** Goes on in a wide window only: fails in one that is not where the run says it is wide, else skips there. */
+    private fun inAWideWindow() {
         val (width, height) = window()
         if (InstrumentationRegistry.getArguments().getString("wide") == "true") {
             assertTrue("a window of $width by $height is not wide", isWide(width, height))
         } else {
             assumeTrue("a window of $width by $height is not wide", isWide(width, height))
         }
+    }
+
+    @Test
+    fun theTabsStandInARailDownTheWindowsStartAndEachOpensItsScreenBesideIt() {
+        inAWideWindow()
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")
         Instance.newPlan(account, profileId, days = 7)
@@ -86,6 +119,7 @@ class WideScreenTest {
         screen.waitForText("Ala")
 
         // Five tabs one under another, in a rail at the window's start.
+        val (width, _) = window()
         val density = screen.activity.resources.displayMetrics.density
         val rail = tabs()
         assertEquals("$rail", 5, rail.size)
@@ -120,6 +154,43 @@ class WideScreenTest {
         screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()
         screen.waitForTheShell()
         assertEquals(rail, tabs())
+    }
+
+    @Test
+    fun theAccountsSettingsStandBesideTheSectionOpenAndGoingBackLeavesThem() {
+        inAWideWindow()
+        val account = Instance.newAccount()
+        Instance.newProfile(account, name = "Ala")
+        screen.signIn(account)
+        screen.waitForTheShell()
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.account_title)).performClick()
+
+        // The list, and beside it its first section open, its row marked.
+        screen.waitForText(account.email)
+        screen.waitForText(text(R.string.account_weight_unit_hint))
+        val unit = hasText(shown(text(R.string.account_weight_unit))) and hasClickAction()
+        screen.onNode(unit).assertIsSelected()
+        screen.keepScreenshot("wide-account-settings")
+
+        // Another section opens beside the list, which stays, the mark on its row.
+        val palette = hasText(shown(text(R.string.appearance_palette))) and hasClickAction()
+        screen.onNode(palette).performScrollTo().performClick()
+        screen.onNode(palette).assertIsSelected()
+        screen.onNode(unit).assertIsNotSelected()
+        screen.onNodeWithText(account.email).assertIsDisplayed()
+        screen.keepScreenshot("wide-account-settings-palette")
+
+        // In a narrower window the section chosen has the screen, and goes back to the list.
+        inANarrowerWindow {
+            screen.waitUntil(20_000) { screen.onAllNodesWithText(account.email).fetchSemanticsNodes().isEmpty() }
+            screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()
+            screen.waitForText(account.email)
+        }
+
+        // Going back leaves the settings, with the list on the screen there is nothing to go back to within them.
+        Espresso.pressBack()
+        screen.waitForText(text(R.string.about_title))
     }
 
     @Test
