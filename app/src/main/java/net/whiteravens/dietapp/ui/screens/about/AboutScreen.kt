@@ -51,6 +51,7 @@ import net.whiteravens.dietapp.ui.common.SOURCE_URL
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppMark
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -121,7 +122,11 @@ fun AboutScreen(
             }
 
             AppCard {
-                Title(stringResource(R.string.about_app))
+                // The application's mark beside what it is, as the launcher shows it.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AppMark(size = 40.dp)
+                    Title(stringResource(R.string.about_app))
+                }
                 Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
                 Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
                 if (update.hasChannel) NewerBuild(update)

@@ -60,6 +60,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppMark
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ExpenditureCard
@@ -68,7 +69,6 @@ import net.whiteravens.dietapp.ui.components.MacroLegend
 import net.whiteravens.dietapp.ui.components.MacroRing
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateCard
@@ -160,15 +160,19 @@ fun DashboardScreen(
                 item {
                     Column(Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
-                            ScreenHeader(
-                                title = stringResource(R.string.nav_dashboard),
-                                subtitle = pluralStringResource(
-                                    R.plurals.dashboard_subtitle,
-                                    state.profiles.size,
-                                    state.profiles.size,
-                                ),
-                                modifier = Modifier.weight(1f),
-                            )
+                            // The application's home says whose it is, its mark and its name: the bar below names the tab.
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    AppMark(size = 32.dp)
+                                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                                }
+                                Text(
+                                    pluralStringResource(R.plurals.dashboard_subtitle, state.profiles.size, state.profiles.size),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
                             NotificationsBell(state.shownUnread, onClick = onOpenNotifications)
                         }
                     }
