@@ -42,6 +42,7 @@ import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheShell
+import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.navigation.WIDE_FROM
 import net.whiteravens.dietapp.ui.navigation.isWide
 import org.junit.Assert.assertEquals
@@ -55,10 +56,10 @@ import java.time.LocalDate
 /**
  * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
  * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; the
- * account's settings stand beside the section open, the pantry beside the shopping list and a recipe beside the list of
- * them; a window made narrower has each on a screen of its own; a phone held sideways, however wide, keeps the bar. The
- * workflow's tablet runs these told that its window is wide (`wide=true`), so that one that is not fails them; on a
- * phone the tablet's journeys are skipped, and on a tablet the phone's.
+ * account's settings stand beside the section open, the pantry beside the shopping list, a recipe beside the list of
+ * them and a plan's days beside the day open; a window made narrower has each on a screen of its own; a phone held
+ * sideways, however wide, keeps the bar. The workflow's tablet runs these told that its window is wide (`wide=true`),
+ * so that one that is not fails them; on a phone the tablet's journeys are skipped, and on a tablet the phone's.
  */
 @RunWith(AndroidJUnit4::class)
 class WideScreenTest {
@@ -261,6 +262,40 @@ class WideScreenTest {
         screen.waitUntil(20_000) { tabs().size == 5 }
         screen.waitForText(ingredient)
         screen.onAllNodes(card)[0].assertIsSelected()
+    }
+
+    @Test
+    fun aPlansDaysStandBesideTheDayOpenWhichStaysOpenInANarrowerWindow() {
+        inAWideWindow()
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        val planId = Instance.newPlan(account, profileId, days = 7)
+        Instance.skipDay(account, planId, 2)
+        screen.signIn(account)
+        screen.waitForTheShell()
+        screen.waitForText("Ala")
+        screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
+
+        // The days in a list beside the day open, today's at first, marked.
+        val today = LocalDate.now()
+        val day = { date: LocalDate -> hasText(shown(formatDayDate(date.toString())), substring = true) and hasClickAction() }
+        screen.onNode(day(today)).assertIsSelected()
+        screen.keepScreenshot("wide-a-plans-days")
+
+        // Another day chosen opens beside the list, which marks it: the day skipped says so.
+        val skipped = today.plusDays(2)
+        screen.onNode(day(skipped)).performScrollTo().performClick()
+        screen.waitForText(text(R.string.plans_day_skipped))
+        screen.onNode(day(skipped)).assertIsSelected()
+        screen.onNode(day(today)).assertIsNotSelected()
+        screen.keepScreenshot("wide-a-plan-a-day-skipped")
+
+        // In a narrower window the day chosen stays open, under the row of the days' chips.
+        inANarrowerWindow {
+            screen.waitForText(text(R.string.plans_day_skipped))
+            screen.keepScreenshot("narrower-a-plan")
+        }
     }
 
     @Test

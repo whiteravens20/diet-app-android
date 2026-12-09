@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -100,6 +102,7 @@ import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.navigation.wideWindow
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeShareMenu
 import net.whiteravens.dietapp.ui.screens.recipes.SharedLine
 import net.whiteravens.dietapp.ui.screens.recipes.sharedRecipe
@@ -158,9 +161,11 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Folded
+import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
+import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.FieldRow
@@ -520,290 +525,302 @@ fun PlanDetailScreen(
         stringResource(if (went.otherPlan) R.string.plans_leftover_done_other_plan else R.string.plans_leftover_done, day, meal)
     }
     val underCard = if (shownCard) with(LocalDensity.current) { cardHeight.toDp() + 16.dp } else 0.dp
-    Box(Modifier.fillMaxSize()) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                state = list,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    Header(
-                        plan,
-                        onBack,
-                        onTableAndPrint = { plan?.let { web.open("meal-plans", "profile" to it.profileId, "plan" to it.id) } },
-                        onApplySet = { viewModel.openSetWindow() }.takeUnless { readOnly || busy },
-                        onDelete = { confirmingDelete = true }.takeUnless { readOnly || busy },
-                        onHouseholdList = plan?.takeIf { it.joint != null }?.let { together -> { onOpenHouseholdList(together.profileId, together.id) } },
-                    )
-                }
-                // How the dishes both eat are cooked, from today: a day, or a meal, is changed on its own.
-                plan?.joint?.let { joint ->
-                    item(key = "cook-apart") {
-                        CheckRow(
-                            label = stringResource(R.string.plans_joint_cook_apart),
-                            hint = stringResource(R.string.plans_joint_cook_apart_from_today),
-                            checked = joint.cookApart,
-                            enabled = !readOnly && !busy,
-                        ) { apart -> viewModel.setCookApart(apart) }
-                    }
-                }
+    // What the plan is, over its days: the head of its list, or of the list of its days beside the day open.
+    val planItems: LazyListScope.() -> Unit = planItems@{
+        item {
+            Header(
+                plan,
+                onBack,
+                onTableAndPrint = { plan?.let { web.open("meal-plans", "profile" to it.profileId, "plan" to it.id) } },
+                onApplySet = { viewModel.openSetWindow() }.takeUnless { readOnly || busy },
+                onDelete = { confirmingDelete = true }.takeUnless { readOnly || busy },
+                onHouseholdList = plan?.takeIf { it.joint != null }?.let { together -> { onOpenHouseholdList(together.profileId, together.id) } },
+            )
+        }
+        // How the dishes both eat are cooked, from today: a day, or a meal, is changed on its own.
+        plan?.joint?.let { joint ->
+            item(key = "cook-apart") {
+                CheckRow(
+                    label = stringResource(R.string.plans_joint_cook_apart),
+                    hint = stringResource(R.string.plans_joint_cook_apart_from_today),
+                    checked = joint.cookApart,
+                    enabled = !readOnly && !busy,
+                ) { apart -> viewModel.setCookApart(apart) }
+            }
+        }
 
-                state.error?.let {
-                    item {
-                        Column {
-                            ErrorBanner(errorMessage(it))
-                            if (plan == null) {
-                                Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
-                                    Text(stringResource(R.string.common_retry))
-                                }
-                            }
+        state.error?.let {
+            item {
+                Column {
+                    ErrorBanner(errorMessage(it))
+                    if (plan == null) {
+                        Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
+                            Text(stringResource(R.string.common_retry))
                         }
-                    }
-                }
-                if (state.offline) item { OfflineAsOf(state.readAt, works = R.string.offline_plan_works) }
-                // A re-roll refused for something the user can allow: asked again with it allowed.
-                state.refused?.let { refused ->
-                    item {
-                        OutlinedButton(onClick = viewModel::allowRefused, enabled = !busy) {
-                            Text(
-                                stringResource(
-                                    if (refused.allow == PlanDetailViewModel.INCLUDE_PAST) R.string.plans_include_past_and_retry else R.string.plans_drop_lock_and_retry,
-                                ),
-                            )
-                        }
-                    }
-                }
-                state.inTheWay?.let { inTheWay ->
-                    item { InTheWayBox(inTheWay.needed, busy = busy, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay) }
-                }
-
-                if (plan == null) {
-                    if (state.loading) {
-                        item { Skeleton(Modifier.fillMaxWidth().height(40.dp)) }
-                        items(3) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
-                    }
-                    return@LazyColumn
-                }
-
-                item {
-                    PlanFacts(
-                        plan,
-                        onReroll = openReroll.takeUnless { readOnly || busy },
-                        onKeepLeft = viewModel::keepLeft.takeUnless { readOnly || busy },
-                        useUp = if (readOnly) null else {
-                            {
-                                UseUpPanel(
-                                    found = state.useUp,
-                                    listedDates = plan.days.filter { it.listed }.map { it.date }.toSet(),
-                                    finding = state.findingUseUp,
-                                    aiOn = state.aiOn,
-                                    busy = busy,
-                                    onFind = viewModel::findUseUp,
-                                    onTake = viewModel::takeUseUp,
-                                    onTurnAiOn = onTurnAiOn,
-                                )
-                            }
-                        },
-                    )
-                }
-                if (plan.conflicts > 0) {
-                    item { ErrorBanner(pluralStringResource(R.plurals.plans_conflicts_notice, plan.conflicts, plan.conflicts)) }
-                }
-                // The profile moved away from the plan since it was made: what moved said, and taken from today at a press.
-                if (plan.targetMoved != null || plan.splitMoved || plan.dietMoved != null || plan.mealCountMoved != null || plan.weekMoved) {
-                    item(key = "profile-moved") {
-                        val today = LocalDate.now().toString()
-                        ProfileMovedNote(
-                            ProfileMoved(plan.targetMoved, plan.splitMoved, plan.dietMoved, plan.mealCountMoved, plan.weekMoved),
-                            listed = plan.days.any { it.date >= today && !it.skipped && it.listed },
-                            enabled = !readOnly && !busy,
-                            onRetarget = viewModel::retarget,
-                            onTakeMealCount = viewModel::takeMealCount,
-                            onReroll = { openReroll(RerollStart(RerollScope.WHOLE)) },
-                        )
-                    }
-                }
-
-                item {
-                    val chips = rememberLazyListState()
-                    // The day the plan opened at is in sight, however far into the plan it lies.
-                    LaunchedEffect(plan.id) { chips.scrollToItem(state.selectedDay) }
-                    // And so is a day chosen later, from wherever it was chosen.
-                    LaunchedEffect(state.selectedDay) {
-                        val layout = chips.layoutInfo
-                        val shown = layout.visibleItemsInfo.any { it.index == state.selectedDay && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
-                        if (!shown) chips.animateScrollToItem(state.selectedDay)
-                    }
-                    // By the phone's date.
-                    val todayAt = plan.days.indexOfFirst { it.date == LocalDate.now().toString() }
-                    val thawing = thawsByDay(plan, LocalDate.now().toString())
-                    LazyRow(state = chips, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        itemsIndexed(plan.days, key = { _, day -> day.id }) { index, day ->
-                            FilterChip(
-                                selected = index == state.selectedDay,
-                                onClick = { viewModel.selectDay(index) },
-                                label = {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text(formatDayDate(day.date))
-                                        if (index == todayAt) {
-                                            LabelChip(
-                                                stringResource(R.string.plans_today),
-                                                container = MaterialTheme.colorScheme.primary,
-                                                content = MaterialTheme.colorScheme.onPrimary,
-                                            )
-                                        }
-                                        // What has to come out of the freezer that day is not to wait for the day to be chosen.
-                                        if (thawing[day.date]?.any == true) {
-                                            LabelChip(
-                                                stringResource(R.string.plans_thaw_chip),
-                                                container = MaterialTheme.colorScheme.secondaryContainer,
-                                                content = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            )
-                                        }
-                                    }
-                                },
-                            )
-                        }
-                    }
-                }
-
-                val day = plan.days.getOrNull(state.selectedDay) ?: return@LazyColumn
-                val today = LocalDate.now().toString()
-                // The week of the day, where a change of one of its days left it off the plan's target.
-                plan.weeks.weekOf(day.date)?.takeIf { it.uneven && it.average != null }?.let { week ->
-                    item(key = "week-${week.from}") {
-                        WeekLine(week, enabled = !readOnly && !busy, onEven = { viewModel.evenWeek(week) })
-                    }
-                }
-                // Another day from today on can take a part of what this one is off its target by.
-                val spreadable = plan.days.any { it.id != day.id && it.date >= today && !it.skipped }
-                val (frozenAt, frozenOfTheDay) = frozenOfDay(plan, day)
-                val keepFrozen = viewModel::keepFrozen.takeUnless { readOnly || busy }
-                item(key = "summary-${day.id}") {
-                    DaySummary(
-                        day,
-                        over = day.date < today,
-                        // A day that is over keeps its dishes.
-                        onOtherWays = { waysFor = day.id }.takeUnless { readOnly || busy || day.date < today },
-                        onChange = { openReroll(RerollStart(RerollScope.DAY, day = day.date)) }.takeUnless { readOnly || busy || day.date < today },
-                        // How the day is changed, for a day it can be changed on.
-                        onHelp = { helpFor = day.id }.takeUnless { readOnly || day.date < today },
-                        // A day before today is history, and an instance without day settings has none to change.
-                        onSettings = { settingsFor = day.id }.takeUnless { readOnly || busy || day.settings == null || day.date < today },
-                        onSpread = { viewModel.spread(if (day.date < today) day.date else today, on = day.date) }.takeUnless { readOnly || busy || !spreadable },
-                        spreadListed = plan.days.any { it.listed && !it.skipped && it.date >= (if (day.date < today) day.date else today) },
-                        // A long plan is a long way along its days to the one it is now: one press takes the reader there.
-                        onToday = plan.days.indexOfFirst { it.date == today }.takeIf { it >= 0 && day.date != today }?.let { at -> { viewModel.selectDay(at) } },
-                        // The diary of a day that has come, and the history of every day, in sight.
-                        onDiary = { onOpenDiary(plan.profileId, day.date) }.takeIf { day.date <= today },
-                        onHistory = { historyFor = day.id },
-                        onCookDay = dayCooking(day).takeUnless { readOnly || busy }?.let { apart ->
-                            (if (apart) R.string.plans_day_cook_together else R.string.plans_day_cook_apart) to { viewModel.setCookApart(!apart, day.date) }
-                        },
-                        // A day of today or after it is resized with its own meals, where the server says that would move one.
-                        onResize = { viewModel.resizeDay(day.date) }.takeUnless {
-                            readOnly || busy || day.date < today || !day.resizes ||
-                                day.meals.none { meal -> !meal.eaten && meal.recipeId != null && !meal.custom }
-                        },
-                        resizeLeft = state.resizeLeft?.takeIf { it.first == day.date }?.second,
-                        thaws = thawsByDay(plan, today)[day.date],
-                        frozen = frozenOfTheDay,
-                        onKeepFrozen = keepFrozen,
-                    )
-                }
-                val written = day.diary?.items.orEmpty()
-                // The diary of a day that has come opens from what it holds.
-                val openDiary = { onOpenDiary(plan.profileId, day.date) }.takeIf { day.date <= today }
-                // What another plan of the profile had eaten that day counts as the diary does, and opens in its plan.
-                val others = day.diary?.otherPlans.orEmpty()
-                val openOther = { other: EatenElsewhere -> onOpenPlanMeal(other.planId, day.date, other.meal.id) }
-                // What the diary holds for a meal the day has none of stands where that meal would in the day.
-                val apart = entriesApart(day.meals, written)
-                val othersApart = linesApart(day.meals, others) { it.meal.slot }
-                day.meals.forEachIndexed { index, meal ->
-                    apart[index].orEmpty().forEach { entry ->
-                        item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
-                    }
-                    othersApart[index].orEmpty().forEach { other ->
-                        item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
-                    }
-                    item(key = meal.id) {
-                        MealCard(
-                            meal = meal,
-                            date = day.date,
-                            today = today,
-                            // A meal of a day that is over, or that is skipped, keeps its dish.
-                            changeable = !day.skipped && day.date >= today,
-                            parted = partedFrom(plan, plan.days.getOrNull(state.selectedDay - 1), meal, today),
-                            swapping = meal.id == state.offering,
-                            waiting = meal.id in state.waitingMeals,
-                            added = meal.id in state.waitingAdditions,
-                            readOnly = readOnly,
-                            busy = busy,
-                            aiOn = state.aiOn == true,
-                            onEaten = { eaten ->
-                                changedMeal = meal.id
-                                viewModel.setEaten(meal.id, eaten)
-                            },
-                            onEatenTogether = {
-                                changedMeal = meal.id
-                                viewModel.setEaten(meal.id, eaten = true, forAll = true)
-                            },
-                            onSetApart = { apart -> meal.shared?.let { viewModel.setApart(it.id, apart) } },
-                            onChange = { how -> viewModel.offerSwap(meal.id, how) },
-                            onPickFavorite = { pickingFor = meal.id },
-                            onSubstitute = { substitutingIn = meal.id },
-                            onRemove = { removing = meal.id },
-                            onOpen = { openMealId = meal.id },
-                            onLeftover = { viewModel.openLeftover(meal, day.date) },
-                            onPotLeftover = { viewModel.openLeftover(meal, day.date, fromPot = true) },
-                            onUndoLeftover = { viewModel.askUndoLeftover(meal) },
-                            frozen = frozenAt[meal.id].orEmpty(),
-                            onKeepFrozen = keepFrozen,
-                            onlyFor = state.profileName.takeIf { plan.joint != null },
-                            joint = plan.joint != null,
-                        )
-                    }
-                    // What the diary holds for this meal of the day follows its last meal of that kind.
-                    if (day.meals.lastOrNull { it.slot == meal.slot } === meal) {
-                        written.filter { it.slot == meal.slot }.forEach { entry ->
-                            item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
-                        }
-                        others.filter { it.meal.slot == meal.slot }.forEach { other ->
-                            item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
-                        }
-                    }
-                }
-                apart[-1].orEmpty().forEach { entry ->
-                    item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
-                }
-                othersApart[-1].orEmpty().forEach { other ->
-                    item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
-                }
-                item(key = "add-${day.id}") {
-                    TextButton(
-                        onClick = {
-                            viewModel.openMealWindow()
-                            addingTo = day.date
-                        },
-                        enabled = !busy,
-                    ) { Text(stringResource(R.string.plans_add_custom_meal)) }
-                }
-                if (!readOnly) {
-                    // What every swap of the plan puts first: under the meals, out of their way.
-                    item(key = "pantry") {
-                        CheckRow(
-                            label = stringResource(R.string.plans_swap_with_pantry),
-                            hint = stringResource(R.string.plans_swap_with_pantry_hint),
-                            checked = state.swapWithPantry,
-                            onChange = viewModel::setSwapWithPantry,
-                        )
                     }
                 }
             }
         }
+        if (state.offline) item { OfflineAsOf(state.readAt, works = R.string.offline_plan_works) }
+        // A re-roll refused for something the user can allow: asked again with it allowed.
+        state.refused?.let { refused ->
+            item {
+                OutlinedButton(onClick = viewModel::allowRefused, enabled = !busy) {
+                    Text(
+                        stringResource(
+                            if (refused.allow == PlanDetailViewModel.INCLUDE_PAST) R.string.plans_include_past_and_retry else R.string.plans_drop_lock_and_retry,
+                        ),
+                    )
+                }
+            }
+        }
+        state.inTheWay?.let { inTheWay ->
+            item { InTheWayBox(inTheWay.needed, busy = busy, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay) }
+        }
+
+        if (plan == null) {
+            if (state.loading) {
+                item { Skeleton(Modifier.fillMaxWidth().height(40.dp)) }
+                items(3) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
+            }
+            return@planItems
+        }
+
+        item {
+            PlanFacts(
+                plan,
+                onReroll = openReroll.takeUnless { readOnly || busy },
+                onKeepLeft = viewModel::keepLeft.takeUnless { readOnly || busy },
+                useUp = if (readOnly) null else {
+                    {
+                        UseUpPanel(
+                            found = state.useUp,
+                            listedDates = plan.days.filter { it.listed }.map { it.date }.toSet(),
+                            finding = state.findingUseUp,
+                            aiOn = state.aiOn,
+                            busy = busy,
+                            onFind = viewModel::findUseUp,
+                            onTake = viewModel::takeUseUp,
+                            onTurnAiOn = onTurnAiOn,
+                        )
+                    }
+                },
+            )
+        }
+        if (plan.conflicts > 0) {
+            item { ErrorBanner(pluralStringResource(R.plurals.plans_conflicts_notice, plan.conflicts, plan.conflicts)) }
+        }
+        // The profile moved away from the plan since it was made: what moved said, and taken from today at a press.
+        if (plan.targetMoved != null || plan.splitMoved || plan.dietMoved != null || plan.mealCountMoved != null || plan.weekMoved) {
+            item(key = "profile-moved") {
+                val today = LocalDate.now().toString()
+                ProfileMovedNote(
+                    ProfileMoved(plan.targetMoved, plan.splitMoved, plan.dietMoved, plan.mealCountMoved, plan.weekMoved),
+                    listed = plan.days.any { it.date >= today && !it.skipped && it.listed },
+                    enabled = !readOnly && !busy,
+                    onRetarget = viewModel::retarget,
+                    onTakeMealCount = viewModel::takeMealCount,
+                    onReroll = { openReroll(RerollStart(RerollScope.WHOLE)) },
+                )
+            }
+        }
+    }
+    // The days of the plan as a row of chips over the day open.
+    val dayChips: LazyListScope.() -> Unit = dayChips@{
+        if (plan == null) return@dayChips
+        item {
+            val chips = rememberLazyListState()
+            // The day the plan opened at is in sight, however far into the plan it lies.
+            LaunchedEffect(plan.id) { chips.scrollToItem(state.selectedDay) }
+            // And so is a day chosen later, from wherever it was chosen.
+            LaunchedEffect(state.selectedDay) {
+                val layout = chips.layoutInfo
+                val shown = layout.visibleItemsInfo.any { it.index == state.selectedDay && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
+                if (!shown) chips.animateScrollToItem(state.selectedDay)
+            }
+            // By the phone's date.
+            val todayAt = plan.days.indexOfFirst { it.date == LocalDate.now().toString() }
+            val thawing = thawsByDay(plan, LocalDate.now().toString())
+            LazyRow(state = chips, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(plan.days, key = { _, day -> day.id }) { index, day ->
+                    FilterChip(
+                        selected = index == state.selectedDay,
+                        onClick = { viewModel.selectDay(index) },
+                        label = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(formatDayDate(day.date))
+                                if (index == todayAt) {
+                                    LabelChip(
+                                        stringResource(R.string.plans_today),
+                                        container = MaterialTheme.colorScheme.primary,
+                                        content = MaterialTheme.colorScheme.onPrimary,
+                                    )
+                                }
+                                // What has to come out of the freezer that day is not to wait for the day to be chosen.
+                                if (thawing[day.date]?.any == true) {
+                                    LabelChip(
+                                        stringResource(R.string.plans_thaw_chip),
+                                        container = MaterialTheme.colorScheme.secondaryContainer,
+                                        content = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+    // In a wide window the days of the plan stand in a list beside the day open, in place of the chips over it.
+    val dayList: LazyListScope.() -> Unit = dayList@{
+        if (plan == null) return@dayList
+        val today = LocalDate.now().toString()
+        val thawing = thawsByDay(plan, today)
+        itemsIndexed(plan.days, key = { _, day -> "day-${day.id}" }) { index, day ->
+            DayRow(day, chosen = index == state.selectedDay, today = day.date == today, thawing = thawing[day.date]?.any == true) {
+                viewModel.selectDay(index)
+            }
+        }
+    }
+    // The day open: what it comes to, its meals and what the diary holds of it.
+    val dayItems: LazyListScope.() -> Unit = dayItems@{
+        if (plan == null) return@dayItems
+        val day = plan.days.getOrNull(state.selectedDay) ?: return@dayItems
+        val today = LocalDate.now().toString()
+        // The week of the day, where a change of one of its days left it off the plan's target.
+        plan.weeks.weekOf(day.date)?.takeIf { it.uneven && it.average != null }?.let { week ->
+            item(key = "week-${week.from}") {
+                WeekLine(week, enabled = !readOnly && !busy, onEven = { viewModel.evenWeek(week) })
+            }
+        }
+        // Another day from today on can take a part of what this one is off its target by.
+        val spreadable = plan.days.any { it.id != day.id && it.date >= today && !it.skipped }
+        val (frozenAt, frozenOfTheDay) = frozenOfDay(plan, day)
+        val keepFrozen = viewModel::keepFrozen.takeUnless { readOnly || busy }
+        item(key = "summary-${day.id}") {
+            DaySummary(
+                day,
+                over = day.date < today,
+                // A day that is over keeps its dishes.
+                onOtherWays = { waysFor = day.id }.takeUnless { readOnly || busy || day.date < today },
+                onChange = { openReroll(RerollStart(RerollScope.DAY, day = day.date)) }.takeUnless { readOnly || busy || day.date < today },
+                // How the day is changed, for a day it can be changed on.
+                onHelp = { helpFor = day.id }.takeUnless { readOnly || day.date < today },
+                // A day before today is history, and an instance without day settings has none to change.
+                onSettings = { settingsFor = day.id }.takeUnless { readOnly || busy || day.settings == null || day.date < today },
+                onSpread = { viewModel.spread(if (day.date < today) day.date else today, on = day.date) }.takeUnless { readOnly || busy || !spreadable },
+                spreadListed = plan.days.any { it.listed && !it.skipped && it.date >= (if (day.date < today) day.date else today) },
+                // A long plan is a long way along its days to the one it is now: one press takes the reader there.
+                onToday = plan.days.indexOfFirst { it.date == today }.takeIf { it >= 0 && day.date != today }?.let { at -> { viewModel.selectDay(at) } },
+                // The diary of a day that has come, and the history of every day, in sight.
+                onDiary = { onOpenDiary(plan.profileId, day.date) }.takeIf { day.date <= today },
+                onHistory = { historyFor = day.id },
+                onCookDay = dayCooking(day).takeUnless { readOnly || busy }?.let { apart ->
+                    (if (apart) R.string.plans_day_cook_together else R.string.plans_day_cook_apart) to { viewModel.setCookApart(!apart, day.date) }
+                },
+                // A day of today or after it is resized with its own meals, where the server says that would move one.
+                onResize = { viewModel.resizeDay(day.date) }.takeUnless {
+                    readOnly || busy || day.date < today || !day.resizes ||
+                        day.meals.none { meal -> !meal.eaten && meal.recipeId != null && !meal.custom }
+                },
+                resizeLeft = state.resizeLeft?.takeIf { it.first == day.date }?.second,
+                thaws = thawsByDay(plan, today)[day.date],
+                frozen = frozenOfTheDay,
+                onKeepFrozen = keepFrozen,
+            )
+        }
+        val written = day.diary?.items.orEmpty()
+        // The diary of a day that has come opens from what it holds.
+        val openDiary = { onOpenDiary(plan.profileId, day.date) }.takeIf { day.date <= today }
+        // What another plan of the profile had eaten that day counts as the diary does, and opens in its plan.
+        val others = day.diary?.otherPlans.orEmpty()
+        val openOther = { other: EatenElsewhere -> onOpenPlanMeal(other.planId, day.date, other.meal.id) }
+        // What the diary holds for a meal the day has none of stands where that meal would in the day.
+        val apart = entriesApart(day.meals, written)
+        val othersApart = linesApart(day.meals, others) { it.meal.slot }
+        day.meals.forEachIndexed { index, meal ->
+            apart[index].orEmpty().forEach { entry ->
+                item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
+            }
+            othersApart[index].orEmpty().forEach { other ->
+                item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
+            }
+            item(key = meal.id) {
+                MealCard(
+                    meal = meal,
+                    date = day.date,
+                    today = today,
+                    // A meal of a day that is over, or that is skipped, keeps its dish.
+                    changeable = !day.skipped && day.date >= today,
+                    parted = partedFrom(plan, plan.days.getOrNull(state.selectedDay - 1), meal, today),
+                    swapping = meal.id == state.offering,
+                    waiting = meal.id in state.waitingMeals,
+                    added = meal.id in state.waitingAdditions,
+                    readOnly = readOnly,
+                    busy = busy,
+                    aiOn = state.aiOn == true,
+                    onEaten = { eaten ->
+                        changedMeal = meal.id
+                        viewModel.setEaten(meal.id, eaten)
+                    },
+                    onEatenTogether = {
+                        changedMeal = meal.id
+                        viewModel.setEaten(meal.id, eaten = true, forAll = true)
+                    },
+                    onSetApart = { apart -> meal.shared?.let { viewModel.setApart(it.id, apart) } },
+                    onChange = { how -> viewModel.offerSwap(meal.id, how) },
+                    onPickFavorite = { pickingFor = meal.id },
+                    onSubstitute = { substitutingIn = meal.id },
+                    onRemove = { removing = meal.id },
+                    onOpen = { openMealId = meal.id },
+                    onLeftover = { viewModel.openLeftover(meal, day.date) },
+                    onPotLeftover = { viewModel.openLeftover(meal, day.date, fromPot = true) },
+                    onUndoLeftover = { viewModel.askUndoLeftover(meal) },
+                    frozen = frozenAt[meal.id].orEmpty(),
+                    onKeepFrozen = keepFrozen,
+                    onlyFor = state.profileName.takeIf { plan.joint != null },
+                    joint = plan.joint != null,
+                )
+            }
+            // What the diary holds for this meal of the day follows its last meal of that kind.
+            if (day.meals.lastOrNull { it.slot == meal.slot } === meal) {
+                written.filter { it.slot == meal.slot }.forEach { entry ->
+                    item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
+                }
+                others.filter { it.meal.slot == meal.slot }.forEach { other ->
+                    item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
+                }
+            }
+        }
+        apart[-1].orEmpty().forEach { entry ->
+            item(key = "entry-${entry.id}") { DiaryEntryCard(entry, openDiary) }
+        }
+        othersApart[-1].orEmpty().forEach { other ->
+            item(key = "other-${other.meal.id}") { OtherPlanMealCard(other) { openOther(other) } }
+        }
+        item(key = "add-${day.id}") {
+            TextButton(
+                onClick = {
+                    viewModel.openMealWindow()
+                    addingTo = day.date
+                },
+                enabled = !busy,
+            ) { Text(stringResource(R.string.plans_add_custom_meal)) }
+        }
+        if (!readOnly) {
+            // What every swap of the plan puts first: under the meals, out of their way.
+            item(key = "pantry") {
+                CheckRow(
+                    label = stringResource(R.string.plans_swap_with_pantry),
+                    hint = stringResource(R.string.plans_swap_with_pantry_hint),
+                    checked = state.swapWithPantry,
+                    onChange = viewModel::setSwapWithPantry,
+                )
+            }
+        }
+    }
+    // What a change of the plan left to say, at the foot of the plan or of the day open beside its days.
+    val card: @Composable BoxScope.() -> Unit = {
         if (shownCard) {
             // The day it speaks of: of the swap, of the first meal sized, or of the change answered with the plan.
             val about = state.lastSwap?.mealId ?: state.rebalance?.changes?.firstOrNull()?.mealId
@@ -835,6 +852,63 @@ fun PlanDetailScreen(
             )
         }
     }
+    val wide = wideWindow()
+    val days = rememberLazyListState()
+    // The day open is in sight in the list of the days beside it, from wherever it was chosen.
+    LaunchedEffect(state.selectedDay, wide) {
+        val count = plan?.days?.size ?: return@LaunchedEffect
+        if (!wide) return@LaunchedEffect
+        withFrameNanos { }
+        val layout = days.layoutInfo
+        val at = layout.totalItemsCount - count + state.selectedDay
+        val shown = layout.visibleItemsInfo.any { it.index == at && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
+        if (at >= 0 && !shown) days.animateScrollToItem(at)
+    }
+    Box(Modifier.fillMaxSize()) {
+        PullToRead(state.pulled, viewModel::pull) {
+            if (wide) {
+                Panes(
+                    startWidth = LIST_PANE,
+                    start = {
+                        LazyColumn(
+                            state = days,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            planItems()
+                            dayList()
+                        }
+                    },
+                    end = {
+                        Box(Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = list,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                dayItems()
+                            }
+                            card()
+                        }
+                    },
+                )
+            } else {
+                LazyColumn(
+                    state = list,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    planItems()
+                    dayChips()
+                    dayItems()
+                }
+            }
+        }
+        if (!wide) card()
+    }
     val historyDay = historyFor?.let { id -> plan?.days?.firstOrNull { it.id == id } }
     if (plan != null && historyDay != null) {
         val today = LocalDate.now().toString()
@@ -848,6 +922,53 @@ fun PlanDetailScreen(
             onOpenOther = { onOpenDiary(plan.profileId, historyDay.date) }.takeIf { historyDay.date <= today },
             onChanged = viewModel::changedElsewhere,
             onDismiss = { historyFor = null },
+        )
+    }
+}
+
+/**
+ * A day of the plan in the list of its days beside the day open, in a wide window: its date and what it is marked with,
+ * as its chip over the day says them, and what it comes to against its target; [chosen] is the one open.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DayRow(day: PlanDay, chosen: Boolean, today: Boolean, thawing: Boolean, onOpen: () -> Unit) {
+    AppCard(onClick = onOpen, chosen = chosen) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(formatDayDate(day.date), style = MaterialTheme.typography.titleSmall)
+            if (today) {
+                LabelChip(
+                    stringResource(R.string.plans_today),
+                    container = MaterialTheme.colorScheme.primary,
+                    content = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+            if (thawing) {
+                LabelChip(
+                    stringResource(R.string.plans_thaw_chip),
+                    container = MaterialTheme.colorScheme.secondaryContainer,
+                    content = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        }
+        Text(
+            if (day.skipped) {
+                stringResource(R.string.plans_skipped)
+            } else {
+                stringResource(
+                    R.string.plans_calorie_line,
+                    formatNumber(day.nutrition.calories.roundToInt()),
+                    formatNumber(day.calorieTarget.roundToInt()),
+                    formatSigned(day.calorieDelta),
+                )
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (!day.skipped && day.offTarget != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
         )
     }
 }
