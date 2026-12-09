@@ -159,6 +159,12 @@ class WideScreenTest {
             assertTrue("one under another: $rail", below.top >= above.bottom - 1f)
         }
         assertTrue("at the window's start: $rail", rail.all { it.right <= width.value * density / 4 })
+        // The dashboard, a screen of one column, stands in a column of 840 dp at most in the middle of the room the rail
+        // leaves it: its profile's name starts no nearer the rail than half of what the column leaves of the room.
+        val railEnd = rail.maxOf { it.right }
+        val name = screen.onAllNodesWithText("Ala")[0].fetchSemanticsNode().boundsInRoot
+        val margin = (width.value * density - railEnd - 840 * density) / 2
+        assertTrue("in the middle: $name, the rail to ${railEnd}px", name.left >= railEnd + margin - 1)
         screen.keepScreenshot("wide-dashboard")
 
         // Each tab opens its screen beside the rail, which stays, the tab chosen.

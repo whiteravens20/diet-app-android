@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -19,6 +20,21 @@ import androidx.compose.ui.unit.dp
 
 /** How wide a list stands beside what is open of it, in a wide window: Material's width of a pane. */
 val LIST_PANE = 360.dp
+
+/** How wide a screen of one column stands at most in a wide window, in the middle of its room. */
+val ONE_COLUMN = 840.dp
+
+/**
+ * A screen of one column: in a wide window, [content] in a column of [ONE_COLUMN] at most in the middle of its room, as
+ * the web holds its pages of one column; elsewhere the whole width. [content] stays in one place either way, with what
+ * it remembers of itself.
+ */
+@Composable
+fun OneColumn(wide: Boolean, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(if (wide) Modifier.widthIn(max = ONE_COLUMN).fillMaxHeight() else Modifier.fillMaxSize()) { content() }
+    }
+}
 
 /**
  * [start] with [end] beside it, a line between them, each scrolling on its own: [start] as wide as [startWidth], or as

@@ -37,9 +37,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -74,6 +76,7 @@ import net.whiteravens.dietapp.ui.components.LocalBrowserCode
 import net.whiteravens.dietapp.ui.components.LocalNetworkDialog
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LocalWebApp
+import net.whiteravens.dietapp.ui.components.OneColumn
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
@@ -149,6 +152,14 @@ private const val SHOW_WATER_OF = "showWaterOf"
 
 /** What a list's screen has open beside it in a wide window: the id, kept with the list. */
 private const val OPEN_BESIDE = "openBeside"
+
+/**
+ * A destination of one column: in a wide window its screen stands in a column of `ONE_COLUMN` at most in the middle of
+ * its room, as the web holds its pages of one column; elsewhere it has the whole width.
+ */
+private inline fun <reified T : Any> NavGraphBuilder.oneColumn(noinline content: @Composable (NavBackStackEntry) -> Unit) {
+    composable<T> { entry -> OneColumn(wideWindow()) { content(entry) } }
+}
 
 /**
  * Signed-in state for the root switch (null while the token store loads), the version of the
@@ -377,7 +388,7 @@ private fun MainScaffold(
                     // An open keyboard shortens every screen, so that what is being typed stays above it.
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
                 ) {
-                    composable<DashboardRoute> { entry ->
+                    oneColumn<DashboardRoute> { entry ->
                         val weightOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WEIGHT_OF, null).collectAsStateWithLifecycle()
                         val waterOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WATER_OF, null).collectAsStateWithLifecycle()
                         DashboardScreen(
@@ -394,7 +405,7 @@ private fun MainScaffold(
                             onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
                         )
                     }
-                    composable<PlansRoute> {
+                    oneColumn<PlansRoute> {
                         MealPlansScreen(
                             onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
                             onNewPlan = { profileId, startDate -> navController.navigate(NewPlanRoute(profileId, startDate)) },
@@ -402,8 +413,8 @@ private fun MainScaffold(
                             onSplit = { navController.navigate(SplitRoute) },
                         )
                     }
-                    composable<SplitRoute> { SplitScreen(onBack = { navController.popBackStack() }) }
-                    composable<NewPlanRoute> {
+                    oneColumn<SplitRoute> { SplitScreen(onBack = { navController.popBackStack() }) }
+                    oneColumn<NewPlanRoute> {
                         NewPlanScreen(
                             onBack = { navController.popBackStack() },
                             // The plan made opens in place of the form.
@@ -423,7 +434,7 @@ private fun MainScaffold(
                             onOpenHouseholdList = { profileId, planId -> navController.navigate(ShoppingRoute(profileId, planId, together = true)) },
                         )
                     }
-                    composable<DiaryRoute> {
+                    oneColumn<DiaryRoute> {
                         DiaryScreen(
                             onBack = { navController.popBackStack() },
                             onProfiles = { navController.navigate(ProfilesRoute) },
@@ -475,7 +486,7 @@ private fun MainScaffold(
                             },
                         )
                     }
-                    composable<RecipeDetailRoute> { entry ->
+                    oneColumn<RecipeDetailRoute> { entry ->
                         val route = entry.toRoute<RecipeDetailRoute>()
                         // Widened over the list of the recipes it was opened from, the recipe goes beside the list.
                         val wide = wideWindow()
@@ -493,7 +504,7 @@ private fun MainScaffold(
                             onEdit = { navController.navigate(RecipeFormRoute(it)) },
                         )
                     }
-                    composable<RecipeFormRoute> { entry ->
+                    oneColumn<RecipeFormRoute> { entry ->
                         val edited = entry.toRoute<RecipeFormRoute>().recipeId
                         RecipeFormScreen(
                             onBack = { navController.popBackStack() },
@@ -523,16 +534,16 @@ private fun MainScaffold(
                             },
                         )
                     }
-                    composable<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }
+                    oneColumn<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }
                     composable<AccountRoute> { entry ->
                         val asked = entry.toRoute<AccountRoute>().section
                         AccountScreen(onBack = { navController.popBackStack() }, asked = AccountSection.entries.firstOrNull { it.name == asked })
                     }
-                    composable<AboutRoute> {
+                    oneColumn<AboutRoute> {
                         AboutScreen(onBack = { navController.popBackStack() }, onLibraries = { navController.navigate(LibrariesRoute) })
                     }
-                    composable<LibrariesRoute> { LibrariesScreen(onBack = { navController.popBackStack() }) }
-                    composable<NotificationsRoute> {
+                    oneColumn<LibrariesRoute> { LibrariesScreen(onBack = { navController.popBackStack() }) }
+                    oneColumn<NotificationsRoute> {
                         NotificationsScreen(
                             onBack = { navController.popBackStack() },
                             onWeight = { profileId ->
@@ -550,7 +561,7 @@ private fun MainScaffold(
                             onProducts = { navController.navigate(ProductsRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
                         )
                     }
-                    composable<ProfilesRoute> {
+                    oneColumn<ProfilesRoute> {
                         ProfilesScreen(
                             onBack = { navController.popBackStack() },
                             onAdd = { navController.navigate(ProfileFormRoute()) },
@@ -569,7 +580,7 @@ private fun MainScaffold(
                             },
                         )
                     }
-                    composable<ProfileFormRoute> { entry ->
+                    oneColumn<ProfileFormRoute> { entry ->
                         val asked = entry.toRoute<ProfileFormRoute>().section
                         ProfileFormScreen(
                             onBack = { navController.popBackStack() },
@@ -577,7 +588,7 @@ private fun MainScaffold(
                             asked = ProfileSection.entries.firstOrNull { it.name == asked },
                         )
                     }
-                    composable<FavoritesRoute> {
+                    oneColumn<FavoritesRoute> {
                         FavoritesScreen(
                             onBack = { navController.popBackStack() },
                             onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
@@ -590,8 +601,8 @@ private fun MainScaffold(
                             onProfiles = { navController.navigate(ProfilesRoute) },
                         )
                     }
-                    composable<ProductsRoute> { ProductsScreen(onBack = { navController.popBackStack() }) }
-                    composable<PantryRoute> {
+                    oneColumn<ProductsRoute> { ProductsScreen(onBack = { navController.popBackStack() }) }
+                    oneColumn<PantryRoute> {
                         PantryScreen(onBack = { navController.popBackStack() }, onProfiles = { navController.navigate(ProfilesRoute) })
                     }
                 }
