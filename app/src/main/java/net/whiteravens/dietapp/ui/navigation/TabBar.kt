@@ -12,6 +12,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,7 +29,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import net.whiteravens.dietapp.ui.components.Text
 
-/** A tab of the bar at the bottom of the screen: its picture and its name. */
+/** A tab of the app, in the bar at the bottom of the screen or the rail at its side: its picture and its name. */
 internal data class Tab(val icon: ImageVector, val label: String)
 
 /**
@@ -54,6 +57,27 @@ internal fun TabBar(tabs: List<Tab>, selected: Int, onPick: (Int) -> Unit) {
                     colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.primary),
                 )
             }
+        }
+    }
+}
+
+/**
+ * The tabs in a rail down the start of a wide window, in place of the bar at the bottom: the same tabs, the one at
+ * [selected] chosen, on the bar's colour. A label longer than the rail is wide widens the rail rather than being cut:
+ * every label keeps its words whole on one line, at the size the phone's font setting gives it.
+ */
+@Composable
+internal fun TabRail(tabs: List<Tab>, selected: Int, onPick: (Int) -> Unit) {
+    NavigationRail(containerColor = NavigationBarDefaults.containerColor) {
+        tabs.forEachIndexed { index, tab ->
+            NavigationRailItem(
+                selected = index == selected,
+                onClick = { onPick(index) },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(tab.label, maxLines = 1) },
+                // The chosen tab's label in the primary colour, as in the bar.
+                colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.primary),
+            )
         }
     }
 }

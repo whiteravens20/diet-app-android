@@ -8,7 +8,10 @@ produces — it never computes nutrition itself. The backend is the single sourc
 ## Layers
 
 - `ui/` holds the Jetpack Compose screens, the Material 3 theme and the shared components.
-  Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`.
+  Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`. The tabs stand in
+  a bar at the bottom of the window, or in a rail at its start where the window is wide: 840 dp
+  across and 480 dp high at least, as a tablet held sideways (`ui/navigation/WideWindow.kt`); a
+  phone held sideways keeps the bar.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two

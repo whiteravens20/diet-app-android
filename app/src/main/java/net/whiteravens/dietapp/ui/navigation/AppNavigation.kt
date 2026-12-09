@@ -5,13 +5,17 @@ package net.whiteravens.dietapp.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -305,222 +309,231 @@ private fun MainScaffold(
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val onTopLevel = topLevelDestinations.any { dest ->
+    val selected = topLevelDestinations.indexOfFirst { dest ->
         currentDestination?.hierarchy?.any { it.hasRoute(dest.routeClass) } == true
     }
+    val onTopLevel = selected >= 0
+    // The tabs, on a screen a tab opens: in a rail at the start of a wide window, in the bar at the bottom otherwise.
+    val wide = wideWindow()
+    val inTheRail = onTopLevel && wide
+    val inTheBar = onTopLevel && !wide
+    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label)) }
+    val pick = { index: Int ->
+        navController.navigate(topLevelDestinations[index].route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                ServerVersionNotice(serverVersion, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                RefusedChangesNotice(refused, onSeen = changes::dismiss, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            }
-        },
-        bottomBar = {
-            // An address not confirmed is said over the bottom of the screen, as the web says it: it comes once the
-            // account is read, and a screen that gets shorter at its bottom keeps what is on it where it is. A screen
-            // without the tabs and without that notice has no bar at all: an empty one would be a bar of no height,
-            // and the screen would then go on under the system's navigation bar, what stands at its bottom with it.
-            if (onTopLevel || confirmation.waiting != null) Column {
-                ConfirmEmailNotice(
-                    confirmation,
-                    onResend = confirmEmail::resend,
-                    onLater = confirmEmail::later,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .then(if (onTopLevel) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
-                )
-                if (onTopLevel) {
-                    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label)) }
-                    TabBar(
-                        tabs,
-                        selected = topLevelDestinations.indexOfFirst { dest ->
-                            currentDestination?.hierarchy?.any { it.hasRoute(dest.routeClass) } == true
-                        },
-                        onPick = { index ->
-                            navController.navigate(topLevelDestinations[index].route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+    // The rail goes before the screens, which keep their place in the tree with it and without it: a screen that a
+    // tab does not open, or a window made narrower, takes it away without starting the screens again.
+    Row(Modifier.fillMaxSize()) {
+        if (inTheRail) TabRail(tabs, selected, pick)
+        Scaffold(
+            // The rail keeps the system's bars on its side off the tabs; beside it, the screens have none to keep off.
+            modifier = Modifier.weight(1f).then(
+                if (inTheRail) Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)) else Modifier,
+            ),
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+                    ServerVersionNotice(serverVersion, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                    RefusedChangesNotice(refused, onSeen = changes::dismiss, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                }
+            },
+            bottomBar = {
+                // An address not confirmed is said over the bottom of the screen, as the web says it: it comes once
+                // the account is read, and a screen that gets shorter at its bottom keeps what is on it where it is. A
+                // screen without the tabs' bar and without that notice has no bar at all: an empty one would be a bar
+                // of no height, and the screen would then go on under the system's navigation bar, what stands at its
+                // bottom with it.
+                if (inTheBar || confirmation.waiting != null) Column {
+                    ConfirmEmailNotice(
+                        confirmation,
+                        onResend = confirmEmail::resend,
+                        onLater = confirmEmail::later,
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .then(if (inTheBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
+                    )
+                    if (inTheBar) TabBar(tabs, selected, pick)
+                }
+            },
+        ) { padding ->
+            // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent.
+            CompositionLocalProvider(LocalWaitingChanges provides waiting) {
+                NavHost(
+                    navController = navController,
+                    startDestination = DashboardRoute,
+                    // An open keyboard shortens every screen, so that what is being typed stays above it.
+                    modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+                ) {
+                    composable<DashboardRoute> { entry ->
+                        val weightOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WEIGHT_OF, null).collectAsStateWithLifecycle()
+                        val waterOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WATER_OF, null).collectAsStateWithLifecycle()
+                        DashboardScreen(
+                            onCreateProfile = { navController.navigate(ProfilesRoute) },
+                            onOpenPlan = { planId -> navController.navigate(PlanDetailRoute(planId)) },
+                            onNewPlan = { profileId -> navController.navigate(NewPlanRoute(profileId)) },
+                            onOpenNotifications = { navController.navigate(NotificationsRoute) },
+                            onOpenDiary = { profileId, adding -> navController.navigate(DiaryRoute(profileId, adding = adding)) },
+                            onScan = { profileId -> navController.navigate(DiaryRoute(profileId, adding = true, scanning = true)) },
+                            showWeightOf = weightOf,
+                            onWeightShown = { entry.savedStateHandle[SHOW_WEIGHT_OF] = null },
+                            showWaterOf = waterOf,
+                            onWaterShown = { entry.savedStateHandle[SHOW_WATER_OF] = null },
+                            onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
+                        )
+                    }
+                    composable<PlansRoute> {
+                        MealPlansScreen(
+                            onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
+                            onNewPlan = { profileId, startDate -> navController.navigate(NewPlanRoute(profileId, startDate)) },
+                            onCreateProfile = { navController.navigate(ProfilesRoute) },
+                            onSplit = { navController.navigate(SplitRoute) },
+                        )
+                    }
+                    composable<SplitRoute> { SplitScreen(onBack = { navController.popBackStack() }) }
+                    composable<NewPlanRoute> {
+                        NewPlanScreen(
+                            onBack = { navController.popBackStack() },
+                            // The plan made opens in place of the form.
+                            onMade = { planId ->
+                                navController.navigate(PlanDetailRoute(planId)) { popUpTo<NewPlanRoute> { inclusive = true } }
+                            },
+                        )
+                    }
+                    composable<PlanDetailRoute> {
+                        PlanDetailScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenRecipe = { recipe, portion, whole -> navController.navigate(RecipeDetailRoute(recipe, portion.toString(), whole)) },
+                            onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                            onOpenDiary = { profileId, date -> navController.navigate(DiaryRoute(profileId, date)) },
+                            onOpenPlanMeal = { planId, day, meal -> navController.navigate(PlanDetailRoute(planId, day, meal)) },
+                            onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
+                            onOpenHouseholdList = { profileId, planId -> navController.navigate(ShoppingRoute(profileId, planId, together = true)) },
+                        )
+                    }
+                    composable<DiaryRoute> {
+                        DiaryScreen(
+                            onBack = { navController.popBackStack() },
+                            onProfiles = { navController.navigate(ProfilesRoute) },
+                            onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
+                            onOpenMeal = { planId, day, meal -> navController.navigate(PlanDetailRoute(planId, day, meal)) },
+                            onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
+                            onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
+                        )
+                    }
+                    composable<RecipesRoute> {
+                        RecipesScreen(
+                            onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
+                            onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                            onWrite = { navController.navigate(RecipeFormRoute()) },
+                        )
+                    }
+                    composable<RecipeDetailRoute> { entry ->
+                        val route = entry.toRoute<RecipeDetailRoute>()
+                        RecipeDetailScreen(
+                            portion = route.portion?.toDoubleOrNull(),
+                            whole = route.whole,
+                            onBack = { navController.popBackStack() },
+                            onEdit = { navController.navigate(RecipeFormRoute(it)) },
+                        )
+                    }
+                    composable<RecipeFormRoute> { entry ->
+                        val edited = entry.toRoute<RecipeFormRoute>().recipeId
+                        RecipeFormScreen(
+                            onBack = { navController.popBackStack() },
+                            // The recipe saved opens in place of the form; an edit's old version is gone, and its
+                            // view with it.
+                            onSaved = { recipeId ->
+                                navController.navigate(RecipeDetailRoute(recipeId)) {
+                                    if (edited == null) popUpTo<RecipeFormRoute> { inclusive = true } else popUpTo<RecipeDetailRoute> { inclusive = true }
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                    )
-                }
-            }
-        },
-    ) { padding ->
-        // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent.
-        CompositionLocalProvider(LocalWaitingChanges provides waiting) {
-            NavHost(
-                navController = navController,
-                startDestination = DashboardRoute,
-                // An open keyboard shortens every screen, so that what is being typed stays above it.
-                modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
-            ) {
-                composable<DashboardRoute> { entry ->
-                    val weightOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WEIGHT_OF, null).collectAsStateWithLifecycle()
-                    val waterOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WATER_OF, null).collectAsStateWithLifecycle()
-                    DashboardScreen(
-                        onCreateProfile = { navController.navigate(ProfilesRoute) },
-                        onOpenPlan = { planId -> navController.navigate(PlanDetailRoute(planId)) },
-                        onNewPlan = { profileId -> navController.navigate(NewPlanRoute(profileId)) },
-                        onOpenNotifications = { navController.navigate(NotificationsRoute) },
-                        onOpenDiary = { profileId, adding -> navController.navigate(DiaryRoute(profileId, adding = adding)) },
-                        onScan = { profileId -> navController.navigate(DiaryRoute(profileId, adding = true, scanning = true)) },
-                        showWeightOf = weightOf,
-                        onWeightShown = { entry.savedStateHandle[SHOW_WEIGHT_OF] = null },
-                        showWaterOf = waterOf,
-                        onWaterShown = { entry.savedStateHandle[SHOW_WATER_OF] = null },
-                        onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
-                    )
-                }
-                composable<PlansRoute> {
-                    MealPlansScreen(
-                        onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
-                        onNewPlan = { profileId, startDate -> navController.navigate(NewPlanRoute(profileId, startDate)) },
-                        onCreateProfile = { navController.navigate(ProfilesRoute) },
-                        onSplit = { navController.navigate(SplitRoute) },
-                    )
-                }
-                composable<SplitRoute> { SplitScreen(onBack = { navController.popBackStack() }) }
-                composable<NewPlanRoute> {
-                    NewPlanScreen(
-                        onBack = { navController.popBackStack() },
-                        // The plan made opens in place of the form.
-                        onMade = { planId ->
-                            navController.navigate(PlanDetailRoute(planId)) { popUpTo<NewPlanRoute> { inclusive = true } }
-                        },
-                    )
-                }
-                composable<PlanDetailRoute> {
-                    PlanDetailScreen(
-                        onBack = { navController.popBackStack() },
-                        onOpenRecipe = { recipe, portion, whole -> navController.navigate(RecipeDetailRoute(recipe, portion.toString(), whole)) },
-                        onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
-                        onOpenDiary = { profileId, date -> navController.navigate(DiaryRoute(profileId, date)) },
-                        onOpenPlanMeal = { planId, day, meal -> navController.navigate(PlanDetailRoute(planId, day, meal)) },
-                        onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
-                        onOpenHouseholdList = { profileId, planId -> navController.navigate(ShoppingRoute(profileId, planId, together = true)) },
-                    )
-                }
-                composable<DiaryRoute> {
-                    DiaryScreen(
-                        onBack = { navController.popBackStack() },
-                        onProfiles = { navController.navigate(ProfilesRoute) },
-                        onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
-                        onOpenMeal = { planId, day, meal -> navController.navigate(PlanDetailRoute(planId, day, meal)) },
-                        onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
-                        onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
-                    )
-                }
-                composable<RecipesRoute> {
-                    RecipesScreen(
-                        onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
-                        onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
-                        onWrite = { navController.navigate(RecipeFormRoute()) },
-                    )
-                }
-                composable<RecipeDetailRoute> { entry ->
-                    val route = entry.toRoute<RecipeDetailRoute>()
-                    RecipeDetailScreen(
-                        portion = route.portion?.toDoubleOrNull(),
-                        whole = route.whole,
-                        onBack = { navController.popBackStack() },
-                        onEdit = { navController.navigate(RecipeFormRoute(it)) },
-                    )
-                }
-                composable<RecipeFormRoute> { entry ->
-                    val edited = entry.toRoute<RecipeFormRoute>().recipeId
-                    RecipeFormScreen(
-                        onBack = { navController.popBackStack() },
-                        // The recipe saved opens in place of the form; an edit's old version is gone, and its view with it.
-                        onSaved = { recipeId ->
-                            navController.navigate(RecipeDetailRoute(recipeId)) {
-                                if (edited == null) popUpTo<RecipeFormRoute> { inclusive = true } else popUpTo<RecipeDetailRoute> { inclusive = true }
-                            }
-                        },
-                        onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
-                    )
-                }
-                composable<ShoppingRoute> {
-                    ShoppingScreen(
-                        onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
-                        onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
-                    )
-                }
-                composable<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }
-                composable<AccountRoute> { entry ->
-                    val asked = entry.toRoute<AccountRoute>().section
-                    AccountScreen(onBack = { navController.popBackStack() }, asked = AccountSection.entries.firstOrNull { it.name == asked })
-                }
-                composable<AboutRoute> {
-                    AboutScreen(onBack = { navController.popBackStack() }, onLibraries = { navController.navigate(LibrariesRoute) })
-                }
-                composable<LibrariesRoute> { LibrariesScreen(onBack = { navController.popBackStack() }) }
-                composable<NotificationsRoute> {
-                    NotificationsScreen(
-                        onBack = { navController.popBackStack() },
-                        onWeight = { profileId ->
-                            navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WEIGHT_OF] = profileId
-                            navController.popBackStack<DashboardRoute>(inclusive = false)
-                        },
-                        onWater = { profileId ->
-                            navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WATER_OF] = profileId
-                            navController.popBackStack<DashboardRoute>(inclusive = false)
-                        },
-                        onDiary = { profileId, day ->
-                            navController.navigate(DiaryRoute(profileId, day.toString())) { popUpTo<NotificationsRoute> { inclusive = true } }
-                        },
-                        onPreferences = { navController.navigate(ProfilesRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
-                        onProducts = { navController.navigate(ProductsRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
-                    )
-                }
-                composable<ProfilesRoute> {
-                    ProfilesScreen(
-                        onBack = { navController.popBackStack() },
-                        onAdd = { navController.navigate(ProfileFormRoute()) },
-                        onEdit = { navController.navigate(ProfileFormRoute(it)) },
-                        onFirstPlan = {
-                            navController.navigate(PlansRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                            }
-                        },
-                        onOpenDiary = { profileId ->
-                            navController.navigate(DiaryRoute(profileId)) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                            }
-                        },
-                    )
-                }
-                composable<ProfileFormRoute> { entry ->
-                    val asked = entry.toRoute<ProfileFormRoute>().section
-                    ProfileFormScreen(
-                        onBack = { navController.popBackStack() },
-                        onSaved = { navController.popBackStack() },
-                        asked = ProfileSection.entries.firstOrNull { it.name == asked },
-                    )
-                }
-                composable<FavoritesRoute> {
-                    FavoritesScreen(
-                        onBack = { navController.popBackStack() },
-                        onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
-                        onRecipes = {
-                            navController.navigate(RecipesRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                            }
-                        },
-                        onProfiles = { navController.navigate(ProfilesRoute) },
-                    )
-                }
-                composable<ProductsRoute> { ProductsScreen(onBack = { navController.popBackStack() }) }
-                composable<PantryRoute> {
-                    PantryScreen(onBack = { navController.popBackStack() }, onProfiles = { navController.navigate(ProfilesRoute) })
+                            },
+                            onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
+                        )
+                    }
+                    composable<ShoppingRoute> {
+                        ShoppingScreen(
+                            onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
+                            onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                        )
+                    }
+                    composable<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }
+                    composable<AccountRoute> { entry ->
+                        val asked = entry.toRoute<AccountRoute>().section
+                        AccountScreen(onBack = { navController.popBackStack() }, asked = AccountSection.entries.firstOrNull { it.name == asked })
+                    }
+                    composable<AboutRoute> {
+                        AboutScreen(onBack = { navController.popBackStack() }, onLibraries = { navController.navigate(LibrariesRoute) })
+                    }
+                    composable<LibrariesRoute> { LibrariesScreen(onBack = { navController.popBackStack() }) }
+                    composable<NotificationsRoute> {
+                        NotificationsScreen(
+                            onBack = { navController.popBackStack() },
+                            onWeight = { profileId ->
+                                navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WEIGHT_OF] = profileId
+                                navController.popBackStack<DashboardRoute>(inclusive = false)
+                            },
+                            onWater = { profileId ->
+                                navController.getBackStackEntry<DashboardRoute>().savedStateHandle[SHOW_WATER_OF] = profileId
+                                navController.popBackStack<DashboardRoute>(inclusive = false)
+                            },
+                            onDiary = { profileId, day ->
+                                navController.navigate(DiaryRoute(profileId, day.toString())) { popUpTo<NotificationsRoute> { inclusive = true } }
+                            },
+                            onPreferences = { navController.navigate(ProfilesRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
+                            onProducts = { navController.navigate(ProductsRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
+                        )
+                    }
+                    composable<ProfilesRoute> {
+                        ProfilesScreen(
+                            onBack = { navController.popBackStack() },
+                            onAdd = { navController.navigate(ProfileFormRoute()) },
+                            onEdit = { navController.navigate(ProfileFormRoute(it)) },
+                            onFirstPlan = {
+                                navController.navigate(PlansRoute) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenDiary = { profileId ->
+                                navController.navigate(DiaryRoute(profileId)) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+                    composable<ProfileFormRoute> { entry ->
+                        val asked = entry.toRoute<ProfileFormRoute>().section
+                        ProfileFormScreen(
+                            onBack = { navController.popBackStack() },
+                            onSaved = { navController.popBackStack() },
+                            asked = ProfileSection.entries.firstOrNull { it.name == asked },
+                        )
+                    }
+                    composable<FavoritesRoute> {
+                        FavoritesScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
+                            onRecipes = {
+                                navController.navigate(RecipesRoute) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                            onProfiles = { navController.navigate(ProfilesRoute) },
+                        )
+                    }
+                    composable<ProductsRoute> { ProductsScreen(onBack = { navController.popBackStack() }) }
+                    composable<PantryRoute> {
+                        PantryScreen(onBack = { navController.popBackStack() }, onProfiles = { navController.navigate(ProfilesRoute) })
+                    }
                 }
             }
         }

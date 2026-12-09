@@ -1,0 +1,157 @@
+// Copyright (C) 2026 White Ravens. AGPL-3.0-only with an additional term; see LICENSE and NOTICE.
+
+package net.whiteravens.dietapp
+
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import net.whiteravens.dietapp.testing.Instance
+import net.whiteravens.dietapp.testing.keepScreenshot
+import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.shown
+import net.whiteravens.dietapp.testing.signIn
+import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.waitForText
+import net.whiteravens.dietapp.testing.waitForTheShell
+import net.whiteravens.dietapp.ui.navigation.WIDE_FROM
+import net.whiteravens.dietapp.ui.navigation.isWide
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
+ * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; a
+ * phone held sideways, however wide, keeps the bar. The workflow's tablet runs these told that its window is wide
+ * (`wide=true`), so that one that is not fails them; on a phone the tablet's journey is skipped, and on a tablet the
+ * phone's.
+ */
+@RunWith(AndroidJUnit4::class)
+class WideScreenTest {
+    @get:Rule
+    val screen = createAndroidComposeRule<MainActivity>()
+
+    private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    /** The window's width and height as it is now. */
+    private fun window(): Pair<Dp, Dp> {
+        val (width, height) = screen.runOnIdle { screen.activity.window.decorView.let { it.width to it.height } }
+        val density = screen.activity.resources.displayMetrics.density
+        return (width / density).dp to (height / density).dp
+    }
+
+    /** The labels of the app's five tabs; a screen's own tabs, such as the recipes' library and own ones, are not among them. */
+    private val labels by lazy {
+        listOf(R.string.tab_dashboard, R.string.tab_meal_plans, R.string.nav_recipes, R.string.nav_shopping, R.string.nav_more)
+            .map { shown(text(it)) }
+    }
+
+    /** Where each of the app's tabs stands in the window, in their order. */
+    private fun tabs(): List<Rect> = screen.onAllNodes(isTab).fetchSemanticsNodes()
+        .filter { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text in labels } }
+        .map { it.boundsInRoot }
+
+    @Test
+    fun theTabsStandInARailDownTheWindowsStartAndEachOpensItsScreenBesideIt() {
+        val (width, height) = window()
+        if (InstrumentationRegistry.getArguments().getString("wide") == "true") {
+            assertTrue("a window of $width by $height is not wide", isWide(width, height))
+        } else {
+            assumeTrue("a window of $width by $height is not wide", isWide(width, height))
+        }
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        Instance.newPlan(account, profileId, days = 7)
+        screen.signIn(account)
+        screen.waitForTheShell()
+        screen.waitForText("Ala")
+
+        // Five tabs one under another, in a rail at the window's start.
+        val density = screen.activity.resources.displayMetrics.density
+        val rail = tabs()
+        assertEquals("$rail", 5, rail.size)
+        rail.zipWithNext().forEach { (above, below) ->
+            assertEquals("one under another: $rail", above.center.x, below.center.x, 1f)
+            assertTrue("one under another: $rail", below.top >= above.bottom - 1f)
+        }
+        assertTrue("at the window's start: $rail", rail.all { it.right <= width.value * density / 4 })
+        screen.keepScreenshot("wide-dashboard")
+
+        // Each tab opens its screen beside the rail, which stays, the tab chosen.
+        listOf(
+            Triple(R.string.tab_meal_plans, text(R.string.nav_meal_plans), "wide-plans"),
+            Triple(R.string.nav_recipes, text(R.string.nav_recipes), "wide-recipes"),
+            Triple(R.string.nav_shopping, text(R.string.nav_shopping), "wide-shopping"),
+            Triple(R.string.nav_more, text(R.string.about_title), "wide-more"),
+        ).forEach { (tab, title, picture) ->
+            screen.openTab(text(tab))
+            // The screen's own title, not the tab's label, which may be the same words.
+            screen.waitUntil(20_000) { screen.onAllNodes(hasText(shown(title)) and !isTab).fetchSemanticsNodes().isNotEmpty() }
+            screen.onNode(hasText(shown(text(tab))) and isTab).assertIsSelected()
+            assertEquals(rail, tabs())
+            screen.keepScreenshot(picture)
+        }
+
+        // A plan, which no tab opens, has the window to itself; back on the dashboard, the rail is there again.
+        screen.openTab(text(R.string.tab_dashboard))
+        screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(emptyList<Rect>(), tabs())
+        screen.keepScreenshot("wide-a-plan")
+        screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()
+        screen.waitForTheShell()
+        assertEquals(rail, tabs())
+    }
+
+    @Test
+    fun aPhoneHeldSidewaysKeepsTheTabsInTheBarAtTheBottom() {
+        val (width, height) = window()
+        assumeTrue("a window of $width by $height is not a phone's held upright", width < WIDE_FROM && height > width)
+        val account = Instance.newAccount()
+        Instance.newProfile(account, name = "Ala")
+        screen.signIn(account)
+        screen.waitForTheShell()
+
+        try {
+            screen.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            screen.waitUntil(10_000) { screen.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE }
+            screen.waitForTheShell()
+            val (across, down) = window()
+            // Held sideways, the phone is as wide as a tablet's window: only its height keeps it a phone.
+            assumeTrue("a phone of $across by $down held sideways is narrower than a wide window", across >= WIDE_FROM)
+            screen.waitForText("Ala")
+
+            // Five tabs side by side, in the bar at the bottom of the window.
+            val density = screen.activity.resources.displayMetrics.density
+            val bar = tabs()
+            assertEquals("$bar", 5, bar.size)
+            bar.zipWithNext().forEach { (before, after) ->
+                assertEquals("side by side: $bar", before.center.y, after.center.y, 1f)
+                assertTrue("side by side: $bar", after.left >= before.right - 1f)
+            }
+            assertTrue("at the window's bottom: $bar", bar.all { it.top >= down.value * density / 2 })
+            screen.keepScreenshot("phone-held-sideways")
+        } finally {
+            screen.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+}

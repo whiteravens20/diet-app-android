@@ -67,7 +67,8 @@
 -keep class net.whiteravens.dietapp.domain.Thaw { *; }
 -keep class net.whiteravens.dietapp.ui.theme.ThemeKt { *** DietAppTheme(...); }
 -keep class net.whiteravens.dietapp.ui.components.NameAndTrailKt { *** NameAndTrail*(...); }
--keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); }
+-keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }
+-keep class net.whiteravens.dietapp.ui.navigation.WideWindowKt { *** isWide*(...); *** getWIDE_FROM*(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.Tab { *; }
 -keep class net.whiteravens.dietapp.domain.Palette { *; }
 -keep class net.whiteravens.dietapp.ui.screens.shopping.ShoppingScreenKt { *** ShoppingItemRow(...); *** PastInPantryBanner(...); *** JointListNote(...); }
