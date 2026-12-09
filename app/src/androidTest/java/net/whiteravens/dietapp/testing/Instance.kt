@@ -473,6 +473,20 @@ object Instance {
             expect = 201,
         ).getString("id")
 
+    /** Day [day] of the plan [planId], counted from 0, skipped through its settings, as the day's window skips it. */
+    fun skipDay(account: Account, planId: String, day: Int) {
+        val plan = call("GET", "meal-plans/$planId", token = account.accessToken)
+        val skipped = plan.getJSONArray("days").getJSONObject(day)
+        call(
+            "PUT",
+            "meal-plans/$planId/days/${skipped.getString("id")}/settings",
+            JSONObject().put("dayType", "normal").put("skip", true).put("mealCount", skipped.getInt("mealCount"))
+                .put("calorieTarget", JSONObject.NULL).put("cookTimeBudgetMinutes", JSONObject.NULL).put("useUpBy", false)
+                .put("revision", plan.getInt("revision")),
+            token = account.accessToken,
+        )
+    }
+
     /** A plan of [days] days from today for [profileId] made together with [withProfileId], as the API makes it: its id. */
     fun planTogether(account: Account, profileId: String, withProfileId: String, days: Int = 2): String =
         call(

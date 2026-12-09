@@ -38,6 +38,7 @@ import net.whiteravens.dietapp.testing.pullable
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.scrollToText
+import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
@@ -154,6 +155,43 @@ class DashboardTest {
         screen.keepScreenshot("dashboard-the-plan-under-way")
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aPlanWhoseDaysDifferDrawsThemDayByDayUnderItsMacronutrients() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        val planId = Instance.newPlan(account, profileId, days = 3)
+        // Tomorrow skipped: the plan's days differ, and the card draws them.
+        Instance.skipDay(account, planId, 1)
+        screen.signIn(account)
+
+        // Under the macronutrients, set apart from them by a line.
+        screen.waitForText(text(R.string.overview_title_active))
+        screen.scrollToText(text(R.string.overview_macros))
+        screen.scrollToText(text(R.string.overview_days))
+        screen.keepScreenshot("dashboard-the-plans-days-under-a-line")
+    }
+
+    @Test
+    fun aPlanThatEndedWithNoneAfterItIsFoldedToItsLineWithANewPlanOfferedFirst() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        Instance.newPlan(account, profileId, days = 3, start = LocalDate.now().minusDays(10))
+        screen.signIn(account)
+
+        // The plan that ended last, folded to its line: a new plan is offered first, and no second way to one.
+        screen.waitForText(text(R.string.overview_title_past))
+        screen.scrollToText(text(R.string.overview_details))
+        assertEquals(0, screen.onAllNodesWithText(shown(text(R.string.overview_macros))).fetchSemanticsNodes().size)
+        assertEquals(0, screen.onAllNodesWithText(shown(text(R.string.overview_new_plan))).fetchSemanticsNodes().size)
+        screen.onNodeWithText(shown(text(R.string.overview_none_cta))).performScrollTo().assertIsDisplayed()
+        screen.keepScreenshot("dashboard-an-ended-plan-folded")
+
+        // Unfolded, what it came to.
+        screen.onNodeWithText(shown(text(R.string.overview_details))).performScrollTo().performClick()
+        screen.scrollToText(text(R.string.overview_macros))
+        screen.keepScreenshot("dashboard-an-ended-plan-unfolded")
     }
 
     @Test
