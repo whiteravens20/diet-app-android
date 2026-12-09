@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 White Ravens. AGPL-3.0-only with an additional term; see LICENSE and NOTICE.
 #
-# One part of the screens' tests ($PART of 3) on the emulator the workflow's action booted: the emulator made
-# ready, the part's journeys run on the build $BUILD_TYPE (debug by default), and the emulator stopped here,
-# however the part ends. The action stops it too, with `adb emu kill`, and its step lasts until the emulator's
+# One part of the screens' tests ($PART of 3, or the class $ONLY names) on the emulator the workflow's action
+# booted: the emulator made ready, the part's journeys run on the build $BUILD_TYPE (debug by default), and the
+# emulator stopped here, however the part ends. The action stops it too, with `adb emu kill`, and its step lasts until the emulator's
 # process ends: an emulator that answered "bye bye" and went on running held the step until the job's limit, which
 # ended the steps that keep the part's results and logs as well. Here it is asked, given half a minute, and ended
 # if it is still there; the action's own stop then finds no emulator and passes on.
@@ -37,8 +37,17 @@ trap finish EXIT
 .github/scripts/wait-for-play-services.sh
 .github/scripts/close-not-responding-window.sh
 free -m
+# The part's journeys: those of the one class a configuration names, as the tablet's does, or a third of them all.
+if [ -n "${ONLY:-}" ]; then
+  journeys=("-Pandroid.testInstrumentationRunnerArguments.class=$ONLY")
+else
+  journeys=(-Pandroid.testInstrumentationRunnerArguments.numShards=3 "-Pandroid.testInstrumentationRunnerArguments.shardIndex=$((PART - 1))")
+fi
+# A configuration whose window is wide says so to its journeys, which then fail on a window that is not.
+if [ -n "${WIDE:-}" ]; then
+  journeys+=(-Pandroid.testInstrumentationRunnerArguments.wide=true)
+fi
 # The tests stop after 20 minutes (a part's take 7 to 15), so that a part that hangs ends within the job's limit.
 # shellcheck disable=SC2086 # each holds Gradle's arguments, one or more, or nothing.
 timeout -k 1m 20m ./gradlew -PtestBuildType="$build_type" ${AUTHORITY_ARGUMENT:-} ${NOTIFIED_ACCOUNT:-} \
-  -Pandroid.testInstrumentationRunnerArguments.numShards=3 \
-  -Pandroid.testInstrumentationRunnerArguments.shardIndex=$((PART - 1)) "connected${variant}AndroidTest"
+  "${journeys[@]}" "connected${variant}AndroidTest"

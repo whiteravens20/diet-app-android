@@ -150,9 +150,10 @@ jobs:
 
   # The screens on an emulator, against a diet-app instance started in the same job from
   # the version contract/ was copied from (contract/diet-app.env), with its catalogue. Each
-  # configuration runs its journeys in three parts, each part a job of its own, all at once.
+  # phone's configuration runs its journeys in three parts, each part a job of its own, all at
+  # once; the tablet runs the journeys of a wide window alone, in one.
   screens:
-    name: ${{ matrix.config.name }}, part ${{ matrix.part }} of 3
+    name: ${{ matrix.config.only && matrix.config.name || format('{0}, part {1} of 3', matrix.config.name, matrix.part) }}
     needs: dry-run
     if: ${{ !cancelled() && needs.dry-run.outputs.screens != 'passed' }}
     runs-on: ubuntu-latest
@@ -165,6 +166,8 @@ jobs:
       VARIANT: ${{ matrix.config.variant }}
       LOCALE: ${{ matrix.config.locale }}
       PART: ${{ matrix.part }}
+      ONLY: ${{ matrix.config.only }}
+      WIDE: ${{ matrix.config.wide }}
     strategy:
       fail-fast: false
       matrix:
@@ -224,6 +227,26 @@ jobs:
             variant: Minified
             test-authority: false
             locale: pl-PL
+        include:
+          # A tablet held sideways, 2560x1800 at 320 dpi (1280x900 dp): the tabs in a rail and the
+          # screens beside it. Its journeys alone, told that the window is wide, in Polish.
+          - part: 1
+            config:
+              name: Screens on a tablet
+              api-level: 34
+              artifact: screens-tablet
+              profile: pixel_c
+              only: net.whiteravens.dietapp.WideScreenTest
+              wide: true
+              cores: 4
+              ram-size: 4096M
+              disk-size: ''
+              boot-timeout: 600
+              emulator-features: ''
+              build-type: debug
+              variant: Debug
+              test-authority: false
+              locale: pl-PL
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -280,7 +303,7 @@ jobs:
       # for the ended processes, which filled the runner's memory within one part, and 37.2.13
       # crashed while it cleaned up after them. The journeys run in three parts, each on an emulator
       # started afresh on a runner of its own, all at once: a third of the wait.
-      - name: Run the screens' tests, part ${{ matrix.part }} of 3
+      - name: Run the screens' tests${{ !matrix.config.only && format(', part {0} of 3', matrix.part) || '' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           emulator-build: 16970787
@@ -288,7 +311,8 @@ jobs:
           # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
           # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A
           # profile the runner's command-line tools (12.0) know; newer ones (pixel_7a) they do not.
-          profile: pixel_6
+          # The tablet names its own.
+          profile: ${{ matrix.config.profile || 'pixel_6' }}
           cores: ${{ matrix.config.cores }}
           ram-size: ${{ matrix.config.ram-size }}
           disk-size: ${{ matrix.config.disk-size }}

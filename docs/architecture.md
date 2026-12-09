@@ -103,7 +103,8 @@ Check a change before sending it:
 CI builds the debug APK and the release variant, its code and resources shrunk by R8 with
 the rules in `app/proguard-rules.pro`, runs the unit tests and Android Lint on every push
 and pull request to `main` and `dev`, and the screens' tests on Android 14 and 17 emulators
-and on the release build as R8 shrinks it, against a diet-app instance it starts for them.
+and on the release build as R8 shrinks it, against a diet-app instance it starts for them,
+with the journeys of a wide window on a tablet's emulator.
 Running the app against a backend is described in [running-locally.md](running-locally.md).
 
 ## Roadmap
