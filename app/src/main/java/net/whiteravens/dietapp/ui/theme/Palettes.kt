@@ -107,9 +107,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.7, 0.15, 240.0),
             primaryForeground = Oklch(0.18, 0.02, 240.0),
             accent = Oklch(0.74, 0.12, 200.0),
-            eaten = Oklch(0.77, 0.12, 310.0),
-            eatenSoft = Oklch(0.245, 0.03, 310.0),
-            eatenLine = Oklch(0.38, 0.06, 310.0),
+            eaten = Oklch(0.77, 0.0825, 182.0),
+            eatenSoft = Oklch(0.245, 0.03, 182.0),
+            eatenLine = Oklch(0.38, 0.06, 182.0),
         )
     } else {
         defaultLight.copy(
@@ -119,9 +119,9 @@ internal fun tokensOf(palette: Palette, dark: Boolean): SchemeTokens = when (pal
             primary = Oklch(0.525, 0.15, 240.0),
             primaryForeground = Oklch(0.99, 0.01, 240.0),
             accent = Oklch(0.72, 0.12, 200.0),
-            eaten = Oklch(0.5, 0.16, 310.0),
-            eatenSoft = Oklch(0.975, 0.016, 310.0),
-            eatenLine = Oklch(0.86, 0.05, 310.0),
+            eaten = Oklch(0.5, 0.11, 182.0),
+            eatenSoft = Oklch(0.975, 0.016, 182.0),
+            eatenLine = Oklch(0.86, 0.05, 182.0),
         )
     }
     Palette.FOREST -> if (dark) {
