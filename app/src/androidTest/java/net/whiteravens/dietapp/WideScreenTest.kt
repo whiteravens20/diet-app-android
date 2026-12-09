@@ -14,8 +14,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -25,8 +23,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -35,10 +31,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import net.whiteravens.dietapp.testing.Instance
-import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
-import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
@@ -256,22 +250,22 @@ class WideScreenTest {
     fun aRecipeOpensBesideTheListAndGoesOnOnItsOwnScreenInANarrowerWindow() {
         inAWideWindow()
         val account = Instance.newAccount()
-        val (title, ingredient) = Instance.aRecipe(account, text(R.string.api_language))
         screen.signIn(account)
         screen.waitForTheShell()
         screen.openTab(text(R.string.nav_recipes))
 
-        // Nothing open yet: the pane beside the list says what opens there.
+        // Nothing open yet: the pane beside the list says what opens there. The first recipe of the list is opened by
+        // its card, which says whether it is the one open, as the tabs, the app's and the list's own, say it too. No
+        // search: a keyboard put away just before the window changes its size has left the screen never settling.
         screen.waitForText(text(R.string.recipes_pick))
-        screen.onNodeWithText(text(R.string.recipes_search_placeholder)).performTextInput(title)
-        val card = hasText(shown(title)) and hasClickAction() and !hasSetTextAction()
-        val list = screen.onNode(hasScrollToNodeAction())
-        screen.waitUntil(30_000) { runCatching { list.performScrollToNode(card) }.isSuccess }
-        screen.putKeyboardAway()
-        screen.clickFirst(card)
+        val cards = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and hasClickAction() and !isTab
+        screen.waitUntil(20_000) { screen.onAllNodes(cards).fetchSemanticsNodes().isNotEmpty() }
+        val title = screen.onAllNodes(cards)[0].fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        val card = cards and hasText(title)
+        screen.onAllNodes(card)[0].performClick()
 
         // The recipe beside the list, which marks its card; the rail stays, and the recipe has no way back of its own.
-        screen.waitForText(ingredient)
+        screen.waitForText(text(R.string.recipes_ingredients))
         screen.onAllNodes(card)[0].assertIsSelected()
         assertEquals(5, tabs().size)
         assertEquals(0, screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().size)
@@ -280,14 +274,15 @@ class WideScreenTest {
         // A narrower window: the recipe goes on on a screen of its own, which goes back to the list.
         inANarrowerWindow {
             screen.waitUntil(20_000) { screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().isNotEmpty() }
-            screen.waitForText(ingredient)
+            screen.waitForText(text(R.string.recipes_ingredients))
+            screen.waitForText(title)
             assertEquals(emptyList<Rect>(), tabs())
             screen.keepScreenshot("narrower-a-recipe")
         }
 
         // Wide again, the recipe is back beside the list, which marks it.
         screen.waitUntil(20_000) { tabs().size == 5 }
-        screen.waitForText(ingredient)
+        screen.waitForText(text(R.string.recipes_ingredients))
         screen.onAllNodes(card)[0].assertIsSelected()
     }
 
