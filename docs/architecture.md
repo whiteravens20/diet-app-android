@@ -117,7 +117,7 @@ lists, the pantry, the profiles with their preferences, the account and the Abou
 are built on them, with tests on the JVM and journeys on emulators. What the app
 leaves to the web application (the calculator, a plan or a list as a table or printed,
 favourite sets made and changed, and the account's password, address, name, language of
-its mails, data in a file and deletion) it opens there, in the browser, signed in with a
+its mails and data in a file) it opens there, in the browser, signed in with a
 one-time code that the page uses once its reader says the account is theirs. The changes
 that make sense without a network (a shopping list's and a household list's rows, meals
 eaten, a day's own meals and meals taken off it, a diary's entries, weights, water, the
