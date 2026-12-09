@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -43,13 +44,15 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 /**
  * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
  * bar at its bottom, each opening its screen beside the rail, and a screen no tab opens has the window to itself; the
- * account's settings stand beside the section open, which has the screen in a window made narrower; a phone held
- * sideways, however wide, keeps the bar. The workflow's tablet runs these told that its window is wide (`wide=true`),
- * so that one that is not fails them; on a phone the tablet's journeys are skipped, and on a tablet the phone's.
+ * account's settings stand beside the section open, which has the screen in a window made narrower, and the pantry
+ * beside the shopping list; a phone held sideways, however wide, keeps the bar. The workflow's tablet runs these told
+ * that its window is wide (`wide=true`), so that one that is not fails them; on a phone the tablet's journeys are
+ * skipped, and on a tablet the phone's.
  */
 @RunWith(AndroidJUnit4::class)
 class WideScreenTest {
@@ -191,6 +194,28 @@ class WideScreenTest {
         // Going back leaves the settings, with the list on the screen there is nothing to go back to within them.
         Espresso.pressBack()
         screen.waitForText(text(R.string.about_title))
+    }
+
+    @Test
+    fun thePantryStandsBesideTheShoppingList() {
+        inAWideWindow()
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        val planId = Instance.newPlan(account, profileId, days = 3)
+        Instance.newShoppingList(account, planId, LocalDate.now(), LocalDate.now().plusDays(2))
+        val language = text(R.string.api_language)
+        val (eggId, egg) = Instance.ingredient(account, "Large egg", language)
+        Instance.stock(account, profileId, eggId, 6.0, "piece", LocalDate.now().plusDays(10))
+        screen.signIn(account)
+        screen.waitForTheShell()
+
+        // The list and the pantry, each with its own title; the pantry has no way back beside the list.
+        screen.openTab(text(R.string.nav_shopping))
+        screen.waitUntil(20_000) { screen.onAllNodes(hasText(shown(text(R.string.nav_shopping))) and !isTab).fetchSemanticsNodes().isNotEmpty() }
+        screen.waitForText(text(R.string.pantry_title))
+        screen.waitForText(egg, substring = true)
+        assertEquals(0, screen.onAllNodesWithContentDescription(text(R.string.common_back)).fetchSemanticsNodes().size)
+        screen.keepScreenshot("wide-shopping-and-pantry")
     }
 
     @Test

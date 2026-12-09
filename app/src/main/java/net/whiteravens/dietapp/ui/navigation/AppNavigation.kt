@@ -73,6 +73,7 @@ import net.whiteravens.dietapp.ui.components.ConfirmEmailViewModel
 import net.whiteravens.dietapp.ui.components.LocalBrowserCode
 import net.whiteravens.dietapp.ui.components.LocalNetworkDialog
 import net.whiteravens.dietapp.ui.components.LocalWebApp
+import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.TimeZoneViewModel
@@ -458,9 +459,19 @@ private fun MainScaffold(
                         )
                     }
                     composable<ShoppingRoute> {
-                        ShoppingScreen(
-                            onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
-                            onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                        // In a wide window the pantry stands beside the list, which leaves out what the pantry has.
+                        Panes(
+                            start = {
+                                ShoppingScreen(
+                                    onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
+                                    onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
+                                )
+                            },
+                            end = if (wideWindow()) {
+                                { PantryScreen(onBack = null, onProfiles = { navController.navigate(ProfilesRoute) }) }
+                            } else {
+                                null
+                            },
                         )
                     }
                     composable<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }

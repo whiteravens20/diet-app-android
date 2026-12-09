@@ -106,12 +106,13 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 /**
  * What a profile has at home, as the web's page keeps it: something of the catalogue put in, with
  * how much of it and until when, and each row under its category, its amount and day changed or
- * the row taken out. The profiles are [onProfiles].
+ * the row taken out. The profiles are [onProfiles]. Beside the shopping list, in a wide window, it
+ * has no way back ([onBack] null).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PantryScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onProfiles: () -> Unit,
     viewModel: PantryViewModel = hiltViewModel(),
 ) {
