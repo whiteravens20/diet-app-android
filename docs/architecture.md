@@ -11,7 +11,11 @@ produces — it never computes nutrition itself. The backend is the single sourc
   Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`. The tabs stand in
   a bar at the bottom of the window, or in a rail at its start where the window is wide: 840 dp
   across and 480 dp high at least, as a tablet held sideways (`ui/navigation/WideWindow.kt`); a
-  phone held sideways keeps the bar.
+  phone held sideways keeps the bar. In a wide window the account's settings, shopping, recipes
+  and a plan stand in two panes (`ui/components/Panes.kt`): the sections beside the one open,
+  the list beside the pantry, the recipes beside the one open and a plan's days beside the day
+  open; what is open stays open when the window narrows. Every other screen stands in a column
+  of 840 dp at most, in the middle of its room.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
