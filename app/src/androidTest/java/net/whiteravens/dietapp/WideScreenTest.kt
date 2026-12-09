@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
@@ -50,8 +52,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 
 /**
  * The app in a wide window, a tablet held sideways: its tabs stand in a rail down the window's start in place of the
@@ -63,16 +67,40 @@ import java.time.LocalDate
  */
 @RunWith(AndroidJUnit4::class)
 class WideScreenTest {
-    @get:Rule
+    /**
+     * A journey that hangs, as one could where the window's size changes under it, fails within minutes and says where
+     * it stood, rather than holding the run until its limit ends every journey after it unread.
+     */
+    @get:Rule(order = 0)
+    val limit: Timeout = Timeout.builder().withTimeout(4, TimeUnit.MINUTES).withLookingForStuckThread(true).build()
+
+    @get:Rule(order = 1)
     val screen = createAndroidComposeRule<MainActivity>()
 
     private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    /** The window's width and height as it is now. */
+    /**
+     * The window's width and height as it is now: the activity in front's, read on its thread without waiting for its
+     * screen to settle; none while no activity is in front or its window has no size yet, as while it starts again.
+     */
+    private fun windowNow(): Pair<Dp, Dp>? {
+        var size: Pair<Dp, Dp>? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val shown = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull()
+            val view = shown?.window?.decorView
+            if (view != null && view.width > 0) {
+                val density = shown.resources.displayMetrics.density
+                size = (view.width / density).dp to (view.height / density).dp
+            }
+        }
+        return size
+    }
+
+    /** The window's width and height, once an activity in front has one. */
     private fun window(): Pair<Dp, Dp> {
-        val (width, height) = screen.runOnIdle { screen.activity.window.decorView.let { it.width to it.height } }
-        val density = screen.activity.resources.displayMetrics.density
-        return (width / density).dp to (height / density).dp
+        var size: Pair<Dp, Dp>? = null
+        screen.waitUntil(10_000) { windowNow()?.also { size = it } != null }
+        return size!!
     }
 
     /** The labels of the app's five tabs, which a screen's own tabs, such as the recipes' two, are not among. */
@@ -91,9 +119,8 @@ class WideScreenTest {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         // Read to its end: the command has done its work once its output closes.
         fun wm(size: String) = ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("wm size $size")).use { it.readBytes() }
+        fun wideNow() = windowNow()?.let { (width, height) -> isWide(width, height) }
         wm("${(800 * density).toInt()}x${(height.value * density).toInt()}")
-        // Read while the activity starts again for the new size, which it may be doing when asked.
-        fun wideNow() = runCatching { window().let { (width, height) -> isWide(width, height) } }.getOrNull()
         try {
             screen.waitUntil(10_000) { wideNow() == false }
             narrowed()
