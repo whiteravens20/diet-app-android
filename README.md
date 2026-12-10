@@ -14,16 +14,16 @@ generate a plan, swap a meal, tick off the shopping list. What it leaves to the
 platform's web application, it opens there, in the phone's browser, signed in to your
 account once you say on the page that the account it names is yours.
 
-> **Status: in development; nothing is released yet.** Every screen listed under Features
-> is built and talks to the backend, and the screens' tests go through each of them on
-> emulators against a diet-app instance. The first release, and the round with testers
-> before it, are still to come.
+> **Status: development and testing; nothing is released yet.** Every screen listed under
+> Features is built and talks to the backend, and the screens' tests go through each of them
+> on emulators against a diet-app instance. Testers are trying Diet App Edge; the first
+> release is still to come.
 
-> [!WARNING]
-> **Early development — not production ready.** This app and the Diet App
-> platform are under active development. The API contract, data model and
-> module structure may change without notice, and the project has not had an
-> independent security review. Build it to experiment, not for anything you depend on yet.
+> **🧪 DEVELOPMENT & TESTING — the app is usable today, but it and the Diet App platform are
+> still in active development and testing. Some features are still landing, a few edges are
+> rough, and the API contract, data model and module structure may change between versions.
+> The project has not had an independent security review. Bug reports, feedback and
+> contributions are very welcome!**
 
 ## Features
 
@@ -266,7 +266,7 @@ See [SECURITY.md](SECURITY.md).
 This app is built using AI coding tools. The maintainer decides what gets built and is
 responsible for everything that is merged. The project relies on checks that anyone can
 inspect, and before the first release is published, a group of human testers will try the release candidate at the
-maintainer's request. The app is in early development: there is no release yet and no
+maintainer's request. The app is in development and testing: there is no release yet and no
 independent security review.
 
 **What a change goes through**
