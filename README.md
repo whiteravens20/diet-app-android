@@ -1,18 +1,39 @@
+<div align="center">
+  <img src="docs/img/mark.png" width="128" alt="Diet App's mark: a green leaf with a fork">
+  <br><br>
+
 # Diet App — Android Companion
 
-> Offline-first Android companion for the Diet App platform.
+The Android companion of [Diet App](https://github.com/whiteravens20/diet-app): your plans, diary, shopping list and
+pantry from your own server, in the kitchen and the shop, offline when the signal is gone.
 
-[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![CI](https://github.com/whiteravens20/diet-app-android/actions/workflows/test.yml/badge.svg)](https://github.com/whiteravens20/diet-app-android/actions)
-[![CodeQL](https://github.com/whiteravens20/diet-app-android/actions/workflows/codeql.yml/badge.svg)](https://github.com/whiteravens20/diet-app-android/actions/workflows/codeql.yml)
+<br />
+
+[![Tests](https://github.com/whiteravens20/diet-app-android/actions/workflows/test.yml/badge.svg?branch=dev)](https://github.com/whiteravens20/diet-app-android/actions/workflows/test.yml)
+[![CodeQL](https://github.com/whiteravens20/diet-app-android/actions/workflows/codeql.yml/badge.svg?branch=dev)](https://github.com/whiteravens20/diet-app-android/actions/workflows/codeql.yml)
+[![Security scan](https://github.com/whiteravens20/diet-app-android/actions/workflows/security.yml/badge.svg?branch=dev)](https://github.com/whiteravens20/diet-app-android/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/whiteravens20/diet-app-android/badge)](https://scorecard.dev/viewer/?uri=github.com/whiteravens20/diet-app-android)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-The companion app for [**Diet App**](https://github.com/whiteravens20/diet-app), the
-self-hostable diet and meal-planning platform. It signs in to your own Diet App server,
-shows what the platform computed and lets you do the day-to-day things on a phone:
-generate a plan, swap a meal, tick off the shopping list. What it leaves to the
-platform's web application, it opens there, in the phone's browser, signed in to your
-account once you say on the page that the account it names is yours.
+<br />
+
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=flat&logo=jetpackcompose&logoColor=white)
+![Material 3](https://img.shields.io/badge/Material_3-757575?style=flat&logo=materialdesign&logoColor=white)
+![Android](https://img.shields.io/badge/Android_10%2B-34A853?style=flat&logo=android&logoColor=white)
+![Hilt](https://img.shields.io/badge/Hilt-FF6F00?style=flat&logoColor=white)
+![Room](https://img.shields.io/badge/Room-3DDC84?style=flat&logoColor=white)
+![Retrofit](https://img.shields.io/badge/Retrofit-48B983?style=flat&logo=square&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-02303A?style=flat&logo=gradle&logoColor=white)
+
+</div>
+
+| ![The dashboard: the day's target and the plan under way](docs/img/dashboard.png) | ![A day of a plan, one meal eaten](docs/img/plan.png) | ![A shopping list by store section](docs/img/shopping-list.png) | ![A recipe with its nutrition per serving](docs/img/recipe.png) |
+| --- | --- | --- | --- |
+
+**Why this exists:** a meal plan is used in the kitchen and in the shop, where a laptop is not and the signal often
+is not either. The app keeps the plan, the shopping list and the diary at hand, queues what you change while you are
+offline, and sends your data to nothing but your own Diet App server.
 
 > **Status: development and testing; nothing is released yet.** Every screen listed under
 > Features is built and talks to the backend, and the screens' tests go through each of them
@@ -25,233 +46,56 @@ account once you say on the page that the account it names is yours.
 > The project has not had an independent security review. Bug reports, feedback and
 > contributions are very welcome!**
 
-## Features
+---
 
-- **Your own server.** Sign in or create an account on the Diet App instance you run, or
-  ask for a forgotten password by mail where the instance sends mail. The server address
-  can be changed in the app, so one build works with any instance; it is checked before it
-  is kept, and a server whose version the app was not checked against is named on the
-  screen. The first screen says what the app is for, and a note on it opens what an early
-  stage means.
-- **Dashboard.** A profile's daily calorie target, with maintenance, the daily deficit,
-  meals per day and the target macro split, each macronutrient by its share of the energy
-  and its grams; its weight log, today's weight logged in the
-  account's unit and the last one taken back, with ninety days of weights drawn beside the
-  mean of each seven days and the weight it works towards. Its water: 200, 250 or 330 ml at a
-  press, or an amount of your own, the last entry taken back, and the seven days to today drawn
-  against the target, each day that reached it ticked; a note under the card, until it is closed
-  on the phone, says the card can be turned off in the profile, and leads there. Its last seven
-  days in sum: what was eaten on average against the target, the days within a tenth of it, the
-  water, and where the weight leads. A correction of the target that three weeks of the diary and the weights propose,
-  to accept or put off, and, once the newest weight reaches the one worked towards, the offer to
-  move to keeping it. A profile's favourite sets are
-  made and changed in the web application, which its card opens in the browser. The bell
-  in its header counts the notifications not read yet, each with the profile it is for: a
-  reminder to log a weight, which leads to that profile's weights, a reminder to drink, which
-  leads to its water, a reminder to cook ahead, and a request to review
-  a profile's preferences after a catalogue update took away something it had marked,
-  which leads to the profiles, and what became of a product you sent, which leads to your
-  products; each can be put away, or all read at once.
-- **Notifications on the phone**, off until you turn them on in the account's settings
-  (Android 13 and later ask for the permission then): the app asks the server for new
-  notifications about every fifteen minutes and whenever you come back to it, and shows
-  each once, with the profile it is for, and a tap opens the list. A reminder to drink carries
-  the water card's amounts, which add water to that profile's day without opening the app and
-  say so for a moment, and a tap on it opens the profile's water card; a reminder to cook ahead
-  names the dishes cooked tomorrow for later and what each also covers. The phone's time zone
-  is saved as the account's, so that the server's reminders come at the phone's hours. Android may put the checks off for hours on a phone at
-  rest; the settings say when the system holds the app back to save battery, and open the
-  page where that is changed. Signing out turns them off.
-- **Meal plans.** The plans of a profile and a month of them as a calendar, a new plan
-  generated from the phone, each plan day by day with its totals and today marked, with a
-  way to it from any other day, a meal swapped for
-  another recipe, and a favourite set put on days of the plan. A day under way can be set
-  apart (a training or rest day, skipped, another number of meals, a target of its own),
-  with what that does said before it is saved, and a meal taken off its day or replaced by
-  one of your own, by its calories alone if you like, the rest estimated and said to be. A
-  meal opens over the whole screen, with what it holds, its amounts and the steps of its
-  recipe, which the plan brings along for when there is no connection. A dish cooked for two
-  days or two meals says which, and what you change of it goes to the other meal too, said
-  before the choice, unless you keep it to this day. What a swap did is said, with what the
-  day comes to, and it can be taken back. A day that has passed keeps its dishes, a meal is
-  marked eaten from its day on, and a day or a plan far from its macros says so. A plan under
-  way whose profile's target moved says both targets, and takes the profile's from today with
-  the same dishes in other portions. The plan as a
-  table or printed is the web application's, which the plan's menu opens in the browser.
-- **Recipes.** Search in the recipe library; a recipe with its nutrition per serving,
-  ingredients and steps, put among a profile's favourites from its view, and the
-  ingredients of its lines marked as a profile's favourites or as ones it avoids. Your own
-  recipes in a tab of their own: written by hand from the catalogue's ingredients, with
-  what a serving holds worked out as you write, or drafted by a model; each edited into a
-  new version from its view, suggested for the shared library unless a swap made it, or
-  deleted.
-- **Diary.** What a profile ate on a day, planned or not, against the day's target: on the
-  dashboard as today's card, with the way to add to it, and on a screen of its own, any day
-  of it. The plan's meals of the day marked eaten where they are shown, and beside them
-  entries: a recipe in servings, an ingredient of the catalogue in an amount, a product by
-  its barcode, read with the camera or typed, or by words of its name, or a meal of your own
-  by its figures, the macronutrients left out estimated by the server and said to be. An
-  entry of a product says where its figures came from. Each changed or taken out; another day
-  copied into this one; the plan's day resized around what was written, and the plan's day
-  saying what the diary adds to it. The day's water, and the profile's weeks in sum, a week
-  back or forth at a time.
-- **My products**, where the instance offers products. What its base does not know, written
-  from the label for yourself alone, on a screen of its own or from the diary's window; only
-  the energy is needed, and what is left out is estimated and said to be. With its code and
-  its figures it can be sent to the base, where the instance's reviewers read it without
-  seeing whose it is, and what became of it comes as a notification. One the base has wrong is
-  corrected the same way, under its code, for yourself alone: your scans show the correction,
-  and a link leads to Open Food Facts, where it can be corrected for everybody. The file of
-  what people added to the base is saved from there. All of it takes a connection: without one
-  the window says so and leads to a meal of your own.
-- **Shopping list.** Generated from a plan, grouped by store section, with what the
-  pantry already covers, items ticked off as you shop, and what is left to buy sent as a
-  text. With two profiles or more, a household list: one list of a plan of each profile for
-  the same days, each row saying what each profile needs of it, and each plan's own list of
-  those days a part of it, which says so. The list as a table or printed is the web application's, which the list's menu
-  opens in the browser.
-- **Profiles.** The first profile set up in three steps from the empty dashboard, with
-  what its figures come to as they are typed; profiles made, edited and deleted up to what
-  the instance allows, each pace of loss with what it comes to in a day, and the risk of a
-  loss for somebody under 18 or underweight to acknowledge; whether it tracks water (on to
-  begin with; off, its water card, its week's water and the reminder to drink go, and what was
-  written stays), the water it aims at a day, and whether it is reminded to cook ahead and to
-  drink; a profile's allergens,
-  cuisines and lists of ingredients changed in place.
-- **More.** What the bottom bar has no room for, as the web application's menu has it:
-  the diary, the profiles, the favourites, the pantry, your products and the account's settings: its e-mail status
-  and the confirmation mail sent again, the unit body weights are shown in (the app itself
-  follows the phone's language and theme), what AI it has (none, the instance's provider
-  where the operator lets the account use it, with what is left of the month's requests
-  and until when the account counts as new, or what it takes where the operator does not,
-  or providers of its own, each tested before it is saved, its key shown as dots and never
-  again), two-step sign-in set up with an
-  authenticator app on the phone or on another device and its recovery codes, where it is
-  signed in with this phone named and one session or all signed out; the server address,
-  sign-out, and deleting the account, for its address typed again and its password, as the
-  web application deletes it. Where AI is off, an action that asks a model says so and
-  leads to these settings. An address not yet confirmed is said over every screen, on an
-  instance that sends mail, with a button that sends the link again. The calculator, and the account's password, address, name, the
-  language of its mails, its theme and palette and its data in a file, are the web
-  application's, which More and the account's settings open in the browser.
-  Under About, what the instance and the app are: the server's version and what the
-  instance allows, its operator's address, its help page and terms, the app's version, its
-  own privacy policy, the legal notices the licence asks for and the licences of the libraries the app ships.
-- **Favourites.** The recipes a profile marked as a favourite, as eaten often or to avoid,
-  narrowed by words, meal, mark and tag and put in order; each recipe's mark and tags
-  changed, or its mark taken off.
-- **Pantry.** What a profile has at home, under the categories of the catalogue: an
-  ingredient found by a part of its name and put in with how much of it there is, in a
-  unit the server can count it in, and the day it is best eaten before; each row's amount
-  and day changed, or the row taken out, and a row whose day is near or gone said so. The
-  plans, swaps and shopping lists the server makes count on it.
-- **Up to date, and offline.** Every screen reads what it shows anew when it opens, when you
-  pull it down, and when you come back to it: at once from another screen of the app, and at
-  most every thirty seconds when you return to the app. A screen that cannot reach the
-  server keeps what it read last and says what time that was. Meal plans, shopping lists,
-  household lists and days of the diary you have opened stay readable without a connection, also when the app
-  was started without one, from the profiles the phone keeps. A meal is marked eaten, a meal
-  of your own added to a day or a meal taken off it, a diary's entry written, changed or
-  taken out, a weight logged or the last one removed, a pantry's rows put in, changed or
-  taken out, water added or taken back, a recipe's mark set or taken off, a notification
-  read, and a shopping list's or a household list's rows are ticked and their amounts told,
-  without one as well: each change is marked as
-  waiting, the screen says how many wait, and each goes by itself once there is a network;
-  a diary's day keeps the server's sum until then, and says how many changes it leaves out;
-  one the server refuses is said, with why. Finding a recipe, an ingredient or a product takes
-  a connection; a meal of your own by its figures does not. Signing
-  out while changes wait asks first whether to send them or drop them.
-- **Water from the app's icon.** Holding the icon offers 200, 250 and 330 ml, which go to
-  the profile water was added for last on the phone, of those that track water, without opening
+## Try it
+
+On a phone with Android 10 or newer, open the project's [Pages](https://whiteravens20.github.io/diet-app-android/) and
+install **Diet App Edge**, the build the testers try; then sign in to your Diet App server. Building the APK yourself,
+and pointing it at a server of your own, is in [docs/INSTALL.md](docs/INSTALL.md).
+
+## What it does
+
+- **Your own server** — sign in or create an account on the Diet App instance you run; the address can be changed in
   the app.
-- **A colour scheme** of the six the web application has: the account's, which the web
-  application sets, until another is chosen in the account's settings on the phone, where the
-  choice stays. Light or dark follows the phone.
-- **New versions.** A build handed out asks for the number of its newest version when it
-  starts and when you come back to it, at most every six hours, from a small file beside its
-  APK on GitHub. A newer one shows on the dashboard; once the phone lets the app install apps,
-  it is downloaded, checked against that file's SHA-256 and against the app's own package and
-  signing key, and handed to Android, which asks before it installs. Asking can be turned off
-  in the account's settings.
-- **English and Polish**, refusals of the server included: a request the server refuses is
-  explained in the app's language, in the words the web application uses.
+- **Dashboard** — a profile's target of the day, with what was eaten and the plan under way.
+- **Meal plans** — the plans of a profile and a month of them as a calendar; a new plan, a meal swapped, a day set
+  apart, meals marked eaten.
+- **Diary** — what a profile ate on a day, planned or not, with barcodes scanned by the camera.
+- **Recipes, favourites and products** — the recipe library with its nutrition, a profile's favourites, products of
+  your own.
+- **Shopping list and pantry** — generated from a plan, by store section, with what is at home taken off.
+- **Offline** — plans and shopping lists kept on the phone, and the changes made without a network sent once it is
+  back.
+- **Notifications and new versions** — reminders on the phone when you turn them on, and the build checking for a newer
+  one.
+- **English and Polish**, the server's refusals included, and the six colour schemes of the web application.
 
-The app never computes nutrition, calorie targets or meal plans: every such figure on the
-screen comes from the backend.
+Everything in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
-## Install
-
-There is no release yet. The build the testers try, **Diet App Edge**, is on the project's
-[Pages](https://whiteravens20.github.io/diet-app-android/) with the steps to install it: an
-application of its own, which installs beside a later release, and each edge build over the
-one before. Otherwise the APK is built from source. You need Android Studio, or the Android
-SDK with JDK 17 or newer, and a device or emulator with Android 10 (API 29) or newer.
-
-```bash
-git clone https://github.com/whiteravens20/diet-app-android
-cd diet-app-android
-./gradlew assembleDebug            # -> app/build/outputs/apk/debug/app-debug.apk
-```
-
-Without a local toolchain, run the **Build debug APK** workflow in your fork and download the
-`diet-app-debug-apk` artifact.
-
-## Run
-
-The app needs a running [Diet App](https://github.com/whiteravens20/diet-app) backend.
-A debug build's address is `http://10.0.2.2:4000/api/` by default, which is the host
-machine as the Android emulator sees it; a release build starts with none and asks for one
-on its first screen. For a phone on your network, set another one at build time:
-
-```bash
-./gradlew assembleDebug -PapiBaseUrl=http://192.168.1.20:4000/api/
-```
-
-or change it in the app, with the **Server** button on the sign-in screen or under
-More → Account settings. You type the server's address alone, such as `diet.example.org`: the app talks
-HTTPS to it, finds its API under it, leaves out whatever follows the address in something pasted from a
-browser, refuses an address with a user name or a password in it, and asks the server at once whether a Diet App API
-answers there; one where none does is named, and kept only if you save it anyway.
-Changing the server signs you out and clears the offline cache.
-
-A debug build accepts a plain `http://` address, which a backend on your own network
-usually has. A release build accepts HTTPS only, and trusts a certificate from an authority
-you installed on the phone as well as the usual public ones. On Android 17 and later a
-server on your own network also needs the permission for nearby devices, which the app asks
-for before it talks to the server.
-
-[docs/running-locally.md](docs/running-locally.md) covers the whole local loop: starting
-the backend, installing on a physical device and what the emulator needs.
-
-## Architecture
+## How it works
 
 The phone is a cache and a view of the backend: the backend owns all state and all
 nutrition maths. The app is written in Kotlin with Jetpack Compose and Material 3, and
 its code is split by what each part may know:
 
-- `ui/` holds the Compose screens, the theme and the shared components. Each screen has
-  a Hilt ViewModel that exposes its state as a `StateFlow`.
-- `domain/` holds the app's own models, which do not depend on the wire format.
-- `data/remote/` holds the Retrofit services and the DTOs, which the unit tests hold to a
-  copy of the contract the API publishes ([contract/](contract/README.md)).
-- `data/auth/` keeps the access and refresh tokens in DataStore, sealed under a key of the
-  Android Keystore, and attaches them to requests; a request answered with a 401 that says
-  the access token is no good is retried with a refreshed token.
-- `data/config/` keeps the server address chosen in the app.
-- `data/local/` is the Room cache: copies of meal plans and shopping lists, and the changes
-  made on the phone that wait to be sent.
-- `data/sync/` is the queue of those changes: each goes to the server at once, or waits and
-  goes in its turn once there is a network.
-- `data/notify/` keeps whether the phone's notifications are on and which were shown, and
-  schedules the background work of `notify/`, which reads and shows them.
-- `data/repository/` joins them: a repository asks the API, and for meal plans and
-  shopping lists keeps a copy in the cache, shown first and kept while there is no network.
-- `di/` wires it together with Hilt.
-
 `ui` and `data` depend on `domain`, and `domain` on nothing; a DTO never reaches a
 screen. More in [docs/architecture.md](docs/architecture.md), the
 [sync strategy](docs/sync-strategy.md) and the
 [API contract](docs/contracts/api-contract.md).
+
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/INSTALL.md](docs/INSTALL.md) | The build the testers try, building the APK, and the server it talks to |
+| [docs/FEATURES.md](docs/FEATURES.md) | Everything the app does |
+| [docs/running-locally.md](docs/running-locally.md) | The whole local loop: the backend, a physical device, the emulator |
+| [docs/architecture.md](docs/architecture.md) | How the code is split, and where a change of each kind goes |
+| [docs/sync-strategy.md](docs/sync-strategy.md) | What the phone keeps, what it sends later, and how a change waits for a network |
+| [docs/contracts/api-contract.md](docs/contracts/api-contract.md) | The API the app talks to |
+| [contract/README.md](contract/README.md) | The copy of the API's contract the client is checked against |
 
 ## Contributing
 
