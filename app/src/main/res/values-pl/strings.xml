@@ -1462,6 +1462,10 @@
     <string name="shopping_stale_hint">To, co już masz, zostanie policzone na poczet nowej listy.</string>
     <string name="amount_g">%1$s g</string>
     <string name="amount_kg">%1$s kg</string>
+    <string name="amount_part_piece">%1$s sztuki</string>
+    <string name="amount_part_slice">%1$s kromki</string>
+    <string name="amount_part_clove">%1$s ząbka</string>
+    <string name="amount_part_handful">%1$s garści</string>
     <string name="amount_ml">%1$s ml</string>
     <string name="amount_with_grams">%1$s (%2$s)</string>
     <string name="far_beyond_title">Tyle na pewno?</string>

@@ -323,15 +323,16 @@ private fun countedLabel(quantity: Double, unit: String): String {
         }
         "pinch" -> pluralStringResource(R.plurals.amount_pinch, quantity.toInt(), number)
         else -> {
-            val (counted, named) = when (unit) {
-                "slice" -> R.plurals.amount_slice to R.string.unit_name_slice
-                "clove" -> R.plurals.amount_clove to R.string.unit_name_clove
-                "handful" -> R.plurals.amount_handful to R.string.unit_name_handful
-                else -> R.plurals.amount_piece to R.string.unit_name_piece
+            val (counted, part) = when (unit) {
+                "slice" -> R.plurals.amount_slice to R.string.amount_part_slice
+                "clove" -> R.plurals.amount_clove to R.string.amount_part_clove
+                "handful" -> R.plurals.amount_handful to R.string.amount_part_handful
+                else -> R.plurals.amount_piece to R.string.amount_part_piece
             }
-            // A part of a piece takes the unit's name; whole ones are counted in the language's own forms.
+            // A part of a piece takes the form the language gives a fraction ("1,5 ząbka", as the web writes it); whole
+            // ones are counted in the language's own forms.
             if (quantity % 1.0 == 0.0) pluralStringResource(counted, quantity.toInt(), number)
-            else "$number ${stringResource(named)}"
+            else stringResource(part, number)
         }
     }
 }
