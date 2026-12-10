@@ -1648,7 +1648,7 @@
     <string name="profile_kinds_hint">„Co najmniej” i\u00A0„najwyżej” to granice zamiast celu: plan trzyma każdy dzień po ich stronie, a\u00A0przy stałym celu kalorii to, czego ubywa w\u00A0jednym makro, dokłada w\u00A0pozostałych.</string>
     <string name="profile_kinds_plant">Na diecie roślinnej przy trzech granicach naraz część dni może wyjść kilka gramów ponad normę: roślinnych dań bogatych w\u00A0białko jest mało.</string>
     <string name="profile_week_title">Twój tydzień</string>
-    <string name="profile_week_hint">Dzień treningowy ma około 15% kalorii więcej niż zwykły, a\u00A0dzień odpoczynku około 15% mniej. Średni cel dnia w\u00A0tygodniu zostaje równy Twojemu celowi. Tak liczą się w\u00A0dzienniku dni bez planu, a\u00A0nowy plan zaczyna od tych rodzajów dni.</string>
+    <string name="profile_week_hint">Dzień treningowy ma około 15% kalorii więcej niż zwykły, a\u00A0dzień odpoczynku około 15% mniej. Średni cel dnia w\u00A0tygodniu zostaje równy Twojemu celowi. Tak liczą się w\u00A0dzienniku dni bez planu, a\u00A0nowy plan zaczyna od tych rodzajów dni. Przy insulinie w\u00A0stałych dawkach zmianę węglowodanów między dniami omów z\u00A0lekarzem.</string>
     <string name="profile_grams_band">Gramy na stałe nie trzymają się pasma diety: dieta wybiera przepisy, a\u00A0dzień ocenia się wobec gramów. Przepisy tej diety mają mało węglowodanów, więc przy większej ich ilości w\u00A0gramach plan może do nich nie dojść, a\u00A0dni pokażą „Makro poza celem”.</string>
     <string name="profile_grams_protein_least">Białka co najmniej %1$s\u00A0g przy tej wadze i\u00A0tych gramach.</string>
     <string name="profile_grams_protein_most">Białka najwyżej %1$s\u00A0g przy tej wadze.</string>
@@ -1927,7 +1927,7 @@
     <string name="plans_advanced_hint">Dostosuj każdy dzień osobno. Dni, których nie zmienisz, korzystają z ustawień planu.</string>
     <string name="plans_advanced_per_day_joint">Ustawienia dni zmienisz po utworzeniu, w\u00A0planie każdej osoby.</string>
     <string name="plans_advanced_legend_title">Co robią te opcje</string>
-    <string name="plans_advanced_legend_day_kind">Dzień: Treningowy ma około 15% kalorii więcej niż zwykły dzień tego tygodnia, Odpoczynek około 15% mniej, a średni cel dnia w tygodniu pozostaje równy celowi planu. Pomiń zostawia dzień pusty (i poza listą zakupów).</string>
+    <string name="plans_advanced_legend_day_kind">Dzień: Treningowy ma około 15% kalorii więcej niż zwykły dzień tego tygodnia, Odpoczynek około 15% mniej, a średni cel dnia w tygodniu pozostaje równy celowi planu. Pomiń zostawia dzień pusty (i poza listą zakupów). Przy insulinie w\u00A0stałych dawkach zmianę węglowodanów między dniami omów z\u00A0lekarzem.</string>
     <string name="plans_advanced_legend_meals">Posiłki: ile posiłków w danym dniu, zastępując ustawienie planu.</string>
     <string name="plans_advanced_legend_calories">Kalorie: dokładny cel na ten dzień. Zastępuje rodzaj dnia i nie przesuwa kalorii innych dni.</string>
     <string name="plans_advanced_legend_cook_time">Maks. czas gotowania: wybieraj tylko przepisy, których czas przygotowania i gotowania mieści się w limicie.</string>
@@ -2002,7 +2002,7 @@
     <string name="plans_rebalance_summary_plan">Przeliczono posiłki pozostałych dni planu: %1$s.</string>
     <string name="plans_settings_title">Ustawienia dnia</string>
     <string name="plans_settings_kind">Rodzaj dnia</string>
-    <string name="plans_settings_kind_hint">Zwykły to typowy dzień, np. w pracy. Treningowy ma około 15% kalorii więcej niż zwykły dzień tego tygodnia, a odpoczynek, czyli dzień w domu z małą ilością ruchu, około 15% mniej. Średni cel dnia w tygodniu pozostaje równy celowi planu. Pominięty dzień nie liczy się jako niedobór ani do średnich planu.</string>
+    <string name="plans_settings_kind_hint">Zwykły to typowy dzień, np. w pracy. Treningowy ma około 15% kalorii więcej niż zwykły dzień tego tygodnia, a odpoczynek, czyli dzień w domu z małą ilością ruchu, około 15% mniej. Średni cel dnia w tygodniu pozostaje równy celowi planu. Pominięty dzień nie liczy się jako niedobór ani do średnich planu. Przy insulinie w\u00A0stałych dawkach zmianę węglowodanów między dniami omów z\u00A0lekarzem.</string>
     <string name="plans_settings_meal_count">Liczba posiłków</string>
     <string name="plans_settings_own_target">Własny cel kalorii (kcal)</string>
     <string name="plans_settings_own_target_hint">Puste: cel wynika z rodzaju dnia. Wpisany zastępuje rodzaj dnia i nie przesuwa kalorii innych dni.</string>
@@ -2233,7 +2233,7 @@
     <string name="diary_day_setting_week">Jak w\u00A0Twoim tygodniu (%1$s)</string>
     <string name="diary_day_setting_own">Własny cel kalorii</string>
     <string name="diary_day_setting_target">Cel kalorii (kcal)</string>
-    <string name="diary_day_setting_note">Zmienia tylko ten dzień: pozostałe dni tygodnia zostają przy swoich celach, więc średnia tygodnia przesunie się o\u00A0różnicę tego dnia.</string>
+    <string name="diary_day_setting_note">Zmienia tylko ten dzień: pozostałe dni tygodnia zostają przy swoich celach, więc średnia tygodnia przesunie się o\u00A0różnicę tego dnia. Przy insulinie w\u00A0stałych dawkach zmianę węglowodanów między dniami omów z\u00A0lekarzem.</string>
     <string name="diary_day_setting_own_line">Ten dzień ma własny cel z\u00A0„Ustawień dnia”.</string>
     <string name="diary_day_setting_normal_line">Ten dzień ustawiono jako zwykły.</string>
     <string name="diary_estimated_note">≈ Część wartości to szacunek: posiłek wpisany po samych kaloriach ma białko, tłuszcz i węglowodany oszacowane z proporcji celu dnia.</string>

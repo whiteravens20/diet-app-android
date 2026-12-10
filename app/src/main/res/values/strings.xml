@@ -1515,7 +1515,7 @@
     <string name="profile_kinds_hint">“At least” and “at most” are limits in place of an aim: the plan keeps every day on their side, and with the calorie target fixed, what one macro gives up goes to the others.</string>
     <string name="profile_kinds_plant">On a plant diet with all three limits, some days may come out a few grams over: plant dishes rich in protein are few.</string>
     <string name="profile_week_title">Your week</string>
-    <string name="profile_week_hint">A training day has about 15% more calories than a usual one, and a rest day about 15% fewer. The average target of a day of the week stays at your target. Days without a plan count so in the diary, and a new plan starts from these kinds of days.</string>
+    <string name="profile_week_hint">A training day has about 15% more calories than a usual one, and a rest day about 15% fewer. The average target of a day of the week stays at your target. Days without a plan count so in the diary, and a new plan starts from these kinds of days. If you take fixed doses of insulin, talk to your doctor before your carbohydrates change from day to day.</string>
     <string name="profile_grams_band">Grams that stand keep to no band of the diet: the diet chooses the recipes, and a day is judged against the grams. Its recipes hold little carbohydrate, so with more of it in the grams a plan may not reach them, and its days will say “Macros off target”.</string>
     <string name="profile_grams_protein_least">At least %1$s\u00A0g of protein at this weight and with these grams.</string>
     <string name="profile_grams_protein_most">At most %1$s\u00A0g of protein at this weight.</string>
@@ -1779,7 +1779,7 @@
     <string name="plans_advanced_hint">Shape each day individually. Untouched days follow the plan defaults.</string>
     <string name="plans_advanced_per_day_joint">Change the settings of days after the plan is made, in each person\'s plan.</string>
     <string name="plans_advanced_legend_title">What these do</string>
-    <string name="plans_advanced_legend_day_kind">Day: Training has about 15% more calories than a usual day of its week, Rest about 15% less, and the week\'s average daily target stays equal to the plan\'s target. Skip leaves the day empty (and off the shopping list).</string>
+    <string name="plans_advanced_legend_day_kind">Day: Training has about 15% more calories than a usual day of its week, Rest about 15% less, and the week\'s average daily target stays equal to the plan\'s target. Skip leaves the day empty (and off the shopping list). If you take fixed doses of insulin, talk to your doctor before your carbohydrates change from day to day.</string>
     <string name="plans_advanced_legend_meals">Meals: how many meals that day, overriding the plan default.</string>
     <string name="plans_advanced_legend_calories">Calories: an exact target for that day. It takes the kind\'s place and moves no calories of other days.</string>
     <string name="plans_advanced_legend_cook_time">Max cook time: only pick recipes whose prep + cook time fits the limit.</string>
@@ -1854,7 +1854,7 @@
     <string name="plans_rebalance_summary_plan">Meals rescaled on the plan\'s remaining days: %1$s.</string>
     <string name="plans_settings_title">Day settings</string>
     <string name="plans_settings_kind">Kind of day</string>
-    <string name="plans_settings_kind_hint">A usual day is a typical one, at work for example. A training day has about 15% more calories than a usual day of its week, and a rest day, at home with little movement, about 15% less. The week\'s average daily target stays equal to the plan\'s target. A skipped day counts neither as a shortfall nor in the plan\'s averages.</string>
+    <string name="plans_settings_kind_hint">A usual day is a typical one, at work for example. A training day has about 15% more calories than a usual day of its week, and a rest day, at home with little movement, about 15% less. The week\'s average daily target stays equal to the plan\'s target. A skipped day counts neither as a shortfall nor in the plan\'s averages. If you take fixed doses of insulin, talk to your doctor before your carbohydrates change from day to day.</string>
     <string name="plans_settings_meal_count">Meals</string>
     <string name="plans_settings_own_target">Own calorie target (kcal)</string>
     <string name="plans_settings_own_target_hint">Empty: the kind of day sets the target. A typed one takes the kind\'s place and moves no calories of other days.</string>
@@ -2072,7 +2072,7 @@
     <string name="diary_day_setting_week">As in your week (%1$s)</string>
     <string name="diary_day_setting_own">A calorie target of its own</string>
     <string name="diary_day_setting_target">Calorie target (kcal)</string>
-    <string name="diary_day_setting_note">Changes this day alone: the other days of the week keep their targets, so the week\'s average moves by this day\'s difference.</string>
+    <string name="diary_day_setting_note">Changes this day alone: the other days of the week keep their targets, so the week\'s average moves by this day\'s difference. If you take fixed doses of insulin, talk to your doctor before your carbohydrates change from day to day.</string>
     <string name="diary_day_setting_own_line">This day has a calorie target of its own from its settings.</string>
     <string name="diary_day_setting_normal_line">This day is set as a usual day.</string>
     <string name="diary_estimated_note">≈ Some figures are estimates: a meal written by its calories alone has its protein, fat and carbohydrate estimated from the proportions of the day\'s target.</string>
