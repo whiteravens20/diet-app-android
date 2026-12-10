@@ -134,6 +134,8 @@ internal fun LazyListScope.householdList(
     list: HouseholdList,
     state: HouseholdViewModel.UiState,
     onChange: (itemId: String, change: RowChange) -> Unit,
+    inGrams: Boolean,
+    onInGrams: (Boolean) -> Unit,
     onUpdate: () -> Unit,
     onShare: (ListWords) -> Unit,
     onTableAndPrint: () -> Unit,
@@ -198,6 +200,8 @@ internal fun LazyListScope.householdList(
                             readOnly = busy,
                             waiting = item.id in state.waitingItems,
                             onChange = { change -> onChange(item.id, change) },
+                            inGrams = inGrams,
+                            onInGrams = onInGrams,
                         )
                     }
                 }

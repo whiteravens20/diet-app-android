@@ -17,6 +17,7 @@ import net.whiteravens.dietapp.data.auth.UnlockDevice
 import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.config.ConfirmEmailStore
 import net.whiteravens.dietapp.data.config.UnlockStore
+import net.whiteravens.dietapp.data.config.CountedInGramsStore
 import net.whiteravens.dietapp.data.config.WaterNoteStore
 import net.whiteravens.dietapp.data.config.WateredStore
 import net.whiteravens.dietapp.data.config.ServerConfigStore
@@ -198,11 +199,12 @@ class AuthRepositoryTest {
         val shortcuts = mockk<WaterShortcuts>(relaxed = true)
         val confirmEmail = mockk<ConfirmEmailStore>(relaxed = true)
         val waterNote = mockk<WaterNoteStore>(relaxed = true)
+        val countedInGrams = mockk<CountedInGramsStore>(relaxed = true)
         val unlock = mockk<UnlockStore>(relaxed = true)
         val unlockDevice = mockk<UnlockDevice>(relaxed = true)
 
         runBlocking {
-            SessionEnd(tokens, cache, phoneNotifications, appearance, watered, shortcuts, confirmEmail, waterNote, unlock, unlockDevice).end()
+            SessionEnd(tokens, cache, phoneNotifications, appearance, watered, shortcuts, confirmEmail, waterNote, countedInGrams, unlock, unlockDevice).end()
         }
 
         coVerifyOrder {
@@ -212,6 +214,7 @@ class AuthRepositoryTest {
             watered.forget()
             confirmEmail.forget()
             waterNote.forget()
+            countedInGrams.forget()
             cache.clearAllTables()
             tokens.clear()
             // Once more: what a request under way at the sign-out wrote back after the first clearing goes too.

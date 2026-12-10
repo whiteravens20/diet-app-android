@@ -121,4 +121,14 @@ class ShoppingRowsTest {
         val counted = spinach.copy(gramsPerPiece = null)
         assertTrue(farAmounts(counted, rowChange(counted, home = 0.0, bought = 250.0), home = 0.0, bought = 250.0).isEmpty())
     }
+
+    @Test
+    fun `grams typed for pieces that have a weight come to pieces to the hundredth, and pieces show as whole grams`() {
+        assertEquals(8.33, piecesOfGrams(250.0, 30.0), 0.0)
+        assertEquals(10.0, piecesOfGrams(300.0, 30.0), 0.0)
+        assertEquals("250", gramsField(8.33, 30.0))
+        assertEquals("7500", gramsField(250.0, 30.0))
+        // Nothing is shown of nothing, as the field of pieces shows nothing.
+        assertEquals("", gramsField(0.0, 30.0))
+    }
 }

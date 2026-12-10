@@ -2,7 +2,14 @@
 
 package net.whiteravens.dietapp
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -28,6 +35,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.text.NumberFormat
+import java.util.Locale
 
 /**
  * An amount of a shopping list's row typed in handfuls by somebody who thinks in grams: the field says what it weighs,
@@ -112,5 +121,60 @@ class FarBeyondTest {
         compose.waitForIdle()
 
         assertEquals(listOf(RowChange(have = 13.0)), sent)
+    }
+
+    @Test
+    fun gramsChosenForTheRowAreSentAsItsPiecesAndTheFieldSaysHowManyPiecesTheyAre() {
+        val sent = mutableListOf<RowChange>()
+        var inGrams by mutableStateOf(false)
+        compose.setContent {
+            DietAppTheme {
+                ShoppingItemRow(spinach, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, inGrams = inGrams, onInGrams = { inGrams = it })
+            }
+        }
+        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+
+        // The unit's button: grams are "g" in every language, as the app writes them beside a number.
+        val gramsButton = hasText("g") and hasClickAction() and !hasSetTextAction()
+        compose.onNode(gramsButton).performClick()
+        compose.waitForIdle()
+        compose.onNode(gramsButton).assertIsSelected()
+        compose.onNode(bought).performTextInput("250")
+        // Beside the field in grams: how many handfuls they come to.
+        // The whole suffix, so that a form of the noun cannot pass for another that begins as it does.
+        val pieces = NumberFormat.getNumberInstance(Locale.getDefault()).format(8.3)
+        compose.waitForText(text(R.string.amount_with_grams, "g", "≈ ${text(R.string.amount_part_handful, pieces)}"))
+        compose.keepScreenshot("far-beyond-typed-in-grams")
+        compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(RowChange(have = 8.33)), sent)
+    }
+
+    @Test
+    fun aNumberTypedBeforeTheUnitChangesStaysAsTypedWhileWhatTheServerHasIsShownInTheNewUnit() {
+        val sent = mutableListOf<RowChange>()
+        var inGrams by mutableStateOf(false)
+        // Seven handfuls at home already, nothing bought.
+        val atHome = spinach.copy(atHome = 7.0, toBuyQuantity = 0.0)
+        compose.setContent {
+            DietAppTheme {
+                ShoppingItemRow(atHome, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, inGrams = inGrams, onInGrams = { inGrams = it })
+            }
+        }
+        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+        compose.onNode(bought).performTextInput("250")
+
+        compose.onNode(hasText("g") and hasClickAction() and !hasSetTextAction()).performClick()
+        compose.waitForIdle()
+
+        // At home, from the server: 210 g; bought, typed: 250, now grams.
+        val home = hasText(text(R.string.shopping_at_home)) and hasSetTextAction()
+        compose.onNode(home).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("210")))
+        compose.onNode(bought).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("250")))
+        compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(RowChange(have = 7.0 + 8.33)), sent)
     }
 }

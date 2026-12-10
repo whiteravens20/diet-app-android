@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.config.ConfirmEmailStore
 import net.whiteravens.dietapp.data.config.UnlockStore
+import net.whiteravens.dietapp.data.config.CountedInGramsStore
 import net.whiteravens.dietapp.data.config.WaterNoteStore
 import net.whiteravens.dietapp.data.config.WateredStore
 import net.whiteravens.dietapp.data.local.CacheDatabase
@@ -35,6 +36,7 @@ class SessionEnd @Inject constructor(
     private val shortcuts: WaterShortcuts,
     private val confirmEmail: ConfirmEmailStore,
     private val waterNote: WaterNoteStore,
+    private val countedInGrams: CountedInGramsStore,
     private val unlock: UnlockStore,
     private val unlockDevice: UnlockDevice,
 ) {
@@ -45,6 +47,7 @@ class SessionEnd @Inject constructor(
         watered.forget()
         confirmEmail.forget()
         waterNote.forget()
+        countedInGrams.forget()
         withContext(Dispatchers.IO) { cache.clearAllTables() }
         tokens.clear()
         withContext(Dispatchers.IO) { cache.clearAllTables() }

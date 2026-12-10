@@ -109,6 +109,11 @@ import androidx.compose.ui.focus.focusRequester
 import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.ui.common.FarBeyondDialog
 import net.whiteravens.dietapp.ui.common.weightLabel
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import kotlin.math.roundToLong
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.foundation.gestures.scrollBy
@@ -127,9 +132,12 @@ fun ShoppingScreen(
     onTurnAiOn: () -> Unit,
     viewModel: ShoppingViewModel = hiltViewModel(),
     household: HouseholdViewModel = hiltViewModel(),
+    countedInGrams: CountedInGramsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val households by household.state.collectAsStateWithLifecycle()
+    // Whether the rows counted in pieces that have a weight are typed in grams, one choice for every list.
+    val inGrams by countedInGrams.inGrams.collectAsStateWithLifecycle()
     // The household list to delete, while that waits for a yes.
     var deletingHousehold by rememberSaveable { mutableStateOf<String?>(null) }
     val rows = rememberLazyListState()
@@ -488,6 +496,8 @@ fun ShoppingScreen(
                                             readOnly = busy,
                                             waiting = item.id in state.waitingItems,
                                             onChange = { change -> viewModel.change(item.id, change) },
+                                            inGrams = inGrams,
+                                            onInGrams = countedInGrams::choose,
                                         )
                                     }
                                 }
@@ -526,6 +536,8 @@ fun ShoppingScreen(
                         list,
                         households,
                         onChange = household::change,
+                        inGrams = inGrams,
+                        onInGrams = countedInGrams::choose,
                         onUpdate = { household.update(list) },
                         onShare = { words -> shareText(context, words.title, householdText(list, words), chooser) },
                         onTableAndPrint = { web.open("shopping-lists") },
@@ -657,6 +669,7 @@ internal fun PastInPantryBanner(onUpdate: (() -> Unit)?, busy: Boolean) {
  * list was made, and is the user's to correct: a pantry does not know everything in a kitchen. A
  * row whose change waits to be sent says so.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ShoppingItemRow(
     item: ShoppingItem,
@@ -664,8 +677,21 @@ internal fun ShoppingItemRow(
     readOnly: Boolean,
     waiting: Boolean,
     onChange: (RowChange) -> Unit,
+    inGrams: Boolean = false,
+    onInGrams: (Boolean) -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    // A row counted in pieces that have a weight is typed in grams where the phone was last told so; the API keeps
+    // pieces whatever the fields hold.
+    val perPiece = item.gramsPerPiece?.takeIf { item.unit == "piece" }
+    val grams = perPiece != null && inGrams
+    /** What a field shows of [pieces] of the row: whole grams where it is typed in grams. */
+    fun shown(pieces: Double, inG: Boolean): String = if (inG && perPiece != null) gramsField(pieces, perPiece) else fieldOf(pieces, locale)
+    /** The row's pieces of what a field holds. */
+    fun piecesOf(field: String, inG: Boolean): Double {
+        val amount = typed(field) ?: 0.0
+        return if (inG && perPiece != null) piecesOfGrams(amount, perPiece) else amount
+    }
     // What the row keeps when the screen saves it (its card scrolled away, the phone turned) is named by the row, and the
     // fields by the row as the server has it too: a restored state is not checked against what it was begun from, so
     // without the names a card scrolled back after a new list took the old list's fields, and a row changed elsewhere
@@ -673,17 +699,28 @@ internal fun ShoppingItemRow(
     var editing by rememberSaveable(item.id, key = "shopping-editing:${item.id}") { mutableStateOf(false) }
     // The two fields as typed, and the box of a purchase by weight, begun anew whenever the server's row changes.
     val server = listOf(item.atHome, item.purchasedQuantity, item.checked, item.boughtLooseOn)
+    // The unit the fields hold now: it follows a change of the choice once the fields are turned into it.
+    var typedIn by rememberSaveable(item.id, key = "shopping-typed-in:${item.id}") { mutableStateOf(grams) }
     var home by rememberSaveable(item.id, server, key = "shopping-home:${item.id}:$server") {
-        mutableStateOf(fieldOf(item.atHome, locale))
+        mutableStateOf(shown(item.atHome, typedIn))
     }
     var bought by rememberSaveable(item.id, server, key = "shopping-bought:${item.id}:$server") {
-        mutableStateOf(fieldOf(boughtOf(item), locale))
+        mutableStateOf(shown(boughtOf(item), typedIn))
+    }
+    // What the server has is shown in the new unit; a number typed and not saved stays as typed, now in the new unit,
+    // for it was typed in the unit that was wrong for it: 250 typed for grams in a row of handfuls stays 250, in grams.
+    LaunchedEffect(grams) {
+        if (typedIn != grams) {
+            if (home == shown(item.atHome, typedIn)) home = shown(item.atHome, grams)
+            if (bought == shown(boughtOf(item), typedIn)) bought = shown(boughtOf(item), grams)
+            typedIn = grams
+        }
     }
     var loose by rememberSaveable(item.id, server, key = "shopping-loose:${item.id}:$server") {
         mutableStateOf(item.boughtLooseOn != null)
     }
-    val homeNow = typed(home) ?: 0.0
-    val boughtNow = typed(bought) ?: 0.0
+    val homeNow = piecesOf(home, typedIn)
+    val boughtNow = piecesOf(bought, typedIn)
     // What is left to buy follows the fields while they are typed in.
     val remaining = (item.totalQuantity - homeNow - boughtNow).coerceAtLeast(0.0)
     val pending = rowChange(item, homeNow, boughtNow, loose)
@@ -823,19 +860,32 @@ internal fun ShoppingItemRow(
         }
         if (editing) {
             Column(Modifier.padding(start = 52.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Pieces that have a weight are typed in them or in grams, as the phone was last told.
+                if (perPiece != null) {
+                    SingleChoiceSegmentedButtonRow {
+                        listOf(false, true).forEachIndexed { index, inG ->
+                            SegmentedButton(
+                                selected = grams == inG,
+                                onClick = { onInGrams(inG) },
+                                enabled = !readOnly && !busy,
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+                            ) { Text(unitName(if (inG) "g" else item.displayUnit)) }
+                        }
+                    }
+                }
                 AmountField(
                     stringResource(R.string.shopping_at_home),
                     home,
-                    item.displayUnit,
-                    item.gramsOf(homeNow),
+                    if (typedIn) "g" else item.displayUnit,
+                    besideOf(homeNow, typedIn, perPiece, item.displayUnit),
                     enabled = !readOnly && !busy,
                     modifier = Modifier.focusRequester(homeFocus),
                 ) { home = it }
                 AmountField(
                     stringResource(R.string.shopping_bought),
                     bought,
-                    item.displayUnit,
-                    item.gramsOf(boughtNow),
+                    if (typedIn) "g" else item.displayUnit,
+                    besideOf(boughtNow, typedIn, perPiece, item.displayUnit),
                     enabled = !readOnly && !busy,
                     modifier = Modifier.focusRequester(boughtFocus),
                 ) { bought = it }
@@ -851,8 +901,8 @@ internal fun ShoppingItemRow(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         onClick = {
-                            home = fieldOf(item.atHome, locale)
-                            bought = fieldOf(boughtOf(item), locale)
+                            home = shown(item.atHome, typedIn)
+                            bought = shown(boughtOf(item), typedIn)
                             loose = item.boughtLooseOn != null
                             editing = false
                         },
@@ -887,21 +937,32 @@ internal fun ShoppingItemRow(
 }
 
 /**
- * A field of a row's amount, in the row's unit, with what the typed pieces weigh beside it where they have a weight
- * ([grams]); a number under nothing is not taken, an empty field is.
+ * Beside a field of a row counted in pieces that have a weight: what its [pieces] weigh, "7500 g", or, typed in grams,
+ * how many pieces they come to, "≈ 8,3 garści". Nothing for a row of another kind or an empty field.
+ */
+@Composable
+private fun besideOf(pieces: Double, inGrams: Boolean, perPiece: Double?, unit: String): String? = when {
+    perPiece == null || pieces <= 0.0 -> null
+    inGrams -> "≈ ${amountLabel((pieces * 10).roundToLong() / 10.0, unit)}"
+    else -> stringResource(R.string.amount_g, formatNumber(pieces * perPiece, 0))
+}
+
+/**
+ * A field of a row's amount, in [unit], with [beside] after the unit where there is something to say beside it; a
+ * number under nothing is not taken, an empty field is.
  */
 @Composable
 private fun AmountField(
     label: String,
     value: String,
     unit: String,
-    grams: Double?,
+    beside: String?,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     onValue: (String) -> Unit,
 ) {
     val named = unitName(unit)
-    val suffix = if (grams == null) named else stringResource(R.string.amount_with_grams, named, stringResource(R.string.amount_g, formatNumber(grams, 0)))
+    val suffix = if (beside == null) named else stringResource(R.string.amount_with_grams, named, beside)
     OutlinedField(
         value = value,
         onValueChange = onValue,

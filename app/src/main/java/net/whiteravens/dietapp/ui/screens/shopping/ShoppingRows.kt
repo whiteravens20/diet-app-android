@@ -6,6 +6,7 @@ import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.domain.farBeyond
+import kotlin.math.roundToLong
 
 /** A number somebody typed into a field of a row: nothing for an empty field, never under nothing; a comma is a decimal sign too. */
 fun typed(field: String): Double? =
@@ -50,3 +51,9 @@ fun farAmounts(item: ShoppingItem, change: RowChange, home: Double, bought: Doub
         if (change.have != null && farBeyond(bought, against)) put(RowField.BOUGHT, FarAmount(bought, bought * grams))
     }
 }
+
+/** What a field typed in grams shows of [pieces] of [perPiece] grams each: whole grams, nothing for none. */
+fun gramsField(pieces: Double, perPiece: Double): String = if (pieces <= 0.0) "" else (pieces * perPiece).roundToLong().toString()
+
+/** The pieces of [perPiece] grams each that [grams] come to, to the hundredth: what the API keeps of grams typed. */
+fun piecesOfGrams(grams: Double, perPiece: Double): Double = (grams / perPiece * 100).roundToLong() / 100.0
