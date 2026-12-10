@@ -137,6 +137,9 @@ import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.MARK
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
+import net.whiteravens.dietapp.ui.common.Waiting
+import net.whiteravens.dietapp.ui.common.WaitingIn
+import net.whiteravens.dietapp.ui.common.rememberShownAfter
 import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.emphasized
@@ -502,6 +505,8 @@ fun PlanDetailScreen(
             listedDates = plan?.days.orEmpty().filter { it.listed }.map { it.date }.toSet(),
             offerDate = plan?.days?.firstOrNull { day -> day.meals.any { it.id == offer.mealId } }?.date,
             busy = state.taking || state.offering != null,
+            asking = state.offering == offer.mealId,
+            taking = state.taking,
             shared = plan?.days?.firstNotNullOfOrNull { day -> day.meals.firstOrNull { it.id == offer.mealId } }?.shared,
             onFor = viewModel::offerFor,
             kinds = plan?.days?.firstOrNull { day -> day.meals.any { it.id == offer.mealId } }?.macroKinds,
@@ -2248,6 +2253,10 @@ private fun SwapOfferDialog(
     onTake: (together: Boolean) -> Unit,
     onAnother: () -> Unit,
     onDismiss: () -> Unit,
+    /** Another offer is being asked for the meal: by "Another", or for whom the meal is. */
+    asking: Boolean = false,
+    /** The offer is being taken. */
+    taking: Boolean = false,
     /** What the meal shares with the other plan, of a meal both people eat. */
     shared: SharedMeal? = null,
     /** Asks the offer again for both people, or for this plan alone. */
@@ -2256,6 +2265,9 @@ private fun SwapOfferDialog(
     kinds: MacroKinds? = null,
 ) {
     var only by rememberSaveable(offer.mealId) { mutableStateOf(false) }
+    // The control that last asked for another offer: where the wait is said, once it lasts long enough to notice.
+    var askedBy by remember(offer.mealId) { mutableStateOf<OfferAskedBy?>(null) }
+    val waitShown = rememberShownAfter(asking || taking)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.plans_offer_title)) },
@@ -2264,9 +2276,16 @@ private fun SwapOfferDialog(
                 // A dish for both is held to what both may be given; for oneself alone the meal stops being shared that day.
                 shared?.let { of ->
                     Column(Modifier.selectableGroup()) {
-                        ForWhom(stringResource(R.string.plans_offer_for_all, of.with.profileName), offer.ask.forAll, !busy) { onFor(true) }
-                        ForWhom(stringResource(R.string.plans_offer_for_me), !offer.ask.forAll, !busy) { onFor(false) }
+                        ForWhom(stringResource(R.string.plans_offer_for_all, of.with.profileName), offer.ask.forAll, !busy) {
+                            askedBy = OfferAskedBy.FOR_WHOM
+                            onFor(true)
+                        }
+                        ForWhom(stringResource(R.string.plans_offer_for_me), !offer.ask.forAll, !busy) {
+                            askedBy = OfferAskedBy.FOR_WHOM
+                            onFor(false)
+                        }
                     }
+                    if (waitShown && asking && askedBy == OfferAskedBy.FOR_WHOM) Waiting(stringResource(R.string.plans_offer_waiting))
                 }
                 // A model's own pick says so, with its reason, before it is taken; where a model was asked
                 // and the engine picked, the offer says why.
@@ -2316,19 +2335,34 @@ private fun SwapOfferDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onTake(!only && offer.cooking?.changes?.isNotEmpty() == true) }, enabled = !busy) { Text(stringResource(R.string.plans_offer_take)) }
+            Button(onClick = { onTake(!only && offer.cooking?.changes?.isNotEmpty() == true) }, enabled = !busy) {
+                WaitingIn(waitShown && taking, stringResource(R.string.plans_take_waiting)) { Text(stringResource(R.string.plans_offer_take)) }
+            }
         },
         dismissButton = {
             Row {
                 // A favourite picked by hand is the one the user asked for: there is no other to offer.
                 if (offer.ask.strategy != "favorite") {
-                    TextButton(onClick = onAnother, enabled = !busy) { Text(stringResource(R.string.plans_offer_another)) }
+                    TextButton(
+                        onClick = {
+                            askedBy = OfferAskedBy.ANOTHER
+                            onAnother()
+                        },
+                        enabled = !busy,
+                    ) {
+                        WaitingIn(waitShown && asking && askedBy == OfferAskedBy.ANOTHER, stringResource(R.string.plans_offer_waiting)) {
+                            Text(stringResource(R.string.plans_offer_another))
+                        }
+                    }
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         },
     )
 }
+
+/** The controls of the offer's window that ask for another offer: where its wait is said. */
+private enum class OfferAskedBy { ANOTHER, FOR_WHOM }
 
 /**
  * What taking an offer does to the plan's packs: the foods of which it uses up what is left of an opened pack, and

@@ -406,6 +406,8 @@
     <string name="plans_offer_day">The day would hold %1$s of %2$s kcal before its other meals are balanced around this one.</string>
     <string name="plans_offer_take">Swap it in</string>
     <string name="plans_offer_another">Another</string>
+    <string name="plans_offer_waiting">Looking…</string>
+    <string name="plans_take_waiting">Swapping…</string>
     <plurals name="plans_offer_packs_closes">
         <item quantity="one">Uses up what is left of a pack: %1$s.</item>
         <item quantity="other">Uses up what is left of packs: %1$s.</item>
