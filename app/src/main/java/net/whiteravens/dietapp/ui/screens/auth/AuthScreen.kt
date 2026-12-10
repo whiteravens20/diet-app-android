@@ -277,7 +277,7 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
     }
 }
 
-/** That the application is at an early stage, at the foot of the first screen anybody sees: a word that opens what it means, as the web's landing page says it. */
+/** That the application is in development and testing, at the foot of the first screen anybody sees: a word that opens what it means, as the web's landing page says it. */
 @Composable
 private fun EarlyStageNote() {
     var open by rememberSaveable { mutableStateOf(false) }

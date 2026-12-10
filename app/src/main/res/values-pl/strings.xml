@@ -63,9 +63,9 @@
     <!-- Auth -->
     <string name="auth_slogan">Planowanie posiłków, które naprawdę ma sens.</string>
     <string name="auth_sign_in_title">Zaloguj się</string>
-    <string name="early_stage_note">Uwaga: wczesny etap rozwoju</string>
-    <string name="early_stage_title">Uwaga — wczesny etap rozwoju</string>
-    <string name="early_stage_body">To oprogramowanie przedpremierowe, wciąż intensywnie rozwijane. Coś może przestać działać, dane mogą zostać skasowane między aktualizacjami, a całość może się po prostu posypać. Nie polegaj na nim w ważnych sprawach.</string>
+    <string name="early_stage_note">Uwaga: etap rozwoju i\u00A0testów</string>
+    <string name="early_stage_title">Uwaga — etap rozwoju i\u00A0testów</string>
+    <string name="early_stage_body">Z\u00A0tej aplikacji można już korzystać, ale wciąż jest testowana i\u00A0intensywnie rozwijana. Część funkcji dopiero powstaje, niektóre miejsca są jeszcze nieoszlifowane, a\u00A0szczegóły mogą się zmieniać między aktualizacjami.</string>
     <string name="auth_create_account">Załóż konto</string>
     <string name="auth_name">Imię</string>
     <string name="auth_email">E-mail</string>

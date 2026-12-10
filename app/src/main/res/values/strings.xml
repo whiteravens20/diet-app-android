@@ -67,9 +67,9 @@
     <!-- Auth -->
     <string name="auth_slogan">Meal planning that actually adds up.</string>
     <string name="auth_sign_in_title">Sign in</string>
-    <string name="early_stage_note">Heads up: early development</string>
-    <string name="early_stage_title">Heads up — early development</string>
-    <string name="early_stage_body">This is pre-release software under active development. Things may break, data may be wiped between updates, and it might just blow up in your face. Don\'t rely on it for anything important yet.</string>
+    <string name="early_stage_note">Heads up: development and testing</string>
+    <string name="early_stage_title">Heads up — development and testing</string>
+    <string name="early_stage_body">This application is usable today, but it is still in testing and active development. Some features are still landing, a few edges are rough, and details may change between updates.</string>
     <string name="auth_create_account">Create your account</string>
     <string name="auth_name">Name</string>
     <string name="auth_email">Email</string>
