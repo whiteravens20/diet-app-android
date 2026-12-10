@@ -282,14 +282,19 @@ independent security review.
   not fix yet stays in the suite as a test that passes while the defect is there and fails
   once it is gone.
 - The screens' tests run on Android 14 and Android 17 emulators on every push and pull
-  request, and on the release build as R8 shrinks it on an emulator set to Polish, against
-  a diet-app instance started in the same job from the image of the version `contract/` was
-  copied from, pinned by its digest, with its catalogue loaded. A push to `dev` of a commit
+  request, on the release build as R8 shrinks it on an emulator set to Polish, and, for the
+  journeys of a wide window, on the emulator of a tablet held sideways, also in Polish, each
+  against a diet-app instance started in the same job from the image of the version
+  `contract/` was copied from, pinned by its digest, with its catalogue loaded. A push to `dev` of a commit
   whose screens already passed in a run started by hand on that commit does not run them
   again. In Polish, a test fails when a screen it keeps a picture of shows a word of one
   letter that a line could end on.
   Their report, the app's log of every test, the screenshots they take and the instance's
   log are kept with the run ([test.yml](.github/workflows/test.yml)).
+- The build for Google Play is made on every push and pull request and checked to hold no
+  updater of its own, no permission the app never uses and no Google library, with its
+  native code aligned for phones with 16 KB pages, while the release handed out here keeps
+  its updater ([check-play-bundle.sh](.github/scripts/check-play-bundle.sh)).
 - CodeQL and a Trivy scan of the repository run on every push and pull request, and again
   every week; Trivy fails the run on a high or critical vulnerability in a version the
   release build ships. Every action a workflow uses is pinned to a commit: a run fails
@@ -317,8 +322,9 @@ independent security review.
   an instance of that commit, its image built in the run from the commit's source
   ([diet-app-dev.yml](.github/workflows/diet-app-dev.yml)).
 - `dev` and `main` are protected: a change comes through a pull request and has to pass
-  the build, the screens' tests on Android 14 and the check of the pinned actions (on
-  `main` also CodeQL and the Trivy scan), commits have to be signed, and nothing is
+  the build, the screens' tests on Android 14 and the check of the pinned actions (on `dev`
+  also the check of the Play bundle and zizmor's audit of the workflows, on `main` CodeQL
+  and the Trivy scan), commits have to be signed, and nothing is
   force-pushed or deleted. Until the first release the maintainer can still push past the
   checks. The protection of `main` is checked for
   drift every day ([branch-protection-audit.yml](.github/workflows/branch-protection-audit.yml)).
