@@ -616,6 +616,8 @@ fun MealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, se
     targetMacros = targetMacros?.toDomain(),
     cooking = cooking?.toDomain(),
     outsideLimits = outsideLimits,
+    packsClosed = packs?.closed.orEmpty().map { it.name },
+    packsOpened = packs?.opened.orEmpty().map { it.name },
 )
 
 /** An offer a model was asked for: the note and the sentence of the model's pick, or why the engine picked instead. */
@@ -641,6 +643,8 @@ fun AiMealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, 
     cooking = cooking?.toDomain(),
     outsideLimits = outsideLimits,
     toppingName = topping?.name,
+    packsClosed = packs?.closed.orEmpty().map { it.name },
+    packsOpened = packs?.opened.orEmpty().map { it.name },
 )
 
 fun ShoppingListItemDto.toDomain() = ShoppingItem(

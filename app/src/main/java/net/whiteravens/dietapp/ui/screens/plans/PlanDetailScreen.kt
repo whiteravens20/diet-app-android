@@ -2304,6 +2304,9 @@ private fun SwapOfferDialog(
                     )
                 }
                 CookingNote(offer.cooking, only, onOnly = { only = it })
+                // What taking it does to the plan's packs, as "Swap it in" takes it: with the other meals of its cooking
+                // where it names some. Of this meal alone it says nothing it has not counted.
+                if (!(only && offer.cooking?.changes?.isNotEmpty() == true)) OfferPacks(offer)
                 if (offer.outsideLimits.isNotEmpty()) Hint(stringResource(R.string.plans_offer_outside, limitNames(offer.outsideLimits)), MaterialTheme.colorScheme.tertiary)
                 val together = if (only) emptyList() else offer.cooking?.changes.orEmpty().map { it.date }
                 ListNote(
@@ -2325,6 +2328,26 @@ private fun SwapOfferDialog(
             }
         },
     )
+}
+
+/**
+ * What taking an offer does to the plan's packs: the foods of which it uses up what is left of an opened pack, and
+ * those of which it leaves more than a fifth of one; nothing where it changes neither.
+ */
+@Composable
+private fun OfferPacks(offer: SwapOffer) {
+    if (offer.packsClosed.isNotEmpty()) {
+        Hint(
+            pluralStringResource(R.plurals.plans_offer_packs_closes, offer.packsClosed.size, formatList(offer.packsClosed)),
+            MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (offer.packsOpened.isNotEmpty()) {
+        Hint(
+            pluralStringResource(R.plurals.plans_offer_packs_opens, offer.packsOpened.size, formatList(offer.packsOpened)),
+            MaterialTheme.colorScheme.tertiary,
+        )
+    }
 }
 
 /** A choice for whom a change of a shared meal is, a finger high. */

@@ -1303,6 +1303,13 @@ data class SwapOffer(
     val outsideLimits: List<String> = emptyList(),
     /** The name of the topping a model named for this person's plate; the plan sets its amount. */
     val toppingName: String? = null,
+    /**
+     * The foods of which taking the offer uses up what is left of an opened pack, as "Swap it in" takes it (with the
+     * other meals of its cooking where it names some); none from an instance that does not say.
+     */
+    val packsClosed: List<String> = emptyList(),
+    /** The foods of which it leaves more than a fifth of a pack. */
+    val packsOpened: List<String> = emptyList(),
 )
 
 /** One plan in a profile's list: what the list shows, without the days. */

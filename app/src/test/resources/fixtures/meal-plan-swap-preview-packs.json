@@ -1,0 +1,153 @@
+{
+  "recipe": {
+    "id": "6da786b1-6a80-478e-9c6a-0e728c3f8353",
+    "title": "Greek yogurt bowl with chia, strawberries, and almonds",
+    "description": "A cool, creamy bowl with juicy strawberries, chia seeds, and a little crunch from almonds.",
+    "servings": 1,
+    "mealTypes": [
+      "breakfast",
+      "second_breakfast"
+    ],
+    "dietTags": [
+      "vegetarian",
+      "mediterranean",
+      "low_carb"
+    ],
+    "ingredients": [
+      {
+        "ingredientId": "846aca3f-3d0b-464c-85ec-7ebdf20a394c",
+        "name": "Greek yogurt",
+        "quantity": 200,
+        "unit": "g",
+        "display": {
+          "quantity": 200,
+          "unit": "g"
+        },
+        "note": null
+      },
+      {
+        "ingredientId": "14257903-bd0a-4842-967d-ff0c4f434a57",
+        "name": "Chia seeds",
+        "quantity": 8,
+        "unit": "g",
+        "display": {
+          "quantity": 8,
+          "unit": "g"
+        },
+        "note": null
+      },
+      {
+        "ingredientId": "9ef1614c-3981-4c72-96c2-6e539c86c69f",
+        "name": "Strawberries",
+        "quantity": 50,
+        "unit": "g",
+        "display": {
+          "quantity": 50,
+          "unit": "g"
+        },
+        "note": null
+      },
+      {
+        "ingredientId": "98dce59f-8c61-4ac2-a962-ac79df4fb926",
+        "name": "Almonds",
+        "quantity": 12,
+        "unit": "g",
+        "display": {
+          "quantity": 10,
+          "unit": "g"
+        },
+        "note": null
+      }
+    ],
+    "steps": [
+      "Stir the chia seeds into the Greek yogurt and leave for 5 minutes to thicken.",
+      "Hull and slice the strawberries, then spoon them over the yogurt.",
+      "Scatter the almonds over the top and serve."
+    ],
+    "prepMinutes": 8,
+    "cookMinutes": 0,
+    "difficulty": "easy",
+    "cuisine": null,
+    "allergens": [
+      "dairy",
+      "nuts"
+    ],
+    "nutritionPerServing": {
+      "calories": 242,
+      "protein": 24,
+      "fat": 9,
+      "carbs": 17
+    },
+    "labelPerServing": {
+      "fiber": {
+        "grams": 5.3,
+        "atLeast": false
+      },
+      "sugars": {
+        "grams": 9.5,
+        "atLeast": false
+      },
+      "salt": {
+        "grams": 0.2,
+        "atLeast": false
+      },
+      "saturatedFat": {
+        "grams": 0.9,
+        "atLeast": false
+      }
+    },
+    "origin": "seed",
+    "byModel": null,
+    "source": null
+  },
+  "servings": 2.75,
+  "before": {
+    "calories": 678,
+    "protein": 36,
+    "fat": 21,
+    "carbs": 94
+  },
+  "after": {
+    "calories": 666,
+    "protein": 66,
+    "fat": 25,
+    "carbs": 47
+  },
+  "dayBefore": {
+    "calories": 2298,
+    "protein": 142,
+    "fat": 77,
+    "carbs": 288
+  },
+  "dayAfter": {
+    "calories": 2286,
+    "protein": 172,
+    "fat": 81,
+    "carbs": 241
+  },
+  "dayCountedCarbs": null,
+  "calorieTarget": 2300,
+  "targetMacros": {
+    "protein": 144,
+    "fat": 77,
+    "carbs": 259,
+    "carbsFloor": null
+  },
+  "cooking": null,
+  "outsideLimits": [],
+  "packs": {
+    "standing": "worsens",
+    "closed": [],
+    "opened": [
+      {
+        "ingredientId": "846aca3f-3d0b-464c-85ec-7ebdf20a394c",
+        "name": "Greek yogurt"
+      },
+      {
+        "ingredientId": "cf853b12-2667-4d29-8b44-06778624c8cb",
+        "name": "Tofu"
+      }
+    ]
+  },
+  "revision": 0
+}

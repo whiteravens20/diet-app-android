@@ -406,6 +406,14 @@
     <string name="plans_offer_day">The day would hold %1$s of %2$s kcal before its other meals are balanced around this one.</string>
     <string name="plans_offer_take">Swap it in</string>
     <string name="plans_offer_another">Another</string>
+    <plurals name="plans_offer_packs_closes">
+        <item quantity="one">Uses up what is left of a pack: %1$s.</item>
+        <item quantity="other">Uses up what is left of packs: %1$s.</item>
+    </plurals>
+    <plurals name="plans_offer_packs_opens">
+        <item quantity="one">Leaves more than a fifth of a pack: %1$s.</item>
+        <item quantity="other">Leaves more than a fifth of packs: %1$s.</item>
+    </plurals>
     <string name="plans_swap_with_pantry">Bias swaps toward what\'s in my pantry</string>
     <string name="plans_swap_with_pantry_hint">When on, every swap and AI-swap below prefers recipes (or substitute ingredients) the pantry can cover.</string>
     <string name="ai_fallback_quota_exhausted">Your monthly AI requests are used up — falling back to the rule-based engine.</string>

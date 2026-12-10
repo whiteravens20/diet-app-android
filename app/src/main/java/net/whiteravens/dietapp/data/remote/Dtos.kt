@@ -2251,8 +2251,26 @@ data class MealSwapPreviewDto(
     val cooking: CookingChangeDto? = null,
     /** The limits of the plan the recipe would be outside of on this meal. */
     val outsideLimits: List<String> = emptyList(),
+    /** What taking the offer does to the packs of the plan's kitchen; none from an instance that does not say. */
+    val packs: MealSwapPacksDto? = null,
     /** The revision of the plan the offer was made from: sent back to take it. */
     val revision: Int,
+)
+
+/** A food of the plan's kitchen whose opened packs a swap would change, named as the plan's packs name it. */
+@Serializable
+data class MealSwapPackFoodDto(val ingredientId: String, val name: String)
+
+/**
+ * What a swap would do to the packs of the plan's kitchen, as taking the offer does it: the foods of which it would
+ * leave fewer opened packs more than a fifth full (`closed`), those of which it would leave more (`opened`), and which
+ * way the count of such packs goes (`closes`, `same`, `worsens`).
+ */
+@Serializable
+data class MealSwapPacksDto(
+    val standing: String,
+    val closed: List<MealSwapPackFoodDto> = emptyList(),
+    val opened: List<MealSwapPackFoodDto> = emptyList(),
 )
 
 /**
@@ -2323,6 +2341,8 @@ data class AiMealSwapPreviewDto(
     val outsideLimits: List<String> = emptyList(),
     /** The topping the model named for this person's plate beside a dish both eat; its amount is the plan's to set. */
     val topping: OfferedToppingDto? = null,
+    /** What taking the offer does to the packs of the plan's kitchen; none from an instance that does not say. */
+    val packs: MealSwapPacksDto? = null,
 )
 
 /** A topping a model named: the food's name. */

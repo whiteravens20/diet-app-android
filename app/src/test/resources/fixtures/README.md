@@ -91,7 +91,10 @@ was deleted, deleted again) from API 0.218.0, captured on 2026-11-07 from an ins
 `week-summary-not-tracking-water.json` (two profiles, the second made not tracking water, both with
 water written on three of the days before: the account's profiles, the second of them, and its
 week, which says nothing of water) from API 0.218.0, captured on 2026-11-08 from an instance of
-diet-app's `dev` at `2bc205b`; the others from API 0.19.0, captured on 2026-10-13. The accounts they were captured with were test accounts, deleted afterwards. Tokens, the
+diet-app's `dev` at `2bc205b`; `meal-plan-swap-preview-packs.json` (an offer for a meal of a plan of three
+days from today that wastes nothing, which would leave more than a fifth of two packs) from API 0.508.0,
+captured on 2026-12-10 from an instance built from diet-app's `dev` after `003844f`, with what its offer says of
+the packs as that commit says it; the others from API 0.19.0, captured on 2026-10-13. The accounts they were captured with were test accounts, deleted afterwards. Tokens, the
 sign-in challenge and the enrolment of a second step are replaced by `<removed>`. The files are
 refreshed from a running backend and never edited by hand: a test that needs another answer gets it
 captured.
