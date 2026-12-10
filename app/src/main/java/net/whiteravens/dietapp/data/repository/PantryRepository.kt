@@ -29,6 +29,7 @@ import net.whiteravens.dietapp.domain.PantryRow
 import net.whiteravens.dietapp.domain.ShownAmount
 import net.whiteravens.dietapp.domain.StockableIngredient
 import net.whiteravens.dietapp.domain.frozenUntil
+import net.whiteravens.dietapp.domain.piecesInPack
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
@@ -213,6 +214,12 @@ private fun InventoryItemDto.toDomain() = PantryRow(
     quantity = quantity,
     unit = unit,
     keptPastDate = keptPastDate,
+    gramsPerPiece = ingredient.gramsPerPiece,
+    packPieces = ingredient.packPieces(),
 )
 
-private fun IngredientDto.toStockable() = StockableIngredient(id, name, category, pantryUnits, pantryUnits.first(), displayUnit ?: "piece")
+/** How many of its pieces a pack of the food holds, where it is counted so and sold in packs. */
+private fun IngredientDto.packPieces() = piecesInPack(packSize, gramsPerPiece, canonicalUnit)
+
+private fun IngredientDto.toStockable() =
+    StockableIngredient(id, name, category, pantryUnits, pantryUnits.first(), displayUnit ?: "piece", gramsPerPiece, packPieces())

@@ -33,6 +33,10 @@ data class PantryRow(
     val unit: String = shownUnit,
     /** Fresh stock past [bestBefore] the user said is still good: it counts at home until its day or amount changes. */
     val keptPastDate: Boolean = false,
+    /** What a piece of it weighs, where it is counted in pieces that have a weight. */
+    val gramsPerPiece: Double? = null,
+    /** How many of its pieces a pack of it holds, where it is counted so and sold in packs ([piecesInPack]). */
+    val packPieces: Double? = null,
 )
 
 /**
@@ -48,6 +52,10 @@ data class StockableIngredient(
     val units: List<String>,
     val unit: String,
     val pieceName: String,
+    /** What a piece of it weighs, where it is counted in pieces that have a weight. */
+    val gramsPerPiece: Double? = null,
+    /** How many of its pieces a pack of it holds, where it is counted so and sold in packs ([piecesInPack]). */
+    val packPieces: Double? = null,
 )
 
 /**

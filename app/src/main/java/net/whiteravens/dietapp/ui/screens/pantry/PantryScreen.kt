@@ -101,6 +101,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import net.whiteravens.dietapp.domain.FarAmount
+import net.whiteravens.dietapp.domain.farFromPack
+import net.whiteravens.dietapp.ui.common.FarBeyondDialog
+import net.whiteravens.dietapp.ui.common.weightLabel
+import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 
 /**
@@ -306,6 +311,17 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
     // A food the pantry holds fresh, found again: its row's amount and day stand in the window in the place of the form.
     val inWindow = state.inWindow
     val search = remember { FocusRequester() }
+    // An amount far beyond a pack of the food, asked about before it goes in, and the way back to its field.
+    var asking by remember { mutableStateOf<FarAmount?>(null) }
+    var fixing by remember { mutableStateOf(false) }
+    val quantityField = remember { FocusRequester() }
+    LaunchedEffect(fixing) {
+        if (!fixing) return@LaunchedEffect
+        runCatching { quantityField.requestFocus() }
+        fixing = false
+    }
+    // What the typed pieces weigh, said under the fields while they are typed.
+    val typedGrams = form.amount?.let { amount -> picked?.gramsPerPiece?.takeIf { form.unit == "piece" }?.let { amount * it } }
     // The search has the focus when the window opens and once something went in: what is put in begins with what it is.
     LaunchedEffect(state.lastAdded) { if (picked == null) runCatching { search.requestFocus() } }
     // A window over the whole screen, as the diary's: the form is long, and an open keyboard leaves room for little of it.
@@ -410,7 +426,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                             unit = null,
                             enabled = enabled,
                             onValue = viewModel::typeQuantity,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).focusRequester(quantityField),
                         )
                         // Only what the ingredient can be kept in: stock in any other unit would count as nothing.
                         ChoiceField(
@@ -421,6 +437,14 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                             onSelect = viewModel::chooseUnit,
                             enabled = enabled,
                             modifier = Modifier.weight(1f),
+                        )
+                    }
+                    val amount = form.amount
+                    if (typedGrams != null && amount != null && picked != null) {
+                        Text(
+                            amountLabel(amount, picked.pieceName, typedGrams),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     DayField(form.bestBefore, enabled, onDay = viewModel::chooseBestBefore)
@@ -457,10 +481,35 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Button(onClick = viewModel::add, enabled = state.canAdd) { Text(stringResource(R.string.pantry_add)) }
+                    Button(
+                        onClick = {
+                            val far = form.amount?.let { farFromPack(it, form.unit, picked?.gramsPerPiece, picked?.packPieces) }
+                            if (far == null) viewModel.add() else asking = far
+                        },
+                        enabled = state.canAdd,
+                    ) { Text(stringResource(R.string.pantry_add)) }
                 }
             }
         }
+    }
+    asking?.let { far ->
+        FarBeyondDialog(
+            // A pack's weight is known wherever the question is asked: the food has a weight a piece and a pack.
+            text = stringResource(
+                R.string.far_beyond_pack,
+                amountLabel(far.amount, picked?.pieceName ?: "piece"),
+                weightLabel(far.grams),
+                weightLabel((picked?.packPieces ?: 0.0) * (picked?.gramsPerPiece ?: 0.0)),
+            ),
+            onChange = {
+                asking = null
+                fixing = true
+            },
+            onSave = {
+                asking = null
+                viewModel.add()
+            },
+        )
     }
 }
 
@@ -606,21 +655,62 @@ private fun RowFields(row: PantryRow, name: String, enabled: Boolean, onSave: (P
     var typed by rememberSaveable(row.id, row.shown) { mutableStateOf(fieldOf(row.shown, locale)) }
     var day by rememberSaveable(row.id, row.bestBefore) { mutableStateOf(row.bestBefore) }
     val change = PantryViewModel.changeOf(row, typed, day)
+    // An amount far beyond a pack of the food, asked about before it is saved, and the way back to its field.
+    var asking by remember(row.id) { mutableStateOf<Pair<PantryChange, FarAmount>?>(null) }
+    var fixing by remember(row.id) { mutableStateOf(false) }
+    val amountField = remember { FocusRequester() }
+    LaunchedEffect(fixing) {
+        if (!fixing) return@LaunchedEffect
+        runCatching { amountField.requestFocus() }
+        fixing = false
+    }
+    // What the typed pieces weigh, said beside the field while they are typed.
+    val typedGrams = PantryViewModel.amountOf(typed)?.takeIf { it > 0.0 }?.let { amount ->
+        row.gramsPerPiece?.takeIf { row.unit == "piece" }?.let { amount * it }
+    }
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AmountField(
             label = stringResource(R.string.pantry_quantity),
             value = typed,
             unit = row.shownUnit,
+            grams = typedGrams,
             enabled = enabled,
             onValue = { typed = it },
             description = stringResource(R.string.pantry_quantity_of, name),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(amountField),
         )
         DayField(day, enabled, onDay = { day = it })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.common_cancel)) }
-            Button(onClick = { change?.let(onSave) }, enabled = enabled && change != null) { Text(stringResource(R.string.common_save)) }
+            Button(
+                onClick = {
+                    if (change != null) {
+                        val far = change.quantity?.let { farFromPack(it, row.unit, row.gramsPerPiece, row.packPieces) }
+                        if (far == null) onSave(change) else asking = change to far
+                    }
+                },
+                enabled = enabled && change != null,
+            ) { Text(stringResource(R.string.common_save)) }
         }
+    }
+    asking?.let { (saved, far) ->
+        FarBeyondDialog(
+            // A pack's weight is known wherever the question is asked: the food has a weight a piece and a pack.
+            text = stringResource(
+                R.string.far_beyond_pack,
+                amountLabel(far.amount, row.shownUnit),
+                weightLabel(far.grams),
+                weightLabel((row.packPieces ?: 0.0) * (row.gramsPerPiece ?: 0.0)),
+            ),
+            onChange = {
+                asking = null
+                fixing = true
+            },
+            onSave = {
+                asking = null
+                onSave(saved)
+            },
+        )
     }
 }
 
@@ -851,7 +941,10 @@ private fun PortionsField(
     )
 }
 
-/** An amount typed, [unit] beside it where it is not chosen next to the field; a number under nothing is not taken, an empty field is. */
+/**
+ * An amount typed, [unit] beside it where it is not chosen next to the field, with what the typed pieces weigh where
+ * they have a weight ([grams]); a number under nothing is not taken, an empty field is.
+ */
 @Composable
 private fun AmountField(
     label: String,
@@ -860,14 +953,19 @@ private fun AmountField(
     enabled: Boolean,
     onValue: (String) -> Unit,
     modifier: Modifier = Modifier,
+    grams: Double? = null,
     description: String? = null,
 ) {
+    val suffix = unit?.let { named ->
+        if (grams == null) unitName(named)
+        else stringResource(R.string.amount_with_grams, unitName(named), stringResource(R.string.amount_g, formatNumber(grams, 0)))
+    }
     OutlinedField(
         value = value,
         onValueChange = onValue,
         accept = { typedNow -> typedNow.takeIf { it.isBlank() || PantryViewModel.amountOf(it) != null } },
         label = { Text(label) },
-        suffix = unit?.let { { Text(unitName(it)) } },
+        suffix = suffix?.let { { Text(it) } },
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

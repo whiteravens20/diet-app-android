@@ -121,13 +121,18 @@ class PantryTest {
         screen.keepScreenshot("pantry-a-row-going-soon")
 
         // The egg found by a part of its name in the window the button over the rows opens, and put in
-        // in pieces, as it is counted: more than a row holds is refused in the API's words, in the
+        // in pieces, as it is counted: far more than three packs of ten is asked about first, with what
+        // it weighs; said to be meant, more than a row holds is refused in the API's words, in the
         // window, and the form keeps it to be put right.
         openTheWindow()
         pick(egg)
         screen.onNode(field(R.string.pantry_quantity)).performScrollTo().performTextInput("2000")
         screen.putKeyboardAway()
         putIn()
+        screen.waitForText(text(R.string.far_beyond_title))
+        screen.waitForText(text(R.string.amount_kg, "110"), substring = true)
+        screen.keepScreenshot("pantry-far-beyond-a-pack")
+        screen.onNode(inTheWindow(text(R.string.far_beyond_save))).performClick()
         screen.waitForText("${text(R.string.pantry_err_add)} ${text(R.string.error_code_quantity_too_large)}")
         screen.keepScreenshot("pantry-more-than-a-row-holds")
 
@@ -163,10 +168,20 @@ class PantryTest {
         screen.scrollToText(weighing(plural(R.plurals.amount_piece, 5, "5"), 275))
         screen.keepScreenshot("pantry-two-rows")
 
-        // The egg's amount changed in the fields that open under it.
+        // The egg's amount changed in the fields that open under it: forty, more than three packs of ten, is asked
+        // about first, with what the eggs weigh beside the field; "Change it" sends nothing, and four goes as typed.
         press(hasContentDescription(text(R.string.pantry_change_of, egg)))
         val eggAmount = hasContentDescription(text(R.string.pantry_quantity_of, egg))
         screen.scrollTo(eggAmount)
+        screen.onNode(eggAmount).performScrollTo().performTextReplacement("40")
+        screen.putKeyboardAway()
+        screen.waitForText(weighing(text(R.string.unit_name_piece), 2200), substring = true)
+        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and !hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.waitForText(text(R.string.far_beyond_title))
+        screen.keepScreenshot("pantry-far-beyond-a-pack-in-a-row")
+        screen.onNode(inTheWindow(text(R.string.far_beyond_change))).performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.far_beyond_title))).fetchSemanticsNodes().isEmpty() }
+        assertEquals(5.0, Instance.pantry(account, profileId)[eggId]?.first)
         screen.onNode(eggAmount).performScrollTo().performTextReplacement("4")
         screen.putKeyboardAway()
         screen.onNodeWithText(text(R.string.common_save)).performScrollTo().performClick()

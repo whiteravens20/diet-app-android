@@ -2,8 +2,10 @@
 
 package net.whiteravens.dietapp.ui.screens.shopping
 
+import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.ShoppingItem
+import net.whiteravens.dietapp.domain.farBeyond
 
 /** A number somebody typed into a field of a row: nothing for an empty field, never under nothing; a comma is a decimal sign too. */
 fun typed(field: String): Double? =
@@ -30,3 +32,21 @@ fun rowChange(item: ShoppingItem, home: Double, bought: Double, loose: Boolean =
  * what the packs give, which is the need at least, so the row is done.
  */
 fun packsBought(item: ShoppingItem): RowChange? = item.packs?.let { RowChange(have = item.atHome + it.quantity, checked = true) }
+
+/** The two amounts of a row the user types: what is at home, and what was bought beyond it. */
+enum class RowField { HOME, BOUGHT }
+
+/**
+ * Of what a row sends for its fields [home] and [bought], the amounts far beyond what the row is for ([farBeyond]): what
+ * is at home against what the row needs, what was bought against that or its packs, whichever gives more. Only an amount
+ * counted in pieces that have a weight is asked about, which is where grams get typed in their place. Empty where the
+ * change goes without a question.
+ */
+fun farAmounts(item: ShoppingItem, change: RowChange, home: Double, bought: Double): Map<RowField, FarAmount> {
+    val grams = item.gramsPerPiece?.takeIf { item.unit == "piece" } ?: return emptyMap()
+    val against = maxOf(item.totalQuantity, item.packs?.quantity ?: 0.0)
+    return buildMap {
+        if (change.atHome != null && farBeyond(home, item.totalQuantity)) put(RowField.HOME, FarAmount(home, home * grams))
+        if (change.have != null && farBeyond(bought, against)) put(RowField.BOUGHT, FarAmount(bought, bought * grams))
+    }
+}

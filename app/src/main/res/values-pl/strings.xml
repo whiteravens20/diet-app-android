@@ -1461,8 +1461,14 @@
     <string name="shopping_stale_update">Zaktualizuj listę</string>
     <string name="shopping_stale_hint">To, co już masz, zostanie policzone na poczet nowej listy.</string>
     <string name="amount_g">%1$s g</string>
+    <string name="amount_kg">%1$s kg</string>
     <string name="amount_ml">%1$s ml</string>
     <string name="amount_with_grams">%1$s (%2$s)</string>
+    <string name="far_beyond_title">Tyle na pewno?</string>
+    <string name="far_beyond_need">%1$s to około %2$s, a lista potrzebuje %3$s.</string>
+    <string name="far_beyond_pack">%1$s to około %2$s, ponad trzy opakowania po %3$s.</string>
+    <string name="far_beyond_change">Popraw</string>
+    <string name="far_beyond_save">Zapisz</string>
     <string name="unit_name_piece">szt.</string>
     <string name="unit_name_slice">kromki</string>
     <string name="unit_name_clove">ząbki</string>

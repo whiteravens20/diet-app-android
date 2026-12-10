@@ -1161,6 +1161,8 @@ data class IngredientDto(
     val density: Double? = null,
     /** What a piece of it is called where it is counted: `piece` | `slice` | `clove` | `handful`. */
     val displayUnit: String? = null,
+    /** What a pack it is sold in holds, in [canonicalUnit]; none where it is not sold in packs, or from an API that does not say it. */
+    val packSize: Double? = null,
     val allergens: List<String> = emptyList(),
     /**
      * The units an amount of it can be given in, in a recipe of one's own: those the API converts

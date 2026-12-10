@@ -46,12 +46,14 @@ class PantryRepositoryTest {
     private lateinit var server: MockWebServer
 
     private val profileId = "0c4b8a1e-5f43-4a52-9a43-3c1b2d0e7f61"
+    // A clove of garlic weighs 5 g, and no pack of it is known; an egg weighs 55 g, and a pack of 550 g holds 10.
     private val garlic = PantryRow(
         "2823592c-99e3-4fa3-ac3d-e34e12f9f5e4", "2dad81f3-0d9d-44e1-9ef3-d275bc7782ee", "Garlic", "spices", 3.0, "clove", LocalDate.parse("2026-11-17"),
-        unit = "piece",
+        unit = "piece", gramsPerPiece = 5.0,
     )
     private val egg = PantryRow(
         "e96344dd-d122-420f-a6f6-86fde556fb0d", "e8ca52e7-16a4-41fa-b861-966769b3944e", "Large egg", "dairy", 6.0, "piece", LocalDate.parse("2026-11-02"),
+        gramsPerPiece = 55.0, packPieces = 10.0,
     )
     private val oats = PantryRow(
         "db4c9d12-5829-4bbc-88bb-54564b57cc45", "a0fb65dc-13be-471d-a952-7a43a14b19f1", "Rolled oats", "grains", 212.0, "g", LocalDate.parse("2027-05-16"),
@@ -60,7 +62,7 @@ class PantryRepositoryTest {
     private val milk = PantryRow("bf795e4d-a979-40bd-8844-17c79108810d", "e37a806f-6e15-443b-982b-ee6957bc2729", "Whole milk", "dairy", 1000.0, "ml", null)
 
     /** The egg and the milk as the catalogue's search finds them. */
-    private val eggs = StockableIngredient(egg.ingredientId, "Large egg", "dairy", listOf("piece"), "piece", "piece")
+    private val eggs = StockableIngredient(egg.ingredientId, "Large egg", "dairy", listOf("piece"), "piece", "piece", gramsPerPiece = 55.0, packPieces = 10.0)
     private val milks = StockableIngredient(milk.ingredientId, "Whole milk", "dairy", listOf("ml", "g"), "ml", "piece")
 
     @Before

@@ -106,6 +106,9 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import net.whiteravens.dietapp.domain.FarAmount
+import net.whiteravens.dietapp.ui.common.FarBeyondDialog
+import net.whiteravens.dietapp.ui.common.weightLabel
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.foundation.gestures.scrollBy
@@ -684,6 +687,27 @@ internal fun ShoppingItemRow(
     // What is left to buy follows the fields while they are typed in.
     val remaining = (item.totalQuantity - homeNow - boughtNow).coerceAtLeast(0.0)
     val pending = rowChange(item, homeNow, boughtNow, loose)
+    // A change that would keep an amount far beyond what the row is for, asked about before it goes, with those amounts.
+    var asking by remember(item.id) { mutableStateOf<Pair<RowChange, Map<RowField, FarAmount>>?>(null) }
+    // The field "Popraw" goes back to, once the question is gone.
+    var fixing by remember(item.id) { mutableStateOf<RowField?>(null) }
+    val homeFocus = remember { FocusRequester() }
+    val boughtFocus = remember { FocusRequester() }
+    LaunchedEffect(fixing) {
+        val field = fixing ?: return@LaunchedEffect
+        runCatching { (if (field == RowField.HOME) homeFocus else boughtFocus).requestFocus() }
+        fixing = null
+    }
+    /** Sends [change], after the question where it would keep an amount far beyond what the row is for; true where it went. */
+    fun send(change: RowChange): Boolean {
+        val far = farAmounts(item, change, homeNow, boughtNow)
+        if (far.isNotEmpty()) {
+            asking = change to far
+            return false
+        }
+        onChange(change)
+        return true
+    }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -696,7 +720,7 @@ internal fun ShoppingItemRow(
                         value = item.checked,
                         enabled = !readOnly && !busy,
                         role = Role.Checkbox,
-                        onValueChange = { checked -> onChange(pending.copy(checked = checked)) },
+                        onValueChange = { checked -> send(pending.copy(checked = checked)) },
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -799,8 +823,22 @@ internal fun ShoppingItemRow(
         }
         if (editing) {
             Column(Modifier.padding(start = 52.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AmountField(stringResource(R.string.shopping_at_home), home, item.displayUnit, enabled = !readOnly && !busy) { home = it }
-                AmountField(stringResource(R.string.shopping_bought), bought, item.displayUnit, enabled = !readOnly && !busy) { bought = it }
+                AmountField(
+                    stringResource(R.string.shopping_at_home),
+                    home,
+                    item.displayUnit,
+                    item.gramsOf(homeNow),
+                    enabled = !readOnly && !busy,
+                    modifier = Modifier.focusRequester(homeFocus),
+                ) { home = it }
+                AmountField(
+                    stringResource(R.string.shopping_bought),
+                    bought,
+                    item.displayUnit,
+                    item.gramsOf(boughtNow),
+                    enabled = !readOnly && !busy,
+                    modifier = Modifier.focusRequester(boughtFocus),
+                ) { bought = it }
                 // Fresh meat or fish sold in packs, bought by weight this time: the plan says what to freeze of it.
                 if (item.byWeight) {
                     CheckRow(
@@ -820,31 +858,60 @@ internal fun ShoppingItemRow(
                         },
                     ) { Text(stringResource(R.string.common_cancel)) }
                     Button(
-                        onClick = {
-                            onChange(pending)
-                            editing = false
-                        },
+                        onClick = { if (send(pending)) editing = false },
                         enabled = !readOnly && !busy && !pending.isEmpty,
                     ) { Text(stringResource(R.string.common_save)) }
                 }
             }
         }
     }
+    asking?.let { (change, far) ->
+        val need = amountLabel(item.totalQuantity, item.displayUnit, item.gramsOf(item.totalQuantity))
+        FarBeyondDialog(
+            text = far.values.map { amount ->
+                stringResource(R.string.far_beyond_need, amountLabel(amount.amount, item.displayUnit), weightLabel(amount.grams), need)
+            }.joinToString(" "),
+            // Back to the first field asked about, opened where the tick asked with the row closed.
+            onChange = {
+                asking = null
+                editing = true
+                fixing = far.keys.first()
+            },
+            onSave = {
+                asking = null
+                onChange(change)
+                editing = false
+            },
+        )
+    }
 }
 
-/** A field of a row's amount, in the row's unit; a number under nothing is not taken, an empty field is. */
+/**
+ * A field of a row's amount, in the row's unit, with what the typed pieces weigh beside it where they have a weight
+ * ([grams]); a number under nothing is not taken, an empty field is.
+ */
 @Composable
-private fun AmountField(label: String, value: String, unit: String, enabled: Boolean, onValue: (String) -> Unit) {
+private fun AmountField(
+    label: String,
+    value: String,
+    unit: String,
+    grams: Double?,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onValue: (String) -> Unit,
+) {
+    val named = unitName(unit)
+    val suffix = if (grams == null) named else stringResource(R.string.amount_with_grams, named, stringResource(R.string.amount_g, formatNumber(grams, 0)))
     OutlinedField(
         value = value,
         onValueChange = onValue,
         accept = { typedNow -> typedNow.takeIf { it.isBlank() || it.trim().replace(',', '.').toDoubleOrNull()?.let { amount -> amount >= 0 } == true } },
         label = { Text(label) },
-        suffix = { Text(unitName(unit)) },
+        suffix = { Text(suffix) },
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 

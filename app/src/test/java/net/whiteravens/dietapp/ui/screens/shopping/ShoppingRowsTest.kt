@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.shopping
 
+import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.ShoppingItem
@@ -74,5 +75,50 @@ class ShoppingRowsTest {
         assertEquals(RowChange(checked = true, have = 500.0), packsBought(inPacks))
         // Once a part of the rest was bought, the packs say nothing of what is left.
         assertTrue(!inPacks.copy(purchasedQuantity = 150.0).packsStand)
+    }
+
+    /** Spinach by the handful of 30 g: the list needs 7 handfuls, and the two bags of 200 g it takes give 13⅓. */
+    private val spinach = feta.copy(
+        id = "spinach",
+        name = "Spinach",
+        totalQuantity = 7.0,
+        toBuyQuantity = 7.0,
+        unit = "piece",
+        displayUnit = "handful",
+        atHome = 0.0,
+        purchasedQuantity = null,
+        packs = RowPacks(count = 2, size = 200.0, sizeUnit = "g", quantity = 400.0 / 30.0),
+        gramsPerPiece = 30.0,
+    )
+
+    @Test
+    fun `what was bought more than three times over what the packs give is asked about, with what it weighs`() {
+        val change = rowChange(spinach, home = 0.0, bought = 250.0)
+
+        assertEquals(mapOf(RowField.BOUGHT to FarAmount(250.0, 7500.0)), farAmounts(spinach, change, home = 0.0, bought = 250.0))
+        // What the packs could give goes without a question.
+        assertTrue(farAmounts(spinach, rowChange(spinach, home = 0.0, bought = 13.0), home = 0.0, bought = 13.0).isEmpty())
+    }
+
+    @Test
+    fun `what is at home more than three times over what the row needs is asked about, first of the two`() {
+        val change = rowChange(spinach, home = 50.0, bought = 250.0)
+
+        val far = farAmounts(spinach, change, home = 50.0, bought = 250.0)
+
+        assertEquals(listOf(RowField.HOME, RowField.BOUGHT), far.keys.toList())
+        assertEquals(FarAmount(50.0, 1500.0), far[RowField.HOME])
+    }
+
+    @Test
+    fun `an amount that does not change is not asked about, nor one of a row weighed, nor one of pieces without a weight`() {
+        // Bought before, and only what is at home changes now.
+        val bought = spinach.copy(purchasedQuantity = 250.0)
+        assertTrue(farAmounts(bought, rowChange(bought, home = 1.0, bought = 250.0), home = 1.0, bought = 250.0).isEmpty())
+        // Grams of feta, however many.
+        assertTrue(farAmounts(feta, rowChange(feta, home = 100.0, bought = 5000.0), home = 100.0, bought = 5000.0).isEmpty())
+        // Pieces whose weight the API does not know.
+        val counted = spinach.copy(gramsPerPiece = null)
+        assertTrue(farAmounts(counted, rowChange(counted, home = 0.0, bought = 250.0), home = 0.0, bought = 250.0).isEmpty())
     }
 }
