@@ -514,6 +514,15 @@ internal fun EditEntryDialog(edit: EntryEdit, state: DiaryViewModel.UiState, vie
                         problem = fieldProblem(EntryField.QUANTITY, problems, state.window),
                         keyboardType = KeyboardType.Decimal,
                     )
+                    // What the typed pieces weigh, said under the field while they are typed, as the window that adds says it.
+                    val typed = edit.quantity.number()
+                    countedGrams(typed, amount.unit, amount.gramsPerPiece)?.let { grams ->
+                        Text(
+                            amountLabel(typed!!, amount.shownUnit, kitchenGrams(grams)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 } else {
                     FormField(
                         value = edit.servings,

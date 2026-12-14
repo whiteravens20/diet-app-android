@@ -192,7 +192,7 @@ class DiaryRepositoryTest {
         val egg = entries.getValue("Large egg")
         assertEquals("ingredient", egg.kind)
         assertNull(egg.servings)
-        assertEquals(DiaryAmount(2.0, "piece", 2.0, "piece"), egg.amount)
+        assertEquals(DiaryAmount(2.0, "piece", 2.0, "piece", 55.0), egg.amount)
         val soup = entries.getValue("Grandma's soup")
         assertTrue(soup.estimated)
         assertEquals(Macros(38.0, 20.0, 68.0), soup.macros)

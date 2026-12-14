@@ -106,7 +106,8 @@
         "shown": {
           "quantity": 2,
           "unit": "piece"
-        }
+        },
+        "gramsPerPiece": 55
       },
       "nutrition": {
         "calories": 157,

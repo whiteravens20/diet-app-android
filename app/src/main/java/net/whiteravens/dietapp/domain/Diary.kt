@@ -131,8 +131,11 @@ data class EatenElsewhere(val meal: DiaryPlanMeal, val planId: String, val macro
 /** A topping eaten with a meal of the plan: its food's name and its amount, as shown. */
 data class DiaryTopping(val name: String, val quantity: Double, val unit: String, val grams: Double?)
 
-/** An amount of an ingredient an entry holds: as it was given ([quantity] of [unit]), and as it is shown. */
-data class DiaryAmount(val quantity: Double, val unit: String, val shown: Double, val shownUnit: String)
+/**
+ * An amount of an ingredient an entry holds: as it was given ([quantity] of [unit]), and as it is shown; what a piece of
+ * its ingredient weighs ([gramsPerPiece]) where it is counted in pieces that have a weight.
+ */
+data class DiaryAmount(val quantity: Double, val unit: String, val shown: Double, val shownUnit: String, val gramsPerPiece: Double? = null)
 
 /**
  * An entry of a diary, under the meal [slot]. Its figures are those the server worked out when it was

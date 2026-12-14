@@ -252,8 +252,8 @@ class DiaryTest {
         screen.scrollToText(recipe)
         screen.waitForTheApi { Instance.diaryEntries(account, profileId) == listOf(recipe) }
 
-        // An ingredient found by its name: typed in pieces, the window says what they weigh, as the entry will; in grams,
-        // nothing more.
+        // An ingredient found by its name, in pieces: the window says what the typed pieces weigh; in grams nothing more,
+        // and in pieces again the weight is back.
         pressAdd()
         screen.onNode(inTheWindow(text(R.string.diary_kind_ingredient))).performClick()
         screen.onNode(hasText(text(R.string.diary_search_ingredient)) and hasSetTextAction()).performTextInput(ingredient)
@@ -261,31 +261,34 @@ class DiaryTest {
         screen.waitUntil(20_000) { screen.onAllNodes(foundIngredient).fetchSemanticsNodes().isNotEmpty() }
         screen.putKeyboardAway()
         screen.onNode(foundIngredient).performScrollTo().performClick()
-        val quantity = hasText(text(R.string.diary_quantity)) and hasSetTextAction()
         chooseUnit(text(R.string.unit_name_piece))
-        screen.onNode(quantity).performScrollTo().performTextInput("3")
+        screen.onNode(hasText(text(R.string.diary_quantity)) and hasSetTextAction()).performScrollTo().performTextInput("3")
         screen.putKeyboardAway()
-        // Three eggs of 55 g.
-        val weighs = hasText(heldTogether(text(R.string.amount_g, "165")), substring = true)
-        screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isNotEmpty() }
+        // Eggs of 55 g: three are 165 g, four 220 g.
+        fun weighs(grams: Int) = hasText(heldTogether(text(R.string.amount_g, "$grams")), substring = true)
+        fun waitFor(grams: Int, shown: Boolean) =
+            screen.waitUntil(20_000) { screen.onAllNodes(weighs(grams)).fetchSemanticsNodes().isNotEmpty() == shown }
+        waitFor(165, shown = true)
         screen.keepScreenshot("diary-pieces-say-what-they-weigh")
         chooseUnit("g")
-        screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isEmpty() }
-        screen.onNode(quantity).performScrollTo().performTextReplacement("150")
-        screen.putKeyboardAway()
+        waitFor(165, shown = false)
+        chooseUnit(text(R.string.unit_name_piece))
+        waitFor(165, shown = true)
         screen.keepScreenshot("diary-an-ingredient-picked")
         submit()
         screen.scrollToText(ingredient)
         screen.waitForTheApi { Instance.diaryEntries(account, profileId).toSet() == setOf(recipe, ingredient) }
 
-        // Changed: the amount as it was given, and the figures the API works out anew.
+        // Changed: the amount as it was given, in its pieces with what they weigh, and the figures the API works out anew.
         screen.onNodeWithContentDescription(text(R.string.diary_edit_label, ingredient)).performScrollTo().performClick()
         screen.waitForText(text(R.string.diary_edit_title))
+        waitFor(165, shown = true)
         screen.keepScreenshot("diary-the-window-changing-an-entry")
-        screen.onNode(hasText("150") and hasSetTextAction()).performTextReplacement("200")
+        screen.onNode(hasText("3") and hasSetTextAction()).performTextReplacement("4")
         screen.putKeyboardAway()
+        waitFor(220, shown = true)
         screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
-        screen.waitForText(heldTogether(text(R.string.amount_g, "200")), substring = true)
+        screen.waitForText(heldTogether(plural(R.plurals.amount_piece, 4, "4")), substring = true)
         screen.keepScreenshot("diary-a-day-with-entries")
 
         // Taken out, without a question: it is written again as easily.

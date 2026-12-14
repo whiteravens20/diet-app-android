@@ -3230,9 +3230,12 @@ data class OwnProductBodyDto(
 @Serializable
 data class ProductSearchResultDto(val items: List<ProductDto>)
 
-/** The amount of an ingredient or a product an entry holds: as it was given, and as it is shown. */
+/**
+ * The amount of an ingredient or a product an entry holds: as it was given, and as it is shown; [gramsPerPiece] what a
+ * piece of its ingredient weighs, where it is counted in pieces that have a weight.
+ */
 @Serializable
-data class DiaryAmountDto(val quantity: Double, val unit: String, val shown: DisplayAmountDto)
+data class DiaryAmountDto(val quantity: Double, val unit: String, val shown: DisplayAmountDto, val gramsPerPiece: Double? = null)
 
 /** An entry of a diary: its figures were worked out when it was written, and are kept. */
 @Serializable
