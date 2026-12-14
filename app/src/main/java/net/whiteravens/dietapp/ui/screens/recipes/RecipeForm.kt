@@ -286,7 +286,7 @@ data class RecipeMarks(
 )
 
 /** A number as a person types it, with a point or a comma. */
-private fun String.number(): Double? = trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+internal fun String.number(): Double? = trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
 /** A whole number as a person types it. */
 private fun String.whole(): Int? = trim().toIntOrNull()

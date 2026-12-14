@@ -260,7 +260,7 @@ class DiaryRepository @Inject constructor(
         const val PIECE = "piece"
     }
 
-    private fun IngredientDto.toDiary() = DiaryIngredient(id, name, recipeUnits, displayUnit ?: PIECE, canonicalUnit, caloriesPer100)
+    private fun IngredientDto.toDiary() = DiaryIngredient(id, name, recipeUnits, displayUnit ?: PIECE, canonicalUnit, caloriesPer100, gramsPerPiece)
 }
 
 private fun NewDiaryEntry.toChange(profileId: String, date: String): QueuedChange.DiaryAdded {

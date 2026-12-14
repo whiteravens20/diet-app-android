@@ -19,6 +19,26 @@ class CountedAmountTest {
     }
 
     @Test
+    fun `an amount weighs its pieces where they have a weight, and nothing in grams, millilitres or for nothing typed`() {
+        assertEquals(210.0, countedGrams(7.0, "piece", 30.0)!!, 1e-9)
+        assertNull(countedGrams(250.0, "g", 30.0))
+        assertNull(countedGrams(250.0, "ml", 30.0))
+        assertNull(countedGrams(3.0, "piece", null))
+        assertNull(countedGrams(null, "piece", 30.0))
+        assertNull(countedGrams(0.0, "piece", 30.0))
+    }
+
+    @Test
+    fun `an amount to cook with weighs what the server shows once it is kept, to 5 g above 10 g, as the web says it`() {
+        // An egg of 57 g: half of one, one and a half, two and a half; halves go up, as the server rounds them.
+        assertEquals(30.0, kitchenGrams(0.5 * 57), 0.0)
+        assertEquals(85.0, kitchenGrams(1.5 * 57), 0.0)
+        assertEquals(145.0, kitchenGrams(2.5 * 57), 0.0)
+        assertEquals(7.0, kitchenGrams(7.4), 0.0)
+        assertEquals(1.0, kitchenGrams(0.2), 0.0)
+    }
+
+    @Test
     fun `a pack counts in pieces as the food is sold, by weight through a piece or counted already`() {
         assertEquals(200.0 / 30.0, piecesInPack(200.0, 30.0, "g")!!, 1e-9)
         assertEquals(10.0, piecesInPack(10.0, 60.0, "piece")!!, 0.0)

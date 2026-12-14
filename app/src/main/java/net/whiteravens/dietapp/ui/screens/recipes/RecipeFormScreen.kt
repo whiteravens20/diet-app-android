@@ -64,9 +64,12 @@ import net.whiteravens.dietapp.domain.DIFFICULTIES
 import net.whiteravens.dietapp.domain.DishTraits
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.MEAL_TYPES
+import net.whiteravens.dietapp.domain.countedGrams
 import net.whiteravens.dietapp.domain.cuisinesOffered
+import net.whiteravens.dietapp.domain.kitchenGrams
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.allergenLabel
+import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.common.cuisineLabel
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.difficultyLabel
@@ -383,6 +386,15 @@ private fun LineFields(line: FormLine, marks: RecipeMarks, onEdit: RecipeEdit) {
                 onSelect = { unit -> change { it.copy(unit = unit) } },
                 description = stringResource(R.string.own_recipe_unit_of, name),
                 modifier = Modifier.weight(1f),
+            )
+        }
+        // What the line's typed pieces weigh, said under its fields while they are typed, as the recipe says it once kept.
+        val typed = line.quantity.number()
+        countedGrams(typed, line.unit, line.ingredient.gramsPerPiece)?.let { grams ->
+            Text(
+                amountLabel(typed!!, line.ingredient.pieceName, kitchenGrams(grams)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (noteShown) {

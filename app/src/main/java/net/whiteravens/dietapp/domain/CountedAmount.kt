@@ -13,6 +13,20 @@ package net.whiteravens.dietapp.domain
 /** How many times what it is held against an amount may come to before it is asked about. */
 const val FAR_BEYOND = 3.0
 
+/** What [quantity] weighs, in grams, where it is counted in pieces ([unit] `piece`) of [gramsPerPiece] grams; null otherwise, and for nothing. */
+fun countedGrams(quantity: Double?, unit: String, gramsPerPiece: Double?): Double? =
+    if (unit == "piece" && gramsPerPiece != null && gramsPerPiece > 0.0 && quantity != null && quantity > 0.0) quantity * gramsPerPiece else null
+
+/**
+ * [grams] as the server shows an amount to cook with: to 5 g above 10 g, to the gram up to it, and never none of what is
+ * there. What a diary entry, a meal of one's own and a line of a recipe say of their pieces once they are kept.
+ */
+fun kitchenGrams(grams: Double): Double {
+    val step = if (grams <= 10.0) 1.0 else 5.0
+    // Half up, as the server rounds: kotlin.math.round would round a half to the even number.
+    return maxOf(1.0, Math.round(grams / step) * step)
+}
+
 /** Whether [amount] is so far beyond [against] that it is asked about before it is kept. */
 fun farBeyond(amount: Double, against: Double): Boolean = against > 0.0 && amount > FAR_BEYOND * against
 

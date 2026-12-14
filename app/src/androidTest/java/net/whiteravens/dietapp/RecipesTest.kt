@@ -5,12 +5,14 @@ package net.whiteravens.dietapp
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertInOneRow
 import net.whiteravens.dietapp.testing.clickFirst
+import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.plural
@@ -164,6 +167,27 @@ class RecipesTest {
         // A new account has no recipes of its own.
         screen.onNodeWithText(text(R.string.recipes_tab_mine)).performScrollTo().performClick()
         screen.waitForText(text(R.string.recipes_mine_empty_title))
+    }
+
+    @Test
+    fun aLineInPiecesSaysWhatItsPiecesWeighAsTheyAreTyped() {
+        val account = Instance.newAccount()
+        val egg = Instance.ingredient(account, "Large egg", text(R.string.api_language)).second
+        screen.signIn(account)
+        screen.openTab(text(R.string.nav_recipes))
+        screen.onNode(hasText(text(R.string.recipes_write)) and hasClickAction()).performScrollTo().performClick()
+        screen.waitForText(text(R.string.own_recipe_new_intro))
+
+        // Two of an egg in its first unit, grams: nothing more is said.
+        addIngredient(egg, "2")
+        val weighs = hasText(heldTogether(text(R.string.amount_g, "110")), substring = true)
+        screen.onAllNodes(weighs).assertCountEquals(0)
+        // In pieces, the line says what they weigh: two eggs of 55 g.
+        screen.onNodeWithContentDescription(text(R.string.own_recipe_unit_of, egg)).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.unit_name_piece)) and hasAnyAncestor(isPopup())).performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(weighs).performScrollTo()
+        screen.keepScreenshot("recipes-a-line-in-pieces-weighs")
     }
 
     @Test

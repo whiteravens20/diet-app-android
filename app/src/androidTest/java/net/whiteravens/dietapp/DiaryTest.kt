@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -80,6 +81,12 @@ class DiaryTest {
 
     /** The way back, wherever the list was scrolled to: a header scrolled far enough is no longer composed. */
     /** The day's button to add to it, reached first: the day's water card stands above it. */
+    /** The unit of an amount in the window, chosen as it is called there. */
+    private fun chooseUnit(name: String) {
+        screen.onNode(hasText(text(R.string.diary_unit)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(name) and hasAnyAncestor(isPopup())).performClick()
+    }
+
     private fun pressAdd() {
         val add = hasText(text(R.string.diary_add_title)) and hasClickAction()
         screen.scrollTo(add)
@@ -245,7 +252,8 @@ class DiaryTest {
         screen.scrollToText(recipe)
         screen.waitForTheApi { Instance.diaryEntries(account, profileId) == listOf(recipe) }
 
-        // An ingredient found by its name, in pieces.
+        // An ingredient found by its name: typed in pieces, the window says what they weigh, as the entry will; in grams,
+        // nothing more.
         pressAdd()
         screen.onNode(inTheWindow(text(R.string.diary_kind_ingredient))).performClick()
         screen.onNode(hasText(text(R.string.diary_search_ingredient)) and hasSetTextAction()).performTextInput(ingredient)
@@ -253,7 +261,17 @@ class DiaryTest {
         screen.waitUntil(20_000) { screen.onAllNodes(foundIngredient).fetchSemanticsNodes().isNotEmpty() }
         screen.putKeyboardAway()
         screen.onNode(foundIngredient).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.diary_quantity)) and hasSetTextAction()).performScrollTo().performTextInput("150")
+        val quantity = hasText(text(R.string.diary_quantity)) and hasSetTextAction()
+        chooseUnit(text(R.string.unit_name_piece))
+        screen.onNode(quantity).performScrollTo().performTextInput("3")
+        screen.putKeyboardAway()
+        // Three eggs of 55 g.
+        val weighs = hasText(heldTogether(text(R.string.amount_g, "165")), substring = true)
+        screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isNotEmpty() }
+        screen.keepScreenshot("diary-pieces-say-what-they-weigh")
+        chooseUnit("g")
+        screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isEmpty() }
+        screen.onNode(quantity).performScrollTo().performTextReplacement("150")
         screen.putKeyboardAway()
         screen.keepScreenshot("diary-an-ingredient-picked")
         submit()

@@ -48,6 +48,8 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.DiaryIngredient
+import net.whiteravens.dietapp.domain.countedGrams
+import net.whiteravens.dietapp.domain.kitchenGrams
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.ProductSource
@@ -187,6 +189,15 @@ internal fun EntryPick(form: EntryForm, problems: Map<EntryField, EntryProblem>,
                         optionLabel = { unit -> unitName(if (unit == "piece") ingredient.pieceName else unit) },
                         onSelect = { unit -> host.typeEntry(EntryField.QUANTITY) { it.copy(unit = unit) } },
                         modifier = Modifier.weight(1f),
+                    )
+                }
+                // What the typed pieces weigh, said under the fields while they are typed, as the entry says it once kept.
+                val typed = form.quantity.number()
+                countedGrams(typed, form.unit, ingredient.gramsPerPiece)?.let { grams ->
+                    Text(
+                        amountLabel(typed!!, ingredient.pieceName, kitchenGrams(grams)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

@@ -187,7 +187,10 @@ sealed interface NewDiaryEntry {
     ) : NewDiaryEntry
 }
 
-/** An ingredient of the catalogue as an entry takes it: the units the API converts, what a piece of it is called, and what 100 of [canonicalUnit] hold. */
+/**
+ * An ingredient of the catalogue as an entry takes it: the units the API converts, what a piece of it is called and
+ * weighs ([gramsPerPiece], where it has a weight), and what 100 of [canonicalUnit] hold.
+ */
 data class DiaryIngredient(
     val id: String,
     val name: String,
@@ -195,6 +198,7 @@ data class DiaryIngredient(
     val pieceName: String,
     val canonicalUnit: String,
     val caloriesPer100: Double?,
+    val gramsPerPiece: Double? = null,
 )
 
 /**

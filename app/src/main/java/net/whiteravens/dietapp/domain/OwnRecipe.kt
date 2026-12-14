@@ -12,7 +12,7 @@ val DIFFICULTIES = listOf("easy", "medium", "hard")
  * can be given in, the one to offer first first, and what a piece of it is called ([pieceName]).
  */
 @Serializable
-data class LineIngredient(val id: String, val name: String, val units: List<String>, val pieceName: String)
+data class LineIngredient(val id: String, val name: String, val units: List<String>, val pieceName: String, val gramsPerPiece: Double? = null)
 
 /** A line of a recipe written by hand: how much of an ingredient, in which unit, and a note where there is one. */
 data class OwnRecipeLine(val ingredientId: String, val quantity: Double, val unit: String, val note: String? = null)

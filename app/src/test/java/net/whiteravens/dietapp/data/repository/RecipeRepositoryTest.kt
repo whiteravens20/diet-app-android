@@ -180,7 +180,7 @@ class RecipeRepositoryTest {
         val found = runBlocking { repository().ingredients("egg") }
 
         assertEquals("/api/ingredients?search=egg", server.takeRequest().path)
-        assertEquals(listOf(LineIngredient(EGG, "Large egg", listOf("g", "piece"), "piece")), found)
+        assertEquals(listOf(LineIngredient(EGG, "Large egg", listOf("g", "piece"), "piece", 55.0)), found)
     }
 
     @Test
@@ -255,7 +255,7 @@ class RecipeRepositoryTest {
             listOf(
                 LineIngredient(OATS, "Rolled oats", listOf("g"), "piece"),
                 LineIngredient(MILK, "Whole milk", listOf("ml", "g"), "piece"),
-                LineIngredient(EGG, "Large egg", listOf("g", "piece"), "piece"),
+                LineIngredient(EGG, "Large egg", listOf("g", "piece"), "piece", 55.0),
             ),
             toEdit.ingredients,
         )

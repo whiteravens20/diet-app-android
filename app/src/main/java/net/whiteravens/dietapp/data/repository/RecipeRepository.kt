@@ -181,7 +181,7 @@ class RecipeRepository @Inject constructor(
 /** What a piece of an ingredient is called where the catalogue says nothing of it. */
 private const val PIECE = "piece"
 
-private fun IngredientDto.toLine() = LineIngredient(id, name, recipeUnits, displayUnit ?: PIECE)
+private fun IngredientDto.toLine() = LineIngredient(id, name, recipeUnits, displayUnit ?: PIECE, gramsPerPiece)
 
 private fun OwnRecipeLine.toDto() = OwnRecipeLineDto(ingredientId, quantity, unit, note)
 

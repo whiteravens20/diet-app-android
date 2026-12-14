@@ -549,7 +549,7 @@ class DiaryRepositoryTest {
     }
 
     @Test
-    fun `an ingredient found reads with the units the API converts, what a piece of it is called and what it holds`() {
+    fun `an ingredient found reads with the units the API converts, what a piece of it is called and weighs, and what it holds`() {
         server.enqueue(answer(200, "ingredients-search-egg"))
 
         val found = runBlocking { repository().ingredients("egg") }
@@ -559,6 +559,8 @@ class DiaryRepositoryTest {
         assertTrue(egg.units.isNotEmpty())
         assertNotNull(egg.caloriesPer100)
         assertEquals("g", egg.canonicalUnit)
+        assertEquals("piece", egg.pieceName)
+        assertEquals(55.0, egg.gramsPerPiece)
     }
 
     @Test
