@@ -19,7 +19,8 @@ class PortionChipTest {
         carried: Boolean = false,
         fromPot: Boolean = false,
     ) = mockk<Meal>().also { meal ->
-        every { meal.servings } returns servings
+        // As the mapper makes a meal: its servings as eaten, the factor folded in.
+        every { meal.servings } returns servings * scale
         every { meal.quantityScale } returns scale
         every { meal.leftover } returns if (leftover) mockk() else null
         every { meal.carriedTo } returns if (carried) CarriedTo("2026-10-15", "lunch", fromPot) else null

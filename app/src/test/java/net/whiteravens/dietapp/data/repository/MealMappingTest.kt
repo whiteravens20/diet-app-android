@@ -17,6 +17,8 @@ import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.MealLine
 import net.whiteravens.dietapp.domain.ModelPart
 import net.whiteravens.dietapp.domain.RecipeSource
+import net.whiteravens.dietapp.ui.screens.plans.portionChip
+import net.whiteravens.dietapp.ui.screens.plans.potRestCalories
 import net.whiteravens.dietapp.testing.fixture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -330,6 +332,20 @@ class MealMappingTest {
 
         assertEquals(1.25, meal.quantityScale, 0.0)
         assertEquals("cook", meal.cookAhead)
+    }
+
+    @Test
+    fun `a meal sized by a factor says what it eats once, on its card and in the rest of its pot`() {
+        val day = plan.days.first()
+        // A breakfast of a live plan: 1.25 servings of the plan, sized by 1.931 to the 2.41 that are eaten.
+        val sized = day.meals.first()
+        val meal = sized.copy(servings = 1.25, quantityScale = 1.931, nutrition = sized.nutrition.copy(calories = 1054.0))
+            .toDomain(day.date, null)
+
+        assertEquals(2.41, meal.servings, 0.01)
+        assertEquals(2.4, portionChip(meal)!!, 0.0)
+        // A serving of it holds 1054 / 2.41 kcal: half a serving left in a pot, 218.
+        assertEquals(218, potRestCalories(meal, 0.5))
     }
 
     @Test
