@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +69,8 @@ fun NotificationsScreen(
     onWeight: (profileId: String) -> Unit,
     onWater: (profileId: String) -> Unit,
     onDiary: (profileId: String, day: LocalDate) -> Unit,
+    /** A plan's day, where "Wybierz paczki" of a reminder of what to take out of the freezer opens. */
+    onPlan: (planId: String, day: String) -> Unit = { _, _ -> },
     onPreferences: () -> Unit,
     onProducts: () -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel(),
@@ -150,6 +153,19 @@ fun NotificationsScreen(
                                 onAdd = { ml -> viewModel.addWater(notification, ml) },
                             )
                         },
+                        // Its answers while its day has not passed, and a reminder made before they were said has none.
+                        thaw = (notification.about as? NotificationAbout.CookingReminder)
+                            ?.takeIf { it.foods.isNotEmpty() && !it.date.isBefore(LocalDate.now()) }
+                            ?.let { about ->
+                                ThawPress(
+                                    answering = notification.id in state.thawing,
+                                    answered = state.thawed[notification.id],
+                                    failed = notification.id in state.notThawed,
+                                    onAnswer = { none -> viewModel.answerThaw(notification, none) },
+                                    // The day before the meal holds the note of what comes out for it, with the window.
+                                    onPick = { onPlan(about.foods.first().planId, about.date.minusDays(1).toString()) },
+                                )
+                            },
                     )
                 }
             }
@@ -158,11 +174,23 @@ fun NotificationsScreen(
 }
 
 /** What a reminder of water's amounts are at: one on its way, the ml one added, or a refusal. */
-private class WaterPress(val adding: Boolean, val added: Int?, val failed: Boolean, val onAdd: (Int) -> Unit)
+internal class WaterPress(val adding: Boolean, val added: Int?, val failed: Boolean, val onAdd: (Int) -> Unit)
+
+/**
+ * What a reminder of what to take out of the freezer's answers are at: one on its way, the one given ([answered]: true
+ * for nothing taken out), or a refusal.
+ */
+internal class ThawPress(
+    val answering: Boolean,
+    val answered: Boolean?,
+    val failed: Boolean,
+    val onAnswer: (none: Boolean) -> Unit,
+    val onPick: () -> Unit,
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NotificationCard(
+internal fun NotificationCard(
     notification: AccountNotification,
     profileName: String?,
     enabled: Boolean,
@@ -170,6 +198,7 @@ private fun NotificationCard(
     onDismiss: () -> Unit,
     opensDiary: Boolean = false,
     water: WaterPress? = null,
+    thaw: ThawPress? = null,
 ) {
     AppCard {
         // The text has the card's whole width, which a small phone needs, the profile's name its first word; the
@@ -183,7 +212,10 @@ private fun NotificationCard(
             val added = water?.added?.let { ml ->
                 stringResource(R.string.notifications_water_added_amount, "$ml\u00A0${stringResource(R.string.unit_ml)}")
             }
-            val said = added ?: notificationText(notification.about)
+            val answered = thaw?.answered?.let { none ->
+                stringResource(if (none) R.string.notifications_thaw_none_done else R.string.notifications_thaw_taken_done)
+            }
+            val said = added ?: answered ?: notificationText(notification.about)
             val named = MaterialTheme.colorScheme.primary
             Text(
                 buildAnnotatedString {
@@ -210,6 +242,20 @@ private fun NotificationCard(
             onOpen?.let { open ->
                 TextButton(onClick = open, enabled = enabled && !water.adding) { Text(stringResource(R.string.notifications_water_go)) }
             }
+        }
+        if (thaw != null && thaw.answered == null) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedButton(onClick = { thaw.onAnswer(false) }, enabled = enabled && !thaw.answering) {
+                    Text(stringResource(R.string.notifications_thaw_taken))
+                }
+                OutlinedButton(onClick = { thaw.onAnswer(true) }, enabled = enabled && !thaw.answering) {
+                    Text(stringResource(R.string.notifications_thaw_none))
+                }
+            }
+            if (thaw.failed) {
+                Text(stringResource(R.string.notifications_thaw_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            TextButton(onClick = thaw.onPick, enabled = enabled && !thaw.answering) { Text(stringResource(R.string.notifications_thaw_pick)) }
         }
         if (opensDiary) {
             onOpen?.let { open -> TextButton(onClick = open, enabled = enabled) { Text(stringResource(R.string.notifications_diary_go)) } }

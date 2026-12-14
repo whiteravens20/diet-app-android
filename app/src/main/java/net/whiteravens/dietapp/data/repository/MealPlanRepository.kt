@@ -39,6 +39,8 @@ import net.whiteravens.dietapp.data.remote.TakeDayVariationRequest
 import net.whiteravens.dietapp.data.remote.EnteredNutritionDto
 import net.whiteravens.dietapp.data.remote.RetargetRequestDto
 import net.whiteravens.dietapp.data.remote.TakeMealCountRequest
+import net.whiteravens.dietapp.data.remote.ThawAnswerRequestDto
+import net.whiteravens.dietapp.data.remote.ThawTakenDto
 import net.whiteravens.dietapp.data.remote.UndoSwapRequest
 import net.whiteravens.dietapp.data.remote.WeighRequest
 import net.whiteravens.dietapp.data.remote.apiCall
@@ -73,6 +75,8 @@ import net.whiteravens.dietapp.domain.SubstitutionPreview
 import net.whiteravens.dietapp.domain.SuggestedSubstitute
 import net.whiteravens.dietapp.domain.SwapAsk
 import net.whiteravens.dietapp.domain.SwapOffer
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.domain.UseUpFound
 import net.whiteravens.dietapp.domain.UseUpSwap
 import net.whiteravens.dietapp.domain.UseUpTake
@@ -671,6 +675,28 @@ class MealPlanRepository @Inject constructor(
     suspend fun keepFrozen(planId: String, ingredientId: String, date: String): MealPlan {
         val plan = apiCall(json) { api.keepFrozen(planId, KeepFrozenRequest(ingredientId, date)) }
         return keep(plan)
+    }
+
+    /**
+     * What [date] of the profile [profileId] takes out of the freezer, answered: the packages [taken] taken out ("Wyjęte",
+     * "Wybierz paczki"), each with its food, or nothing where it is null ("Nic nie wyjmuję"). It needs the network.
+     */
+    suspend fun answerThaw(profileId: String, date: String, taken: List<Pair<ThawFood, ThawParcel>>?) {
+        val body = if (taken == null) {
+            ThawAnswerRequestDto("none", date)
+        } else {
+            ThawAnswerRequestDto(
+                "taken",
+                date,
+                taken.map { (food, one) -> ThawTakenDto(food.planId, food.ingredientId, one.parcel, one.profileId, one.amount) },
+            )
+        }
+        apiCall(json) { api.answerThaw(profileId, body) }
+    }
+
+    /** "Cofnij": the answer of [date] taken back, before the day. It needs the network. */
+    suspend fun undoThaw(profileId: String, date: String) {
+        apiCall(json) { api.undoThaw(profileId, date) }
     }
 
     /** "Dodaj do spiżarni" of what the pack of [ingredientId] opened on [date] leaves: into the pantry as fresh food, once. */

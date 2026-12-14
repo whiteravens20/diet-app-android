@@ -43,6 +43,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.domain.ThawAhead
+import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 
 /**
@@ -521,7 +522,11 @@ fun notificationText(resources: Resources, about: NotificationAbout): String = w
         }
     is NotificationAbout.CookingReminder -> listOfNotNull(
         about.dishes.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_cooking_reminder, cookedAhead(resources, about)) },
-        about.thaw.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.notifications_thaw_reminder, thawed(resources, it)) },
+        // Food by food where the reminder says it so; a reminder made before that, each portion as it was said.
+        (
+            about.foods.takeIf { it.isNotEmpty() }?.let { thawWords(resources, it) }
+                ?: about.thaw.takeIf { it.isNotEmpty() }?.let { thawed(resources, it) }
+            )?.let { resources.getString(R.string.notifications_thaw_reminder, it) },
     ).joinToString(" ")
     is NotificationAbout.DiaryReminder ->
         if (about.day == LocalDate.now()) {
@@ -561,6 +566,58 @@ private fun thawed(resources: Resources, thaw: List<ThawAhead>): String {
         else resources.getString(R.string.notifications_thaw_item_meal, taken.name, amount, cover(resources, taken.mealType))
     }
 }
+
+/**
+ * What foods taken out of the freezer for a day say, food after food ([ThawFood]), as the web says them: the packages
+ * and what they hold, the meals of the day that eat them, what is kept for the next day, and what the plan does not eat.
+ */
+fun thawWords(resources: Resources, foods: List<ThawFood>): String {
+    val locale = resources.configuration.locales[0]
+    val number = NumberFormat.getNumberInstance(locale).apply { isGroupingUsed = false }
+    val list = ListFormatter.getInstance(locale)
+    return foods.joinToString("; ") { food ->
+        fun amount(numbers: String) =
+            resources.getString(if (food.unit == "ml") R.string.amount_ml else R.string.amount_g, numbers)
+        val sizes = amount(list.format(food.parcels.map { number.format(it.amount) }))
+        val parcels = if (food.parcels.size == 1) {
+            resources.getString(R.string.notifications_thaw_parcel_one, sizes)
+        } else {
+            resources.getQuantityString(
+                R.plurals.notifications_thaw_parcels,
+                food.parcels.size,
+                food.parcels.size,
+                sizes,
+                amount(number.format(food.amount)),
+            )
+        }
+        var said = if (food.mealTypes.isEmpty()) {
+            resources.getString(R.string.notifications_thaw_food, food.name, parcels)
+        } else {
+            resources.getString(R.string.notifications_thaw_food_for, food.name, parcels, list.format(food.mealTypes.map { cover(resources, it) }))
+        }
+        food.later?.let { later ->
+            val laterFor = later.mealType?.let {
+                resources.getString(R.string.notifications_thaw_later_for, cover(resources, it), onWeekday(resources, LocalDate.parse(later.date)))
+            } ?: resources.getString(R.string.notifications_thaw_later_next_day)
+            said = resources.getString(R.string.notifications_thaw_later, said, amount(number.format(later.amount)), laterFor)
+        }
+        if (food.left > 0) said = resources.getString(R.string.notifications_thaw_left, said, amount(number.format(food.left)))
+        said
+    }
+}
+
+/** The day of the week of [day] as a later meal of a thaw is said on it: `w niedzielę`, `on Sunday`. */
+private fun onWeekday(resources: Resources, day: LocalDate): String = resources.getString(
+    when (day.dayOfWeek!!) {
+        java.time.DayOfWeek.MONDAY -> R.string.notifications_thaw_day_mon
+        java.time.DayOfWeek.TUESDAY -> R.string.notifications_thaw_day_tue
+        java.time.DayOfWeek.WEDNESDAY -> R.string.notifications_thaw_day_wed
+        java.time.DayOfWeek.THURSDAY -> R.string.notifications_thaw_day_thu
+        java.time.DayOfWeek.FRIDAY -> R.string.notifications_thaw_day_fri
+        java.time.DayOfWeek.SATURDAY -> R.string.notifications_thaw_day_sat
+        java.time.DayOfWeek.SUNDAY -> R.string.notifications_thaw_day_sun
+    },
+)
 
 /** What else a dish cooked ahead covers: the day after (null), or a meal of its day. */
 private fun cover(resources: Resources, meal: String?): String = when (meal) {

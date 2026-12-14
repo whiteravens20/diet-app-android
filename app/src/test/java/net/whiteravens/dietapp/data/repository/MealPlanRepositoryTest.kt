@@ -46,6 +46,8 @@ import net.whiteravens.dietapp.domain.RerollKept
 import net.whiteravens.dietapp.domain.RerollPreview
 import net.whiteravens.dietapp.domain.ScaleChange
 import net.whiteravens.dietapp.domain.Substitution
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.domain.UseUpSwap
 import net.whiteravens.dietapp.domain.UseUpTake
 import net.whiteravens.dietapp.domain.WayMeal
@@ -454,6 +456,34 @@ class MealPlanRepositoryTest {
         assertEquals("""{"scope":"plan"}""", today.body.readUtf8())
         assertEquals(LocalDate.now().toString(), today.getHeader("X-Client-Date"))
         assertEquals("""{"scope":"plan","date":"2026-10-20"}""", server.takeRequest().body.readUtf8())
+    }
+
+    @Test
+    fun `what a day takes out of the freezer is answered with the packages taken out, or nothing, and taken back by its day`() {
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"date":"2026-12-12","none":false,"taken":[]}"""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"date":"2026-12-12","none":true,"taken":[]}"""))
+        server.enqueue(MockResponse().setResponseCode(204))
+        val plans = repository(Cache())
+        val turkey = ThawFood("plan-1", "turkey", "Pierś z indyka", "g", listOf(ThawParcel(3, "me", 210, "lunch", "2026-12-12")), 210, listOf("lunch"), null, 0)
+        val rest = ThawParcel(null, null, 150, "lunch", "2026-12-12")
+
+        runBlocking { plans.answerThaw("me", "2026-12-12", listOf(turkey to turkey.parcels[0], turkey to rest)) }
+        runBlocking { plans.answerThaw("me", "2026-12-12", null) }
+        runBlocking { plans.undoThaw("me", "2026-12-12") }
+
+        val taken = server.takeRequest()
+        assertEquals("POST", taken.method)
+        assertEquals("/api/profiles/me/thaw", taken.path)
+        assertEquals(
+            """{"answer":"taken","date":"2026-12-12","taken":[""" +
+                """{"planId":"plan-1","ingredientId":"turkey","parcel":3,"profileId":"me","amount":210},""" +
+                """{"planId":"plan-1","ingredientId":"turkey","parcel":null,"profileId":null,"amount":150}]}""",
+            taken.body.readUtf8(),
+        )
+        assertEquals("""{"answer":"none","date":"2026-12-12"}""", server.takeRequest().body.readUtf8())
+        val undone = server.takeRequest()
+        assertEquals("DELETE", undone.method)
+        assertEquals("/api/profiles/me/thaw/2026-12-12", undone.path)
     }
 
     @Test

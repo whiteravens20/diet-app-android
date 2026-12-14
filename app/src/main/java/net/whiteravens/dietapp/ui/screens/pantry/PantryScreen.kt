@@ -561,7 +561,8 @@ internal fun RowItem(
                 IconButton(onClick = { editing = !editing }, enabled = enabled && !added, colors = muted) {
                     Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.pantry_change_of, name))
                 }
-                if (!row.frozen) {
+                // Food taken out of the freezer is eaten, never frozen again.
+                if (!row.frozen && !row.thawed) {
                     IconButton(onClick = onFreeze, enabled = enabled && !added, colors = muted) {
                         Icon(AppIcons.Snowflake, contentDescription = stringResource(R.string.pantry_freeze_of, name))
                     }
@@ -578,7 +579,7 @@ internal fun RowItem(
         // mark of what is frozen.
         // Fresh stock past its day counts nowhere until it is said to be still good, and says so until it is.
         val pastFresh = !row.frozen && row.bestBefore?.let { freshness(it, LocalDate.now()) } == Freshness.PAST
-        if (row.bestBefore != null || row.frozen) {
+        if (row.bestBefore != null || row.frozen || row.thawed) {
             val day = row.bestBefore
             val near = when (day?.let { freshness(it, LocalDate.now()) }) {
                 Freshness.SOON -> R.string.pantry_expiring_soon
@@ -586,9 +587,9 @@ internal fun RowItem(
                 Freshness.FINE, null -> null
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (row.frozen) {
+                if (row.frozen || row.thawed) {
                     LabelChip(
-                        stringResource(R.string.pantry_frozen),
+                        stringResource(if (row.frozen) R.string.pantry_frozen else R.string.pantry_thawed),
                         modifier = Modifier.align(Alignment.CenterVertically),
                         container = MaterialTheme.colorScheme.secondaryContainer,
                         content = MaterialTheme.colorScheme.onSecondaryContainer,

@@ -509,6 +509,8 @@ sealed interface NotificationAbout {
         val date: java.time.LocalDate,
         val dishes: List<CookedAhead>,
         val thaw: List<ThawAhead> = emptyList(),
+        /** The same food by food, with its packages: what the reminder words and answers; none on one made before it was said. */
+        val foods: List<ThawFood> = emptyList(),
     ) : NotificationAbout
 
     /** A kind this version of the app does not know, named as the API names it. */
@@ -1155,7 +1157,46 @@ data class PlanPacks(
     val fromFreezer: List<FreezerStock> = emptyList(),
     /** What the freezer holds of the menu's foods that the plan leaves there, and why. */
     val staysFrozen: List<FrozenKept> = emptyList(),
+    /** What each day takes out of the freezer the day before, food by food, with what was said of it. */
+    val thaw: List<PlanThawDay> = emptyList(),
 )
+
+/**
+ * A package a day takes out of the freezer: of a pantry's freezer ([parcel] of [profileId]'s), or a portion of a rest
+ * the plan froze itself (both null); for the meal [mealType] of [date] (null: a meal of the other plan); [out] where it
+ * was taken out already.
+ */
+data class ThawParcel(
+    val parcel: Int?,
+    val profileId: String?,
+    val amount: Int,
+    val mealType: String?,
+    val date: String,
+    val out: Boolean = false,
+)
+
+/** What the next day eats of a food taken out: [amount] at its first meal [mealType] (null: the other plan's). */
+data class ThawLater(val amount: Int, val date: String, val mealType: String?)
+
+/**
+ * A food a day takes out of the freezer, as the server groups it: its [parcels], what they hold together ([amount]),
+ * the meals of the day that eat it, what the next day eats of it ([later]) and what neither day does ([left]).
+ */
+data class ThawFood(
+    val planId: String,
+    val ingredientId: String,
+    val name: String,
+    /** `g` | `ml`. */
+    val unit: String,
+    val parcels: List<ThawParcel>,
+    val amount: Int,
+    val mealTypes: List<String>,
+    val later: ThawLater?,
+    val left: Int,
+)
+
+/** What a day ([date], yyyy-MM-dd) takes out of the freezer the day before; [quiet]: "Nic nie wyjmuję" was said of it. */
+data class PlanThawDay(val date: String, val foods: List<ThawFood>, val quiet: Boolean)
 
 /** Packages the plan leaves in the freezer: [why] whole (too much for the days a thawed one keeps) or later (frozen after the plan). */
 data class FrozenKept(

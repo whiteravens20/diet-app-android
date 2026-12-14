@@ -557,6 +557,9 @@ private fun MainScaffold(
                             onDiary = { profileId, day ->
                                 navController.navigate(DiaryRoute(profileId, day.toString())) { popUpTo<NotificationsRoute> { inclusive = true } }
                             },
+                            onPlan = { planId, day ->
+                                navController.navigate(PlanDetailRoute(planId, day)) { popUpTo<NotificationsRoute> { inclusive = true } }
+                            },
                             onPreferences = { navController.navigate(ProfilesRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
                             onProducts = { navController.navigate(ProductsRoute) { popUpTo<NotificationsRoute> { inclusive = true } } },
                         )

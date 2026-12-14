@@ -13,6 +13,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.CookedAhead
 import net.whiteravens.dietapp.domain.NotificationAbout
 import net.whiteravens.dietapp.domain.ThawAhead
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawLater
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.ui.common.notificationText
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -70,6 +73,25 @@ class NotificationTextTest {
             ),
             listOf(ThawAhead("Salmon", 120, "g", null)),
         ),
+        // The live Saturday of 2026-12-12, food by food: four packages, the meals that eat them, the rest for Sunday.
+        NotificationAbout.CookingReminder(
+            LocalDate.parse("2026-12-12"),
+            emptyList(),
+            emptyList(),
+            listOf(
+                ThawFood(
+                    "p",
+                    "i",
+                    "Turkey breast",
+                    "g",
+                    listOf(210, 200, 50, 165).map { ThawParcel(1, "me", it, "lunch", "2026-12-12", out = false) },
+                    625,
+                    listOf("breakfast", "lunch"),
+                    ThawLater(150, "2026-12-13", "breakfast"),
+                    0,
+                ),
+            ),
+        ),
         NotificationAbout.DiaryReminder(LocalDate.parse("2026-11-07")),
         NotificationAbout.DiaryReminder(LocalDate.now()),
         NotificationAbout.Other("plan_ready"),
@@ -126,6 +148,8 @@ class NotificationTextTest {
                 "Take out of the freezer tonight for tomorrow: Chicken breast, a portion of 150 g for lunch; Salmon, a portion of 120 g.",
                 "Tomorrow you cook ahead: Owsianka and Gulasz, also for the day after; Zupa, also for dinner. " +
                     "Take out of the freezer tonight for tomorrow: Salmon, a portion of 120 g.",
+                "Take out of the freezer tonight for tomorrow: Turkey breast, 4 packages (210, 200, 50, and 165 g), 625 g in all: " +
+                    "for breakfast and lunch, and 150 g are kept for breakfast on Sunday.",
                 "Nothing is in the diary for November 7: write down what was eaten.",
                 "Nothing is in the diary today yet: write down what was eaten.",
                 "A notification this version of the application cannot show.",
@@ -156,6 +180,8 @@ class NotificationTextTest {
                 "Wyjmij dziś z zamrażarki na jutro: Chicken breast, porcja 150 g na obiad; Salmon, porcja 120 g.",
                 "Jutro gotujesz na zapas: Owsianka i Gulasz, też na pojutrze; Zupa, też na kolację. " +
                     "Wyjmij dziś z zamrażarki na jutro: Salmon, porcja 120 g.",
+                "Wyjmij dziś z zamrażarki na jutro: Turkey breast, 4 paczki (210, 200, 50 i 165 g), razem 625 g: " +
+                    "na śniadanie i obiad, a 150 g zostanie na śniadanie w niedzielę.",
                 "W dzienniku z 7 listopada nic nie ma: zapisz, co zjedzone.",
                 "W dzienniku nic jeszcze dziś nie ma: zapisz, co zjedzone.",
                 "Powiadomienie, którego ta wersja aplikacji nie umie pokazać.",

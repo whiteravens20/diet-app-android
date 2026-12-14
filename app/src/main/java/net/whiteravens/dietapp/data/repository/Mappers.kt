@@ -36,6 +36,7 @@ import net.whiteravens.dietapp.data.remote.ShoppingListDto
 import net.whiteravens.dietapp.data.remote.ShoppingListGroupDto
 import net.whiteravens.dietapp.data.remote.ShoppingListItemDto
 import net.whiteravens.dietapp.data.remote.SwapPreviewDto
+import net.whiteravens.dietapp.data.remote.ThawFoodDto
 import net.whiteravens.dietapp.domain.BuyLater
 import net.whiteravens.dietapp.domain.CookedPlace
 import net.whiteravens.dietapp.domain.CookingChange
@@ -51,6 +52,7 @@ import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealCooking
 import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.CarriedTo
+import net.whiteravens.dietapp.domain.PlanThawDay
 import net.whiteravens.dietapp.domain.Pot
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.DayDiary
@@ -126,6 +128,9 @@ import net.whiteravens.dietapp.domain.DayHistory
 import net.whiteravens.dietapp.domain.DayHolds
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.domain.PlanEffects
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawLater
+import net.whiteravens.dietapp.domain.ThawParcel
 
 /** DTO → domain mappers. The only place wire shapes and domain shapes meet. */
 
@@ -509,6 +514,7 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
         },
         fromFreezer = packs.fromFreezer.map { held -> FreezerStock(held.ingredientId, held.name, held.unit, held.date, held.mealId, held.amount, held.eaten) },
         staysFrozen = packs.staysFrozen.map { kept -> FrozenKept(kept.name, kept.unit, kept.amount, kept.packages, kept.why == "later", kept.mostInTwoDays) },
+        thaw = packs.thaw.map { day -> PlanThawDay(day.date, day.foods.map { it.toDomain() }, day.quiet) },
     ),
     byModel = generationMode == "ai_assisted",
     mayGiveWay = options.allowRelaxations,
@@ -741,3 +747,16 @@ internal fun EatenInOtherPlanDto.toDomain() = EatenElsewhere(
 
 /** How a profile's macros are judged, as the API names the kinds. */
 fun MacroKindsDto.toDomain() = MacroKinds(protein = protein, fat = fat, carbs = carbs)
+
+/** A food a day takes out of the freezer, as the plan and the reminder say it. */
+internal fun ThawFoodDto.toDomain() = ThawFood(
+    planId = planId,
+    ingredientId = ingredientId,
+    name = name,
+    unit = unit,
+    parcels = parcels.map { ThawParcel(it.parcel, it.profileId, it.amount, it.mealType, it.date, it.out) },
+    amount = amount,
+    mealTypes = mealTypes,
+    later = later?.let { ThawLater(it.amount, it.date, it.mealType) },
+    left = left,
+)

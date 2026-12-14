@@ -38,6 +38,8 @@ import net.whiteravens.dietapp.domain.MealPlan
 import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.PlanWeek
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.domain.inGiveWayOrder
 import net.whiteravens.dietapp.domain.Rebalance
 import net.whiteravens.dietapp.domain.PlanEffects
@@ -550,6 +552,39 @@ class PlanDetailViewModel @Inject constructor(
                     _state.update { it.copy(changing = false, error = e) }
                     if (e.isPlanChanged() || (e is ApiException && e.code == "FROZEN_REST_GONE")) reload()
                 }
+        }
+    }
+
+    /**
+     * What [date] takes out of the freezer, answered: [taken] the packages taken out ("Wyjęte", "Wybierz paczki"), or null
+     * for "Nic nie wyjmuję"; the plan is read again, which says it, and so is the pantry where it changed.
+     */
+    fun answerThaw(date: String, taken: List<Pair<ThawFood, ThawParcel>>?) {
+        val plan = _state.value.plan ?: return
+        if (_state.value.changing) return
+        viewModelScope.launch {
+            _state.update { it.copy(changing = true, error = null) }
+            attempt { plans.answerThaw(plan.profileId, date, taken) }
+                .onSuccess {
+                    _state.update { it.copy(changing = false) }
+                    reload()
+                }
+                .onFailure { e -> _state.update { it.copy(changing = false, error = e) } }
+        }
+    }
+
+    /** "Cofnij" of what [date] took out of the freezer, before the day; the plan is read again. */
+    fun undoThaw(date: String) {
+        val plan = _state.value.plan ?: return
+        if (_state.value.changing) return
+        viewModelScope.launch {
+            _state.update { it.copy(changing = true, error = null) }
+            attempt { plans.undoThaw(plan.profileId, date) }
+                .onSuccess {
+                    _state.update { it.copy(changing = false) }
+                    reload()
+                }
+                .onFailure { e -> _state.update { it.copy(changing = false, error = e) } }
         }
     }
 

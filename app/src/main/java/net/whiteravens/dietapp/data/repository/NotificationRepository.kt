@@ -23,6 +23,8 @@ import kotlinx.serialization.json.JsonArray
 import net.whiteravens.dietapp.domain.CookedAhead
 import java.time.LocalDate
 import net.whiteravens.dietapp.domain.ThawAhead
+import kotlinx.serialization.builtins.ListSerializer
+import net.whiteravens.dietapp.data.remote.ThawFoodDto
 
 /**
  * The notifications of the account's profiles: those not read yet, one read, all read. One read goes
@@ -97,6 +99,13 @@ private fun JsonElement?.cookingReminder(): NotificationAbout.CookingReminder? {
             ((taken as? JsonObject)?.get("mealType") as? JsonPrimitive)?.takeIf { it.isString }?.content,
         )
     }.orEmpty()
-    if (dishes.isEmpty() && thaw.isEmpty()) return null
-    return NotificationAbout.CookingReminder(day("date") ?: return null, dishes, thaw)
+    // The same food by food, with its packages; none on a reminder made before it was said, or one this app cannot read.
+    val foods = ((this as? JsonObject)?.get("foods") as? JsonArray)?.let { list ->
+        runCatching { thawJson.decodeFromJsonElement(ListSerializer(ThawFoodDto.serializer()), list) }.getOrNull()
+    }.orEmpty().map { it.toDomain() }
+    if (dishes.isEmpty() && thaw.isEmpty() && foods.isEmpty()) return null
+    return NotificationAbout.CookingReminder(day("date") ?: return null, dishes, thaw, foods)
 }
+
+/** Reads what a reminder says food by food, leaving out what a later API adds. */
+private val thawJson = Json { ignoreUnknownKeys = true }

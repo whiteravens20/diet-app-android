@@ -99,6 +99,8 @@ import net.whiteravens.dietapp.domain.CHOSEN_BY_HAND
 import net.whiteravens.dietapp.domain.LabelNutrient
 import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
 import net.whiteravens.dietapp.ui.components.Text
@@ -645,7 +647,7 @@ fun PlanDetailScreen(
             }
             // By the phone's date.
             val todayAt = plan.days.indexOfFirst { it.date == LocalDate.now().toString() }
-            val thawing = thawsByDay(plan, LocalDate.now().toString())
+            val thawToday = LocalDate.now().toString()
             LazyRow(state = chips, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(plan.days, key = { _, day -> day.id }) { index, day ->
                     FilterChip(
@@ -662,7 +664,7 @@ fun PlanDetailScreen(
                                     )
                                 }
                                 // What has to come out of the freezer that day is not to wait for the day to be chosen.
-                                if (thawing[day.date]?.any == true) {
+                                if (thawing(thawNotesOf(plan, day.date, thawToday))) {
                                     LabelChip(
                                         stringResource(R.string.plans_thaw_chip),
                                         container = MaterialTheme.colorScheme.secondaryContainer,
@@ -680,9 +682,8 @@ fun PlanDetailScreen(
     val dayList: LazyListScope.() -> Unit = dayList@{
         if (plan == null) return@dayList
         val today = LocalDate.now().toString()
-        val thawing = thawsByDay(plan, today)
         itemsIndexed(plan.days, key = { _, day -> "day-${day.id}" }) { index, day ->
-            DayRow(day, chosen = index == state.selectedDay, today = day.date == today, thawing = thawing[day.date]?.any == true) {
+            DayRow(day, chosen = index == state.selectedDay, today = day.date == today, thawing = thawing(thawNotesOf(plan, day.date, today))) {
                 viewModel.selectDay(index)
             }
         }
@@ -729,7 +730,10 @@ fun PlanDetailScreen(
                         day.meals.none { meal -> !meal.eaten && meal.recipeId != null && !meal.custom }
                 },
                 resizeLeft = state.resizeLeft?.takeIf { it.first == day.date }?.second,
-                thaws = thawsByDay(plan, today)[day.date],
+                thaws = thawNotesOf(plan, day.date, today),
+                onThaw = viewModel::answerThaw.takeUnless { readOnly || busy },
+                onThawUndo = viewModel::undoThaw.takeUnless { readOnly || busy },
+                thawToday = today,
                 frozen = frozenOfTheDay,
                 onKeepFrozen = keepFrozen,
             )
@@ -1307,8 +1311,13 @@ private fun DaySummary(
     onCookDay: Pair<Int, () -> Unit>? = null,
     onResize: (() -> Unit)?,
     resizeLeft: Double?,
-    /** What the day says to take out of the freezer. */
-    thaws: DayThaws? = null,
+    /** What the day says to take out of the freezer: for tomorrow, and for itself where the day before is gone. */
+    thaws: List<ThawNoteOf> = emptyList(),
+    /** The answer to what a day takes out: the packages taken out, each with its food, or null for nothing. */
+    onThaw: ((String, List<Pair<ThawFood, ThawParcel>>?) -> Unit)? = null,
+    /** "Cofnij" of a day's answer. */
+    onThawUndo: ((String) -> Unit)? = null,
+    thawToday: String = LocalDate.now().toString(),
     /** The rests frozen that day of a meal of the other plan of the kitchen. */
     frozen: List<FrozenRest> = emptyList(),
     onKeepFrozen: ((FrozenRest) -> Unit)? = null,
@@ -1372,12 +1381,7 @@ private fun DaySummary(
             }
         }
         if (over) Fact(stringResource(R.string.plans_day_is_over), Modifier.padding(top = 4.dp))
-        thaws?.forToday?.takeIf { it.isNotEmpty() }?.let { lines ->
-            Fact(stringResource(R.string.plans_thaw_today, thawItems(lines)), Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurface)
-        }
-        thaws?.forTomorrow?.takeIf { it.isNotEmpty() }?.let { lines ->
-            Fact(stringResource(R.string.plans_thaw_tomorrow, thawItems(lines)), Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurface)
-        }
+        thaws.forEach { note -> ThawNote(note, thawToday, onThaw, onThawUndo) }
         frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
         // What the diary adds to the day is counted in the figures above.
         day.diary?.let { diary ->
@@ -2951,15 +2955,6 @@ private fun toppingWords(@StringRes words: Int, topping: MealTopping): String = 
     amountLabel(topping.line.quantity, topping.line.unit, topping.line.grams),
     topping.nutrition.calories.roundToInt(),
 )
-
-/** What a list of meals takes out of the freezer: each food and its amount, with the meal where it is this plan's. */
-@Composable
-private fun thawItems(lines: List<ThawLine>): String = lines.map { line ->
-    val amount = amountLabel(line.amount.toDouble(), line.unit)
-    val slot = line.slot
-    if (slot == null) stringResource(R.string.plans_thaw_item, line.name, amount)
-    else stringResource(R.string.plans_thaw_item_meal, line.name, amount, mealTypeLabel(slot).lowercase(LocalConfiguration.current.locales[0]))
-}.joinToString("; ")
 
 /**
  * What the menu leaves of one food's packs it does not finish: the rests of its [packs] added up, and how many of them

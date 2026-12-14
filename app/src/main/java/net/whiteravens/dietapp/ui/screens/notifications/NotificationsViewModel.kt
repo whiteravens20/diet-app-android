@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.remote.ApiException
+import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.repository.NotificationRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.repository.WaterRepository
@@ -41,6 +42,7 @@ class NotificationsViewModel @Inject constructor(
     private val users: UserRepository,
     private val queue: ChangeQueue,
     private val water: WaterRepository,
+    private val plans: MealPlanRepository,
 ) : ViewModel() {
     data class UiState(
         val loading: Boolean = true,
@@ -64,6 +66,12 @@ class NotificationsViewModel @Inject constructor(
         val added: Map<String, Int> = emptyMap(),
         /** The reminders of water whose amount the server refused. */
         val notAdded: Set<String> = emptySet(),
+        /** The reminders of what to take out of the freezer with an answer on its way. */
+        val thawing: Set<String> = emptySet(),
+        /** What a press answered, by the reminder: true for "Nic nie wyjmuję"; said for a moment before it is read. */
+        val thawed: Map<String, Boolean> = emptyMap(),
+        /** The reminders of what to take out of the freezer whose answer the server refused. */
+        val notThawed: Set<String> = emptySet(),
     ) {
         /** The notifications shown: those read from the server, less those whose reading waits to be sent. */
         val shownItems: List<AccountNotification> get() = items.filterNot { it.id in waiting }
@@ -165,6 +173,30 @@ class NotificationsViewModel @Inject constructor(
                     _state.update { s -> s.copy(items = s.items.filterNot { it.id == id }, added = s.added - id) }
                 }
                 .onFailure { _state.update { it.copy(adding = it.adding - id, notAdded = it.notAdded + id) } }
+        }
+    }
+
+    /**
+     * "Wyjęte" ([none] false: every package the reminder names) or "Nic nie wyjmuję" pressed on a reminder of what
+     * tomorrow takes out of the freezer: the answer goes to its profile's day, the reminder says so for a moment, and
+     * is then read and goes. The plan's day holds the same answers, "Wybierz paczki" and "Cofnij".
+     */
+    fun answerThaw(notification: AccountNotification, none: Boolean) {
+        val about = notification.about as? NotificationAbout.CookingReminder ?: return
+        val id = notification.id
+        if (id in _state.value.thawing || id in _state.value.thawed) return
+        _state.update { it.copy(thawing = it.thawing + id, notThawed = it.notThawed - id) }
+        viewModelScope.launch {
+            val taken = if (none) null else about.foods.flatMap { food -> food.parcels.map { food to it } }
+            attempt { plans.answerThaw(notification.profileId, about.date.toString(), taken) }
+                .onSuccess {
+                    _state.update { it.copy(thawing = it.thawing - id, thawed = it.thawed + (id to none)) }
+                    delay(ADDED_SHOWN_MS)
+                    // Read as one opened is: one the API no longer has is gone all the same.
+                    attempt { read(id) }
+                    _state.update { s -> s.copy(items = s.items.filterNot { it.id == id }, thawed = s.thawed - id) }
+                }
+                .onFailure { _state.update { it.copy(thawing = it.thawing - id, notThawed = it.notThawed + id) } }
         }
     }
 

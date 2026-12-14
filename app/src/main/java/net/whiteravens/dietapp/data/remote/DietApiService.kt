@@ -214,6 +214,19 @@ interface DietApiService {
     @DELETE("water/{id}")
     suspend fun deleteWater(@Path("id") id: String): WaterDayDto
 
+    // ── What a day takes out of the freezer ───────────────────────────────────
+
+    /**
+     * Answers what [body]'s day takes out of the freezer: the packages taken out ("Wyjęte", "Wybierz paczki") or
+     * nothing ("Nic nie wyjmuję"); answers the day's answer.
+     */
+    @POST("profiles/{profileId}/thaw")
+    suspend fun answerThaw(@Path("profileId") profileId: String, @Body body: ThawAnswerRequestDto)
+
+    /** "Cofnij": the answer of [date] taken back, before the day. */
+    @DELETE("profiles/{profileId}/thaw/{date}")
+    suspend fun undoThaw(@Path("profileId") profileId: String, @Path("date") date: String)
+
     // ── Notifications ───────────────────────────────────────────────────────
 
     /** The notifications of the account's profiles that are not read yet. */

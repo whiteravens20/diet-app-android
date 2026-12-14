@@ -17,6 +17,9 @@ import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.AccountNotification
 import net.whiteravens.dietapp.domain.NotificationAbout
 import net.whiteravens.dietapp.domain.CookedAhead
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawLater
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.clientHeaders
 import net.whiteravens.dietapp.testing.fixture
@@ -237,6 +240,46 @@ class NotificationRepositoryTest {
             reminder("""{"date":"2026-11-11","dishes":[],"thaw":$thaw}"""),
         )
         assertEquals(NotificationAbout.Other("cooking_reminder"), reminder("""{"date":"2026-11-11","dishes":[],"thaw":[]}"""))
+    }
+
+    @Test
+    fun `a reminder says food by food what to take out, its packages and meals, and one it cannot read so is said as before`() {
+        val adam = "019b678b-524f-4ef5-a25f-d7b49e27857b"
+        val foods = """[{"planId":"p","ingredientId":"i","name":"Turkey breast","unit":"g","amount":625,
+            "parcels":[{"parcel":1,"profileId":"$adam","amount":210,"mealType":"lunch","date":"2026-12-12","out":false},
+                       {"parcel":null,"profileId":null,"amount":415,"mealType":"breakfast","date":"2026-12-12","out":false}],
+            "mealTypes":["breakfast","lunch"],"later":{"amount":150,"date":"2026-12-13","mealType":"breakfast"},"left":0,"newer":true}]"""
+        val reminder = { payload: String ->
+            NotificationDto("n", adam, type = "cooking_reminder", payload = Json.parseToJsonElement(payload), createdAt = "2026-12-11T18:05:00.000Z").toDomain().about
+        }
+
+        assertEquals(
+            NotificationAbout.CookingReminder(
+                LocalDate.parse("2026-12-12"),
+                emptyList(),
+                emptyList(),
+                listOf(
+                    ThawFood(
+                        "p",
+                        "i",
+                        "Turkey breast",
+                        "g",
+                        listOf(ThawParcel(1, adam, 210, "lunch", "2026-12-12"), ThawParcel(null, null, 415, "breakfast", "2026-12-12")),
+                        625,
+                        listOf("breakfast", "lunch"),
+                        ThawLater(150, "2026-12-13", "breakfast"),
+                        0,
+                    ),
+                ),
+            ),
+            reminder("""{"date":"2026-12-12","dishes":[],"thaw":[],"foods":$foods}"""),
+        )
+        // Foods it cannot read leave the reminder as its portions say it.
+        val thaw = """[{"planId":"p","plannedMealId":null,"mealType":null,"name":"Salmon","amount":120,"unit":"g"}]"""
+        assertEquals(
+            NotificationAbout.CookingReminder(LocalDate.parse("2026-12-12"), emptyList(), listOf(ThawAhead("Salmon", 120, "g", null))),
+            reminder("""{"date":"2026-12-12","dishes":[],"thaw":$thaw,"foods":[{"name":"half"}]}"""),
+        )
     }
 
     @Test

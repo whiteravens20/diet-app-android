@@ -214,6 +214,7 @@ private fun InventoryItemDto.toDomain() = PantryRow(
     quantity = quantity,
     unit = unit,
     keptPastDate = keptPastDate,
+    thawed = thawedOn != null,
     gramsPerPiece = ingredient.gramsPerPiece,
     packPieces = ingredient.packPieces(),
 )

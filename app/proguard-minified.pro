@@ -65,6 +65,15 @@
 -keep class net.whiteravens.dietapp.ui.screens.plans.FoodLeft { *; }
 -keep class net.whiteravens.dietapp.domain.FrozenRest { *; }
 -keep class net.whiteravens.dietapp.domain.Thaw { *; }
+-keep class net.whiteravens.dietapp.domain.PlanThawDay { *; }
+-keep class net.whiteravens.dietapp.domain.ThawFood { *; }
+-keep class net.whiteravens.dietapp.domain.ThawParcel { *; }
+-keep class net.whiteravens.dietapp.domain.ThawLater { *; }
+-keep class net.whiteravens.dietapp.ui.screens.plans.ThawNoteOf { *; }
+-keep class net.whiteravens.dietapp.ui.screens.plans.ThawNoteKt { *** ThawNote(...); }
+-keep class net.whiteravens.dietapp.ui.screens.notifications.NotificationsScreenKt { *** NotificationCard(...); }
+-keep class net.whiteravens.dietapp.ui.screens.notifications.ThawPress { *; }
+-keep class net.whiteravens.dietapp.ui.screens.notifications.WaterPress { *; }
 -keep class net.whiteravens.dietapp.ui.theme.ThemeKt { *** DietAppTheme(...); }
 -keep class net.whiteravens.dietapp.ui.components.NameAndTrailKt { *** NameAndTrail*(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }

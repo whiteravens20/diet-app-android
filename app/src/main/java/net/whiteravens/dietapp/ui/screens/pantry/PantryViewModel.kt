@@ -609,7 +609,7 @@ class PantryViewModel @Inject constructor(
      */
     fun openFreeze(row: PantryRow) {
         val current = _state.value
-        if (row.frozen || current.busy || row.id in current.waitingAdditions) return
+        if (row.frozen || row.thawed || current.busy || row.id in current.waitingAdditions) return
         _state.update { it.copy(freezing = row, freezePortions = "1", freezeTyped = false, freezePortion = null, freezeFailure = null) }
         viewModelScope.launch {
             attempt { pantry.portion(row.id) }.onSuccess { said ->

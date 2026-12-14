@@ -1195,6 +1195,8 @@ data class InventoryItemDto(
     val bestBefore: String? = null,
     /** In the freezer: a package of its own beside what is fresh of the ingredient; a food may have many. */
     val frozen: Boolean = false,
+    /** Fresh stock that holds food taken out of the freezer ("Wyjęte"), the day it was: never frozen again. */
+    val thawedOn: String? = null,
     /**
      * Fresh stock past [bestBefore] that the user said is still good: it counts at home again until its day or
      * amount is changed; none from an API that does not say it.
@@ -1982,7 +1984,69 @@ data class PlanFreezerStockDto(
     val mealId: String? = null,
     val amount: Int,
     val eaten: Int,
+    /** The package's number in its owner's freezer ([profileId]); 0 from an API that does not say it. */
+    val parcel: Int = 0,
+    val profileId: String? = null,
 )
+
+/**
+ * A package a day takes out of the freezer, as the server groups it ([ThawFoodDto]): of a pantry's freezer ([parcel]
+ * of [profileId]'s), or a portion of a rest the plan froze itself (both null); for the meal [mealType] of [date]
+ * (null: a meal of the other plan), and [out] where it was taken out already.
+ */
+@Serializable
+data class ThawParcelDto(
+    val parcel: Int? = null,
+    val profileId: String? = null,
+    val amount: Int,
+    val mealType: String? = null,
+    val date: String,
+    val out: Boolean = false,
+)
+
+/** What the next day eats of a food taken out ([amount], at its first meal [mealType]). */
+@Serializable
+data class ThawLaterDto(val amount: Int, val date: String, val mealType: String? = null)
+
+/**
+ * A food a day takes out of the freezer: its [parcels], what they hold together, the meals of the day that eat it,
+ * what the next day eats of it ([later]) and what neither day does ([left]).
+ */
+@Serializable
+data class ThawFoodDto(
+    val planId: String,
+    val ingredientId: String,
+    val name: String,
+    /** `g` | `ml`. */
+    val unit: String,
+    val parcels: List<ThawParcelDto>,
+    val amount: Int,
+    val mealTypes: List<String> = emptyList(),
+    val later: ThawLaterDto? = null,
+    val left: Int = 0,
+)
+
+/** What a day ([date]) takes out of the freezer the day before, food by food; [quiet]: "Nic nie wyjmuję" was said. */
+@Serializable
+data class PlanThawDayDto(val date: String, val foods: List<ThawFoodDto> = emptyList(), val quiet: Boolean = false)
+
+/** A package said to be taken out ("Wyjęte"), as the person read it. */
+@Serializable
+data class ThawTakenDto(
+    val planId: String,
+    val ingredientId: String,
+    val parcel: Int?,
+    val profileId: String?,
+    val amount: Int,
+)
+
+/** The answer to what a day takes out of the freezer: [answer] `taken` with [taken], or `none`. */
+@Serializable
+data class ThawAnswerRequestDto(val answer: String, val date: String, val taken: List<ThawTakenDto>? = null)
+
+/** What was answered for a day. */
+@Serializable
+data class ThawAnswerDto(val date: String, val none: Boolean, val taken: List<ThawTakenDto> = emptyList())
 
 @Serializable
 data class PlanPacksDto(
@@ -1993,6 +2057,8 @@ data class PlanPacksDto(
     val fromFreezer: List<PlanFreezerStockDto> = emptyList(),
     /** What the freezer holds of the menu's foods that the plan leaves there, and why; none from an API that does not say it. */
     val staysFrozen: List<PlanFrozenKeptDto> = emptyList(),
+    /** What each day takes out of the freezer the day before, food by food; none from an API that does not say it. */
+    val thaw: List<PlanThawDayDto> = emptyList(),
 )
 
 /**

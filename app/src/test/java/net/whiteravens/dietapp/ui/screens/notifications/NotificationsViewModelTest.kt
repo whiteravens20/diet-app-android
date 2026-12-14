@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.NotificationDto
+import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.repository.NotificationRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.repository.WaterRepository
@@ -25,6 +26,8 @@ import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.AccountNotification
 import net.whiteravens.dietapp.domain.NotificationAbout
 import net.whiteravens.dietapp.domain.Profile
+import net.whiteravens.dietapp.domain.ThawFood
+import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.fixture
 import org.junit.After
@@ -68,16 +71,18 @@ class NotificationsViewModelTest {
 
     private val water = mockk<WaterRepository>()
 
+    private val plans = mockk<MealPlanRepository>()
+
     @Test
     fun `the notifications are read with the names of their profiles, and names that cannot be read leave them without one`() {
-        val state = NotificationsViewModel(notifications, users, queue, water).state.value
+        val state = NotificationsViewModel(notifications, users, queue, water, plans).state.value
 
         assertFalse(state.loading)
         assertEquals(unread, state.items)
         assertEquals(mapOf(review.profileId to "Ala", olasReminder.profileId to "Ola"), state.names)
 
         coEvery { users.profiles() } throws IOException("unreachable")
-        val nameless = NotificationsViewModel(notifications, users, queue, water).state.value
+        val nameless = NotificationsViewModel(notifications, users, queue, water, plans).state.value
 
         assertEquals(unread, nameless.items)
         assertEquals(emptyMap<String, String>(), nameless.names)
@@ -88,7 +93,7 @@ class NotificationsViewModelTest {
     fun `a list that cannot be read says why, and is asked for again`() {
         val unreachable = IOException("unreachable")
         coEvery { notifications.unread() } throws unreachable
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         assertSame(unreachable, model.state.value.error)
         assertEquals(emptyList<AccountNotification>(), model.state.value.items)
@@ -107,7 +112,7 @@ class NotificationsViewModelTest {
             assertFalse("taken there before it was read", went)
             Submitted.Sent(Unit)
         }
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.open(olasReminder) { went = true }
 
@@ -122,7 +127,7 @@ class NotificationsViewModelTest {
         val unreachable = ApiException(503, "SERVICE_UNAVAILABLE", "The service is unavailable.")
         coEvery { notifications.read(review.id) } throws unreachable
         var went = false
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.open(review) { went = true }
 
@@ -136,7 +141,7 @@ class NotificationsViewModelTest {
     fun `one the API no longer has for the account is gone from the list, and still leads where it pointed`() {
         coEvery { notifications.read(review.id) } throws ApiException(404, "NOTIFICATION_NOT_FOUND", "Notification not found.")
         var went = false
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.open(review) { went = true }
 
@@ -149,7 +154,7 @@ class NotificationsViewModelTest {
     fun `one put away is marked read where it stands, and all are at once`() {
         coEvery { notifications.read(alasReminder.id) } returns Submitted.Sent(Unit)
         coEvery { notifications.readAll() } returns 2
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.dismiss(alasReminder)
 
@@ -169,7 +174,7 @@ class NotificationsViewModelTest {
             answered.await()
             Submitted.Sent(Unit)
         }
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.dismiss(review)
         assertEquals(review.id, model.state.value.marking)
@@ -185,7 +190,7 @@ class NotificationsViewModelTest {
 
     @Test
     fun `pulled down, the list is read again, and one put away meanwhile stays away from the older answer`() {
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
         val answer = CompletableDeferred<Unit>()
         coEvery { notifications.unread() } coAnswers {
             answer.await()
@@ -204,7 +209,7 @@ class NotificationsViewModelTest {
 
     @Test
     fun `shown again after another screen the list is read again, and a list that cannot be read keeps what was shown`() {
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
         coEvery { notifications.unread() } returns listOf(olasReminder)
 
         model.shownAgain(cameToTheFront = false)
@@ -224,7 +229,7 @@ class NotificationsViewModelTest {
     fun `one opened without a network leaves the list and takes the reader where it points, the reading waiting, and the list is read again once it is sent`() {
         coEvery { notifications.read(review.id) } coAnswers { queue.submit(QueuedChange.NotificationRead(review.id)) { throw IOException("no network") } }
         var went = false
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.open(review) { went = true }
 
@@ -249,7 +254,7 @@ class NotificationsViewModelTest {
         coEvery { notifications.unread() } returns listOf(reminder, review)
         coEvery { notifications.read("water-1") } returns Submitted.Sent(Unit)
         coEvery { water.add(review.profileId, LocalDate.parse("2026-11-07"), 330) } returns Submitted.Kept(offline = true)
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.addWater(reminder, 330)
 
@@ -267,11 +272,72 @@ class NotificationsViewModelTest {
     }
 
     @Test
+    fun `a reminder of what to take out of the freezer answers every package it names, says so for a moment, and is read then`() {
+        val scheduler = TestCoroutineScheduler()
+        Dispatchers.setMain(UnconfinedTestDispatcher(scheduler))
+        val turkey = ThawFood(
+            "plan-1",
+            "turkey",
+            "Pierś z indyka",
+            "g",
+            listOf(ThawParcel(3, review.profileId, 210, "lunch", "2026-12-12"), ThawParcel(null, null, 150, "lunch", "2026-12-12")),
+            360,
+            listOf("lunch"),
+            null,
+            0,
+        )
+        val reminder = AccountNotification(
+            "thaw-1",
+            review.profileId,
+            NotificationAbout.CookingReminder(LocalDate.parse("2026-12-12"), emptyList(), emptyList(), listOf(turkey)),
+            review.createdAt,
+        )
+        coEvery { notifications.unread() } returns listOf(reminder, review)
+        coEvery { notifications.read("thaw-1") } returns Submitted.Sent(Unit)
+        coEvery { plans.answerThaw(any(), any(), any()) } returns Unit
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
+
+        model.answerThaw(reminder, none = false)
+
+        coVerify(exactly = 1) {
+            plans.answerThaw(review.profileId, "2026-12-12", listOf(turkey to turkey.parcels[0], turkey to turkey.parcels[1]))
+        }
+        assertEquals(mapOf("thaw-1" to false), model.state.value.thawed)
+        // Pressed again while it says so: nothing more is sent.
+        model.answerThaw(reminder, none = true)
+        coVerify(exactly = 1) { plans.answerThaw(any(), any(), any()) }
+
+        scheduler.advanceTimeBy(NotificationsViewModel.ADDED_SHOWN_MS + 1)
+        coVerify(exactly = 1) { notifications.read("thaw-1") }
+        assertEquals(listOf(review), model.state.value.items)
+    }
+
+    @Test
+    fun `an answer to what to take out that the server refuses is said, and the reminder keeps its answers`() {
+        val reminder = AccountNotification(
+            "thaw-1",
+            review.profileId,
+            NotificationAbout.CookingReminder(LocalDate.parse("2026-12-12"), emptyList(), emptyList(), emptyList()),
+            review.createdAt,
+        )
+        coEvery { notifications.unread() } returns listOf(reminder)
+        coEvery { plans.answerThaw(any(), any(), any()) } throws ApiException(409, "THAW_DAY_GONE", "The day is over.")
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
+
+        model.answerThaw(reminder, none = true)
+
+        coVerify(exactly = 1) { plans.answerThaw(review.profileId, "2026-12-12", null) }
+        assertEquals(setOf("thaw-1"), model.state.value.notThawed)
+        assertEquals(emptyMap<String, Boolean>(), model.state.value.thawed)
+        assertEquals(listOf(reminder), model.state.value.items)
+    }
+
+    @Test
     fun `an amount the server refuses is said, and the reminder keeps its amounts`() {
         val reminder = AccountNotification("water-1", review.profileId, NotificationAbout.WaterReminder(LocalDate.parse("2026-11-07"), 500, 2000), review.createdAt)
         coEvery { notifications.unread() } returns listOf(reminder)
         coEvery { water.add(any(), any(), any()) } throws ApiException(400, "WATER_DAY_FULL", "The day holds as much water as it can.")
-        val model = NotificationsViewModel(notifications, users, queue, water)
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
 
         model.addWater(reminder, 200)
 
