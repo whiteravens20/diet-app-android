@@ -19,7 +19,10 @@ class HeldUpTest {
     @Test
     fun `a refusal that says what to do is said in its own words rather than as minutes`() {
         // A day of sign-ups from one address, and a mail with a link that went out a moment ago.
-        assertNull(heldUpSeconds(ApiException(429, "TOO_MANY_SIGN_UPS", "This address has opened 3 accounts in the last day.", retryAfterSeconds = 86_220)))
+        assertNull(heldUpSeconds(ApiException(429, "TOO_MANY_SIGN_UPS", "This address has tried 3 sign-ups in the last day.", retryAfterSeconds = 86_220)))
         assertNull(heldUpSeconds(ApiException(429, "VERIFICATION_SENT_RECENTLY", "A verification mail was sent a moment ago.", retryAfterSeconds = 75)))
+        // The mails of a day that are all gone: up to a day, said in words and not as some 1,400 minutes.
+        assertNull(heldUpSeconds(ApiException(429, "VERIFICATION_DAILY_LIMIT", "5 verification mails went to this address in the last day.", retryAfterSeconds = 80_000)))
+        assertNull(heldUpSeconds(ApiException(429, "EMAIL_CHANGE_DAILY_LIMIT", "This account asked for another address 3 times in the last day.", retryAfterSeconds = 80_000)))
     }
 }
