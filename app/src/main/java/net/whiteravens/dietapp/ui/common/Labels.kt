@@ -189,10 +189,15 @@ fun errorMessage(error: Throwable): String = when (error) {
 }
 
 /**
- * Refusals whose own words say what to do better than a count of minutes would: a wait of a day,
- * and a mail that is on its way.
+ * Refusals whose own words say what to do better than a count of minutes would: a wait of up to a
+ * day, and a mail that is on its way.
  */
-private val SAYS_ITS_OWN_WAIT = setOf("TOO_MANY_SIGN_UPS", "VERIFICATION_SENT_RECENTLY")
+private val SAYS_ITS_OWN_WAIT = setOf(
+    "TOO_MANY_SIGN_UPS",
+    "VERIFICATION_SENT_RECENTLY",
+    "VERIFICATION_DAILY_LIMIT",
+    "EMAIL_CHANGE_DAILY_LIMIT",
+)
 
 /** How long a refusal asks to wait, in seconds, to be said as a wait; null where it names none, or says it in its own words. */
 internal fun heldUpSeconds(error: ApiException): Int? =

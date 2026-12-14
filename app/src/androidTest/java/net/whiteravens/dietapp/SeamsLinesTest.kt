@@ -97,7 +97,8 @@ class SeamsLinesTest {
         slot = "lunch",
         name = name,
         recipeId = "recipe-$id",
-        servings = servings,
+        // As the mapper makes a meal: its servings as eaten, the factor it was sized by folded in.
+        servings = servings * scale,
         eaten = false,
         offDiet = false,
         nutrition = Nutrition(560.0 * servings * scale, 32.0, 18.0, 70.0),

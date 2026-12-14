@@ -1752,7 +1752,7 @@ internal fun potLine(meal: Meal): String? {
         pot.rest > 0 -> stringResource(
             R.string.plans_pot_rest,
             servingsWord(tenth(pot.rest)),
-            formatNumber((meal.nutrition.calories / (meal.servings * meal.quantityScale) * pot.rest).roundToInt()),
+            formatNumber(potRestCalories(meal, pot.rest)),
         )
         pot.held && meal.carriedTo == null -> stringResource(R.string.plans_pot_held, servingsWord(tenth(pot.cooked)))
         else -> null
@@ -1833,11 +1833,11 @@ internal fun OtherPlanMealCard(other: EatenElsewhere, onOpen: () -> Unit) {
 /** From how far off its plan's portion a meal's portion is worth a mark of its own on the card: a tenth. */
 private const val PORTION_CHIP_FROM = 0.1
 
-/** From how far off its plan's portion the meal's window gives the factor it was sized by: a twentieth, as it ever was. */
-private const val SCALED_FROM = 0.05
+/** A meal's portion as the card says it: its servings as eaten, which the factor it was sized by is folded into already, to a tenth. */
+internal fun portionOf(meal: Meal): Double = (meal.servings * 10).roundToInt() / 10.0
 
-/** A meal's portion as the card says it: its servings as sized, to a tenth. */
-internal fun portionOf(meal: Meal): Double = (meal.servings * meal.quantityScale * 10).roundToInt() / 10.0
+/** What [rest] servings left of a meal's pot hold, at what a serving of the meal holds. */
+internal fun potRestCalories(meal: Meal, rest: Double): Int = (meal.nutrition.calories / meal.servings * rest).roundToInt()
 
 /**
  * The portion a meal's card says in words, once it is a tenth off its plan's; null for a smaller sizing, and for a
@@ -2460,10 +2460,6 @@ internal fun MealDialog(
                     if (meal.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
                     cookChip(meal, date)?.let { PlainChip(it) }
                     leftoverChip(meal)?.let { PlainChip(it) }
-                    // The factor the planner sized the meal by, which its card says as the portion in words.
-                    if (abs(meal.quantityScale - 1.0) >= SCALED_FROM && meal.leftover == null && partOfItsPortionStays(meal)) {
-                        PlainChip(stringResource(R.string.plans_auto_balanced_chip, formatNumber(meal.quantityScale, fractionDigits = 2)))
-                    }
                     if (meal.eaten) AccentChip(stringResource(R.string.plans_eaten))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

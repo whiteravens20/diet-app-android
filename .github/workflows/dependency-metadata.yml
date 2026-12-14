@@ -198,6 +198,8 @@ jobs:
               cat "$RUNNER_TEMP/keys.diff"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            # In the log too, where it is read without the run's page.
+            cat "$RUNNER_TEMP/keys.diff"
             echo "::error::The update changes the signing keys the build trusts: the run's summary shows how."
             exit 1
           fi
