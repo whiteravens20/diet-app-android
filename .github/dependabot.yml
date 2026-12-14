@@ -59,3 +59,8 @@ updates:
         versions: [">= 15.3.0"]
       - dependency-name: "com.mikepenz.aboutlibraries.plugin*"
         versions: [">= 15.3.0"]
+      # Kotlin 2.5.0 writes class metadata that Hilt 2.61 cannot read (it reads
+      # up to 2.4.0, and hiltJavaCompileDebug fails). The Kotlin plugins stay
+      # below 2.5.0 until a release of Hilt reads it.
+      - dependency-name: "org.jetbrains.kotlin.plugin.*"
+        versions: [">= 2.5.0"]
