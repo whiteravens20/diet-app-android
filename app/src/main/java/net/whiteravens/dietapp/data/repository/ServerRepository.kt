@@ -127,7 +127,8 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                     )
                 },
                 operatorContact = config.instance.operatorContact,
-                supportUrl = config.instance.supportUrl,
+                // A page the app sends people to outside it: over plain http it could be changed on the way.
+                supportUrl = config.instance.supportUrl?.takeIf { it.startsWith("https://") },
                 operatorAi = config.ai.operator?.let { OperatorAiTerms(it.dataPolicy, it.access, it.monthlyLimit, it.instanceMonthlyLimit) },
                 productsOffered = config.products.offered,
                 productLookups = config.products.lookups,
