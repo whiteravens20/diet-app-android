@@ -2528,8 +2528,8 @@
         "tags": [
           "admin"
         ],
-        "summary": "Sign out of this browser.",
-        "description": "Sign out of this browser.\n\nAsked by anyone.",
+        "summary": "Sign out of this browser: its session ends on the server too, so that a copy of its cookie opens nothing.",
+        "description": "Sign out of this browser: its session ends on the server too, so that a copy of its cookie opens nothing.\n\nAsked by anyone.",
         "security": [],
         "responses": {
           "204": {
@@ -3099,7 +3099,7 @@
           "auth"
         ],
         "summary": "Sign in with an address and a password.",
-        "description": "Sign in with an address and a password. An account with a second factor gets a challenge in the place of a session. An account keeps at most fifty sessions open: a new one ends the one used longest ago.\n\nAsked by anyone.\n\nLimited to 30 in 15 minutes; 10 in 15 minutes for what it tries; 50 in 15 minutes for what it tries, for each sender.",
+        "description": "Sign in with an address and a password. An account with a second factor gets a challenge in the place of a session. An account keeps at most fifty sessions open: a new one ends the one used longest ago.\n\nAsked by anyone.\n\nLimited to 30 in 15 minutes; 10 in 15 minutes for what it tries; 30 in 15 minutes for what it tries; 50 in 15 minutes for what it tries, for each sender.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -3133,6 +3133,10 @@
         "x-credential-limits": [
           {
             "times": 10,
+            "seconds": 900
+          },
+          {
+            "times": 30,
             "seconds": 900
           },
           {
@@ -3274,7 +3278,7 @@
           "auth"
         ],
         "summary": "Ask for a mail with a link to set a new password.",
-        "description": "Ask for a mail with a link to set a new password. The answer says nothing of whether the address has an account.\n\nAsked by anyone.\n\nLimited to 15 in 15 minutes; 5 in 15 minutes for what it tries; 20 in 15 minutes for what it tries, for each sender.",
+        "description": "Ask for a mail with a link to set a new password. The answer says nothing of whether the address has an account.\n\nAsked by anyone.\n\nLimited to 15 in 15 minutes; 5 in 15 minutes for what it tries; 15 in 15 minutes for what it tries; 20 in 15 minutes for what it tries, for each sender.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -3301,6 +3305,10 @@
         "x-credential-limits": [
           {
             "times": 5,
+            "seconds": 900
+          },
+          {
+            "times": 15,
             "seconds": 900
           },
           {
@@ -10876,8 +10884,8 @@
         "tags": [
           "review"
         ],
-        "summary": "End the reviewer's session.",
-        "description": "End the reviewer's session.\n\nAsked by anyone.",
+        "summary": "End the reviewer's session, on the server too: a copy of its cookie opens nothing after it.",
+        "description": "End the reviewer's session, on the server too: a copy of its cookie opens nothing after it.\n\nAsked by anyone.",
         "security": [],
         "responses": {
           "204": {
@@ -12949,13 +12957,13 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "admin_session",
-        "description": "The administrator's session (`POST /api/admin/session`)."
+        "description": "The administrator's session (`POST /api/admin/session`): `__Host-admin_session` on an instance served over https."
       },
       "reviewer": {
         "type": "apiKey",
         "in": "cookie",
         "name": "reviewer_session",
-        "description": "A reviewer's session (`POST /api/review/auth`)."
+        "description": "A reviewer's session (`POST /api/review/auth`): `__Host-reviewer_session` on an instance served over https."
       }
     },
     "responses": {
@@ -15636,6 +15644,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "code": {
+            "$ref": "#/components/schemas/secondFactorCode"
           }
         },
         "required": [
@@ -15650,6 +15661,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "code": {
+            "$ref": "#/components/schemas/secondFactorCode"
           },
           "newPassword": {
             "$ref": "#/components/schemas/newPassword"
@@ -17417,6 +17431,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "code": {
+            "$ref": "#/components/schemas/secondFactorCode"
           }
         },
         "required": [
@@ -30492,9 +30509,7 @@
             "maxLength": 128
           },
           "code": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 40
+            "$ref": "#/components/schemas/secondFactorCode"
           }
         },
         "required": [
@@ -30548,9 +30563,7 @@
             "maxLength": 200
           },
           "code": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 40
+            "$ref": "#/components/schemas/secondFactorCode"
           }
         },
         "required": [
@@ -33282,6 +33295,11 @@
             "pattern": "[0-9]"
           }
         ]
+      },
+      "secondFactorCode": {
+        "type": "string",
+        "minLength": 6,
+        "maxLength": 40
       }
     }
   }
