@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,18 +26,22 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.SecondStepCodeField
 import net.whiteravens.dietapp.ui.components.Text
 
 /**
  * Deleting the account, with the words of the web application's settings: what goes with it, the account's [address]
- * typed again and its password, then one button. Going back leaves it, as the web's "Cancel" does. The password is kept
- * only while the screen is shown.
+ * typed again and its password, with [twoStep] sign-in on a code of the second step as well, then one button. Going back
+ * leaves it, as the web's "Cancel" does. The password and the code are kept only while the screen is shown.
  */
 @Composable
-internal fun AccountDeletionCard(address: String, viewModel: AccountDeletionViewModel) {
+internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: AccountDeletionViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var typed by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    // A code is typed afresh after a refusal: a right one works once, and the app shows a new one every half minute.
+    LaunchedEffect(state.error) { if (state.error != null) code = "" }
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.account_delete_what), style = MaterialTheme.typography.bodyMedium)
@@ -60,6 +65,7 @@ internal fun AccountDeletionCard(address: String, viewModel: AccountDeletionView
                 modifier = Modifier.fillMaxWidth(),
             )
             PasswordField(password, { password = it }, stringResource(R.string.account_delete_password), sending = state.deleting)
+            if (twoStep) SecondStepCodeField(code, { code = it })
             state.error?.let {
                 Text(
                     "${stringResource(R.string.account_delete_failed)} ${errorMessage(it)}",
@@ -68,8 +74,8 @@ internal fun AccountDeletionCard(address: String, viewModel: AccountDeletionView
                 )
             }
             Button(
-                onClick = { viewModel.delete(typed, address, password) },
-                enabled = !state.deleting && confirms(typed, address) && password.isNotEmpty(),
+                onClick = { viewModel.delete(typed, address, password, code.takeIf { twoStep }) },
+                enabled = !state.deleting && confirms(typed, address) && password.isNotEmpty() && (!twoStep || code.isNotEmpty()),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,

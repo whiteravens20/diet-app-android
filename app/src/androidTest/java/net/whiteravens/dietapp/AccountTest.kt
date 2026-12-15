@@ -22,6 +22,7 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.opensSignedInTheBrowser
+import net.whiteravens.dietapp.testing.pressToSignIn
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.shownAddress
@@ -113,6 +114,46 @@ class AccountTest {
         screen.onNode(password).performScrollTo().performTextReplacement(account.password)
         screen.putKeyboardAway()
         screen.onNode(button).performScrollTo().performClick()
+        screen.waitForText(text(R.string.auth_sign_in_title))
+        assertFalse(Instance.stillSignedIn(account.accessToken))
+    }
+
+    @Test
+    fun withTwoStepSignInOnTheAccountIsDeletedOnlyWithACodeOfTheSecondStepToo() {
+        val account = Instance.newAccount()
+        val recoveryCodes = Instance.switchSecondStepOn(account)
+        screen.onNodeWithText(text(R.string.auth_email)).performTextInput(account.email)
+        screen.onNodeWithText(text(R.string.auth_password)).performTextInput(account.password)
+        screen.putKeyboardAway()
+        screen.pressToSignIn()
+        screen.waitForText(text(R.string.auth_second_step_title))
+        screen.onNodeWithText(text(R.string.account_second_factor_use_recovery)).performScrollTo().performClick()
+        screen.onNodeWithText(text(R.string.account_second_factor_recovery_code)).performTextInput(recoveryCodes[0])
+        screen.putKeyboardAway()
+        screen.pressToSignIn()
+        screen.waitForText(text(R.string.dashboard_welcome))
+
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.account_title)).performClick()
+        screen.waitForText(account.email)
+        screen.onNode(hasText(text(R.string.account_delete)) and hasClickAction()).performScrollTo().performClick()
+        screen.waitForText(text(R.string.account_delete_what))
+
+        // As on the web, the button waits for a code of the second step as well.
+        val button = hasText(text(R.string.account_delete_confirm)) and hasClickAction()
+        screen.onNode(hasText(text(R.string.account_delete_email)) and hasSetTextAction()).performScrollTo()
+            .performTextInput(account.email)
+        screen.onNode(hasText(text(R.string.account_delete_password)) and hasSetTextAction()).performScrollTo()
+            .performTextInput(account.password)
+        screen.putKeyboardAway()
+        screen.onNode(button).performScrollTo().assertIsNotEnabled()
+        screen.keepScreenshot("account-delete-second-step")
+
+        screen.onNodeWithText(text(R.string.account_second_factor_use_recovery)).performScrollTo().performClick()
+        screen.onNodeWithText(text(R.string.account_second_factor_recovery_code)).performTextInput(recoveryCodes[1])
+        screen.putKeyboardAway()
+        screen.keepScreenshot("account-delete-second-step-recovery")
+        screen.onNode(button).performScrollTo().assertIsEnabled().performClick()
         screen.waitForText(text(R.string.auth_sign_in_title))
         assertFalse(Instance.stillSignedIn(account.accessToken))
     }

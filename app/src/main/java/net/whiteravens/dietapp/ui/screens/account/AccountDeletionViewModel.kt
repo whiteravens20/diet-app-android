@@ -19,9 +19,10 @@ import javax.inject.Inject
 internal fun confirms(typed: String, address: String): Boolean = typed.trim().equals(address, ignoreCase = true)
 
 /**
- * Deletes the account, as the web application's settings do: once its address is typed again, for its password. The
- * account and everything it holds go from the instance, then what the phone keeps of it ([AuthRepository.leave]), and
- * the gate in front of the screens shows the sign-in.
+ * Deletes the account, as the web application's settings do: once its address is typed again, for its password, and
+ * with two-step sign-in on for a code of the second step as well. The account and everything it holds go from the
+ * instance, then what the phone keeps of it ([AuthRepository.leave]), and the gate in front of the screens shows the
+ * sign-in.
  */
 @HiltViewModel
 class AccountDeletionViewModel @Inject constructor(
@@ -35,14 +36,15 @@ class AccountDeletionViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /**
-     * Deletes the account whose address is [address], where [typed] is that address and a [password] is given. It runs in
-     * the application's scope: the session's end takes this screen away, and what the phone keeps goes all the same.
+     * Deletes the account whose address is [address], where [typed] is that address and a [password] is given, and a
+     * [code] where the account signs in in two steps (null where it does not). It runs in the application's scope: the
+     * session's end takes this screen away, and what the phone keeps goes all the same.
      */
-    fun delete(typed: String, address: String, password: String) {
-        if (_state.value.deleting || !confirms(typed, address) || password.isEmpty()) return
+    fun delete(typed: String, address: String, password: String, code: String? = null) {
+        if (_state.value.deleting || !confirms(typed, address) || password.isEmpty() || code?.isEmpty() == true) return
         _state.value = UiState(deleting = true)
         application.launch {
-            attempt { users.deleteAccount(password) }
+            attempt { users.deleteAccount(password, code) }
                 .onSuccess { auth.leave() }
                 .onFailure { e -> _state.value = UiState(error = e) }
         }

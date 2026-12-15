@@ -73,4 +73,21 @@ class AccountDeletionViewModelTest {
         assertNull(model.state.value.error)
         coVerify(exactly = 1) { auth.leave() }
     }
+
+    @Test
+    fun `with two-step sign-in on nothing is sent without a code, and the code goes with the password`() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val users = mockk<UserRepository>()
+        coEvery { users.deleteAccount(any(), any()) } returns Unit
+        val auth = mockk<AuthRepository>()
+        coEvery { auth.leave() } returns Unit
+        val model = AccountDeletionViewModel(users, auth, CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+
+        model.delete("ala@example.test", "ala@example.test", "secret", code = "")
+        coVerify(exactly = 0) { users.deleteAccount(any(), any()) }
+
+        model.delete("ala@example.test", "ala@example.test", "secret", code = "123456")
+        coVerify(exactly = 1) { users.deleteAccount("secret", "123456") }
+        coVerify(exactly = 1) { auth.leave() }
+    }
 }

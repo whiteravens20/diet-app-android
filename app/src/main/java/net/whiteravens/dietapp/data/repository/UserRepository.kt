@@ -69,8 +69,12 @@ class UserRepository @Inject constructor(
     /** Sends the mail that confirms the account's address again. */
     suspend fun resendVerification() = apiCall(json) { api.resendVerification() }
 
-    /** Deletes the account and everything it holds on the server, for its [currentPassword]. */
-    suspend fun deleteAccount(currentPassword: String) = apiCall(json) { api.deleteAccount(DeleteAccountRequest(currentPassword)) }
+    /**
+     * Deletes the account and everything it holds on the server, for its [currentPassword], and with two-step sign-in on
+     * a [code] of the second step as well.
+     */
+    suspend fun deleteAccount(currentPassword: String, code: String? = null) =
+        apiCall(json) { api.deleteAccount(DeleteAccountRequest(currentPassword, code)) }
 
     /** The account's profiles, as the API keeps them; what a screen needs of them is kept for a start without a network. */
     suspend fun profiles(): List<Profile> {

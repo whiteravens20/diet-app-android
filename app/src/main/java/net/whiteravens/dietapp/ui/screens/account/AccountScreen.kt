@@ -176,7 +176,9 @@ fun AccountScreen(
             )
 
             AccountSection.SESSIONS -> SessionsCard(signedIn, onEnd = sessions::end, onEndAll = sessions::endAll, onRetry = sessions::load)
-            AccountSection.DELETE -> state.user?.let { user -> AccountDeletionCard(user.email, deletion) }
+            AccountSection.DELETE -> state.user?.let { user ->
+                AccountDeletionCard(user.email, twoStep.secondFactor?.enabled == true, deletion)
+            }
             AccountSection.WEB -> AppCard {
                 Text(
                     stringResource(R.string.account_settings_hint),

@@ -417,9 +417,12 @@ data class SecondFactorConfirmRequest(val enrolment: String, val code: String)
 @Serializable
 data class SecondFactorProofRequest(val currentPassword: String, val code: String)
 
-/** The account's password, which deleting the account asks for. */
+/**
+ * The account's password, which deleting the account asks for, and with two-step sign-in on a [code] as well: from the
+ * authenticator app, or a recovery code. Left out while it is null.
+ */
 @Serializable
-data class DeleteAccountRequest(val currentPassword: String)
+data class DeleteAccountRequest(val currentPassword: String, val code: String? = null)
 
 /** The recovery codes of a second step, given once. */
 @Serializable
