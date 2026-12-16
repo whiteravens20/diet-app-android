@@ -260,6 +260,15 @@
       "pl": "Dodaj co najmniej jeden klucz dostawcy, zanim przełączysz się na własny klucz."
     }
   },
+  "CHANGE_NOT_UNDOABLE": {
+    "statuses": [
+      409
+    ],
+    "messages": {
+      "en": "This change can no longer be taken back: its days changed since.",
+      "pl": "Tej zmiany nie da się już cofnąć: jej dni zmieniły się od tego czasu."
+    }
+  },
   "CONFLICT": {
     "statuses": [
       409
@@ -312,6 +321,15 @@
     "messages": {
       "en": "Day not found in this plan.",
       "pl": "Nie znaleziono dnia w tym planie."
+    }
+  },
+  "DAY_PORTIONS_HELD": {
+    "statuses": [
+      409
+    ],
+    "messages": {
+      "en": "Every portion of this day that could be adjusted is locked: unlock one of them first.",
+      "pl": "Wszystkie porcje tego dnia, które można dopasować, są zablokowane: najpierw odblokuj którąś z nich."
     }
   },
   "DAY_SKIPPED": {

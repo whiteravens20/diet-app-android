@@ -6322,8 +6322,8 @@
         "tags": [
           "meal-plans"
         ],
-        "summary": "\"Zostaw porcje jak są\": the day's portions as they are become the user's choice, which only their own change of the day ends.",
-        "description": "\"Zostaw porcje jak są\": the day's portions as they are become the user's choice, which only their own change of the day ends.\n\nAsked by an account.\n\nLimited to 20 in a minute, for each sender.",
+        "summary": "\"Zostaw porcje jak są\": every meal of the day a sizing could move gets the user's hold on its portion.",
+        "description": "\"Zostaw porcje jak są\": every meal of the day a sizing could move gets the user's hold on its portion.\n\nAsked by an account.\n\nLimited to 20 in a minute, for each sender.",
         "security": [
           {
             "account": []
@@ -6556,6 +6556,79 @@
         }
       }
     },
+    "/api/meal-plans/{id}/days/{dayId}/release": {
+      "post": {
+        "operationId": "MealPlans_releaseDay",
+        "tags": [
+          "meal-plans"
+        ],
+        "summary": "\"Odblokuj porcje dnia\": take every hold of a day's portions off, and size the day.",
+        "description": "\"Odblokuj porcje dnia\": take every hold of a day's portions off, and size the day.\n\nAsked by an account.\n\nLimited to 20 in a minute, for each sender.",
+        "security": [
+          {
+            "account": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dayId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Client-Date",
+            "in": "header",
+            "required": false,
+            "description": "The day it is for the client, as `2026-03-01`. Without it the route goes by the server's day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "The language names and texts are answered in. English without it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was asked for.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "x-rate-limit": {
+          "times": 20,
+          "seconds": 60
+        }
+      }
+    },
     "/api/meal-plans/{id}/days/{dayId}/settings": {
       "put": {
         "operationId": "MealPlans_applyDaySettings",
@@ -6709,6 +6782,89 @@
         },
         "x-rate-limit": {
           "times": 60,
+          "seconds": 60
+        }
+      }
+    },
+    "/api/meal-plans/{id}/days/{dayId}/undo": {
+      "post": {
+        "operationId": "MealPlans_undoChange",
+        "tags": [
+          "meal-plans"
+        ],
+        "summary": "\"Cofnij tę zmianę\" of a change the day's history takes back whole: the day as the change found it.",
+        "description": "\"Cofnij tę zmianę\" of a change the day's history takes back whole: the day as the change found it.\n\nAsked by an account.\n\nLimited to 20 in a minute, for each sender.",
+        "security": [
+          {
+            "account": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dayId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Client-Date",
+            "in": "header",
+            "required": false,
+            "description": "The day it is for the client, as `2026-03-01`. Without it the route goes by the server's day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "The language names and texts are answered in. English without it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was asked for.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "x-rate-limit": {
+          "times": 20,
           "seconds": 60
         }
       }
@@ -7240,6 +7396,85 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetMealEatenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was asked for.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RebalanceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Refused"
+          }
+        }
+      }
+    },
+    "/api/meal-plans/{id}/meals/{mealId}/hold": {
+      "patch": {
+        "operationId": "MealPlans_holdPortion",
+        "tags": [
+          "meal-plans"
+        ],
+        "summary": "\"Zablokuj porcję\" / \"Odblokuj porcję\": hold a planned meal's portion, which no sizing of its day then moves, or take the hold off, which sizes the day.",
+        "description": "\"Zablokuj porcję\" / \"Odblokuj porcję\": hold a planned meal's portion, which no sizing of its day then moves, or take the hold off, which sizes the day.\n\nAsked by an account.",
+        "security": [
+          {
+            "account": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mealId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Client-Date",
+            "in": "header",
+            "required": false,
+            "description": "The day it is for the client, as `2026-03-01`. Without it the route goes by the server's day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "The language names and texts are answered in. English without it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldPortionRequest"
               }
             }
           }
@@ -15674,6 +15909,24 @@
           "newPassword"
         ]
       },
+      "ChangeUndo": {
+        "type": "object",
+        "properties": {
+          "dayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "dayId",
+          "eventId"
+        ],
+        "additionalProperties": false
+      },
       "ChangedPlan": {
         "type": "object",
         "properties": {
@@ -15909,6 +16162,16 @@
                 "type": "null"
               }
             ]
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeUndo"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -15938,7 +16201,8 @@
           "revision",
           "createdAt",
           "joint",
-          "effects"
+          "effects",
+          "undo"
         ],
         "additionalProperties": false
       },
@@ -16558,6 +16822,8 @@
           "day-variant",
           "leftover",
           "leftover-undo",
+          "change-undo",
+          "released",
           "favorite-set",
           "reroll",
           "retarget",
@@ -16647,7 +16913,8 @@
             "type": "string",
             "enum": [
               "restore",
-              "swap"
+              "swap",
+              "change"
             ]
           },
           "eventId": {
@@ -16769,6 +17036,13 @@
               "diaryEntries": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "heldMeals": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -16776,7 +17050,8 @@
               "eatenMeals",
               "leftovers",
               "rests",
-              "diaryEntries"
+              "diaryEntries",
+              "heldMeals"
             ],
             "additionalProperties": false
           },
@@ -19556,6 +19831,17 @@
           "time"
         ],
         "additionalProperties": false
+      },
+      "HoldPortionRequest": {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "held"
+        ]
       },
       "HouseholdList": {
         "type": "object",
@@ -25380,6 +25666,9 @@
               }
             ]
           },
+          "portionHeld": {
+            "type": "boolean"
+          },
           "dietOverride": {
             "type": "boolean"
           },
@@ -25672,6 +25961,7 @@
           "servings",
           "quantityScale",
           "eatenAt",
+          "portionHeld",
           "dietOverride",
           "restrictionConflicts",
           "dislikedIngredientIds",
@@ -28516,12 +28806,23 @@
                 "type": "null"
               }
             ]
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeUndo"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "plan",
           "effects",
-          "rebalance"
+          "rebalance",
+          "undo"
         ],
         "additionalProperties": false
       },
@@ -31566,6 +31867,16 @@
               }
             ]
           },
+          "undo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeUndo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "aiMeta": {
             "anyOf": [
               {
@@ -31581,6 +31892,7 @@
           "plan",
           "effects",
           "rebalance",
+          "undo",
           "aiMeta"
         ],
         "additionalProperties": false
@@ -32121,6 +32433,18 @@
           "locale"
         ],
         "additionalProperties": false
+      },
+      "UndoChangeRequest": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "eventId"
+        ]
       },
       "UndoSwapRequest": {
         "type": "object",
