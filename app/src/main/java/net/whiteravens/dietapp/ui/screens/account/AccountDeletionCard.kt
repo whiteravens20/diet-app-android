@@ -31,8 +31,9 @@ import net.whiteravens.dietapp.ui.components.Text
 
 /**
  * Deleting the account, with the words of the web application's settings: what goes with it, the account's [address]
- * typed again and its password, with [twoStep] sign-in on a code of the second step as well, then one button. Going back
- * leaves it, as the web's "Cancel" does. The password and the code are kept only while the screen is shown.
+ * typed again and its password, with [twoStep] sign-in on (or once the instance asks for it) a code of the second step as
+ * well, then one button. Going back leaves it, as the web's "Cancel" does. The password and the code are kept only while
+ * the screen is shown.
  */
 @Composable
 internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: AccountDeletionViewModel) {
@@ -42,6 +43,8 @@ internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: A
     var code by remember { mutableStateOf("") }
     // A code is typed afresh after a refusal: a right one works once, and the app shows a new one every half minute.
     LaunchedEffect(state.error) { if (state.error != null) code = "" }
+    // The instance asking for the code says the account signs in in two steps, whatever the screen knew of it.
+    val needsCode = twoStep || state.codeAsked
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.account_delete_what), style = MaterialTheme.typography.bodyMedium)
@@ -65,7 +68,7 @@ internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: A
                 modifier = Modifier.fillMaxWidth(),
             )
             PasswordField(password, { password = it }, stringResource(R.string.account_delete_password), sending = state.deleting)
-            if (twoStep) SecondStepCodeField(code, { code = it })
+            if (needsCode) SecondStepCodeField(code, { code = it })
             state.error?.let {
                 Text(
                     "${stringResource(R.string.account_delete_failed)} ${errorMessage(it)}",
@@ -74,8 +77,8 @@ internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: A
                 )
             }
             Button(
-                onClick = { viewModel.delete(typed, address, password, code.takeIf { twoStep }) },
-                enabled = !state.deleting && confirms(typed, address) && password.isNotEmpty() && (!twoStep || code.isNotEmpty()),
+                onClick = { viewModel.delete(typed, address, password, code.takeIf { needsCode }) },
+                enabled = !state.deleting && confirms(typed, address) && password.isNotEmpty() && (!needsCode || code.isNotEmpty()),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,

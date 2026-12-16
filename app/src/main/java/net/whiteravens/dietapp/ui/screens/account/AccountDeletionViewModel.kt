@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.di.ApplicationScope
@@ -30,7 +31,11 @@ class AccountDeletionViewModel @Inject constructor(
     private val auth: AuthRepository,
     @ApplicationScope private val application: CoroutineScope,
 ) : ViewModel() {
-    data class UiState(val deleting: Boolean = false, val error: Throwable? = null)
+    /**
+     * Where [codeAsked], the instance refused a deletion for want of a code of the second step: the account signs in in
+     * two steps though the screen did not know it (its state did not come, or two-step sign-in was switched on since).
+     */
+    data class UiState(val deleting: Boolean = false, val error: Throwable? = null, val codeAsked: Boolean = false)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -42,11 +47,15 @@ class AccountDeletionViewModel @Inject constructor(
      */
     fun delete(typed: String, address: String, password: String, code: String? = null) {
         if (_state.value.deleting || !confirms(typed, address) || password.isEmpty() || code?.isEmpty() == true) return
-        _state.value = UiState(deleting = true)
+        val asked = _state.value.codeAsked
+        _state.value = UiState(deleting = true, codeAsked = asked)
         application.launch {
             attempt { users.deleteAccount(password, code) }
                 .onSuccess { auth.leave() }
-                .onFailure { e -> _state.value = UiState(error = e) }
+                .onFailure { e ->
+                    val forCode = e is ApiException && e.code == "SECOND_FACTOR_CODE_REQUIRED"
+                    _state.value = UiState(error = e, codeAsked = asked || forCode)
+                }
         }
     }
 }

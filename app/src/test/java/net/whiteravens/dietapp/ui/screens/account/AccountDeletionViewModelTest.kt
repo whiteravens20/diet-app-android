@@ -90,4 +90,32 @@ class AccountDeletionViewModelTest {
         coVerify(exactly = 1) { users.deleteAccount("secret", "123456") }
         coVerify(exactly = 1) { auth.leave() }
     }
+
+    @Test
+    fun `a refusal for want of a code asks for one from then on, and the next try sends it`() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val users = mockk<UserRepository>()
+        coEvery { users.deleteAccount("wrong", null) } throws ApiException(401, "INVALID_PASSWORD", "The password is wrong.")
+        coEvery { users.deleteAccount("secret", null) } throws
+            ApiException(401, "SECOND_FACTOR_CODE_REQUIRED", "A code is required as well.")
+        coEvery { users.deleteAccount("secret", "000000") } throws
+            ApiException(401, "INVALID_SECOND_FACTOR_CODE", "The code is wrong.")
+        coEvery { users.deleteAccount("secret", "123456") } returns Unit
+        val auth = mockk<AuthRepository>()
+        coEvery { auth.leave() } returns Unit
+        val model = AccountDeletionViewModel(users, auth, CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+
+        model.delete("ala@example.test", "ala@example.test", "wrong")
+        assertFalse(model.state.value.codeAsked)
+
+        model.delete("ala@example.test", "ala@example.test", "secret")
+        assertTrue(model.state.value.codeAsked)
+
+        model.delete("ala@example.test", "ala@example.test", "secret", code = "000000")
+        assertTrue(model.state.value.codeAsked)
+
+        model.delete("ala@example.test", "ala@example.test", "secret", code = "123456")
+        coVerify(exactly = 1) { users.deleteAccount("secret", "123456") }
+        coVerify(exactly = 1) { auth.leave() }
+    }
 }
