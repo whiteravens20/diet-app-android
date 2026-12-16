@@ -584,6 +584,8 @@ data class Meal(
     val topping: MealTopping? = null,
     /** The pot cooked already the meal is eaten from, not eaten itself; null for every other meal. */
     val pot: Pot? = null,
+    /** Whether its portion is locked: no sizing of its day changes it until it is unlocked. */
+    val portionHeld: Boolean = false,
 )
 
 /** Where a meal's rest is eaten; [fromPot] where it is the rest of the meal's pot, beside a portion that stays its own. */
@@ -739,7 +741,11 @@ data class PlanDay(
     val label: LabelTotals? = null,
     /** The limits of the profile the day crosses. */
     val labelNotes: List<LabelLimitNote> = emptyList(),
-)
+) {
+    /** Whether it holds the portion of a meal a sizing could otherwise move ("Zablokuj porcję"). */
+    val holdsPortions: Boolean
+        get() = meals.any { it.portionHeld && !it.eaten && !it.custom && it.leftover == null }
+}
 
 /** What the diary adds to a day of a plan: how many entries, what they come to, and the entries, the first written first. */
 data class DayDiary(
@@ -1008,8 +1014,15 @@ data class DayEvent(
 /** What takes back a day's last change: its portions put back ([restore]) or its swap's own undo ([swap]). */
 data class DayEventUndo(val swap: Boolean, val restore: List<ScaleChange>, val alsoDays: List<String>)
 
-/** What no sizing of a day moves. */
-data class DayHolds(val ownMeals: List<String>, val eatenMeals: List<String>, val leftovers: List<String>, val rests: List<String>, val diaryEntries: Int)
+/** What no sizing of a day moves: [heldMeals] are the meals whose portions the user holds ("Zablokuj porcję"). */
+data class DayHolds(
+    val ownMeals: List<String>,
+    val eatenMeals: List<String>,
+    val leftovers: List<String>,
+    val rests: List<String>,
+    val diaryEntries: Int,
+    val heldMeals: List<String>,
+)
 
 /**
  * A day of a plan and its changes ("Historia dnia"): the plan's [revision] as read, the user's choice

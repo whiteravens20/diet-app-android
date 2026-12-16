@@ -1514,6 +1514,8 @@ data class PlannedMealDto(
     val quantityScale: Double,
     /** Mark-eaten timestamp, or null. */
     val eatenAt: String? = null,
+    /** The user's hold on its portion ("Zablokuj porcję"): no sizing of its day moves it until it is taken off. */
+    val portionHeld: Boolean = false,
     /** True when a swapped-in favourite is off the plan's diet type. */
     val dietOverride: Boolean,
     /**
@@ -2445,6 +2447,10 @@ data class RebalanceResultDto(
     val effects: PlanChangeEffectsDto? = null,
 )
 
+/** PATCH `/meal-plans/{id}/meals/{mealId}/hold`: "Zablokuj porcję" ([held]) or "Odblokuj porcję". */
+@Serializable
+data class HoldPortionRequest(val held: Boolean)
+
 /** A shopping list a change of a plan made stop matching its plan: the list's screen opens on it. */
 @Serializable
 data class EffectListDto(
@@ -2534,6 +2540,8 @@ data class DayHoldsDto(
     val leftovers: List<String> = emptyList(),
     val rests: List<String> = emptyList(),
     val diaryEntries: Int = 0,
+    /** The meals whose portions the user holds ("Zablokuj porcję"). */
+    val heldMeals: List<String> = emptyList(),
 )
 
 /** GET `/meal-plans/{id}/days/{dayId}/history`: a day of a plan and its changes, the latest first. */

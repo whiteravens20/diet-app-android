@@ -330,6 +330,7 @@ fun PlannedMealDto.toDomain(date: String, report: GenerationReportDto?): Meal {
         leftoverOffer = leftoverOffer,
         topping = topping?.let { MealTopping(it.ingredient.toLine(), it.nutrition.toDomain()) },
         pot = pot?.let { Pot(it.cooked, it.rest, it.held, it.offer) },
+        portionHeld = portionHeld,
     )
 }
 
@@ -560,7 +561,7 @@ fun DayHistoryDto.toDomain() = DayHistory(
     date = date,
     revision = revision,
     kept = kept?.let { it.choice to it.at },
-    holds = DayHolds(holds.ownMeals, holds.eatenMeals, holds.leftovers, holds.rests, holds.diaryEntries),
+    holds = DayHolds(holds.ownMeals, holds.eatenMeals, holds.leftovers, holds.rests, holds.diaryEntries, holds.heldMeals),
     events = events.map { event ->
         DayEvent(
             id = event.id,

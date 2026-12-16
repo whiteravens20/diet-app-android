@@ -44,7 +44,7 @@ class DayHistoryViewModelTest {
         date = "2026-11-25",
         revision = revision,
         kept = null,
-        holds = DayHolds(emptyList(), emptyList(), emptyList(), emptyList(), 0),
+        holds = DayHolds(emptyList(), emptyList(), emptyList(), emptyList(), 0, emptyList()),
         events = emptyList(),
         undo = undo,
     )
@@ -84,6 +84,19 @@ class DayHistoryViewModelTest {
     }
 
     @Test
+    fun `takes the holds of the day off, and reads the history again`() {
+        coEvery { plans.releaseDay("plan", "day") } returns answer
+        val model = opened(history())
+        coEvery { plans.dayHistory("plan", "day") } returns history(revision = 8)
+
+        model.release()
+
+        coVerify { plans.releaseDay("plan", "day") }
+        assertEquals(8, model.state.value.history?.revision)
+        assertEquals(1, model.state.value.changes)
+    }
+
+    @Test
     fun `keeps the day's portions from the plan as the history read it`() {
         coEvery { plans.keepDay("plan", "day", 7) } returns history(revision = 8)
         val model = opened(history())
@@ -116,7 +129,7 @@ class DayHistoryViewModelTest {
     fun `reads a day's history as the API answers it`() {
         val read = Json { ignoreUnknownKeys = true }.decodeFromString<DayHistoryDto>(
             """{"planId":"plan","dayId":"day","date":"2026-11-25","revision":3,"kept":{"choice":"undo","at":"2026-11-25T08:00:00.000Z"},
-            "holds":{"ownMeals":["Zupa"],"eatenMeals":[],"leftovers":[],"rests":["Kurczak"],"diaryEntries":2},
+            "holds":{"ownMeals":["Zupa"],"eatenMeals":[],"leftovers":[],"rests":["Kurczak"],"diaryEntries":2,"heldMeals":["Owsianka"]},
             "events":[{"id":"e1","at":"2026-11-25T09:00:00.000Z","cause":"resize","own":false,"from":["2026-11-24"],
               "meals":[{"mealId":"m1","mealType":"lunch","before":{"name":"Kasza","servings":1,"calories":400,"eaten":false,"leftover":false},
                 "after":{"name":"Kasza","servings":1.2,"calories":480,"eaten":false,"leftover":false}}],
@@ -127,6 +140,7 @@ class DayHistoryViewModelTest {
 
         assertEquals("undo" to "2026-11-25T08:00:00.000Z", read.kept)
         assertEquals(listOf("Kurczak"), read.holds.rests)
+        assertEquals(listOf("Owsianka"), read.holds.heldMeals)
         val event = read.events.single()
         assertFalse(event.own)
         assertEquals(listOf("2026-11-24"), event.from)

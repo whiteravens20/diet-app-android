@@ -800,6 +800,9 @@ class PlanDetailViewModel @Inject constructor(
         change(said = false) { plans.undoSwap(planId, swap.revision) }
     }
 
+    /** "Zablokuj porcję" ([held]) or "Odblokuj porcję" of [mealId]: taking the hold off sizes its day, which the card says. */
+    fun holdPortion(mealId: String, held: Boolean) = change { plans.holdPortion(planId, mealId, held) }
+
     /** Resizes the meals of the day of [date] not eaten yet, the diary counted as eaten; a press that moves nothing says so. */
     fun resizeDay(date: String) {
         if (_state.value.changing) return

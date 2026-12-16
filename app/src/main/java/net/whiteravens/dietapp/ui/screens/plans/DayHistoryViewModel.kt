@@ -18,7 +18,7 @@ import javax.inject.Inject
 /**
  * The history of a day of a plan, as the web's window shows it: read from the API each time the window
  * opens, and what can be done of the day from it (its last change taken back, the day sized again, its
- * portions kept as they are), each followed by the history read again. It needs the network.
+ * portions held as they are, the holds taken off), each followed by the history read again. It needs the network.
  */
 @HiltViewModel
 class DayHistoryViewModel @Inject constructor(private val plans: MealPlanRepository) : ViewModel() {
@@ -71,10 +71,16 @@ class DayHistoryViewModel @Inject constructor(private val plans: MealPlanReposit
         act { plans.resizeDay(history.planId, history.date) }
     }
 
-    /** "Zostaw porcje jak są": the day's portions become the user's choice, from the plan as the history read it. */
+    /** "Zostaw porcje jak są": every portion of the day is held, from the plan as the history read it. */
     fun keep() {
         val history = _state.value.history ?: return
         act { plans.keepDay(history.planId, history.dayId, history.revision) }
+    }
+
+    /** "Odblokuj porcje dnia": every hold of the day comes off, and the day is sized again. */
+    fun release() {
+        val history = _state.value.history ?: return
+        act { plans.releaseDay(history.planId, history.dayId) }
     }
 
     private fun act(block: suspend () -> Any) {

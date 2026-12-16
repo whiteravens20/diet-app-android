@@ -2316,6 +2316,9 @@
     <string name="plans_word_day">The day: %1$s of %2$s kcal · protein %3$s of %4$s g</string>
     <string name="plans_swap_done_title">Meal swapped</string>
     <string name="plans_undo_swap">Undo the swap</string>
+    <string name="plans_hold_portion">Lock the portion</string>
+    <string name="plans_release_portion">Unlock the portion</string>
+    <string name="plans_held_chip">Portion locked</string>
     <string name="plans_reword_button">Correct the recipe\'s text</string>
     <string name="plans_reword_title">Correct the recipe\'s text</string>
     <string name="plans_reword_note">Without AI the new ingredient\'s name went into the text as the catalogue has it, so sentences may not read well.</string>
@@ -2814,9 +2817,13 @@
     <string name="history_target">Target of the day: %1$s → %2$s kcal</string>
     <string name="history_choice_ended">Your choice of portions for this day ended with this change.</string>
     <string name="history_undo">Undo this change</string>
-    <string name="history_undo_portions">The portions from before this change come back. Diary entries and meals marked as eaten stay.</string>
+    <string name="history_undo_portions">The portions from before this change come back, locked. Diary entries and meals marked as eaten stay.</string>
     <string name="history_keep">Keep the portions as they are</string>
-    <string name="history_keep_note">The portions of this day stay as they are: changes you do not make of this day leave them.</string>
+    <string name="history_keep_note">Locks the portion of every meal of this day: no resizing moves them, your own changes of the day included, until you unlock them.</string>
+    <string name="history_release">Unlock the day\'s portions</string>
+    <string name="history_release_note">The portions are adjusted to the day\'s target again.</string>
+    <string name="history_held_off">The day is off its target and its portions are locked: unlock them to adjust them.</string>
+    <string name="history_held_meals">Locked portions: %1$s.</string>
     <string name="history_open_in_plan">The day in the plan</string>
     <string name="history_action_failed">That did not work. Load the history again and try once more.</string>
     <string name="history_cause_swap">Meal swapped</string>
@@ -2842,6 +2849,7 @@
     <string name="history_cause_bought_by_weight">Bought by weight</string>
     <string name="history_cause_kept">Portions kept</string>
     <string name="history_cause_week_evened">Week evened out</string>
+    <string name="history_cause_released">Holds taken off</string>
     <string name="history_cause_joint_removed">Toppings off: the plan made together was removed — the day may be off its split until you make it again</string>
     <string name="history_cause_preferences">Toppings off: they do not fit the changed preferences</string>
     <plurals name="history_diary_entries">

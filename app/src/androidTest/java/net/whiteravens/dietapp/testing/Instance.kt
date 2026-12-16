@@ -362,6 +362,12 @@ object Instance {
         return meal.getJSONObject("recipe").getString("title") to meal.getJSONArray("ingredients").getJSONObject(0).getString("name")
     }
 
+    /** The titles of the meals of a plan's first day whose portions the user holds ("Zablokuj porcję"). */
+    fun heldMeals(account: Account, planId: String): List<String> {
+        val meals = call("GET", "meal-plans/$planId", token = account.accessToken).getJSONArray("days").getJSONObject(0).getJSONArray("meals")
+        return (0 until meals.length()).map { meals.getJSONObject(it) }.filter { it.optBoolean("portionHeld") }.map { it.getJSONObject("recipe").getString("title") }
+    }
+
     /** The names of the meals of the user's own on a plan's first day. */
     fun ownMeals(account: Account, planId: String): List<String> {
         val meals = call("GET", "meal-plans/$planId", token = account.accessToken).getJSONArray("days").getJSONObject(0).getJSONArray("meals")
@@ -872,8 +878,8 @@ object Instance {
 
     /**
      * Today of [planId] over its target as the user chose it: a meal of one's own of [calories] written in today's
-     * diary sizes the day, and that sizing taken back (its "before" portions put back) leaves the day over, the user's
-     * choice of its portions. Answers how many meals the sizing had moved.
+     * diary sizes the day, and that sizing taken back (its "before" portions put back, and held) leaves the day over.
+     * Answers how many meals the sizing had moved.
      */
     fun todayOverAsChosen(account: Account, profileId: String, planId: String, calories: Int = 900): Int {
         val written = call(

@@ -20,6 +20,7 @@ import net.whiteravens.dietapp.data.remote.DayOverrideDto
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.EvenWeekRequestDto
 import net.whiteravens.dietapp.data.remote.GeneratePlanRequest
+import net.whiteravens.dietapp.data.remote.HoldPortionRequest
 import net.whiteravens.dietapp.data.remote.LockedSlotDto
 import net.whiteravens.dietapp.data.remote.MealPlanDto
 import net.whiteravens.dietapp.data.remote.MealPlanPageDto
@@ -709,9 +710,20 @@ class MealPlanRepository @Inject constructor(
     suspend fun dayHistory(planId: String, dayId: String): DayHistory =
         apiCall(json) { api.dayHistory(planId, dayId) }.toDomain()
 
-    /** "Zostaw porcje jak są": the day's portions become the user's choice, from the plan at [revision]. It needs the network. */
+    /** "Zostaw porcje jak są": every portion of the day a sizing could move is held, from the plan at [revision]. It needs the network. */
     suspend fun keepDay(planId: String, dayId: String, revision: Int): DayHistory =
         apiCall(json) { api.keepDay(planId, dayId, KeepDayRequest(revision)) }.toDomain()
+
+    /**
+     * "Zablokuj porcję" ([held]) or "Odblokuj porcję" of a meal: a held portion no sizing of its day moves; taking the
+     * hold off sizes the day again. It needs the network; the plan is kept for offline use.
+     */
+    suspend fun holdPortion(planId: String, mealId: String, held: Boolean): Rebalanced =
+        kept(apiCall(json) { api.holdPortion(planId, mealId, HoldPortionRequest(held)) })
+
+    /** "Odblokuj porcje dnia": every hold of the day comes off, and the day is sized again. It needs the network. */
+    suspend fun releaseDay(planId: String, dayId: String): Rebalanced =
+        kept(apiCall(json) { api.releaseDay(planId, dayId) })
 
     /** Puts back the portions a day's history offers to take its last change back with ([DayEventUndo.restore]). */
     suspend fun restorePortions(planId: String, restore: List<ScaleChange>): Rebalanced = kept(

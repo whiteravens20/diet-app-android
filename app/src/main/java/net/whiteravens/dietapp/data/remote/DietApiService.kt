@@ -598,6 +598,10 @@ interface DietApiService {
     @PATCH("meal-plans/{id}/meals/{mealId}/eaten")
     suspend fun setMealEaten(@Path("id") id: String, @Path("mealId") mealId: String, @Body body: SetMealEatenRequest): RebalanceResultDto
 
+    /** "Zablokuj porcję" or "Odblokuj porcję"; taking a hold off sizes the day. */
+    @PATCH("meal-plans/{id}/meals/{mealId}/hold")
+    suspend fun holdPortion(@Path("id") id: String, @Path("mealId") mealId: String, @Body body: HoldPortionRequest): RebalanceResultDto
+
     /**
      * Adds a meal of the user's own to the day of [date]; a day the plan skipped is skipped no longer.
      * Sent again with the same [key], it is answered with the plan as it is now, without a rebalance.
@@ -617,9 +621,13 @@ interface DietApiService {
     @GET("meal-plans/{id}/days/{dayId}/history")
     suspend fun dayHistory(@Path("id") id: String, @Path("dayId") dayId: String): DayHistoryDto
 
-    /** "Zostaw porcje jak są": the day's portions as they are become the user's choice. */
+    /** "Zostaw porcje jak są": every meal of the day a sizing could move gets the user's hold on its portion. */
     @POST("meal-plans/{id}/days/{dayId}/keep")
     suspend fun keepDay(@Path("id") id: String, @Path("dayId") dayId: String, @Body body: KeepDayRequest): DayHistoryDto
+
+    /** "Odblokuj porcje dnia": every hold of the day's portions off, and the day sized. */
+    @POST("meal-plans/{id}/days/{dayId}/release")
+    suspend fun releaseDay(@Path("id") id: String, @Path("dayId") dayId: String): RebalanceResultDto
 
     /** Deletes a plan, and its shopping lists with it. */
     @DELETE("meal-plans/{id}")

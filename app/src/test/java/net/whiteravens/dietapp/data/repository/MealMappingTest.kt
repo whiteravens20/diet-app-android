@@ -325,6 +325,23 @@ class MealMappingTest {
     }
 
     @Test
+    fun `a meal says whether its portion is held, and a day whether it holds one a sizing could move`() {
+        val day = plan.days.first()
+        val held = day.copy(meals = day.meals.mapIndexed { index, meal -> meal.copy(portionHeld = index == 0) })
+
+        val read = plan.copy(days = listOf(held)).toDomain()
+
+        assertEquals(listOf(day.meals.first().id), read.days.single().meals.filter { it.portionHeld }.map { it.id })
+        // The meal held is of a recipe, not eaten and no leftover: a sizing could move it but for the hold.
+        assertTrue(read.days.single().holdsPortions)
+        // Eaten, it holds nothing a sizing could move.
+        val eaten = held.copy(meals = held.meals.mapIndexed { index, meal -> if (index == 0) meal.copy(eatenAt = "2026-10-12T08:00:00.000Z") else meal })
+        assertFalse(plan.copy(days = listOf(eaten)).toDomain().days.single().holdsPortions)
+        // A plan as read holds no portion.
+        assertFalse(plan.toDomain().days.any { it.holdsPortions })
+    }
+
+    @Test
     fun `a meal balanced by a factor or cooked ahead says so`() {
         val day = plan.days.first()
 

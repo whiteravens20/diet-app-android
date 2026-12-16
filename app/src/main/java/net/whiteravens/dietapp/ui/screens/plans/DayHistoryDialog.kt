@@ -48,9 +48,10 @@ import java.time.Instant
 
 /**
  * The history of a day of a plan ("Historia dnia"), opened from the plan's day, from the diary of its date and from
- * the card after a change, as the web's window shows it: what holds the day (the user's own choice of its portions, and
- * what no sizing moves), what can be done (the last change taken back where the plan has not changed since, the day
- * sized again where that would move a meal ([resizes]), its portions kept as they are on a day from [today] on), and
+ * the card after a change, as the web's window shows it: what holds the day (the user's own choice of its portions, the
+ * portions held, and what no sizing moves), what can be done (the last change taken back where the plan has not changed
+ * since; the day sized again where that would move a meal ([resizes]); on a day from [today] on, every portion of it
+ * held ("Zostaw porcje jak są"), or the holds taken off ("Odblokuj porcje dnia")), and
  * the changes of the day, the latest first, each with its time, its cause and the meals it moved. The diary of the day,
  * or the day in the plan ([fromDiary]), is a link away ([onOpenOther], null where there is none). Every change made
  * here tells [onChanged], so that the screen under it reads the plan again.
@@ -91,15 +92,19 @@ fun DayHistoryDialog(
             state.readError?.let { ErrorBanner(stringResource(R.string.history_failed) + " " + errorMessage(it)) }
             state.history?.let { history ->
                 Holds(history)
+                // "Zostaw porcje jak są" holds the portions of a day none are held of yet; one that holds some has them taken off.
+                val held = history.holds.heldMeals.isNotEmpty()
                 Actions(
                     history = history,
                     resizes = resizes,
-                    keepable = date >= today && history.kept?.first != "kept",
+                    keepable = date >= today && !held,
+                    releasable = date >= today && held,
                     busy = state.acting,
                     failed = state.failed,
                     onUndo = viewModel::undo,
                     onResize = viewModel::resize,
                     onKeep = viewModel::keep,
+                    onRelease = viewModel::release,
                 )
                 Text(
                     stringResource(R.string.history_changes_title),
@@ -155,26 +160,32 @@ private fun Holds(history: DayHistory) {
             holds.leftovers.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.history_leftovers, formatList(it)) },
             holds.rests.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.history_rests, formatList(it)) },
             holds.diaryEntries.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.history_diary_entries, it, it) },
+            holds.heldMeals.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.history_held_meals, formatList(it)) },
         )
         lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         if (lines.isNotEmpty()) Hint(stringResource(R.string.history_holds_note))
     }
 }
 
-/** The last change taken back, the day sized again and its portions kept, each with what it does said under it. */
+/**
+ * The last change taken back, the day sized again, its portions held as they are and the holds taken off, each with what
+ * it does said under it.
+ */
 @Composable
 private fun Actions(
     history: DayHistory,
     resizes: Boolean,
     keepable: Boolean,
+    releasable: Boolean,
     busy: Boolean,
     failed: Boolean,
     onUndo: () -> Unit,
     onResize: () -> Unit,
     onKeep: () -> Unit,
+    onRelease: () -> Unit,
 ) {
     val undo = history.undo
-    if (undo == null && !resizes && !keepable) return
+    if (undo == null && !resizes && !keepable && !releasable) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (undo != null) {
             OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.history_undo)) }
@@ -197,6 +208,10 @@ private fun Actions(
         if (keepable) {
             OutlinedButton(onClick = onKeep, enabled = !busy) { Text(stringResource(R.string.history_keep)) }
             Hint(stringResource(R.string.history_keep_note))
+        }
+        if (releasable) {
+            OutlinedButton(onClick = onRelease, enabled = !busy) { Text(stringResource(R.string.history_release)) }
+            Hint(stringResource(R.string.history_release_note))
         }
         if (failed) Hint(stringResource(R.string.history_action_failed), MaterialTheme.colorScheme.error)
     }
@@ -283,6 +298,7 @@ internal fun causeText(cause: String): Int? =
         "bought-by-weight" -> R.string.history_cause_bought_by_weight
         "kept" -> R.string.history_cause_kept
         "week-evened" -> R.string.history_cause_week_evened
+        "released" -> R.string.history_cause_released
         "joint-removed" -> R.string.history_cause_joint_removed
         "preferences" -> R.string.history_cause_preferences
         else -> null

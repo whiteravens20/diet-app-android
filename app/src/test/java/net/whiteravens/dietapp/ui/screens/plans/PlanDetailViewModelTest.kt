@@ -132,6 +132,7 @@ import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.ui.screens.diary.EntryField
 import net.whiteravens.dietapp.ui.screens.diary.EntryKind
 import org.junit.Assert.assertSame
+import net.whiteravens.dietapp.data.remote.HoldPortionRequest
 
 /**
  * A meal swapped on the plan's screen, the way the web application swaps one: a recipe is offered,
@@ -834,6 +835,24 @@ class PlanDetailViewModelTest {
         model.dismissRebalance()
 
         assertNull(model.state.value.changed)
+    }
+
+    @Test
+    fun `a portion is held and let go from its meal, and letting it go says on the card what sizing its day moved`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val asked = mutableListOf<HoldPortionRequest>()
+        coEvery { api.holdPortion(plan.id, meal.id, capture(asked)) } returns swapped andThen swapped.copy(rebalance = scaled)
+        val model = model(api)
+
+        model.holdPortion(meal.id, held = true)
+
+        assertNull(model.state.value.rebalance)
+
+        model.holdPortion(meal.id, held = false)
+
+        assertEquals(listOf(HoldPortionRequest(true), HoldPortionRequest(false)), asked)
+        assertEquals(listOf(meal.id), model.state.value.rebalance?.changes?.map { it.mealId })
     }
 
     @Test

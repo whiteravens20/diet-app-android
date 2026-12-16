@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -785,6 +786,10 @@ fun PlanDetailScreen(
                     onLeftover = { viewModel.openLeftover(meal, day.date) },
                     onPotLeftover = { viewModel.openLeftover(meal, day.date, fromPot = true) },
                     onUndoLeftover = { viewModel.askUndoLeftover(meal) },
+                    onHold = { held ->
+                        changedMeal = meal.id
+                        viewModel.holdPortion(meal.id, held)
+                    },
                     frozen = frozenAt[meal.id].orEmpty(),
                     onKeepFrozen = keepFrozen,
                     onlyFor = state.profileName.takeIf { plan.joint != null },
@@ -1447,7 +1452,13 @@ private fun DaySummary(
                 ) {
                     CautionChip(mark)
                 }
-                Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                Text(
+                    // Held portions leave sizing nothing to move: a hold has to come off first.
+                    if (day.holdsPortions) stringResource(R.string.history_held_off) else why,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
             // A press that changes nothing says so, or it looks as if it had not been heard.
             resizeLeft?.let { left ->
@@ -1639,6 +1650,8 @@ internal fun MealCard(
     onLeftover: () -> Unit = {},
     onPotLeftover: () -> Unit = {},
     onUndoLeftover: () -> Unit = {},
+    /** "Zablokuj porcję" (true) or "Odblokuj porcję" (false). */
+    onHold: (Boolean) -> Unit = {},
     /** The rests of meat or fish of packs this meal opens, which go in the freezer. */
     frozen: List<FrozenRest> = emptyList(),
     onKeepFrozen: ((FrozenRest) -> Unit)? = null,
@@ -1676,6 +1689,8 @@ internal fun MealCard(
                     portionChip(meal)?.let { PlainChip(servingsWord(it)) }
                     cookChip(meal, date)?.let { PlainChip(it) }
                     leftoverChip(meal)?.let { PlainChip(it) }
+                    // A portion the user holds: no sizing of the day moves it until the hold comes off.
+                    if (meal.portionHeld && changeable && !meal.eaten && !meal.custom && meal.leftover == null) HeldChip()
                     // In a plan made together, whether both eat the dish and how it is cooked, or that it is one person's alone.
                     when {
                         meal.shared != null -> PlainChip(stringResource(if (meal.shared.apart) R.string.plans_shared_apart_chip else R.string.plans_shared_chip))
@@ -1735,6 +1750,7 @@ internal fun MealCard(
                     onLeftover = onLeftover,
                     onPotLeftover = onPotLeftover,
                     onUndoLeftover = onUndoLeftover,
+                    onHold = { onHold(!meal.portionHeld) },
                 )
             }
         }
@@ -2062,7 +2078,8 @@ private fun CustomMealDialog(
  * The ways to change a meal, behind one button named by the meal, as the web folds them on a narrow
  * screen: any recipe of the plan's diet, a favourite picked by hand, a model's pick (off, and saying
  * why, on an account without a model), one with the profile's favourite ingredients, or one of its
- * ingredients substituted, where it [canSwap]; and taking it off its day, whichever it is. A meal both people of a joint
+ * ingredients substituted, and its portion held against every sizing of its day or let go, where it [canSwap]; and
+ * taking it off its day, whichever it is. A meal both people of a joint
  * plan eat is marked eaten for both from there, where it is [eatenByBoth], and cooked apart or in one pot.
  */
 @Composable
@@ -2084,6 +2101,7 @@ private fun MealChanges(
     onLeftover: () -> Unit,
     onPotLeftover: () -> Unit,
     onUndoLeftover: () -> Unit,
+    onHold: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -2106,6 +2124,8 @@ private fun MealChanges(
                 Ticked(stringResource(R.string.plans_cook_apart), shared.apart, enabled = !readOnly) { pick { onSetApart(!shared.apart) } }
             }
             if (canSwap) {
+                // The portion held against every sizing of its day, or let go again.
+                Change(stringResource(if (meal.portionHeld) R.string.plans_release_portion else R.string.plans_hold_portion), null) { pick(onHold) }
                 parted?.let { before ->
                     val dayBefore = LocalDate.parse(date).minusDays(1).toString()
                     Change(stringResource(R.string.plans_cooking_same, weekdayShort(dayBefore)), null) {
@@ -2685,7 +2705,8 @@ private fun portionNote(recipeServings: Int, servings: Double, whole: Boolean): 
 
 /**
  * The question a day off its target asks, opened from the mark on the day: how far off it is, why, and the ways the
- * plan has to close it, each with what it does said before it is pressed. Pressing one closes the window.
+ * plan has to close it, each with what it does said before it is pressed; where held portions leave sizing nothing to
+ * move, its button stays off and says to take a hold off first. Pressing one closes the window.
  */
 @Composable
 private fun OffTargetDialog(
@@ -2704,10 +2725,25 @@ private fun OffTargetDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(why, style = MaterialTheme.typography.bodyMedium)
-                onResize?.let { resize ->
-                    OutlinedButton(onClick = { onDismiss(); resize() }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.plans_resize_day)) }
+                // Where held portions leave sizing nothing to move, the button stays and says a hold has to come off first.
+                val heldOff = day.holdsPortions && !day.resizes
+                if (onResize != null || heldOff) {
+                    OutlinedButton(
+                        onClick = {
+                            onDismiss()
+                            onResize?.invoke()
+                        },
+                        enabled = onResize != null,
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) { Text(stringResource(R.string.plans_resize_day)) }
                     Text(
-                        stringResource(if (day.diary != null) R.string.plans_resize_day_note else R.string.plans_resize_day_note_plain),
+                        stringResource(
+                            when {
+                                heldOff -> R.string.history_held_off
+                                day.diary != null -> R.string.plans_resize_day_note
+                                else -> R.string.plans_resize_day_note_plain
+                            },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -2813,6 +2849,21 @@ private fun CautionChip(text: String) {
 @Composable
 private fun PlainChip(text: String) {
     LabelChip(text = text, container = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), content = MaterialTheme.colorScheme.onSurface)
+}
+
+/** "Porcja zablokowana", with a lock before it: a portion no sizing of its day moves until the hold comes off. */
+@Composable
+private fun HeldChip() {
+    Surface(shape = RoundedCornerShape(999.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(12.dp))
+            Text(stringResource(R.string.plans_held_chip), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
 }
 
 @Composable
