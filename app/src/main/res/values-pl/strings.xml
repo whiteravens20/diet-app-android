@@ -2989,9 +2989,7 @@
     <string name="history_loading">Wczytuję historię dnia…</string>
     <string name="history_failed">Nie udało się wczytać historii dnia. Spróbuj ponownie.</string>
     <string name="history_holds_title">Co trzyma ten dzień</string>
-    <string name="history_kept_undo">Twój wybór porcji: cofnięte przeliczenie, %1$s.</string>
     <string name="history_kept_spread">Twój wybór porcji: rozłożenie na resztę planu, %1$s.</string>
-    <string name="history_kept_kept">Twój wybór porcji: „Zostaw porcje jak są”, %1$s.</string>
     <string name="history_kept_note">Zmiany, których nie robisz w tym dniu, zostawiają te porcje. Twoja zmiana tego dnia kończy ten wybór.</string>
     <string name="history_adjusts">Każda zmiana dopasowuje porcje tego dnia do celu.</string>
     <string name="history_own_meals">Własne posiłki: %1$s.</string>

@@ -135,22 +135,11 @@ private fun Holds(history: DayHistory) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
-        val kept = history.kept
-        if (kept == null) {
+        val spreadAt = history.spreadAt
+        if (spreadAt == null) {
             Text(stringResource(R.string.history_adjusts), style = MaterialTheme.typography.bodyMedium)
         } else {
-            val at = formatMoment(Instant.parse(kept.second))
-            Text(
-                stringResource(
-                    when (kept.first) {
-                        "undo" -> R.string.history_kept_undo
-                        "spread" -> R.string.history_kept_spread
-                        else -> R.string.history_kept_kept
-                    },
-                    at,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text(stringResource(R.string.history_kept_spread, formatMoment(Instant.parse(spreadAt))), style = MaterialTheme.typography.bodyMedium)
             Hint(stringResource(R.string.history_kept_note))
         }
         val holds = history.holds

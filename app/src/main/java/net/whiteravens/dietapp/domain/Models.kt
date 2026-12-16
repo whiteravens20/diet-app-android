@@ -1041,16 +1041,16 @@ data class DayHolds(
 )
 
 /**
- * A day of a plan and its changes ("Historia dnia"): the plan's [revision] as read, the user's choice
- * that holds its portions ([kept]: `undo` | `spread` | `kept`, with when), what no sizing moves, the
- * changes the latest first, and the undo of the last where it is offered.
+ * A day of a plan and its changes ("Historia dnia"): the plan's [revision] as read, when a spread over the rest of
+ * the plan gave the day its portions, the user's own choice of them ([spreadAt]), what no sizing moves, the changes the
+ * latest first, and the undo of the last where it is offered.
  */
 data class DayHistory(
     val planId: String,
     val dayId: String,
     val date: String,
     val revision: Int,
-    val kept: Pair<String, String>?,
+    val spreadAt: String?,
     val holds: DayHolds,
     val events: List<DayEvent>,
     val undo: DayEventUndo?,

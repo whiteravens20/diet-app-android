@@ -566,7 +566,7 @@ fun DayHistoryDto.toDomain() = DayHistory(
     dayId = dayId,
     date = date,
     revision = revision,
-    kept = kept?.let { it.choice to it.at },
+    spreadAt = kept?.takeIf { it.choice == "spread" }?.at,
     holds = DayHolds(holds.ownMeals, holds.eatenMeals, holds.leftovers, holds.rests, holds.diaryEntries, holds.heldMeals),
     events = events.map { event ->
         DayEvent(

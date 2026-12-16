@@ -43,7 +43,7 @@ class DayHistoryViewModelTest {
         dayId = "day",
         date = "2026-11-25",
         revision = revision,
-        kept = null,
+        spreadAt = null,
         holds = DayHolds(emptyList(), emptyList(), emptyList(), emptyList(), 0, emptyList()),
         events = emptyList(),
         undo = undo,
@@ -144,6 +144,17 @@ class DayHistoryViewModelTest {
     }
 
     @Test
+    fun `names the day's own choice of its portions only where it is a spread`() {
+        fun read(choice: String) = Json { ignoreUnknownKeys = true }.decodeFromString<DayHistoryDto>(
+            """{"planId":"plan","dayId":"day","date":"2026-11-25","revision":3,"kept":{"choice":"$choice","at":"2026-11-25T08:00:00.000Z"},
+            "holds":{"ownMeals":[],"eatenMeals":[],"leftovers":[],"rests":[],"diaryEntries":0,"heldMeals":[]},"events":[],"undo":null}""",
+        ).toDomain()
+
+        assertEquals("2026-11-25T08:00:00.000Z", read("spread").spreadAt)
+        assertNull(read("undo").spreadAt)
+    }
+
+    @Test
     fun `an answer that did nothing to the lists or the freezer says nothing of them`() {
         assertNull(PlanChangeEffectsDto().toDomain())
         assertEquals(listOf("2026-11-26"), PlanChangeEffectsDto(thaw = listOf("2026-11-26")).toDomain()?.thaw)
@@ -152,7 +163,7 @@ class DayHistoryViewModelTest {
     @Test
     fun `reads a day's history as the API answers it`() {
         val read = Json { ignoreUnknownKeys = true }.decodeFromString<DayHistoryDto>(
-            """{"planId":"plan","dayId":"day","date":"2026-11-25","revision":3,"kept":{"choice":"undo","at":"2026-11-25T08:00:00.000Z"},
+            """{"planId":"plan","dayId":"day","date":"2026-11-25","revision":3,"kept":{"choice":"spread","at":"2026-11-25T08:00:00.000Z"},
             "holds":{"ownMeals":["Zupa"],"eatenMeals":[],"leftovers":[],"rests":["Kurczak"],"diaryEntries":2,"heldMeals":["Owsianka"]},
             "events":[{"id":"e1","at":"2026-11-25T09:00:00.000Z","cause":"resize","own":false,"from":["2026-11-24"],
               "meals":[{"mealId":"m1","mealType":"lunch","before":{"name":"Kasza","servings":1,"calories":400,"eaten":false,"leftover":false},
@@ -162,7 +173,7 @@ class DayHistoryViewModelTest {
             "undo":{"kind":"restore","eventId":"e1","restore":[{"mealId":"m1","scale":1}],"alsoDays":["2026-11-24"]}}""",
         ).toDomain()
 
-        assertEquals("undo" to "2026-11-25T08:00:00.000Z", read.kept)
+        assertEquals("2026-11-25T08:00:00.000Z", read.spreadAt)
         assertEquals(listOf("Kurczak"), read.holds.rests)
         assertEquals(listOf("Owsianka"), read.holds.heldMeals)
         val event = read.events.single()
