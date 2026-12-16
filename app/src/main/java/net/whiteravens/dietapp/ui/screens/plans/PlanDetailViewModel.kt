@@ -25,6 +25,7 @@ import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.data.sync.Waiting
 import net.whiteravens.dietapp.domain.AiModes
+import net.whiteravens.dietapp.domain.ChangeUndo
 import net.whiteravens.dietapp.domain.CustomMeal
 import net.whiteravens.dietapp.domain.EatenOf
 import net.whiteravens.dietapp.domain.FavoriteSet
@@ -189,6 +190,8 @@ class PlanDetailViewModel @Inject constructor(
         val changed: Changed? = null,
         /** The swap the last change was, which can be taken back: said until it is put away, even where no portion moved. */
         val lastSwap: LastSwap? = null,
+        /** The last change, where its answer offers to take it back whole ("Cofnij zmianę"), until the card is put away. */
+        val changeUndo: ChangeUndo? = null,
         /** The recipe a substitution made whose words are being corrected in their window. */
         val rewording: String? = null,
         /** What a press to resize a day left of its gap where it moved nothing, and of which day: what it says instead of nothing. */
@@ -473,7 +476,7 @@ class PlanDetailViewModel @Inject constructor(
                             offer = null,
                             taking = false,
                             rebalance = taken.rebalance.shown(), changed = null, effects = taken.effects,
-                            lastSwap = LastSwap(offer.mealId, taken.plan.revision),
+                            lastSwap = LastSwap(offer.mealId, taken.plan.revision), changeUndo = taken.undo,
                         )
                     }
                 }
@@ -649,7 +652,7 @@ class PlanDetailViewModel @Inject constructor(
                             plan = changed.plan,
                             leftoverWindow = null,
                             rebalance = null, changed = null, effects = null,
-                            lastSwap = null,
+                            lastSwap = null, changeUndo = null,
                             leftoverWent = LeftoverWent(offer.date, slot, otherPlan = !here),
                             selectedDay = changed.plan.days.indexOfFirst { it.date == offer.date }.takeIf { here && it >= 0 } ?: s.selectedDay,
                         )
@@ -699,7 +702,7 @@ class PlanDetailViewModel @Inject constructor(
                                 plan = submitted.answer.plan,
                                 changing = false,
                                 rebalance = submitted.answer.rebalance.shown(), changed = null, effects = submitted.answer.effects,
-                                lastSwap = null,
+                                lastSwap = null, changeUndo = submitted.answer.undo,
                                 customMeal = CustomMealSent(added = true),
                             )
                             // Kept to be sent: shown on its day as one of the changes waiting, and the window is done.
@@ -753,7 +756,7 @@ class PlanDetailViewModel @Inject constructor(
                             plan = answer.plan,
                             changing = false,
                             rebalance = answer.rebalance.shown(), changed = null, effects = answer.effects,
-                            lastSwap = null,
+                            lastSwap = null, changeUndo = answer.undo,
                             customMeal = CustomMealSent(added = true),
                         )
                     }
@@ -800,6 +803,12 @@ class PlanDetailViewModel @Inject constructor(
         change(said = false) { plans.undoSwap(planId, swap.revision) }
     }
 
+    /** "Cofnij zmianę": the last change taken back whole, its day as it was before it. */
+    fun undoChange() {
+        val undo = _state.value.changeUndo ?: return
+        change(said = false) { plans.undoChange(planId, undo.dayId, undo.eventId) }
+    }
+
     /** "Zablokuj porcję" ([held]) or "Odblokuj porcję" of [mealId]: taking the hold off sizes its day, which the card says. */
     fun holdPortion(mealId: String, held: Boolean) = change { plans.holdPortion(planId, mealId, held) }
 
@@ -815,7 +824,7 @@ class PlanDetailViewModel @Inject constructor(
                             plan = resized.plan,
                             changing = false,
                             rebalance = resized.rebalance.shown(), changed = null, effects = resized.effects,
-                            lastSwap = null,
+                            lastSwap = null, changeUndo = resized.undo,
                             resizeLeft = resized.rebalance?.takeIf { rebalance -> rebalance.changes.isEmpty() }?.let { rebalance -> date to rebalance.unabsorbedKcal },
                         )
                     }
@@ -842,7 +851,7 @@ class PlanDetailViewModel @Inject constructor(
                             plan = spread.plan,
                             changing = false,
                             rebalance = spread.rebalance.shown(), changed = null, effects = spread.effects,
-                            lastSwap = null,
+                            lastSwap = null, changeUndo = spread.undo,
                             resizeLeft = spread.rebalance?.takeIf { rebalance -> rebalance.changes.isEmpty() && on != null }?.let { rebalance -> on!! to rebalance.unabsorbedKcal },
                         )
                     }
@@ -901,16 +910,17 @@ class PlanDetailViewModel @Inject constructor(
 
     /** The plan changed from the history of one of its days: the card goes, and the plan is the server's again. */
     fun changedElsewhere() {
-        _state.update { it.copy(rebalance = null, changed = null, effects = null, lastSwap = null, notice = null) }
+        _state.update { it.copy(rebalance = null, changed = null, effects = null, lastSwap = null, changeUndo = null, notice = null) }
         reload()
     }
 
     fun dismissRebalance() {
-        _state.update { it.copy(rebalance = null, changed = null, effects = null, lastSwap = null, notice = null) }
+        _state.update { it.copy(rebalance = null, changed = null, effects = null, lastSwap = null, changeUndo = null, notice = null) }
     }
 
     /** Opens the window the words of [recipeId], a recipe a substitution made, are corrected in. */
-    fun reword(recipeId: String) = _state.update { it.copy(rewording = recipeId, rebalance = null, changed = null, effects = null, lastSwap = null, notice = null) }
+    fun reword(recipeId: String) =
+        _state.update { it.copy(rewording = recipeId, rebalance = null, changed = null, effects = null, lastSwap = null, changeUndo = null, notice = null) }
 
     fun stopRewording() = _state.update { it.copy(rewording = null) }
 
@@ -925,7 +935,7 @@ class PlanDetailViewModel @Inject constructor(
         _state.update {
             it.copy(
                 plan = result.plan,
-                rebalance = result.rebalance.shown(), changed = null, effects = result.effects,
+                rebalance = result.rebalance.shown(), changed = null, effects = result.effects, changeUndo = result.undo,
                 lastSwap = LastSwap(
                     mealId,
                     result.plan.revision,
@@ -997,7 +1007,8 @@ class PlanDetailViewModel @Inject constructor(
 
     /**
      * A change answered with the plan as it left it, [changed]: the plan shown, and a card where the change made a list
-     * stop matching it, moved what the freezer gives, or, of days made again, gave a meal its recipe again.
+     * stop matching it, moved what the freezer gives, of days made again gave a meal its recipe again, or can be taken
+     * back whole.
      */
     private fun changedTo(plan: MealPlan, changed: Changed) {
         val effects = plan.effects?.takeIf { it.told }
@@ -1007,9 +1018,10 @@ class PlanDetailViewModel @Inject constructor(
                 changing = false,
                 rebalance = null,
                 lastSwap = null,
+                changeUndo = plan.undo,
                 notice = null,
                 effects = effects,
-                changed = changed.takeIf { effects != null || changed.same.isNotEmpty() },
+                changed = changed.takeIf { effects != null || changed.same.isNotEmpty() || plan.undo != null },
             )
         }
     }
@@ -1092,11 +1104,13 @@ class PlanDetailViewModel @Inject constructor(
                             rebalance = if (said) changed.rebalance.shown() else null,
                             changed = null, effects = changed.effects.takeIf { said },
                             lastSwap = swapped?.let { meal -> LastSwap(meal, changed.plan.revision) },
+                            changeUndo = changed.undo.takeIf { said },
                         )
                     }
                 }
                 .onFailure { e ->
-                    _state.update { it.copy(changing = false, error = e, lastSwap = null) }
+                    // A way back that failed is not offered again: the change it named may be past taking back.
+                    _state.update { it.copy(changing = false, error = e, lastSwap = null, changeUndo = null) }
                     if (e.isPlanChanged() || e.isNotFound()) reload()
                 }
         }
@@ -1115,7 +1129,15 @@ class PlanDetailViewModel @Inject constructor(
                 .onSuccess { submitted ->
                     _state.update {
                         when (submitted) {
-                            is Submitted.Sent -> it.copy(plan = submitted.answer.plan, changing = false, rebalance = submitted.answer.rebalance.shown(), changed = null, effects = submitted.answer.effects, lastSwap = null)
+                            is Submitted.Sent -> it.copy(
+                                plan = submitted.answer.plan,
+                                changing = false,
+                                rebalance = submitted.answer.rebalance.shown(),
+                                changed = null,
+                                effects = submitted.answer.effects,
+                                lastSwap = null,
+                                changeUndo = submitted.answer.undo,
+                            )
                             is Submitted.Kept -> it.copy(changing = false, offline = it.offline || submitted.offline)
                         }
                     }

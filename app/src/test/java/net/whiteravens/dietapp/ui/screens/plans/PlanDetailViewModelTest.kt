@@ -132,7 +132,10 @@ import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.ui.screens.diary.EntryField
 import net.whiteravens.dietapp.ui.screens.diary.EntryKind
 import org.junit.Assert.assertSame
+import net.whiteravens.dietapp.data.remote.ChangeUndoDto
 import net.whiteravens.dietapp.data.remote.HoldPortionRequest
+import net.whiteravens.dietapp.data.remote.UndoChangeRequest
+import net.whiteravens.dietapp.domain.ChangeUndo
 
 /**
  * A meal swapped on the plan's screen, the way the web application swaps one: a recipe is offered,
@@ -835,6 +838,104 @@ class PlanDetailViewModelTest {
         model.dismissRebalance()
 
         assertNull(model.state.value.changed)
+    }
+
+    @Test
+    fun `a meal taken off whose answer can take it back whole offers that on its card, and the way back names the change by its event`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val day = plan.days.first()
+        val other = day.meals.last { it.id != meal.id }
+        coEvery { api.removeMeal(plan.id, other.id) } returns swapped.copy(undo = ChangeUndoDto(day.id, "event-1"))
+        val back = slot<UndoChangeRequest>()
+        coEvery { api.undoChange(plan.id, day.id, capture(back)) } returns swapped
+        val model = model(api)
+
+        model.removeMeal(other.id)
+
+        assertEquals(ChangeUndo(day.id, "event-1"), model.state.value.changeUndo)
+        // Nothing was sized: the card stands for the way back alone.
+        assertNull(model.state.value.rebalance)
+
+        model.undoChange()
+
+        assertEquals(UndoChangeRequest("event-1"), back.captured)
+        assertNull(model.state.value.changeUndo)
+        assertNull(model.state.value.rebalance)
+    }
+
+    @Test
+    fun `a day made again whose answer can take it back whole gets its card for that alone, and the card put away takes the offer with it`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val day = plan.days[2]
+        coEvery { api.regenerateDay(plan.id, day.id, any()) } returns
+            plan.copy(revision = plan.revision + 1, undo = ChangeUndoDto(day.id, "event-2")) andThen plan.copy(revision = plan.revision + 2)
+        val model = model(api)
+
+        model.reroll(Reroll(dayId = day.id))
+
+        assertEquals("reroll", model.state.value.changed?.cause)
+        assertEquals(ChangeUndo(day.id, "event-2"), model.state.value.changeUndo)
+        assertNull(model.state.value.effects)
+
+        model.dismissRebalance()
+
+        assertNull(model.state.value.changeUndo)
+        assertNull(model.state.value.changed)
+
+        // An answer that names no way back leaves none on the card.
+        model.reroll(Reroll(dayId = day.id))
+
+        assertNull(model.state.value.changeUndo)
+    }
+
+    @Test
+    fun `a meal of one's own put in whose answer can take it back whole offers that on its card`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val day = plan.days.first()
+        coEvery { api.addCustomMeal(plan.id, day.date, any(), any()) } returns swapped.copy(undo = ChangeUndoDto(day.id, "event-3"))
+        val model = model(api)
+
+        model.addCustomMeal(day.date, CustomMeal("Soup", "snack", 300.0, 12.0, 8.0, 40.0, 2.0))
+
+        assertEquals(ChangeUndo(day.id, "event-3"), model.state.value.changeUndo)
+    }
+
+    @Test
+    fun `a swap taken after a change that could be taken back whole offers its own way back, not that change's`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val day = plan.days[2]
+        coEvery { api.regenerateDay(plan.id, day.id, any()) } returns plan.copy(revision = plan.revision + 1, undo = ChangeUndoDto(day.id, "event-4"))
+        coEvery { api.offerSwap(any()) } returns preview
+        coEvery { api.swapMeal(any()) } returns swapped
+        val model = model(api)
+
+        model.reroll(Reroll(dayId = day.id))
+        model.offerSwap(meal.id)
+        model.takeOffer()
+
+        assertNull(model.state.value.changeUndo)
+        assertEquals(PlanDetailViewModel.LastSwap(meal.id, swapped.plan.revision), model.state.value.lastSwap)
+    }
+
+    @Test
+    fun `a way back refused is not offered again`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val day = plan.days.first()
+        val other = day.meals.last { it.id != meal.id }
+        coEvery { api.removeMeal(plan.id, other.id) } returns swapped.copy(undo = ChangeUndoDto(day.id, "event-5"))
+        coEvery { api.undoChange(plan.id, day.id, any()) } throws refused(409, "CHANGE_NOT_UNDOABLE")
+        val model = model(api)
+
+        model.removeMeal(other.id)
+        model.undoChange()
+
+        assertNull(model.state.value.changeUndo)
+        assertEquals("CHANGE_NOT_UNDOABLE", (model.state.value.error as? ApiException)?.code)
     }
 
     @Test

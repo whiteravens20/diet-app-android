@@ -42,6 +42,7 @@ import net.whiteravens.dietapp.data.remote.RetargetRequestDto
 import net.whiteravens.dietapp.data.remote.TakeMealCountRequest
 import net.whiteravens.dietapp.data.remote.ThawAnswerRequestDto
 import net.whiteravens.dietapp.data.remote.ThawTakenDto
+import net.whiteravens.dietapp.data.remote.UndoChangeRequest
 import net.whiteravens.dietapp.data.remote.UndoSwapRequest
 import net.whiteravens.dietapp.data.remote.WeighRequest
 import net.whiteravens.dietapp.data.remote.apiCall
@@ -725,6 +726,13 @@ class MealPlanRepository @Inject constructor(
     suspend fun releaseDay(planId: String, dayId: String): Rebalanced =
         kept(apiCall(json) { api.releaseDay(planId, dayId) })
 
+    /**
+     * "Cofnij zmianę": the change of [eventId] taken back whole, the day as it was before it, while its days stand as it
+     * left them; refused with `CHANGE_NOT_UNDOABLE` otherwise. It needs the network; the plan is kept for offline use.
+     */
+    suspend fun undoChange(planId: String, dayId: String, eventId: String): Rebalanced =
+        kept(apiCall(json) { api.undoChange(planId, dayId, UndoChangeRequest(eventId)) })
+
     /** Puts back the portions a day's history offers to take its last change back with ([DayEventUndo.restore]). */
     suspend fun restorePortions(planId: String, restore: List<ScaleChange>): Rebalanced = kept(
         apiCall(json) {
@@ -770,6 +778,7 @@ class MealPlanRepository @Inject constructor(
                 result.aiMeta?.fallbackReason,
                 worded = result.aiMeta != null && result.aiMeta.fallbackReason == null,
                 effects = result.effects?.toDomain(),
+                undo = result.undo?.toDomain(),
             )
         }
     }
@@ -800,16 +809,22 @@ class MealPlanRepository @Inject constructor(
     private suspend fun kept(result: RebalanceResultDto): Rebalanced {
         mirror(result.plan)
         return withContext(work) {
-            Rebalanced(result.plan.toDomain(), result.rebalance?.toDomain(), fallbackReason = null, effects = result.effects?.toDomain())
+            Rebalanced(
+                result.plan.toDomain(),
+                result.rebalance?.toDomain(),
+                fallbackReason = null,
+                effects = result.effects?.toDomain(),
+                undo = result.undo?.toDomain(),
+            )
         }
     }
 
     /**
      * Keeps [plan] for offline use and gives it back as the app shows it, with what the change it answers did to the
-     * lists and the freezer; the copy kept says nothing of a change.
+     * lists and the freezer and its undo; the copy kept says nothing of a change.
      */
     private suspend fun keep(plan: MealPlanDto): MealPlan {
-        mirror(plan.copy(effects = null))
+        mirror(plan.copy(effects = null, undo = null))
         return withContext(work) { plan.toDomain() }
     }
 

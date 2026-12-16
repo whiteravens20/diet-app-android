@@ -61,7 +61,7 @@ class DayHistoryViewModelTest {
     @Test
     fun `takes the last change back by its portions, and reads the history again`() {
         coEvery { plans.restorePortions("plan", restore) } returns answer
-        val model = opened(history(DayEventUndo(swap = false, restore = restore, alsoDays = emptyList())))
+        val model = opened(history(DayEventUndo(swap = false, change = false, eventId = "e1", restore = restore, alsoDays = emptyList())))
         coEvery { plans.dayHistory("plan", "day") } returns history(revision = 8)
 
         model.undo()
@@ -75,12 +75,25 @@ class DayHistoryViewModelTest {
     @Test
     fun `takes a swap back by the swap's own undo, from the plan as the history read it`() {
         coEvery { plans.undoSwap("plan", 7) } returns answer
-        val model = opened(history(DayEventUndo(swap = true, restore = emptyList(), alsoDays = emptyList())))
+        val model = opened(history(DayEventUndo(swap = true, change = false, eventId = "e1", restore = emptyList(), alsoDays = emptyList())))
 
         model.undo()
 
         coVerify { plans.undoSwap("plan", 7) }
         coVerify(exactly = 0) { plans.restorePortions(any(), any()) }
+    }
+
+    @Test
+    fun `takes a change back whole by its event, and by nothing else`() {
+        coEvery { plans.undoChange("plan", "day", "e2") } returns answer
+        val model = opened(history(DayEventUndo(swap = false, change = true, eventId = "e2", restore = emptyList(), alsoDays = emptyList())))
+
+        model.undo()
+
+        coVerify { plans.undoChange("plan", "day", "e2") }
+        coVerify(exactly = 0) { plans.restorePortions(any(), any()) }
+        coVerify(exactly = 0) { plans.undoSwap(any(), any()) }
+        assertEquals(1, model.state.value.changes)
     }
 
     @Test
@@ -120,6 +133,17 @@ class DayHistoryViewModelTest {
     }
 
     @Test
+    fun `reads the undo of a whole change as one, by its event`() {
+        val read = Json { ignoreUnknownKeys = true }.decodeFromString<DayHistoryDto>(
+            """{"planId":"plan","dayId":"day","date":"2026-11-25","revision":3,"kept":null,
+            "holds":{"ownMeals":[],"eatenMeals":[],"leftovers":[],"rests":[],"diaryEntries":0,"heldMeals":[]},"events":[],
+            "undo":{"kind":"change","eventId":"e9","restore":[],"alsoDays":[]}}""",
+        ).toDomain()
+
+        assertEquals(DayEventUndo(swap = false, change = true, eventId = "e9", restore = emptyList(), alsoDays = emptyList()), read.undo)
+    }
+
+    @Test
     fun `an answer that did nothing to the lists or the freezer says nothing of them`() {
         assertNull(PlanChangeEffectsDto().toDomain())
         assertEquals(listOf("2026-11-26"), PlanChangeEffectsDto(thaw = listOf("2026-11-26")).toDomain()?.thaw)
@@ -148,6 +172,9 @@ class DayHistoryViewModelTest {
         assertEquals("undo" to null, event.choice)
         assertEquals(listOf("p1"), event.effects.lists.map { it.profileId })
         assertEquals(listOf("2026-11-26"), event.effects.freeze)
-        assertEquals(DayEventUndo(swap = false, restore = listOf(ScaleChange("m1", 1.0, 1.0)), alsoDays = listOf("2026-11-24")), read.undo)
+        assertEquals(
+            DayEventUndo(swap = false, change = false, eventId = "e1", restore = listOf(ScaleChange("m1", 1.0, 1.0)), alsoDays = listOf("2026-11-24")),
+            read.undo,
+        )
     }
 }

@@ -629,6 +629,10 @@ interface DietApiService {
     @POST("meal-plans/{id}/days/{dayId}/release")
     suspend fun releaseDay(@Path("id") id: String, @Path("dayId") dayId: String): RebalanceResultDto
 
+    /** "Cofnij zmianę": the change of the event named taken back whole, the day as it found it. */
+    @POST("meal-plans/{id}/days/{dayId}/undo")
+    suspend fun undoChange(@Path("id") id: String, @Path("dayId") dayId: String, @Body body: UndoChangeRequest): RebalanceResultDto
+
     /** Deletes a plan, and its shopping lists with it. */
     @DELETE("meal-plans/{id}")
     suspend fun deletePlan(@Path("id") id: String)

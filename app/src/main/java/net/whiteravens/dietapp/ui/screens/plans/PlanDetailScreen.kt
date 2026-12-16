@@ -526,7 +526,7 @@ fun PlanDetailScreen(
     // that nothing of it stays under the card.
     var cardHeight by remember { mutableIntStateOf(0) }
     val shownCard = state.rebalance != null || state.lastSwap != null || state.notice != null || state.leftoverWent != null ||
-        state.effects != null || state.changed != null
+        state.effects != null || state.changed != null || state.changeUndo != null
     // Where the last leftover went, said by the card at the foot of the plan.
     val leftoverNotice = state.leftoverWent?.let { went ->
         val (day, meal) = eatenWhen(went.date, went.slot)
@@ -854,6 +854,8 @@ fun PlanDetailScreen(
                 busy = busy,
                 onUndo = viewModel::undoRebalance,
                 onUndoSwap = viewModel::undoSwap,
+                changeUndo = state.changeUndo,
+                onUndoChange = viewModel::undoChange,
                 reword = state.lastSwap?.reword,
                 onReword = viewModel::reword,
                 onRest = { viewModel.spread() },

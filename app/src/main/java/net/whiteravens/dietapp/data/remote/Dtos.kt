@@ -1898,6 +1898,8 @@ data class MealPlanDto(
      * it did nothing to them, and on every plan that is only read.
      */
     val effects: PlanChangeEffectsDto? = null,
+    /** Of a change's answer: the change taken back whole, where it is one (`ChangeUndoDto`). */
+    val undo: ChangeUndoDto? = null,
 )
 
 /** The profile's target now, and the one a running plan counts, in kcal a day. */
@@ -2445,7 +2447,17 @@ data class RebalanceResultDto(
     val rebalance: RebalanceSummaryDto? = null,
     /** What the change did to the shopping lists and the freezer; null where it did nothing to them. */
     val effects: PlanChangeEffectsDto? = null,
+    /** The change taken back whole, where it is one: its card offers that, not its portions alone. */
+    val undo: ChangeUndoDto? = null,
 )
+
+/** "Cofnij zmianę" of a change's card: the day of its own whose history takes it back whole, and that day's event of it. */
+@Serializable
+data class ChangeUndoDto(val dayId: String, val eventId: String)
+
+/** POST `/meal-plans/{id}/days/{dayId}/undo`: the change of the event named taken back whole. */
+@Serializable
+data class UndoChangeRequest(val eventId: String)
 
 /** PATCH `/meal-plans/{id}/meals/{mealId}/hold`: "Zablokuj porcję" ([held]) or "Odblokuj porcję". */
 @Serializable
@@ -2619,6 +2631,8 @@ data class SwapIngredientResponseDto(
     val rebalance: RebalanceSummaryDto? = null,
     val aiMeta: AiGenerationMetaDto? = null,
     val effects: PlanChangeEffectsDto? = null,
+    /** The change taken back whole, where it is one, as every change's answer names it. */
+    val undo: ChangeUndoDto? = null,
 )
 
 /**

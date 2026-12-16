@@ -57,6 +57,8 @@ import net.whiteravens.dietapp.data.remote.BuyLaterDto
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.BuyLater
+import net.whiteravens.dietapp.data.remote.ChangeUndoDto
+import net.whiteravens.dietapp.domain.ChangeUndo
 
 /**
  * A plan as a running backend answered it, as the phone shows it: a meal is the share of its
@@ -339,6 +341,14 @@ class MealMappingTest {
         assertFalse(plan.copy(days = listOf(eaten)).toDomain().days.single().holdsPortions)
         // A plan as read holds no portion.
         assertFalse(plan.toDomain().days.any { it.holdsPortions })
+    }
+
+    @Test
+    fun `a plan a change answered with names the way to take the change back whole, and a plan only read names none`() {
+        val day = plan.days.first()
+
+        assertEquals(ChangeUndo(day.id, "event-1"), plan.copy(undo = ChangeUndoDto(day.id, "event-1")).toDomain().undo)
+        assertNull(plan.toDomain().undo)
     }
 
     @Test

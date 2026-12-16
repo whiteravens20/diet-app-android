@@ -49,9 +49,9 @@ import java.time.Instant
 /**
  * The history of a day of a plan ("Historia dnia"), opened from the plan's day, from the diary of its date and from
  * the card after a change, as the web's window shows it: what holds the day (the user's own choice of its portions, the
- * portions held, and what no sizing moves), what can be done (the last change taken back where the plan has not changed
- * since; the day sized again where that would move a meal ([resizes]); on a day from [today] on, every portion of it
- * held ("Zostaw porcje jak są"), or the holds taken off ("Odblokuj porcje dnia")), and
+ * portions held, and what no sizing moves), what can be done (the last change taken back, whole while the day stands as
+ * it left it; the day sized again where that would move a meal ([resizes]); on a day from [today] on, every portion of
+ * it held ("Zostaw porcje jak są"), or the holds taken off ("Odblokuj porcje dnia")), and
  * the changes of the day, the latest first, each with its time, its cause and the meals it moved. The diary of the day,
  * or the day in the plan ([fromDiary]), is a link away ([onOpenOther], null where there is none). Every change made
  * here tells [onChanged], so that the screen under it reads the plan again.
@@ -192,7 +192,8 @@ private fun Actions(
             val also = undo.alsoDays.map { formatDayMonth(it) }
             Hint(
                 listOfNotNull(
-                    stringResource(R.string.history_undo_portions).takeIf { !undo.swap },
+                    stringResource(R.string.history_undo_portions).takeIf { !undo.swap && !undo.change },
+                    stringResource(R.string.history_undo_change_note).takeIf { undo.change },
                     also.takeIf { it.isNotEmpty() }?.let { pluralStringResource(R.plurals.history_undo_also, it.size, it.size, formatList(it)) },
                 ).joinToString(" "),
             )
@@ -299,6 +300,7 @@ internal fun causeText(cause: String): Int? =
         "kept" -> R.string.history_cause_kept
         "week-evened" -> R.string.history_cause_week_evened
         "released" -> R.string.history_cause_released
+        "change-undo" -> R.string.history_cause_change_undo
         "joint-removed" -> R.string.history_cause_joint_removed
         "preferences" -> R.string.history_cause_preferences
         else -> null

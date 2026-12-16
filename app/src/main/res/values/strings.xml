@@ -2316,6 +2316,7 @@
     <string name="plans_word_day">The day: %1$s of %2$s kcal · protein %3$s of %4$s g</string>
     <string name="plans_swap_done_title">Meal swapped</string>
     <string name="plans_undo_swap">Undo the swap</string>
+    <string name="plans_undo_change">Undo the change</string>
     <string name="plans_hold_portion">Lock the portion</string>
     <string name="plans_release_portion">Unlock the portion</string>
     <string name="plans_held_chip">Portion locked</string>
@@ -2362,7 +2363,7 @@
     <string name="plans_day_help_affects_diary">What the diary holds for the day counts as eaten: the new dishes fill what is left of the target.</string>
     <string name="plans_day_help_affects_cooking">A dish cooked together with another meal (for 2\u00A0days or 2\u00A0meals) changes there too; the window says so before the change.</string>
     <string name="plans_day_help_affects_joint">In a joint plan you choose whether the day is made again for both of you or only for you.</string>
-    <string name="plans_day_help_affects_undo">A day made again cannot be undone. “Other ways…” lets you compare days before anything changes.</string>
+    <string name="plans_day_help_affects_undo">A day made again can be undone with “Undo the change” until the day changes again. “Other ways…” lets you compare days before anything changes.</string>
     <string name="plans_average_over">On average a day of this plan holds more than a tenth over its target.</string>
     <string name="plans_average_under">On average a day of this plan holds more than a tenth under its target.</string>
     <string name="plans_average_macros">The plan\'s average macronutrients are far from its target.</string>
@@ -2824,6 +2825,7 @@
     <string name="history_release_note">The portions are adjusted to the day\'s target again.</string>
     <string name="history_held_off">The day is off its target and its portions are locked: unlock them to adjust them.</string>
     <string name="history_held_meals">Locked portions: %1$s.</string>
+    <string name="history_undo_change_note">The day comes back as it was before this change: its meals and their portions.</string>
     <string name="history_open_in_plan">The day in the plan</string>
     <string name="history_action_failed">That did not work. Load the history again and try once more.</string>
     <string name="history_cause_swap">Meal swapped</string>
@@ -2850,6 +2852,7 @@
     <string name="history_cause_kept">Portions kept</string>
     <string name="history_cause_week_evened">Week evened out</string>
     <string name="history_cause_released">Holds taken off</string>
+    <string name="history_cause_change_undo">Change taken back</string>
     <string name="history_cause_joint_removed">Toppings off: the plan made together was removed — the day may be off its split until you make it again</string>
     <string name="history_cause_preferences">Toppings off: they do not fit the changed preferences</string>
     <plurals name="history_diary_entries">

@@ -921,6 +921,8 @@ data class MealPlan(
      * a day's variant, a favourite set): what the change did to the lists and the freezer; null on a plan only read.
      */
     val effects: PlanEffects? = null,
+    /** Of a plan a change answered with: the change taken back whole ("Cofnij zmianę"), where it is one; null otherwise. */
+    val undo: ChangeUndo? = null,
 ) {
     /** The meals that hold something the profile has ruled out since the plan was made; a meal chosen by hand is no fault. */
     val conflicts: Int
@@ -964,7 +966,12 @@ data class Rebalanced(
     val worded: Boolean = false,
     /** What the change did to the shopping lists and the freezer; null where it did nothing to them. */
     val effects: PlanEffects? = null,
+    /** The change taken back whole, where it is one: its card offers that, not its portions alone. */
+    val undo: ChangeUndo? = null,
 )
+
+/** "Cofnij zmianę" of a change's card: the day of its own whose history takes it back whole, and that day's event of it. */
+data class ChangeUndo(val dayId: String, val eventId: String)
 
 /** A shopping list a change of a plan made stop matching its plan, of [profileId]'s plan [planId] (yyyy-MM-dd days). */
 data class EffectList(
@@ -1011,8 +1018,17 @@ data class DayEvent(
     val effects: PlanEffects,
 )
 
-/** What takes back a day's last change: its portions put back ([restore]) or its swap's own undo ([swap]). */
-data class DayEventUndo(val swap: Boolean, val restore: List<ScaleChange>, val alsoDays: List<String>)
+/**
+ * What takes back a day's last change: the whole change ([change], by its event [eventId]), its swap's own undo ([swap])
+ * or its portions put back ([restore]).
+ */
+data class DayEventUndo(
+    val swap: Boolean,
+    val change: Boolean,
+    val eventId: String,
+    val restore: List<ScaleChange>,
+    val alsoDays: List<String>,
+)
 
 /** What no sizing of a day moves: [heldMeals] are the meals whose portions the user holds ("Zablokuj porcję"). */
 data class DayHolds(

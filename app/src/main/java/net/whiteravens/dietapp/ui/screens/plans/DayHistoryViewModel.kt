@@ -58,11 +58,17 @@ class DayHistoryViewModel @Inject constructor(private val plans: MealPlanReposit
         }
     }
 
-    /** The day's last change taken back: its swap by the swap's own undo, else its portions put back. */
+    /** The day's last change taken back: whole where it can be, its swap by the swap's own undo, else its portions put back. */
     fun undo() {
         val history = _state.value.history ?: return
         val undo = history.undo ?: return
-        act { if (undo.swap) plans.undoSwap(history.planId, history.revision) else plans.restorePortions(history.planId, undo.restore) }
+        act {
+            when {
+                undo.change -> plans.undoChange(history.planId, history.dayId, undo.eventId)
+                undo.swap -> plans.undoSwap(history.planId, history.revision)
+                else -> plans.restorePortions(history.planId, undo.restore)
+            }
+        }
     }
 
     /** The day sized again ("Dopasuj porcje dnia"), which ends the user's choice of its portions. */

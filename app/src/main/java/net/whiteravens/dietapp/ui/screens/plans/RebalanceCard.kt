@@ -45,6 +45,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.ChangeUndo
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.PlanDay
@@ -64,7 +65,8 @@ import net.whiteravens.dietapp.ui.components.Text
  * What the last change came to, on a card with the app's colour behind it and its edge: what the [day]
  * holds now, what was sized again and whether the day is still off its target, what the week could not
  * take back, and what the change did to the shopping lists and the freezer ([effects]), each a way to
- * the list or the day; the way back, a swap's whole ([swapRevision]) or the portions alone, the rest
+ * the list or the day; the way back, the change whole where its answer offers that ([changeUndo]: a meal taken off or
+ * put in, a set, a day made again, its settings), a swap's whole ([swapRevision]) or the portions alone, the rest
  * of the week where the day is off its target, the day's history ([onHistory]), and away. A change
  * that says what it did in a sentence of its own ([said]) says that first. It goes by itself after a
  * while, later where the phone is set to give more time to act; a card that speaks of a list or the
@@ -83,6 +85,9 @@ internal fun RebalanceCard(
     modifier: Modifier = Modifier,
     swapRevision: Int? = null,
     onUndoSwap: () -> Unit = {},
+    /** The change taken back whole ("Cofnij zmianę"), where its answer offers that: in the place of a swap's or a sizing's undo. */
+    changeUndo: ChangeUndo? = null,
+    onUndoChange: () -> Unit = {},
     reword: String? = null,
     onReword: (String) -> Unit = {},
     said: String? = null,
@@ -100,7 +105,7 @@ internal fun RebalanceCard(
         ?.calculateRecommendedTimeoutMillis(REBALANCE_SHOWN_MILLIS, containsIcons = true, containsText = true, containsControls = true)
         ?: REBALANCE_SHOWN_MILLIS
     val lasting = effects?.told == true || same.isNotEmpty()
-    LaunchedEffect(rebalance, swapRevision, notice, said, lasting) {
+    LaunchedEffect(rebalance, swapRevision, changeUndo, notice, said, lasting) {
         if (lasting) return@LaunchedEffect
         delay(timeout)
         dismiss()
@@ -127,7 +132,7 @@ internal fun RebalanceCard(
             said?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             // Why the engine's plain replacement stands where a model was asked to reword the text.
             notice?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
-            if (rebalance != null || swap) {
+            if (rebalance != null || swap || (changeUndo != null && cause == null)) {
                 ChangeSaid(rebalance, swap, day, spreadable)
             } else if (cause != null) {
                 CauseSaid(cause, day)
@@ -137,7 +142,9 @@ internal fun RebalanceCard(
             // A recipe a substitution made without a model holds the catalogue's name as it is.
             if (reword != null) Hint(stringResource(R.string.plans_reword_note))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                if (swap) {
+                if (changeUndo != null) {
+                    OutlinedButton(onClick = onUndoChange, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
+                } else if (swap) {
                     OutlinedButton(onClick = onUndoSwap, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
                 } else if (rebalance != null) {
                     OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }

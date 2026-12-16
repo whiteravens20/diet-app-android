@@ -327,7 +327,7 @@ private fun DiaryEntryDto.written() = DiaryWritten(toDomain(), planChange?.toReb
 
 /** What a change of the diary did to a plan's day, as a change of the plan says it. */
 private fun RebalanceResultDto.toRebalanced() =
-    Rebalanced(plan.toDomain(), rebalance?.toDomain(), fallbackReason = null, effects = effects?.toDomain())
+    Rebalanced(plan.toDomain(), rebalance?.toDomain(), fallbackReason = null, effects = effects?.toDomain(), undo = undo?.toDomain())
 
 internal fun DiaryEntryDto.toDomain() = DiaryEntry(
     id = id,

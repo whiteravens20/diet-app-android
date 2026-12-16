@@ -889,7 +889,7 @@ class PlansTest {
     }
 
     @Test
-    fun aDayOfARunningPlanIsGivenAnotherNumberOfMealsAndAMealTakenOffIt() {
+    fun aDayOfARunningPlanIsGivenAnotherNumberOfMealsAndAMealTakenOffItAndBack() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account)
         val planId = Instance.newPlan(account, profileId, days = 2)
@@ -922,6 +922,7 @@ class PlansTest {
 
         // A meal is taken off its day once that is confirmed, with what it does said first.
         val (title, _) = Instance.firstMeal(account, planId)
+        val meals = Instance.firstDay(account, planId).second
         val change = hasContentDescription(text(R.string.plans_action_for, text(R.string.plans_change_meal), title))
         screen.scrollTo(change)
         screen.onAllNodes(change)[0].performClick()
@@ -930,6 +931,18 @@ class PlansTest {
         screen.keepScreenshot("plans-a-meal-taken-off-its-day")
         screen.onNode(hasText(text(R.string.plans_remove_confirm)) and hasAnyAncestor(isDialog())).performClick()
         screen.waitForTheApi(20_000) { Instance.firstDay(account, planId).second.size == wanted - 1 }
+
+        // The card of the meal taken off, not the one of the settings before it, takes the change back whole: the meal
+        // comes back on its day.
+        val undo = hasText(text(R.string.plans_undo_change)) and hasClickAction()
+        screen.waitUntil(20_000) {
+            screen.onAllNodes(hasText(text(R.string.plans_rebalance_title))).fetchSemanticsNodes().isNotEmpty() &&
+                screen.onAllNodes(undo).fetchSemanticsNodes().isNotEmpty()
+        }
+        screen.keepScreenshot("plans-a-meal-taken-off-taken-back")
+        screen.onNode(undo).performClick()
+        screen.waitForTheApi(20_000) { Instance.firstDay(account, planId).second.size == wanted }
+        assertEquals(meals.sorted(), Instance.firstDay(account, planId).second.sorted())
     }
 
     @Test
@@ -1060,9 +1073,12 @@ class PlansTest {
         screen.onNode(evenWeek).performClick()
         screen.waitForTheApi(60_000) { !Instance.firstWeek(account, planId).getBoolean("uneven") }
         screen.waitUntil(20_000) { screen.onAllNodes(evenWeek).fetchSemanticsNodes().isEmpty() }
-        // Evened out, the week has no card: the list stopped matching the plan before, which the plan says already,
-        // and a change's card says only what the change did itself.
-        screen.onNodeWithText(text(R.string.history_cause_week_evened)).assertDoesNotExist()
+        // Evened out, the week's card names the change as the history does and offers to take it back whole; it says
+        // nothing of the list, which stopped matching the plan before, as the plan says already.
+        screen.waitForText(text(R.string.history_cause_week_evened))
+        screen.waitForText(text(R.string.plans_undo_change))
+        screen.onNodeWithText(text(R.string.plans_effect_open_list), substring = true).assertDoesNotExist()
+        putAwayRebalance()
 
         // A meal of a day the list covers is to be taken off it: the window says the list goes out of date.
         val (title, _) = Instance.firstMeal(account, planId)

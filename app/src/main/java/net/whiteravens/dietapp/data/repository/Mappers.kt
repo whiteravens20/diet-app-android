@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.data.remote.LeftoverOfferDto
 import net.whiteravens.dietapp.data.remote.MacroKindsDto
 import net.whiteravens.dietapp.data.remote.MacrosDto
 import net.whiteravens.dietapp.data.remote.CookingChangeDto
+import net.whiteravens.dietapp.data.remote.ChangeUndoDto
 import net.whiteravens.dietapp.data.remote.EatenInOtherPlanDto
 import net.whiteravens.dietapp.data.remote.MacrosOffWhyDto
 import net.whiteravens.dietapp.data.remote.MealPlanDayDto
@@ -40,6 +41,7 @@ import net.whiteravens.dietapp.data.remote.ThawFoodDto
 import net.whiteravens.dietapp.domain.BuyLater
 import net.whiteravens.dietapp.domain.CookedPlace
 import net.whiteravens.dietapp.domain.CookingChange
+import net.whiteravens.dietapp.domain.ChangeUndo
 import net.whiteravens.dietapp.domain.DaySettingsWeek
 import net.whiteravens.dietapp.domain.DayShort
 import net.whiteravens.dietapp.domain.FatePortion
@@ -535,7 +537,11 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
     joint = joint?.toDomain(),
     apart = report?.apart.orEmpty(),
     effects = effects?.toDomain(),
+    undo = undo?.toDomain(),
 )
+
+/** "Cofnij zmianę" a change's answer names: the day whose history takes the change back whole, and its event. */
+fun ChangeUndoDto.toDomain() = ChangeUndo(dayId = dayId, eventId = eventId)
 
 fun RebalanceSummaryDto.toDomain() = Rebalance(
     scope = scope,
@@ -578,6 +584,8 @@ fun DayHistoryDto.toDomain() = DayHistory(
     undo = undo?.let { undo ->
         DayEventUndo(
             swap = undo.kind == "swap",
+            change = undo.kind == "change",
+            eventId = undo.eventId,
             restore = undo.restore.map { ScaleChange(it.mealId, before = it.scale, after = it.scale) },
             alsoDays = undo.alsoDays,
         )

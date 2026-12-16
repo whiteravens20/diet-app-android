@@ -2484,6 +2484,7 @@
     <string name="plans_word_day">Dzień: %1$s z %2$s kcal · białko %3$s z %4$s g</string>
     <string name="plans_swap_done_title">Posiłek zamieniony</string>
     <string name="plans_undo_swap">Cofnij zamianę</string>
+    <string name="plans_undo_change">Cofnij zmianę</string>
     <string name="plans_hold_portion">Zablokuj porcję</string>
     <string name="plans_release_portion">Odblokuj porcję</string>
     <string name="plans_held_chip">Porcja zablokowana</string>
@@ -2534,7 +2535,7 @@
     <string name="plans_day_help_affects_diary">Wpisy w\u00A0dzienniku z\u00A0tego dnia liczą się jako zjedzone: nowe dania wypełniają to, co zostaje z\u00A0celu.</string>
     <string name="plans_day_help_affects_cooking">Danie ugotowane razem z\u00A0innym posiłkiem (na 2\u00A0dni albo na 2\u00A0posiłki) zmienia się także tam; okno mówi o\u00A0tym przed zmianą.</string>
     <string name="plans_day_help_affects_joint">W\u00A0planie wspólnym wybierasz, czy dzień ułożyć ponownie dla obu osób, czy tylko dla siebie.</string>
-    <string name="plans_day_help_affects_undo">Ponownego ułożenia dnia nie da się cofnąć. „Inne warianty…” pozwalają porównać dni, zanim coś się zmieni.</string>
+    <string name="plans_day_help_affects_undo">Ułożenie dnia od nowa cofniesz przyciskiem „Cofnij zmianę”, dopóki ten dzień się nie zmieni. „Inne warianty…” pozwalają porównać dni, zanim coś się zmieni.</string>
     <string name="plans_average_over">Średnio dzień tego planu ma o ponad jedną dziesiątą więcej kalorii niż cel.</string>
     <string name="plans_average_under">Średnio dzień tego planu ma o ponad jedną dziesiątą mniej kalorii niż cel.</string>
     <string name="plans_average_macros">Średnie makroskładniki tego planu są daleko od celu.</string>
@@ -3014,6 +3015,7 @@
     <string name="history_release_note">Porcje znów dopasują się do celu dnia.</string>
     <string name="history_held_off">Dzień jest poza celem, a jego porcje są zablokowane: odblokuj je, by je dopasować.</string>
     <string name="history_held_meals">Zablokowane porcje: %1$s.</string>
+    <string name="history_undo_change_note">Wróci dzień taki, jak przed tą zmianą: jego posiłki i porcje.</string>
     <string name="history_open_in_plan">Dzień w planie</string>
     <string name="history_action_failed">Nie udało się. Wczytaj historię jeszcze raz i spróbuj ponownie.</string>
     <string name="history_cause_swap">Zamiana posiłku</string>
@@ -3040,6 +3042,7 @@
     <string name="history_cause_kept">Zostawione porcje</string>
     <string name="history_cause_week_evened">Wyrównanie tygodnia</string>
     <string name="history_cause_released">Odblokowane porcje</string>
+    <string name="history_cause_change_undo">Cofnięta zmiana</string>
     <string name="history_cause_joint_removed">Dodatki zdjęte: plan wspólny usunięty — dzień może odbiegać od podziału, dopóki nie ułożysz go od nowa</string>
     <string name="history_cause_preferences">Dodatki zdjęte: nie pasują do zmienionych preferencji</string>
     <plurals name="history_diary_entries">
