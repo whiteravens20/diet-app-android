@@ -2340,7 +2340,10 @@
     <string name="plans_resize_day_note">Liczy wpisy dziennika jako zjedzone i daje niezjedzonym posiłkom z przepisów inne porcje, żeby dzień jak najbardziej zbliżył się do celu.</string>
     <string name="plans_resize_nothing">Porcje są już tak blisko celu, jak pozwalają ich granice.</string>
     <string name="plans_reroll_diary_counts">To, co dziennik ma na te dni, liczy się jako zjedzone: posiłki wypełnią to, co zostanie z celu każdego dnia.</string>
+    <string name="plans_reroll_held_day">Ten dzień ma zablokowane porcje: ułożenie go od nowa zastąpi też zablokowane posiłki.</string>
+    <string name="plans_reroll_held_days">Niektóre z tych dni mają zablokowane porcje: ułożenie ich od nowa zastąpi też zablokowane posiłki.</string>
     <string name="plans_ways_diary_counted">Te liczby obejmują %1$s kcal z dziennika jako zjedzone: każdy wariant wypełnia to, co zostaje z celu.</string>
+    <string name="plans_ways_held">Ten dzień ma zablokowane porcje: inny wariant zastąpi też zablokowane posiłki.</string>
     <string name="change_kind_diary_added">nowy wpis w dzienniku (%1$s)</string>
     <string name="change_kind_diary_changed">zmiana wpisu w dzienniku</string>
     <string name="change_kind_diary_removed">usunięcie wpisu z dziennika</string>
@@ -2545,6 +2548,7 @@
     <string name="plans_overlap_note">W wybrane dni jest już inny plan. Oba zostaną, a dziennik będzie czytał posiłki z nowszego.</string>
     <string name="favorite_sets_apply_cooking_note">Dania ugotowane na dwa dni zmienią się też drugiego dnia.</string>
     <string name="favorite_sets_apply_own_meal_note">Zestaw zastąpi też własne posiłki tych pór dnia.</string>
+    <string name="favorite_sets_apply_held_note">Niektóre z wybranych dni mają zablokowane porcje: zestaw zastąpi też zablokowane posiłki w swoich porach dnia.</string>
     <string name="favorite_sets_apply_no_days">Wszystkie dni tego planu minęły.</string>
     <string name="plans_portion_meal">Poniżej podane są ilości dla Twojego posiłku: %2$s. Oryginalny przepis jest na %1$s.</string>
     <string name="plans_portion_meal_same">Poniżej podane są ilości dla Twojego posiłku: %1$s, tak jak w\u00A0oryginalnym przepisie.</string>

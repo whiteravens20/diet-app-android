@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertAboveTheNavigationBar
+import net.whiteravens.dietapp.testing.dayChange
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.shown
@@ -33,9 +34,9 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 /**
- * A plan's day and its history: portions held say so on their meals and on the day off its target; a portion let go
- * sizes the day, and the card after that change says that the shopping list stopped matching the plan, with the way to
- * it; the day's history tells what holds the day and its changes, lets every hold go, and is
+ * A plan's day and its history: portions held say so on their meals, on the day made again and on the day off its
+ * target; a portion let go sizes the day, and the card after that change says that the shopping list stopped matching
+ * the plan, with the way to it; the day's history tells what holds the day and its changes, lets every hold go, and is
  * opened from the card, from the day's link beside its diary and from the diary.
  */
 @RunWith(AndroidJUnit4::class)
@@ -70,6 +71,13 @@ class DayHistoryTest {
         screen.onNode(hasText(text(R.string.overview_open)) and hasClickAction()).performScrollTo().performClick()
         screen.scrollTo(hasText(text(R.string.plans_held_chip)))
         screen.keepScreenshot("history-portions-held")
+
+        // The day made again says first that its held meals go too.
+        screen.dayChange(text(R.string.plans_change_day))
+        screen.waitForText(text(R.string.plans_reroll_held_day))
+        screen.onNode(hasText(shown(text(R.string.plans_reroll_held_day))) and hasAnyAncestor(isDialog())).performScrollTo()
+        screen.keepScreenshot("history-a-held-day-made-again")
+        screen.onNode(inTheWindow(text(R.string.common_cancel))).performClick()
 
         // Its mark asks what to do: sizing the day stays there, off, and says a hold has to come off first.
         val over = hasText(text(R.string.plans_day_over)) and hasClickAction()

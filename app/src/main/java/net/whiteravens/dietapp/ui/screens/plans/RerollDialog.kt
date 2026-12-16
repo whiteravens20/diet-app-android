@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.MealPlan
+import net.whiteravens.dietapp.domain.PlanDay
 import net.whiteravens.dietapp.domain.Reroll
 import net.whiteravens.dietapp.domain.RerollCouldGo
 import net.whiteravens.dietapp.domain.RerollPreview
@@ -112,16 +113,18 @@ internal fun RerollDialog(
     val couldGo = preview?.couldGo ?: RerollCouldGo(past = false, eaten = false, custom = false)
     val notFromToday = preview?.fromToday
     val mayGiveWay = plan.mayGiveWay
+    // Whether a day the window would fill again: one that is not skipped, of the part of the plan asked for.
+    fun filled(one: PlanDay) = !one.skipped && (one.date >= today || includePast) &&
+        when (scope) {
+            RerollScope.DAY -> one.date == day
+            RerollScope.RANGE -> one.date in from..to
+            RerollScope.FROM_TODAY -> one.date >= today
+            RerollScope.WHOLE -> true
+        }
     // What the diary holds for a day that would be filled again is eaten, and the window says so before it is filled.
-    val diaryCounts = days.any { candidate ->
-        candidate.diary != null && !candidate.skipped && (candidate.date >= today || includePast) &&
-            when (scope) {
-                RerollScope.DAY -> candidate.date == day
-                RerollScope.RANGE -> candidate.date in from..to
-                RerollScope.FROM_TODAY -> candidate.date >= today
-                else -> true
-            }
-    }
+    val diaryCounts = days.any { it.diary != null && filled(it) }
+    // Locked portions are replaced with their dishes: said where a day made again holds one.
+    val heldGo = days.any { it.holdsPortions && filled(it) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -230,19 +233,14 @@ internal fun RerollDialog(
                         // An answer to an earlier choice is shown faint while the newer one is on its way.
                         Column(Modifier.alpha(if (state.current) 1f else 0.6f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Outcome(preview)
-                            if (preview.days > 0) {
-                                ListNote(
-                                    listed = days.any { one ->
-                                        one.listed && !one.skipped && (includePast || one.date >= today) &&
-                                            when (scope) {
-                                                RerollScope.DAY -> one.date == day
-                                                RerollScope.RANGE -> one.date in from..to
-                                                RerollScope.FROM_TODAY -> one.date >= today
-                                                RerollScope.WHOLE -> true
-                                            }
-                                    },
-                                    several = scope != RerollScope.DAY,
+                            if (preview.days > 0 && heldGo) {
+                                Text(
+                                    stringResource(if (scope == RerollScope.DAY) R.string.plans_reroll_held_day else R.string.plans_reroll_held_days),
+                                    style = MaterialTheme.typography.bodySmall,
                                 )
+                            }
+                            if (preview.days > 0) {
+                                ListNote(listed = days.any { it.listed && filled(it) }, several = scope != RerollScope.DAY)
                             }
                             CookingNote(
                                 preview.cooking,

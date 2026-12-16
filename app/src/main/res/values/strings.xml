@@ -2179,7 +2179,10 @@
     <string name="plans_resize_day_note">Counts the diary\'s entries as eaten and gives the meals from recipes that are not eaten other portions, so that the day comes as close to its target as it can.</string>
     <string name="plans_resize_nothing">The portions are as close to the target as their limits allow.</string>
     <string name="plans_reroll_diary_counts">What the diary holds for these days counts as eaten: the meals fill what is left of each day\'s target.</string>
+    <string name="plans_reroll_held_day">This day has locked portions: making it again replaces the locked meals too.</string>
+    <string name="plans_reroll_held_days">Some of these days have locked portions: making them again replaces the locked meals too.</string>
     <string name="plans_ways_diary_counted">These figures count %1$s kcal from the diary as eaten: each way fills what is left of the target.</string>
+    <string name="plans_ways_held">This day has locked portions: another way of it replaces the locked meals too.</string>
     <string name="change_kind_diary_added">a new diary entry (%1$s)</string>
     <string name="change_kind_diary_changed">a change of a diary entry</string>
     <string name="change_kind_diary_removed">a diary entry\'s removal</string>
@@ -2373,6 +2376,7 @@
     <string name="plans_overlap_note">Another plan holds some of these days. Both stay, and the diary reads the meals of the newer one.</string>
     <string name="favorite_sets_apply_cooking_note">A dish cooked for two days changes on its second day too.</string>
     <string name="favorite_sets_apply_own_meal_note">A set also replaces meals of your own at those times of day.</string>
+    <string name="favorite_sets_apply_held_note">Some of the chosen days have locked portions: the set replaces the locked meals at its times of day too.</string>
     <string name="favorite_sets_apply_no_days">Every day of this plan is over.</string>
     <string name="plans_portion_meal">Below are the amounts for your meal: %2$s. The original recipe makes %1$s.</string>
     <string name="plans_portion_meal_same">Below are the amounts for your meal: %1$s, as in the original recipe.</string>

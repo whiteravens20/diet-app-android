@@ -100,6 +100,14 @@ internal fun ApplySetDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // Locked portions are replaced with the set's dishes at its times of day: said where a day chosen holds one.
+                if (chosen.any { date -> plan.days.firstOrNull { it.date == date }?.holdsPortions == true }) {
+                    Text(
+                        stringResource(R.string.favorite_sets_apply_held_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 ListNote(
                     listed = chosen.any { date -> plan.days.firstOrNull { it.date == date }?.listed == true },
                     several = chosen.size > 1,

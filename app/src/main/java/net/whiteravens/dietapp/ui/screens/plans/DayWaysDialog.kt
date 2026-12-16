@@ -107,6 +107,8 @@ fun DayWaysDialog(
                     ),
                 )
                 ways.diary?.let { Note(stringResource(R.string.plans_ways_diary_counted, formatNumber(it.calories.roundToInt()))) }
+                // Locked portions are replaced with the dishes of the way taken: said where the day holds one.
+                if (day.holdsPortions) Note(stringResource(R.string.plans_ways_held))
                 ListNote(day.listed)
                 CookingNote(ways.cooking, only, onOnly = { only = it })
                 if (ways.ways.isEmpty()) Text(stringResource(R.string.plans_ways_none), style = MaterialTheme.typography.bodyMedium)
