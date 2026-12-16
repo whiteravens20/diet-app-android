@@ -47,8 +47,12 @@ Everything the app does, in more words than the [README](../README.md) has room 
   meal opens over the whole screen, with what it holds, its amounts and the steps of its
   recipe, which the plan brings along for when there is no connection. A dish cooked for two
   days or two meals says which, and what you change of it goes to the other meal too, said
-  before the choice, unless you keep it to this day. What a swap did is said, with what the
-  day comes to, and it can be taken back. A day that has passed keeps its dishes, a meal is
+  before the choice, unless you keep it to this day. What a change did is said, with what the
+  day comes to, and it can be taken back: a swap with its portions, and a meal taken off or
+  put in, a set put on or a day made again or set apart whole, while the day stands as the
+  change left it. A meal's portion can be locked, so that no sizing of its day moves it, and
+  each day keeps the history of its changes, from where every lock of it can be let go. A day
+  that has passed keeps its dishes, a meal is
   marked eaten from its day on, and a day or a plan far from its macros says so. A plan under
   way whose profile's target moved says both targets, and takes the profile's from today with
   the same dishes in other portions. The plan as a
