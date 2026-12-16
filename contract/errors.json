@@ -8,6 +8,15 @@
       "pl": "Panel administracyjny jest wyłączony na tej instancji."
     }
   },
+  "ADMIN_SECOND_FACTOR_CODE_REQUIRED": {
+    "statuses": [
+      401
+    ],
+    "messages": {
+      "en": "The panel has two-step sign-in on: enter the code from your authenticator app as well.",
+      "pl": "Panel ma włączone logowanie dwuetapowe: podaj też kod z aplikacji uwierzytelniającej."
+    }
+  },
   "ADMIN_SECOND_FACTOR_RESET_SET": {
     "statuses": [
       409
@@ -1889,6 +1898,15 @@
     "messages": {
       "en": "Too many failed sign-ins. Wait a moment before you try again.",
       "pl": "Zbyt wiele nieudanych prób logowania. Odczekaj chwilę, zanim spróbujesz ponownie."
+    }
+  },
+  "TOO_MANY_PASSWORD_CHECKS": {
+    "statuses": [
+      429
+    ],
+    "messages": {
+      "en": "Too many wrong passwords. Wait a moment before you try again.",
+      "pl": "Zbyt wiele błędnych haseł. Odczekaj chwilę, zanim spróbujesz ponownie."
     }
   },
   "TOO_MANY_SIGN_UPS": {
