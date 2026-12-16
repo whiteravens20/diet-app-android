@@ -13,6 +13,7 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 /** What an account signs in with, and the session its sign-up opened (its tokens and id), for asking the API about it. */
@@ -33,6 +34,14 @@ data class Account(
  */
 object Instance {
     private val client = OkHttpClient()
+
+    /**
+     * [client] with the time the app's own client gives the routes that may wait on a model
+     * (`AppModule.modelClient`, two minutes): the API tries a provider for ten seconds before it
+     * answers, as long as [client] waits for an answer to begin. Its own, as the minified build
+     * keeps nothing of the app's module for a test to call.
+     */
+    private val modelClient = client.newBuilder().callTimeout(2, TimeUnit.MINUTES).readTimeout(2, TimeUnit.MINUTES).build()
     private val json = "application/json".toMediaType()
 
     /** A new account, opened the way somebody signing up opens one. */
@@ -198,7 +207,8 @@ object Instance {
     }
 
     /** What the API answers a test of a provider's connection asked with [body], as the app asks it. */
-    fun testProvider(account: Account, body: JSONObject): JSONObject = call("POST", "ai/test", body, token = account.accessToken, expect = 201)
+    fun testProvider(account: Account, body: JSONObject): JSONObject =
+        call("POST", "ai/test", body, token = account.accessToken, expect = 201, model = true)
 
     /** The unit [account] chose for weights, `kg` or `lb`, or null while it goes by where the phone is. */
     fun weightUnit(account: Account): String? =
@@ -467,7 +477,8 @@ object Instance {
 
     /** How many swaps the API finds that would use up what a plan opens; nothing is written by asking. */
     fun useUpSwaps(account: Account, planId: String): Int =
-        call("POST", "meal-plans/$planId/use-up", JSONObject(), token = account.accessToken).getJSONArray("suggestions").length()
+        call("POST", "meal-plans/$planId/use-up", JSONObject(), token = account.accessToken, model = true)
+            .getJSONArray("suggestions").length()
 
     /** A plan of [days] days for [profileId] from [start], made as the app makes one. */
     fun newPlan(account: Account, profileId: String, days: Int = 2, start: LocalDate = LocalDate.now(), cookAhead: Boolean = false): String =
@@ -957,7 +968,8 @@ object Instance {
 
     /** How many things the API finds that the shopping list [listId] could do without; nothing is written by asking. */
     fun listProposals(account: Account, listId: String): Int =
-        call("POST", "shopping-lists/$listId/proposals", JSONObject(), token = account.accessToken).getJSONArray("proposals").length()
+        call("POST", "shopping-lists/$listId/proposals", JSONObject(), token = account.accessToken, model = true)
+            .getJSONArray("proposals").length()
 
     /** What is at home of the row called [name] on the newest shopping list of [planId] in [language]. */
     fun shoppingRowAtHome(account: Account, planId: String, name: String, language: String): Double {
@@ -1035,20 +1047,32 @@ object Instance {
         token: String? = null,
         expect: Int = 200,
         language: String? = null,
-    ): JSONObject = JSONObject(send(method, path, body, token, expect, language))
+        model: Boolean = false,
+    ): JSONObject = JSONObject(send(method, path, body, token, expect, language, model))
 
     /**
      * Asks the instance, and waits as a person would where it says to: every test signs up from the
      * same address, which the instance lets open ten accounts a minute, and a quick run of tests
      * opens more. A refusal for that is asked again after the wait it names, a few times.
      */
-    private fun send(method: String, path: String, body: JSONObject?, token: String?, expect: Int, language: String?): String {
-        val (code, text) = exchange(method, path, body, token, language, waitWhenHeldUp = expect != 429)
+    private fun send(
+        method: String,
+        path: String,
+        body: JSONObject?,
+        token: String?,
+        expect: Int,
+        language: String?,
+        model: Boolean = false,
+    ): String {
+        val (code, text) = exchange(method, path, body, token, language, waitWhenHeldUp = expect != 429, model = model)
         check(code == expect) { "$method $path answered $code: $text" }
         return text
     }
 
-    /** The status and the body of an answer, a hold-up waited out unless [waitWhenHeldUp] is false. */
+    /**
+     * The status and the body of an answer, a hold-up waited out unless [waitWhenHeldUp] is false;
+     * on [modelClient] where [model] says the route may wait on a model.
+     */
     private fun exchange(
         method: String,
         path: String,
@@ -1056,6 +1080,7 @@ object Instance {
         token: String?,
         language: String?,
         waitWhenHeldUp: Boolean = true,
+        model: Boolean = false,
     ): Pair<Int, String> {
         val request = Request.Builder()
             .url(BuildConfig.API_BASE_URL + path)
@@ -1066,7 +1091,7 @@ object Instance {
             .header("X-Client-Date", LocalDate.now().toString())
             .build()
         repeat(HELD_UP_TRIES) {
-            client.newCall(request).execute().use { response ->
+            (if (model) modelClient else client).newCall(request).execute().use { response ->
                 val text = response.body.string()
                 if (response.code == 429 && waitWhenHeldUp) {
                     Thread.sleep(1_000L * (response.header("Retry-After")?.toLongOrNull() ?: 10L).coerceIn(1L, 90L))
