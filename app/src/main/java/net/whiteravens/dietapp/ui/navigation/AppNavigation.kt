@@ -3,6 +3,11 @@
 package net.whiteravens.dietapp.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -105,6 +111,7 @@ import net.whiteravens.dietapp.ui.screens.shopping.ShoppingScreen
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import kotlin.reflect.KClass
+import net.whiteravens.dietapp.ui.theme.Motion
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 
@@ -152,6 +159,13 @@ private const val OPEN_BESIDE = "openBeside"
  * A destination of one column: in a wide window its screen stands in a column of `ONE_COLUMN` at most in the middle of
  * its room, as the web holds its pages of one column; elsewhere it has the whole width.
  */
+/** Whether [destination] is a tab's own screen: between two of them the screen fades rather than slides. */
+private fun isTab(destination: NavDestination) =
+    topLevelDestinations.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
+
+/** Whether this change of screen goes from one tab to another. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = isTab(initialState.destination) && isTab(targetState.destination)
+
 private inline fun <reified T : Any> NavGraphBuilder.oneColumn(noinline content: @Composable (NavBackStackEntry) -> Unit) {
     composable<T> { entry -> OneColumn(wideWindow()) { content(entry) } }
 }
@@ -382,6 +396,12 @@ private fun MainScaffold(
                 NavHost(
                     navController = navController,
                     startDestination = DashboardRoute,
+                    // A screen deeper in comes from the side, a twelfth of the width, and goes back to it; one tab's
+                    // screen fades into another's. Back, the gesture as well, plays it the other way.
+                    enterTransition = { if (betweenTabs()) fadeIn(Motion.screen()) else slideInHorizontally(Motion.screen()) { it / 12 } + fadeIn(Motion.screen()) },
+                    exitTransition = { if (betweenTabs()) fadeOut(Motion.screen()) else slideOutHorizontally(Motion.screen()) { -it / 12 } + fadeOut(Motion.screen()) },
+                    popEnterTransition = { if (betweenTabs()) fadeIn(Motion.screen()) else slideInHorizontally(Motion.screen()) { -it / 12 } + fadeIn(Motion.screen()) },
+                    popExitTransition = { if (betweenTabs()) fadeOut(Motion.screen()) else slideOutHorizontally(Motion.screen()) { it / 12 } + fadeOut(Motion.screen()) },
                     // An open keyboard shortens every screen, so that what is being typed stays above it.
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
                 ) {
