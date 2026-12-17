@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.diary
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,6 +135,7 @@ import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
+import net.whiteravens.dietapp.ui.theme.Motion
 
 /**
  * The diary, as the web's page keeps it: of a profile and a day, what was eaten against the day's
@@ -581,9 +583,11 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
             },
             style = MaterialTheme.typography.headlineSmall,
         )
-        // The line above says it in figures: in the eaten colour, on a track of its edge at half over its soft tint.
+        // The line above says it in figures: in the eaten colour, on a track of its edge at half over its soft tint. It moves
+        // to the day's new share in the motion of a screen rather than jumping; the figures change at once.
+        val shown by animateFloatAsState(share, Motion.screen(), label = "day")
         LinearProgressIndicator(
-            progress = { share },
+            progress = { shown },
             modifier = Modifier.fillMaxWidth(),
             color = tint.color,
             trackColor = tint.line.copy(alpha = 0.5f).compositeOver(tint.soft),
