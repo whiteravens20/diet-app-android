@@ -10,6 +10,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -21,6 +22,7 @@ import net.whiteravens.dietapp.ui.common.UNDO_FOR_MILLIS
 /** What was removed a moment ago, and the way to take it back while it waits to be sent. */
 @Composable
 fun RemovedBar(name: String, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -32,7 +34,7 @@ fun RemovedBar(name: String, onUndo: () -> Unit, modifier: Modifier = Modifier) 
             Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
             name = { Text(stringResource(R.string.removed_named, name), style = MaterialTheme.typography.bodyMedium) },
         ) {
-            TextButton(onClick = onUndo) { Text(stringResource(R.string.common_undo)) }
+            TextButton(onClick = { haptics.confirmed(); onUndo() }) { Text(stringResource(R.string.common_undo)) }
         }
     }
 }

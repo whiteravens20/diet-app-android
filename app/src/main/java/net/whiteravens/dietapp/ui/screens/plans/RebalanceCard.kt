@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -60,6 +61,7 @@ import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.confirmed
 
 /**
  * What the last change came to, on a card with the app's colour behind it and its edge: what the [day]
@@ -100,6 +102,7 @@ internal fun RebalanceCard(
     /** Of days made again, the meals that got their recipe again for want of another. */
     same: List<MealPlace> = emptyList(),
 ) {
+    val haptics = LocalHapticFeedback.current
     val dismiss by rememberUpdatedState(onDismiss)
     val timeout = LocalAccessibilityManager.current
         ?.calculateRecommendedTimeoutMillis(REBALANCE_SHOWN_MILLIS, containsIcons = true, containsText = true, containsControls = true)
@@ -144,11 +147,11 @@ internal fun RebalanceCard(
                 if (reword != null) Hint(stringResource(R.string.plans_reword_note))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     if (changeUndo != null) {
-                        OutlinedButton(onClick = onUndoChange, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
+                        OutlinedButton(onClick = { haptics.confirmed(); onUndoChange() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
                     } else if (swap) {
-                        OutlinedButton(onClick = onUndoSwap, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
+                        OutlinedButton(onClick = { haptics.confirmed(); onUndoSwap() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
                     } else if (rebalance != null) {
-                        OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
+                        OutlinedButton(onClick = { haptics.confirmed(); onUndo() }, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
                     }
                     if (reword != null) {
                         OutlinedButton(onClick = { onReword(reword) }, enabled = !busy) { Text(stringResource(R.string.plans_reword_button)) }

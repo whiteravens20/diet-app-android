@@ -65,6 +65,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -205,6 +206,7 @@ import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.toggled
 
 /**
  * One plan: what it is and what a day of it holds on average, its days, and the selected day's
@@ -1655,11 +1657,15 @@ internal fun MealCard(
     joint: Boolean = false,
 ) {
     val markEaten = stringResource(R.string.plans_action_for, stringResource(R.string.plans_mark_eaten), mealName(meal))
+    val haptics = LocalHapticFeedback.current
     AppCard(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = meal.eaten,
-                onCheckedChange = onEaten,
+                onCheckedChange = { eaten ->
+                    haptics.toggled(eaten)
+                    onEaten(eaten)
+                },
                 // A meal is marked as eaten from its day on.
                 enabled = !busy && !added && (meal.eaten || date <= today),
                 modifier = Modifier.semantics { contentDescription = markEaten },

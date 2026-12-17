@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,6 +46,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.Instant
+import net.whiteravens.dietapp.ui.components.confirmed
 
 /**
  * The history of a day of a plan ("Historia dnia"), opened from the plan's day, from the diary of its date and from
@@ -173,11 +175,12 @@ private fun Actions(
     onKeep: () -> Unit,
     onRelease: () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
     val undo = history.undo
     if (undo == null && !resizes && !keepable && !releasable) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (undo != null) {
-            OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.history_undo)) }
+            OutlinedButton(onClick = { haptics.confirmed(); onUndo() }, enabled = !busy) { Text(stringResource(R.string.history_undo)) }
             val also = undo.alsoDays.map { formatDayMonth(it) }
             Hint(
                 listOfNotNull(

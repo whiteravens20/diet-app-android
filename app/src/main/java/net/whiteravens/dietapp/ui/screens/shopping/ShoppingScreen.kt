@@ -113,6 +113,8 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.platform.LocalHapticFeedback
+import net.whiteravens.dietapp.ui.components.toggled
 
 /**
  * The shopping lists of a plan: made for the whole plan or for some of its days, grouped by aisle,
@@ -744,6 +746,7 @@ internal fun ShoppingItemRow(
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The tick, and with it what the fields hold that the server does not have yet.
+            val haptics = LocalHapticFeedback.current
             Row(
                 Modifier
                     .weight(1f)
@@ -752,7 +755,10 @@ internal fun ShoppingItemRow(
                         value = item.checked,
                         enabled = !readOnly && !busy,
                         role = Role.Checkbox,
-                        onValueChange = { checked -> send(pending.copy(checked = checked)) },
+                        onValueChange = { checked ->
+                            haptics.toggled(checked)
+                            send(pending.copy(checked = checked))
+                        },
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -102,6 +103,7 @@ internal fun WaterCardContent(
     onCloseNote: () -> Unit = {},
     onOpenProfile: (() -> Unit)? = null,
 ) {
+    val haptics = LocalHapticFeedback.current
     val shown = state.shown
     val ready = state.ready
     AppCard {
@@ -129,7 +131,7 @@ internal fun WaterCardContent(
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WATER_AMOUNTS_ML.forEach { ml ->
-                    Button(onClick = { onAdd(ml) }, enabled = ready) { Text(stringResource(R.string.water_add_ml, ml)) }
+                    Button(onClick = { haptics.confirmed(); onAdd(ml) }, enabled = ready) { Text(stringResource(R.string.water_add_ml, ml)) }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -141,7 +143,7 @@ internal fun WaterCardContent(
                     keyboardType = KeyboardType.Number,
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedButton(onClick = onAddTyped, enabled = ready && state.typed.isNotEmpty()) { Text(stringResource(R.string.water_add)) }
+                OutlinedButton(onClick = { haptics.confirmed(); onAddTyped() }, enabled = ready && state.typed.isNotEmpty()) { Text(stringResource(R.string.water_add)) }
             }
             when (val problem = state.problem) {
                 is WaterViewModel.Problem.AddFailed -> Failure("${stringResource(R.string.water_add_failed)} ${errorMessage(problem.error)}")
@@ -151,7 +153,7 @@ internal fun WaterCardContent(
             state.last?.let { last ->
                 val at = last.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
                 FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onRemoveLast, enabled = !state.busy) {
+                    TextButton(onClick = { haptics.confirmed(); onRemoveLast() }, enabled = !state.busy) {
                         Icon(AppIcons.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.water_remove_last), modifier = Modifier.padding(start = 4.dp))
                         Text(
