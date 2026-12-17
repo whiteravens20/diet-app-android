@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.ui.components
 
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,11 +47,14 @@ fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
+    /** A size fitted to the room, in place of the style's, where the text must not break inside a word (MacroName). */
+    autoSize: TextAutoSize? = null,
 ) {
     MaterialText(
         text = holdLetters(text, LocalConfiguration.current.locales[0]),
         modifier = modifier,
         color = color,
+        autoSize = autoSize,
         fontSize = fontSize,
         fontStyle = fontStyle,
         fontWeight = fontWeight,

@@ -131,6 +131,7 @@ import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
+import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
@@ -643,7 +644,7 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
                 ) {
                     Text(figure, style = MaterialTheme.typography.titleMedium, color = tint.color)
-                    Text(named, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    MacroName(named)
                     Text(
                         aim,
                         style = MaterialTheme.typography.labelSmall,

@@ -204,6 +204,7 @@ import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
+import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.toggled
@@ -1575,7 +1576,7 @@ private fun DayMacros(day: PlanDay) {
                 modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
             ) {
                 Text(figure, style = MaterialTheme.typography.titleMedium)
-                Text(named, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                MacroName(named)
                 Text(aim, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
