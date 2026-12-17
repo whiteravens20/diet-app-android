@@ -68,6 +68,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.modelPartText
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.RowMotion
 
 /**
  * The recipe library: the shared recipes and the account's own, searched by words and narrowed by
@@ -238,16 +239,17 @@ fun RecipesScreen(
 
                 else -> {
                     state.error?.let { item { ErrorBanner(errorMessage(it)) } }
-                    items(state.items, key = { it.id }) { recipe ->
-                        RecipeCard(
-                            recipe,
-                            onClick = { onOpenRecipe(recipe.id) },
-                            mine = mine,
-                            busy = state.changing != null,
-                            onSubmit = { submitting = recipe.id },
-                            onDelete = { deleting = recipe.id },
-                            chosen = if (beside) recipe.id == open else null,
-                        )
+                    items(state.items, key = { it.id }) { recipe -> RowMotion {
+                            RecipeCard(
+                                recipe,
+                                onClick = { onOpenRecipe(recipe.id) },
+                                mine = mine,
+                                busy = state.changing != null,
+                                onSubmit = { submitting = recipe.id },
+                                onDelete = { deleting = recipe.id },
+                                chosen = if (beside) recipe.id == open else null,
+                            )
+                        }
                     }
                     if (state.loadingMore) {
                         item {

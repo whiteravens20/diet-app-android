@@ -203,6 +203,7 @@ import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
+import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
@@ -681,9 +682,10 @@ fun PlanDetailScreen(
     val dayList: LazyListScope.() -> Unit = dayList@{
         if (plan == null) return@dayList
         val today = LocalDate.now().toString()
-        itemsIndexed(plan.days, key = { _, day -> "day-${day.id}" }) { index, day ->
-            DayRow(day, chosen = index == state.selectedDay, today = day.date == today, thawing = thawing(thawNotesOf(plan, day.date, today))) {
-                viewModel.selectDay(index)
+        itemsIndexed(plan.days, key = { _, day -> "day-${day.id}" }) { index, day -> RowMotion {
+                DayRow(day, chosen = index == state.selectedDay, today = day.date == today, thawing = thawing(thawNotesOf(plan, day.date, today))) {
+                    viewModel.selectDay(index)
+                }
             }
         }
     }

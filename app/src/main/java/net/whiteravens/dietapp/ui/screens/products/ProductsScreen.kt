@@ -63,6 +63,7 @@ import net.whiteravens.dietapp.ui.screens.diary.plainNumber
 import net.whiteravens.dietapp.ui.components.DOT
 import java.io.IOException
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.RowMotion
 
 private const val ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
 
@@ -142,14 +143,15 @@ fun ProductsScreen(onBack: () -> Unit, viewModel: ProductsViewModel = hiltViewMo
                     description = stringResource(R.string.products_empty_body),
                 )
             }
-            else -> items(state.items, key = { it.product.id }) { own ->
-                OwnProductCard(
-                    own,
-                    state.asking?.takeIf { it.first == own.product.id }?.second,
-                    state.busy,
-                    state.refused?.takeIf { state.refusedOn == own.product.id },
-                    viewModel,
-                )
+            else -> items(state.items, key = { it.product.id }) { own -> RowMotion {
+                    OwnProductCard(
+                        own,
+                        state.asking?.takeIf { it.first == own.product.id }?.second,
+                        state.busy,
+                        state.refused?.takeIf { state.refusedOn == own.product.id },
+                        viewModel,
+                    )
+                }
             }
         }
         // Where the base comes from and its licence, under the list.

@@ -53,6 +53,7 @@ import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import java.time.LocalDate
 import java.time.YearMonth
+import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.Text
 
 /** Plans per profile: profile chips, a new plan, the profile's plans as a calendar, and the offline-first list of them. */
@@ -157,8 +158,9 @@ fun MealPlansScreen(
                     }
                 }
                 // The plan under way first, the rest in the list's order: today's plan is what the screen is opened for.
-                items(underWayFirst(state.plans, today), key = { it.id }) { plan ->
-                    PlanCard(plan, onClick = { onOpenPlan(plan.id, null) })
+                items(underWayFirst(state.plans, today), key = { it.id }) { plan -> RowMotion {
+                        PlanCard(plan, onClick = { onOpenPlan(plan.id, null) })
+                    }
                 }
                 if (state.hasMore) {
                     item {

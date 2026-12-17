@@ -73,6 +73,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
 
 /**
@@ -214,13 +215,14 @@ fun FavoritesScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                items(shown, key = { it.recipeId }) { kept ->
-                                    MarkRow(
-                                        item = state.shown(kept),
-                                        waiting = kept.recipeId in state.waitingRecipes,
-                                        onOpen = { onOpenRecipe(kept.recipeId) },
-                                        onChange = { changing = kept.recipeId },
-                                    )
+                                items(shown, key = { it.recipeId }) { kept -> RowMotion {
+                                        MarkRow(
+                                            item = state.shown(kept),
+                                            waiting = kept.recipeId in state.waitingRecipes,
+                                            onOpen = { onOpenRecipe(kept.recipeId) },
+                                            onChange = { changing = kept.recipeId },
+                                        )
+                                    }
                                 }
                             }
                         }

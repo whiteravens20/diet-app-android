@@ -102,6 +102,7 @@ import net.whiteravens.dietapp.domain.farFromPack
 import net.whiteravens.dietapp.ui.common.FarBeyondDialog
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 
 /**
@@ -236,23 +237,24 @@ fun PantryScreen(
                                 )
                             }
 
-                            else -> items(groups, key = { (category, _) -> "group-$category" }) { (category, rows) ->
-                                AppCard {
-                                    Text(categoryLabel(category), style = MaterialTheme.typography.titleMedium)
-                                    rows.forEachIndexed { index, row ->
-                                        if (index > 0) HorizontalDivider()
-                                        RowItem(
-                                            row = row,
-                                            number = state.packageNumbers[row.id],
-                                            waiting = row.id in state.waitingRows,
-                                            added = row.id in state.waitingAdditions,
-                                            enabled = !state.busy,
-                                            onChange = { viewModel.change(row, it) },
-                                            onRemove = { viewModel.remove(row, undoFor) },
-                                            onFreeze = { viewModel.openFreeze(row) },
-                                            online = !state.offline,
-                                            onKeep = { viewModel.openKeep(row) },
-                                        )
+                            else -> items(groups, key = { (category, _) -> "group-$category" }) { (category, rows) -> RowMotion {
+                                    AppCard {
+                                        Text(categoryLabel(category), style = MaterialTheme.typography.titleMedium)
+                                        rows.forEachIndexed { index, row ->
+                                            if (index > 0) HorizontalDivider()
+                                            RowItem(
+                                                row = row,
+                                                number = state.packageNumbers[row.id],
+                                                waiting = row.id in state.waitingRows,
+                                                added = row.id in state.waitingAdditions,
+                                                enabled = !state.busy,
+                                                onChange = { viewModel.change(row, it) },
+                                                onRemove = { viewModel.remove(row, undoFor) },
+                                                onFreeze = { viewModel.openFreeze(row) },
+                                                online = !state.offline,
+                                                onKeep = { viewModel.openKeep(row) },
+                                            )
+                                        }
                                     }
                                 }
                             }

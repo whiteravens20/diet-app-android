@@ -54,6 +54,7 @@ import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.LocalDate
+import net.whiteravens.dietapp.ui.components.RowMotion
 
 /**
  * The account's notifications not read yet, the newest first, each with the profile it is for. One
@@ -119,53 +120,54 @@ fun NotificationsScreen(
                     )
                 }
 
-                else -> items(state.shownItems, key = { it.id }) { notification ->
-                    val go: (() -> Unit)? = when (val about = notification.about) {
-                        is NotificationAbout.WeightReminder -> { { onWeight(notification.profileId) } }
-                        // The profile's water card, as the web's link under a reminder's amounts.
-                        is NotificationAbout.WaterReminder -> { { onWater(notification.profileId) } }
-                        // The day in the diary, as the web's link under the reminder.
-                        is NotificationAbout.DiaryReminder -> { { onDiary(notification.profileId, about.day) } }
-                        NotificationAbout.PreferencesReview -> onPreferences
-                        is NotificationAbout.ProductAccepted,
-                        is NotificationAbout.ProductRejected,
-                        is NotificationAbout.ProductWithdrawn,
-                        is NotificationAbout.ProductReplaced,
-                        -> onProducts
-                        // The web opens nothing from it either: what it cooks is in the plan's day.
-                        is NotificationAbout.CookingReminder,
-                        is NotificationAbout.Other,
-                        -> null
-                    }
-                    NotificationCard(
-                        notification,
-                        profileName = state.names[notification.profileId],
-                        enabled = state.marking == null,
-                        onOpen = go?.let { { viewModel.open(notification, it) } },
-                        onDismiss = { viewModel.dismiss(notification) },
-                        opensDiary = notification.about is NotificationAbout.DiaryReminder,
-                        water = (notification.about as? NotificationAbout.WaterReminder)?.let {
-                            WaterPress(
-                                adding = notification.id in state.adding,
-                                added = state.added[notification.id],
-                                failed = notification.id in state.notAdded,
-                                onAdd = { ml -> viewModel.addWater(notification, ml) },
-                            )
-                        },
-                        // Its answers while its day has not passed, and a reminder made before they were said has none.
-                        thaw = (notification.about as? NotificationAbout.CookingReminder)
-                            ?.takeIf { it.foods.isNotEmpty() && !it.date.isBefore(LocalDate.now()) }
-                            ?.let { about ->
-                                ThawPress(
-                                    answering = notification.id in state.thawing,
-                                    answered = state.thawed[notification.id],
-                                    failed = notification.id in state.notThawed,
-                                    onAnswer = { none -> viewModel.answerThaw(notification, none) },
-                                    // The day before the meal holds the note of what comes out for it, with the window.
-                                    onPick = { onPlan(about.foods.first().planId, about.date.minusDays(1).toString()) },
+                else -> items(state.shownItems, key = { it.id }) { notification -> RowMotion {
+                        val go: (() -> Unit)? = when (val about = notification.about) {
+                            is NotificationAbout.WeightReminder -> { { onWeight(notification.profileId) } }
+                            // The profile's water card, as the web's link under a reminder's amounts.
+                            is NotificationAbout.WaterReminder -> { { onWater(notification.profileId) } }
+                            // The day in the diary, as the web's link under the reminder.
+                            is NotificationAbout.DiaryReminder -> { { onDiary(notification.profileId, about.day) } }
+                            NotificationAbout.PreferencesReview -> onPreferences
+                            is NotificationAbout.ProductAccepted,
+                            is NotificationAbout.ProductRejected,
+                            is NotificationAbout.ProductWithdrawn,
+                            is NotificationAbout.ProductReplaced,
+                            -> onProducts
+                            // The web opens nothing from it either: what it cooks is in the plan's day.
+                            is NotificationAbout.CookingReminder,
+                            is NotificationAbout.Other,
+                            -> null
+                        }
+                        NotificationCard(
+                            notification,
+                            profileName = state.names[notification.profileId],
+                            enabled = state.marking == null,
+                            onOpen = go?.let { { viewModel.open(notification, it) } },
+                            onDismiss = { viewModel.dismiss(notification) },
+                            opensDiary = notification.about is NotificationAbout.DiaryReminder,
+                            water = (notification.about as? NotificationAbout.WaterReminder)?.let {
+                                WaterPress(
+                                    adding = notification.id in state.adding,
+                                    added = state.added[notification.id],
+                                    failed = notification.id in state.notAdded,
+                                    onAdd = { ml -> viewModel.addWater(notification, ml) },
                                 )
                             },
-                    )
+                            // Its answers while its day has not passed, and a reminder made before they were said has none.
+                            thaw = (notification.about as? NotificationAbout.CookingReminder)
+                                ?.takeIf { it.foods.isNotEmpty() && !it.date.isBefore(LocalDate.now()) }
+                                ?.let { about ->
+                                    ThawPress(
+                                        answering = notification.id in state.thawing,
+                                        answered = state.thawed[notification.id],
+                                        failed = notification.id in state.notThawed,
+                                        onAnswer = { none -> viewModel.answerThaw(notification, none) },
+                                        // The day before the meal holds the note of what comes out for it, with the window.
+                                        onPick = { onPlan(about.foods.first().planId, about.date.minusDays(1).toString()) },
+                                    )
+                                },
+                        )
+                    }
                 }
             }
         }

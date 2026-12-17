@@ -131,6 +131,7 @@ import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
@@ -389,24 +390,25 @@ private fun LazyListScope.day(
             EmptyState(icon = AppIcons.Diary, title = stringResource(R.string.diary_empty_title), description = stringResource(R.string.diary_empty_text))
         }
     }
-    items(state.slots, key = { "meal-$it" }) { slot ->
-        MealSection(
-            slot = slot,
-            meals = state.planMeals.filter { it.slot == slot },
-            // What another plan of the profile had eaten at this time of the day counts as eaten too, and opens in its plan.
-            others = state.day?.otherPlans.orEmpty().filter { it.meal.slot == slot },
-            onOpenOther = { other -> onOpenMeal(other.planId, state.date.toString(), other.meal.id) },
-            // An entry removed is not shown while it can be taken back, nor until the server has its removal.
-            entries = state.entries.filter { it.slot == slot && it.id !in hidden },
-            state = state,
-            onAdd = { viewModel.openWindow(slot) },
-            onEaten = viewModel::setEaten,
-            // A meal of the plan opens in its window, as the plan shows it; one of one's own still waiting to be sent is
-            // not on the server's plan yet.
-            onOpen = state.day?.plan?.id?.let { planId -> { meal: DiaryPlanMeal -> onOpenMeal(planId, state.date.toString(), meal.id) } },
-            onEdit = viewModel::openEdit,
-            onRemove = onRemove,
-        )
+    items(state.slots, key = { "meal-$it" }) { slot -> RowMotion {
+            MealSection(
+                slot = slot,
+                meals = state.planMeals.filter { it.slot == slot },
+                // What another plan of the profile had eaten at this time of the day counts as eaten too, and opens in its plan.
+                others = state.day?.otherPlans.orEmpty().filter { it.meal.slot == slot },
+                onOpenOther = { other -> onOpenMeal(other.planId, state.date.toString(), other.meal.id) },
+                // An entry removed is not shown while it can be taken back, nor until the server has its removal.
+                entries = state.entries.filter { it.slot == slot && it.id !in hidden },
+                state = state,
+                onAdd = { viewModel.openWindow(slot) },
+                onEaten = viewModel::setEaten,
+                // A meal of the plan opens in its window, as the plan shows it; one of one's own still waiting to be sent is
+                // not on the server's plan yet.
+                onOpen = state.day?.plan?.id?.let { planId -> { meal: DiaryPlanMeal -> onOpenMeal(planId, state.date.toString(), meal.id) } },
+                onEdit = viewModel::openEdit,
+                onRemove = onRemove,
+            )
+        }
     }
     // The day's water, after what was eaten, where the diary takes entries for it: not a day still to come, nor one
     // over a year back.
