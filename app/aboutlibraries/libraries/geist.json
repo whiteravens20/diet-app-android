@@ -1,0 +1,16 @@
+{
+  "uniqueId": "com.vercel:geist",
+  "artifactVersion": "1.800",
+  "name": "Geist",
+  "description": "The typeface of the application, as on the web: one variable file in res/font, from google/fonts at 0d11d80d (upstream vercel/geist-font a6d260e6).",
+  "website": "https://github.com/vercel/geist-font",
+  "developers": [
+    {
+      "name": "The Geist Project Authors",
+      "organisationUrl": "https://github.com/vercel/geist-font"
+    }
+  ],
+  "licenses": [
+    "OFL-1.1"
+  ]
+}

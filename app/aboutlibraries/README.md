@@ -10,6 +10,11 @@ one file per licence, named by its SPDX identifier (`hash`):
   one library under this licence is AndroidX's copy of protobuf
   (`androidx.datastore:datastore-preferences-external-protobuf`), and the licence asks for its
   notice to be reproduced.
+- `OFL-1.1.json`: the `OFL.txt` of Geist (`ofl/geist/` of google/fonts at `0d11d80d`), with its
+  own copyright line, as the licence asks.
+
+What the release ships that is no dependency of the build, the typeface in `res/font`, is described
+in `libraries/`, one file each, under one of these licences.
 
 A library under another licence makes the build say that the licence "does not contain the
 license text and configuration is in OFFLINE MODE" (`./gradlew :app:exportLibrariesRelease`
