@@ -21,10 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -69,6 +65,7 @@ import net.whiteravens.dietapp.domain.PlanCalendarDay
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import java.time.LocalDate
 import java.time.YearMonth
@@ -123,13 +120,13 @@ internal fun PlanCalendar(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onLeaf(-1) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.plans_calendar_previous))
+                    Icon(AppIcons.KeyboardArrowLeft, contentDescription = stringResource(R.string.plans_calendar_previous))
                 }
                 TextButton(onClick = onThisMonth, enabled = calendar.month != YearMonth.from(today)) {
                     Text(stringResource(R.string.plans_calendar_this_month))
                 }
                 IconButton(onClick = { onLeaf(1) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.plans_calendar_next))
+                    Icon(AppIcons.KeyboardArrowRight, contentDescription = stringResource(R.string.plans_calendar_next))
                 }
             }
         }
@@ -171,7 +168,7 @@ internal fun PlanCalendar(
                 Mark(stringResource(R.string.plans_calendar_mark_plan)) { Swatch(colors.primary, ground = 0.06f, frame = 0.4f) }
                 Mark(stringResource(R.string.plans_calendar_mark_off)) { Swatch(colors.tertiary, ground = 0.1f, frame = 0.6f) }
                 Mark(stringResource(R.string.plans_calendar_mark_eaten)) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(12.dp))
+                    Icon(AppIcons.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(12.dp))
                 }
                 Mark(stringResource(R.string.plans_calendar_mark_skipped)) { Text("—", style = MaterialTheme.typography.labelSmall, color = quiet) }
                 Mark(stringResource(R.string.plans_calendar_mark_more)) { Text("+1", style = MaterialTheme.typography.labelSmall, color = quiet) }
@@ -272,7 +269,7 @@ private fun DayCell(
         }
         val eaten = day != null && day.mealsEaten > 0
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (eaten) 1f else 0f)) {
-            Icon(Icons.Default.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(9.dp))
+            Icon(AppIcons.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(9.dp))
             Fitted(if (eaten) "${day!!.mealsEaten}/${day.meals}" else "0/0", quiet)
         }
     }

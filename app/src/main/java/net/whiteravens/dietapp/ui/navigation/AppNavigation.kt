@@ -17,11 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -260,14 +255,16 @@ private data class TopLevelDestination(
     val routeClass: KClass<*>,
     val icon: ImageVector,
     @StringRes val label: Int,
+    /** The icon while the tab is chosen: the filled form of [icon] where the set has one. */
+    val chosenIcon: ImageVector = icon,
 )
 
 private val topLevelDestinations = listOf(
-    TopLevelDestination(DashboardRoute, DashboardRoute::class, Icons.Default.Home, R.string.tab_dashboard),
-    TopLevelDestination(PlansRoute, PlansRoute::class, Icons.Default.DateRange, R.string.tab_meal_plans),
+    TopLevelDestination(DashboardRoute, DashboardRoute::class, AppIcons.Home, R.string.tab_dashboard, AppIcons.HomeFilled),
+    TopLevelDestination(PlansRoute, PlansRoute::class, AppIcons.DateRange, R.string.tab_meal_plans, AppIcons.DateRangeFilled),
     TopLevelDestination(RecipesRoute, RecipesRoute::class, AppIcons.Restaurant, R.string.nav_recipes),
-    TopLevelDestination(ShoppingRoute(), ShoppingRoute::class, Icons.Default.ShoppingCart, R.string.nav_shopping),
-    TopLevelDestination(MoreRoute, MoreRoute::class, Icons.Default.Menu, R.string.nav_more),
+    TopLevelDestination(ShoppingRoute(), ShoppingRoute::class, AppIcons.ShoppingCart, R.string.nav_shopping, AppIcons.ShoppingCartFilled),
+    TopLevelDestination(MoreRoute, MoreRoute::class, AppIcons.Menu, R.string.nav_more),
 )
 
 /**
@@ -334,7 +331,7 @@ private fun MainScaffold(
     val wide = wideWindow()
     val inTheRail = onTopLevel && wide
     val inTheBar = onTopLevel && !wide
-    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label)) }
+    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label), it.chosenIcon) }
     val pick = { index: Int ->
         navController.navigate(topLevelDestinations[index].route) {
             popUpTo(navController.graph.findStartDestination().id) {

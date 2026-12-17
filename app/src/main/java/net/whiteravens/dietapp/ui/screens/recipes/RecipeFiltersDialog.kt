@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -58,6 +54,7 @@ import net.whiteravens.dietapp.ui.common.difficultyLabel
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
@@ -143,7 +140,7 @@ internal fun RecipeFiltersDialog(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(if (more) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+                Icon(if (more) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
             }
             if (more) {
                 ChipChoice(stringResource(R.string.recipes_cuisine), cuisines, draft.cuisine, { cuisineLabel(it) }) { draft = draft.copy(cuisine = it) }
@@ -292,7 +289,7 @@ private fun IngredientChooser(
                         selected = false,
                         onClick = { onRemove(ingredient.id) },
                         label = { Text(ingredient.name) },
-                        trailingIcon = { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.pickers_remove, ingredient.name), modifier = Modifier.size(16.dp)) },
+                        trailingIcon = { Icon(AppIcons.Close, contentDescription = stringResource(R.string.pickers_remove, ingredient.name), modifier = Modifier.size(16.dp)) },
                     )
                 }
             }

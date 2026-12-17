@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -47,6 +45,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.common.notificationText
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
@@ -279,7 +278,7 @@ fun NotificationsBell(unread: Int, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         // The badge's number is in what the button says already.
         BadgedBox(badge = { if (unread > 0) Badge(Modifier.clearAndSetSemantics {}) { Text(if (unread > MOST_COUNTED) "$MOST_COUNTED+" else "$unread") } }) {
-            Icon(Icons.Default.Notifications, contentDescription = said)
+            Icon(AppIcons.Notifications, contentDescription = said)
         }
     }
 }

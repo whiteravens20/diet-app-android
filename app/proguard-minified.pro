@@ -79,6 +79,8 @@
 -keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.WideWindowKt { *** isWide*(...); *** getWIDE_FROM*(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.Tab { *; }
+# The tabs' tests draw their bars with an icon of the app's set.
+-keep class net.whiteravens.dietapp.ui.components.AppIcons { public static final ** INSTANCE; *** getHome(); }
 -keep class net.whiteravens.dietapp.domain.Palette { *; }
 -keep class net.whiteravens.dietapp.ui.screens.shopping.ShoppingScreenKt { *** ShoppingItemRow(...); *** PastInPantryBanner(...); *** JointListNote(...); }
 -keep class net.whiteravens.dietapp.domain.ShoppingItem { *; }

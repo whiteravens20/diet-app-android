@@ -29,8 +29,11 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import net.whiteravens.dietapp.ui.components.Text
 
-/** A tab of the app, in the bar at the bottom of the screen or the rail at its side: its picture and its name. */
-internal data class Tab(val icon: ImageVector, val label: String)
+/**
+ * A tab of the app, in the bar at the bottom of the screen or the rail at its side: its picture, the one it shows while
+ * chosen ([chosenIcon], the same one where the set has no filled form), and its name.
+ */
+internal data class Tab(val icon: ImageVector, val label: String, val chosenIcon: ImageVector = icon)
 
 /**
  * The bar of the tabs at the bottom of the screen, the one at [selected] chosen. Its labels share one size and keep
@@ -49,7 +52,7 @@ internal fun TabBar(tabs: List<Tab>, selected: Int, onPick: (Int) -> Unit) {
                 NavigationBarItem(
                     selected = index == selected,
                     onClick = { onPick(index) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
+                    icon = { Icon(if (index == selected) tab.chosenIcon else tab.icon, contentDescription = null) },
                     // One line: a second one would lift this item's icon above the others'.
                     label = { Text(tab.label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     // The chosen tab's label in the primary colour, which is held to AA on the bar; the default, the
@@ -73,7 +76,7 @@ internal fun TabRail(tabs: List<Tab>, selected: Int, onPick: (Int) -> Unit) {
             NavigationRailItem(
                 selected = index == selected,
                 onClick = { onPick(index) },
-                icon = { Icon(tab.icon, contentDescription = null) },
+                icon = { Icon(if (index == selected) tab.chosenIcon else tab.icon, contentDescription = null) },
                 label = { Text(tab.label, maxLines = 1) },
                 // The chosen tab's label in the primary colour, as in the bar.
                 colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.primary),

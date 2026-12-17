@@ -32,13 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -102,6 +95,7 @@ import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.domain.ThawParcel
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
 import net.whiteravens.dietapp.ui.components.Text
@@ -1002,7 +996,7 @@ private fun Header(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
+            Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back))
         }
         Column(Modifier.padding(start = 4.dp).weight(1f)) {
             Text(
@@ -1040,7 +1034,7 @@ private fun PlanActions(onTableAndPrint: () -> Unit, onApplySet: (() -> Unit)?, 
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.plans_options))
+            Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.plans_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun pick(action: () -> Unit) {
@@ -1084,7 +1078,7 @@ private fun PlanFacts(
                 ) {
                     Text(stringResource(R.string.plans_facts), style = MaterialTheme.typography.titleSmall)
                     Icon(
-                        if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1180,7 +1174,7 @@ private fun PacksLine(packs: PlanPacks, together: String?, useUp: (@Composable (
                 Modifier.weight(1f),
             )
             Icon(
-                if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1427,7 +1421,7 @@ private fun DaySummary(
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)) {
                         Text(mark, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
                         Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            AppIcons.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.size(16.dp),
@@ -1515,7 +1509,7 @@ private fun DayChanges(
     val named = stringResource(R.string.plans_action_for, stringResource(R.string.plans_day_options), formatDayDate(day.date))
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = named, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(AppIcons.MoreVert, contentDescription = named, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DayChangesMenu(ways, expanded = open, onDismiss = { open = false })
     }
@@ -2109,7 +2103,7 @@ private fun MealChanges(
     Box {
         IconButton(onClick = { open = true }, enabled = !busy) {
             Icon(
-                Icons.Default.MoreVert,
+                AppIcons.MoreVert,
                 contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.plans_change_meal), mealName(meal)),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2862,7 +2856,7 @@ private fun HeldChip() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(12.dp))
+            Icon(AppIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(12.dp))
             Text(stringResource(R.string.plans_held_chip), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
         }
     }

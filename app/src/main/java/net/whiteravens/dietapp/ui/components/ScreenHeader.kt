@@ -5,8 +5,6 @@ package net.whiteravens.dietapp.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +22,7 @@ fun ScreenHeader(title: String, modifier: Modifier = Modifier, subtitle: String?
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             }
             Text(title, style = MaterialTheme.typography.headlineSmall)

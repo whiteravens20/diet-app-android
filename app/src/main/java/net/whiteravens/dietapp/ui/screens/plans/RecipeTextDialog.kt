@@ -11,11 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.errorMessage
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
@@ -105,19 +101,19 @@ private fun Words(state: RecipeTextViewModel.UiState, viewModel: RecipeTextViewM
             )
             Column {
                 IconButton(onClick = { viewModel.moveStep(index, -1) }, enabled = index > 0) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.own_recipe_step_up, number))
+                    Icon(AppIcons.KeyboardArrowUp, contentDescription = stringResource(R.string.own_recipe_step_up, number))
                 }
                 IconButton(onClick = { viewModel.moveStep(index, 1) }, enabled = index < state.steps.lastIndex) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.own_recipe_step_down, number))
+                    Icon(AppIcons.KeyboardArrowDown, contentDescription = stringResource(R.string.own_recipe_step_down, number))
                 }
                 IconButton(onClick = { viewModel.removeStep(index) }, enabled = state.steps.size > 1) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.own_recipe_remove_step, number))
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.own_recipe_remove_step, number))
                 }
             }
         }
     }
     OutlinedButton(onClick = viewModel::addStep) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(stringResource(R.string.own_recipe_add_step), modifier = Modifier.padding(start = 8.dp))
     }
 }

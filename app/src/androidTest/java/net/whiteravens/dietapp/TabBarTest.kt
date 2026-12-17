@@ -4,8 +4,6 @@ package net.whiteravens.dietapp
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -20,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.navigation.Tab
 import net.whiteravens.dietapp.ui.navigation.TabBar
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
@@ -50,7 +49,7 @@ class TabBarTest {
                 DietAppTheme {
                     asked = MaterialTheme.typography.labelMedium.fontSize
                     Box(Modifier.width(width)) {
-                        TabBar(labels.map { Tab(Icons.Default.Home, it) }, selected = 4, onPick = {})
+                        TabBar(labels.map { Tab(AppIcons.Home, it) }, selected = 4, onPick = {})
                     }
                 }
             }

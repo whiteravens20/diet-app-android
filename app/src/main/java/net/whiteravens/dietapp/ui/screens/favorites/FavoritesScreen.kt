@@ -20,10 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -137,7 +133,7 @@ fun FavoritesScreen(
 
                     state.profiles.isEmpty() -> item {
                         EmptyState(
-                            icon = Icons.Default.Star,
+                            icon = AppIcons.Star,
                             title = stringResource(R.string.favorites_no_profile),
                             description = stringResource(R.string.favorites_no_profile_body),
                             cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.favorites_no_profile_cta)) } },
@@ -203,7 +199,7 @@ fun FavoritesScreen(
 
                             shown.isEmpty() -> item {
                                 EmptyState(
-                                    icon = Icons.Default.Star,
+                                    icon = AppIcons.Star,
                                     title = stringResource(R.string.favorites_empty_title),
                                     description = stringResource(R.string.favorites_empty_body),
                                     cta = { Button(onClick = onRecipes) { Text(stringResource(R.string.favorites_empty_cta)) } },
@@ -274,7 +270,7 @@ private fun SearchAndFilters(query: String, onQuery: (String) -> Unit, filter: F
             onValueChange = onQuery,
             label = { Text(stringResource(R.string.favorites_search)) },
             placeholder = { Text(stringResource(R.string.favorites_search_placeholder)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
@@ -336,7 +332,7 @@ private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: () -> Unit, on
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(
-                        if (item.sentiment == "avoid") AppIcons.Block else Icons.Default.Star,
+                        if (item.sentiment == "avoid") AppIcons.Block else AppIcons.Star,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
@@ -419,7 +415,7 @@ private fun Tags(item: MarkedRecipe, busy: Boolean, onAdd: (String) -> Unit, onR
                     onClick = { onRemove(tag) },
                     enabled = !busy,
                     label = { Text(tag) },
-                    trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
+                    trailingIcon = { Icon(AppIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
                     modifier = Modifier.semantics { contentDescription = removeTag },
                 )
             }

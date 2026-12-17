@@ -23,12 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -385,7 +379,7 @@ private fun LazyListScope.day(
             state.tooOld -> Note(stringResource(R.string.diary_too_old_note))
             state.full -> Note(stringResource(R.string.diary_full_note, formatNumber(MOST_DIARY_ENTRIES)))
             else -> Button(onClick = viewModel::openWindowNow) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.diary_add_title))
             }
         }
@@ -437,7 +431,7 @@ private fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (() 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onPick(date.minusDays(1)) }, enabled = date > FIRST_DIARY_DAY) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.diary_previous_day))
+                Icon(AppIcons.KeyboardArrowLeft, contentDescription = stringResource(R.string.diary_previous_day))
             }
             DateField(
                 label = stringResource(R.string.diary_day_label),
@@ -447,7 +441,7 @@ private fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (() 
                 years = FIRST_DIARY_DAY.year..LAST_DIARY_DAY.year,
             )
             IconButton(onClick = { onPick(date.plusDays(1)) }, enabled = date < LAST_DIARY_DAY) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.diary_next_day))
+                Icon(AppIcons.KeyboardArrowRight, contentDescription = stringResource(R.string.diary_next_day))
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -790,10 +784,10 @@ private fun EntryRow(entry: DiaryEntry, waiting: Boolean, added: Boolean, enable
             Text(entry.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             val muted = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
             IconButton(onClick = onEdit, enabled = enabled && !added, colors = muted) {
-                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.diary_edit_label, entry.name))
+                Icon(AppIcons.Edit, contentDescription = stringResource(R.string.diary_edit_label, entry.name))
             }
             IconButton(onClick = onRemove, enabled = enabled, colors = muted) {
-                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.diary_remove_label, entry.name))
+                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.diary_remove_label, entry.name))
             }
         }
         // The figures on a line of their own, the width of the row, so that a narrow screen does not break them.

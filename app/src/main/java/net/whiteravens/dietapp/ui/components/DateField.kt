@@ -5,8 +5,6 @@ package net.whiteravens.dietapp.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -55,7 +53,7 @@ fun DateField(
             readOnly = true,
             enabled = false,
             label = { Text(label) },
-            trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+            trailingIcon = { Icon(AppIcons.DateRange, contentDescription = null) },
             singleLine = true,
             supportingText = hint?.let { { Text(it) } },
             shape = MaterialTheme.shapes.medium,

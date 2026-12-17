@@ -10,12 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -50,11 +44,11 @@ data class MoreEntry(val route: Any, val icon: ImageVector, @StringRes val label
 val moreEntries: List<MoreEntry>
     get() = listOf(
         MoreEntry(DiaryRoute(), AppIcons.Diary, R.string.diary_title),
-        MoreEntry(ProfilesRoute, Icons.Default.Person, R.string.profiles_title),
-        MoreEntry(FavoritesRoute, Icons.Default.Star, R.string.favorites_title),
+        MoreEntry(ProfilesRoute, AppIcons.Person, R.string.profiles_title),
+        MoreEntry(FavoritesRoute, AppIcons.Star, R.string.favorites_title),
         MoreEntry(PantryRoute, AppIcons.Inventory, R.string.pantry_title),
         MoreEntry(ProductsRoute, AppIcons.Barcode, R.string.products_title),
-        MoreEntry(AccountRoute(), Icons.Default.Settings, R.string.account_title),
+        MoreEntry(AccountRoute(), AppIcons.Settings, R.string.account_title),
     )
 
 /**
@@ -76,10 +70,10 @@ fun MoreScreen(onOpen: (Any) -> Unit, viewModel: MoreViewModel = hiltViewModel()
             moreEntries.filter { it.route != ProductsRoute || rules?.productsOffered == true }.forEach { entry ->
                 Entry(entry.icon, stringResource(entry.label)) { onOpen(entry.route) }
             }
-            Entry(AppIcons.Target, stringResource(R.string.calculator_title), stringResource(R.string.web_opens_in_the_browser)) {
+            Entry(AppIcons.Calculator, stringResource(R.string.calculator_title), stringResource(R.string.web_opens_in_the_browser)) {
                 web.open("calculator")
             }
-            Entry(Icons.Default.Info, stringResource(R.string.about_title)) { onOpen(AboutRoute) }
+            Entry(AppIcons.Info, stringResource(R.string.about_title)) { onOpen(AboutRoute) }
         }
     }
 }
@@ -91,7 +85,7 @@ private fun Entry(icon: ImageVector, label: String, elsewhere: String? = null, o
         headlineContent = { Text(label) },
         supportingContent = elsewhere?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = { Icon(AppIcons.KeyboardArrowRight, contentDescription = null) },
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         // In the card's own colour: a list's default is the ground's tone, which would frame the card's rows.
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

@@ -20,10 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import android.icu.text.ListFormatter
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -96,7 +92,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -205,7 +200,7 @@ fun PantryScreen(
                         item {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = viewModel::openAdd, enabled = state.profileId != null) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.pantry_add))
                                 }
@@ -213,7 +208,7 @@ fun PantryScreen(
                                 // anything and the phone has the network the clearing needs.
                                 if (rules?.pantryClear == true && groups.isNotEmpty() && !state.offline && !state.loading) {
                                     OutlinedButton(onClick = viewModel::openClear, enabled = state.profileId != null) {
-                                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                                        Icon(AppIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                                         Spacer(Modifier.width(8.dp))
                                         Text(stringResource(R.string.pantry_clear), color = MaterialTheme.colorScheme.error)
                                     }
@@ -368,7 +363,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                             onValueChange = viewModel::search,
                             label = { Text(stringResource(R.string.pantry_ingredient)) },
                             placeholder = { Text(stringResource(R.string.pantry_search_placeholder)) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                             singleLine = true,
                             enabled = enabled,
                             shape = MaterialTheme.shapes.medium,
@@ -561,7 +556,7 @@ internal fun RowItem(
                 val muted = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Something put in that waits to be sent is changed once the server has it.
                 IconButton(onClick = { editing = !editing }, enabled = enabled && !added, colors = muted) {
-                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.pantry_change_of, name))
+                    Icon(AppIcons.Edit, contentDescription = stringResource(R.string.pantry_change_of, name))
                 }
                 // Food taken out of the freezer is eaten, never frozen again.
                 if (!row.frozen && !row.thawed) {
@@ -573,7 +568,7 @@ internal fun RowItem(
                     Spacer(Modifier.minimumInteractiveComponentSize())
                 }
                 IconButton(onClick = onRemove, enabled = enabled, colors = muted) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.pantry_remove_of, name))
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.pantry_remove_of, name))
                 }
             }
         }

@@ -16,9 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -46,6 +43,7 @@ import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
@@ -77,7 +75,7 @@ fun MealPlansScreen(
 
             state.profiles.isEmpty() && state.error == null -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 EmptyState(
-                    icon = Icons.Default.DateRange,
+                    icon = AppIcons.DateRange,
                     title = stringResource(R.string.plans_no_profile),
                     description = stringResource(R.string.plans_no_profile_body),
                     cta = {
@@ -135,7 +133,7 @@ fun MealPlansScreen(
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.plans_generate), Modifier.padding(start = 8.dp))
                     }
                 }
@@ -152,7 +150,7 @@ fun MealPlansScreen(
                 if (state.plans.isEmpty() && !state.refreshing && profileId != null && state.error == null) {
                     item {
                         EmptyState(
-                            icon = Icons.Default.DateRange,
+                            icon = AppIcons.DateRange,
                             title = stringResource(R.string.plans_empty),
                             description = stringResource(R.string.plans_empty_body),
                         )

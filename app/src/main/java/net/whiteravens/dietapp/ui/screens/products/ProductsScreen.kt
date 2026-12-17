@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -219,7 +217,7 @@ private fun OwnProductCard(own: OwnProduct, asking: ProductsViewModel.Ask?, busy
                 Box {
                     IconButton(onClick = { menu = true }, enabled = !busy) {
                         Icon(
-                            Icons.Default.MoreVert,
+                            AppIcons.MoreVert,
                             contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.products_options), product.name),
                         )
                     }

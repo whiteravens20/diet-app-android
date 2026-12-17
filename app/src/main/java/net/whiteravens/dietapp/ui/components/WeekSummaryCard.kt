@@ -45,9 +45,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 
 /**
  * A profile's week in sum, as the web's card says it: the seven full days before today, or in the
@@ -112,7 +109,7 @@ internal fun WeekSummaryContent(
                         Text(title, style = MaterialTheme.typography.titleMedium)
                         if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+                    Icon(if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
                 }
                 if (!open) return@Column
             } else {

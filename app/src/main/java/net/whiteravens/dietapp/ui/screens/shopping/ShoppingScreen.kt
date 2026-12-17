@@ -25,10 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -78,6 +74,7 @@ import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.unitName
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.HowItWorks
@@ -101,9 +98,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import net.whiteravens.dietapp.domain.FarAmount
@@ -211,7 +205,7 @@ fun ShoppingScreen(
         PullToRead(state.pulled, viewModel::pull) {
             Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 EmptyState(
-                    icon = Icons.Default.ShoppingCart,
+                    icon = AppIcons.ShoppingCart,
                     title = stringResource(R.string.shopping_no_profile),
                     description = stringResource(R.string.shopping_no_profile_body),
                 )
@@ -331,7 +325,7 @@ fun ShoppingScreen(
             when {
                 state.plans.isEmpty() && state.selectedProfileId != null && state.readError == null -> item {
                     EmptyState(
-                        icon = Icons.Default.ShoppingCart,
+                        icon = AppIcons.ShoppingCart,
                         title = stringResource(R.string.shopping_no_plans),
                         description = stringResource(R.string.shopping_no_plans_body),
                     )
@@ -343,7 +337,7 @@ fun ShoppingScreen(
 
                 state.lists.isEmpty() && state.selectedPlanId != null && state.readError == null -> item {
                     EmptyState(
-                        icon = Icons.Default.ShoppingCart,
+                        icon = AppIcons.ShoppingCart,
                         title = stringResource(R.string.shopping_no_lists_title),
                         description = stringResource(R.string.shopping_no_lists),
                         cta = {
@@ -578,7 +572,7 @@ private fun ListHeader(
             onClick = { onFind(!findShown) },
             modifier = Modifier.semantics { if (findShown) collapse { onFind(false); true } else expand { onFind(true); true } },
         ) {
-            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.shopping_find_entry))
+            Icon(AppIcons.Search, contentDescription = stringResource(R.string.shopping_find_entry))
         }
         ListActions(onShare, onTableAndPrint, onDelete)
     }
@@ -590,7 +584,7 @@ internal fun ListActions(onShare: () -> Unit, onTableAndPrint: () -> Unit, onDel
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.shopping_list_options))
+            Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.shopping_list_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun pick(action: () -> Unit) {
@@ -844,7 +838,7 @@ internal fun ShoppingItemRow(
                 }
             }
             IconButton(onClick = { editing = !editing }, enabled = !readOnly) {
-                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.shopping_amounts_of, item.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(AppIcons.Edit, contentDescription = stringResource(R.string.shopping_amounts_of, item.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         // The packs are counted by the server from what it knows is at home: while that is typed anew, they are not said.

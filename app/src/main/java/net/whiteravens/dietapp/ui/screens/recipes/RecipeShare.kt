@@ -11,8 +11,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -231,12 +229,12 @@ fun RecipeShareMenu(recipe: SharedRecipe) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.Share, contentDescription = chooser)
+            Icon(AppIcons.Share, contentDescription = chooser)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.recipe_share_text)) },
-                leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
+                leadingIcon = { Icon(AppIcons.Share, contentDescription = null) },
                 onClick = {
                     open = false
                     shareText(context, recipe.title, recipeText(recipe), chooser)

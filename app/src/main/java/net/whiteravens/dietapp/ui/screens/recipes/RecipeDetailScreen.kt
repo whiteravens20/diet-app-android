@@ -14,11 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -124,7 +119,7 @@ fun RecipeDetailScreen(
                     if (!inAPane) {
                         IconButton(onClick = onBack) {
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
+                                AppIcons.ArrowBack,
                                 contentDescription = stringResource(R.string.common_back),
                             )
                         }
@@ -137,10 +132,10 @@ fun RecipeDetailScreen(
                     recipe?.let { RecipeShareMenu(toSend(it)) }
                     if (recipe?.own == true) {
                         IconButton(onClick = { onEdit(recipe.id) }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.own_recipe_edit_title))
+                            Icon(AppIcons.Edit, contentDescription = stringResource(R.string.own_recipe_edit_title))
                         }
                         IconButton(onClick = { deleting = true }, enabled = !state.deleting) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.recipe_delete_title))
+                            Icon(AppIcons.Delete, contentDescription = stringResource(R.string.recipe_delete_title))
                         }
                     }
                 }
@@ -242,7 +237,7 @@ private fun LineMarks(favourite: Boolean, avoided: Boolean, saving: Boolean, onT
     Row {
         IconToggleButton(checked = favourite, onCheckedChange = { onToggle(false) }, enabled = !saving) {
             Icon(
-                if (favourite) Icons.Default.Star else AppIcons.StarOutline,
+                if (favourite) AppIcons.Star else AppIcons.StarOutline,
                 contentDescription = stringResource(R.string.recipe_mark_favorite),
                 tint = if (favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -296,7 +291,7 @@ private fun Marks(
                     enabled = marking == null,
                     label = { Text(if (sentiment == null || sentiment == "favorite") mark.name else "${mark.name}$DOT${sentimentLabel(sentiment)}") },
                     leadingIcon = if (sentiment != null) {
-                        { Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                        { Icon(AppIcons.Star, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
                     } else {
                         null
                     },

@@ -2,8 +2,6 @@
 
 package net.whiteravens.dietapp
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -15,6 +13,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.navigation.Tab
 import net.whiteravens.dietapp.ui.navigation.TabRail
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
@@ -42,7 +41,7 @@ class TabRailTest {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 DietAppTheme {
                     asked = MaterialTheme.typography.labelMedium.fontSize
-                    TabRail(labels.map { Tab(Icons.Default.Home, it) }, selected = 4, onPick = {})
+                    TabRail(labels.map { Tab(AppIcons.Home, it) }, selected = 4, onPick = {})
                 }
             }
         }

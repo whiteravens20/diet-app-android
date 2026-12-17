@@ -13,8 +13,8 @@ one file per licence, named by its SPDX identifier (`hash`):
 - `OFL-1.1.json`: the `OFL.txt` of Geist (`ofl/geist/` of google/fonts at `0d11d80d`), with its
   own copyright line, as the licence asks.
 
-What the release ships that is no dependency of the build, the typeface in `res/font`, is described
-in `libraries/`, one file each, under one of these licences.
+What the release ships that is no dependency of the build, the typeface in `res/font` and the icons'
+paths in `AppIcons`, is described in `libraries/`, one file each, under one of these licences.
 
 A library under another licence makes the build say that the licence "does not contain the
 license text and configuration is in OFFLINE MODE" (`./gradlew :app:exportLibrariesRelease`

@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -59,6 +57,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
@@ -463,7 +462,7 @@ private fun IngredientPicker(
                         selected = false,
                         onClick = { viewModel.remove(profile, list, id) },
                         label = { Text(name) },
-                        trailingIcon = { Icon(Icons.Default.Close, contentDescription = remove, modifier = Modifier.size(16.dp)) },
+                        trailingIcon = { Icon(AppIcons.Close, contentDescription = remove, modifier = Modifier.size(16.dp)) },
                         enabled = enabled,
                     )
                 }

@@ -19,12 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +74,7 @@ import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.unitName
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.FieldRow
@@ -352,7 +347,7 @@ private fun LineFields(line: FormLine, marks: RecipeMarks, onEdit: RecipeEdit) {
             Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             if (!noteShown) {
                 TextButton(onClick = { noting = true }, modifier = Modifier.semantics { contentDescription = noteOf }) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.own_recipe_field_note))
                 }
@@ -361,7 +356,7 @@ private fun LineFields(line: FormLine, marks: RecipeMarks, onEdit: RecipeEdit) {
                 onClick = { onEdit { form -> form.copy(lines = form.lines.filterNot { it.key == line.key }) } },
                 colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
             ) {
-                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.own_recipe_remove_ingredient, name))
+                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.own_recipe_remove_ingredient, name))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -423,7 +418,7 @@ private fun SearchField(state: RecipeFormViewModel.UiState, viewModel: RecipeFor
         onValueChange = viewModel::search,
         label = { Text(stringResource(R.string.own_recipe_add_ingredient)) },
         supportingText = { Text(stringResource(R.string.own_recipe_search_hint)) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
@@ -445,7 +440,7 @@ private fun SearchField(state: RecipeFormViewModel.UiState, viewModel: RecipeFor
                             .clickable(role = Role.Button) { viewModel.add(ingredient) }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(ingredient.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
@@ -477,20 +472,20 @@ private fun StepsCard(form: RecipeForm, marks: RecipeMarks, onEdit: RecipeEdit) 
                     )
                     Column {
                         IconButton(onClick = { onEdit { it.withStepMoved(step.key, -1) } }, enabled = index > 0) {
-                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.own_recipe_step_up, number))
+                            Icon(AppIcons.KeyboardArrowUp, contentDescription = stringResource(R.string.own_recipe_step_up, number))
                         }
                         IconButton(onClick = { onEdit { it.withStepMoved(step.key, 1) } }, enabled = index < form.steps.lastIndex) {
-                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.own_recipe_step_down, number))
+                            Icon(AppIcons.KeyboardArrowDown, contentDescription = stringResource(R.string.own_recipe_step_down, number))
                         }
                         IconButton(onClick = { onEdit { it.copy(steps = it.steps.filterNot { kept -> kept.key == step.key }) } }, enabled = form.steps.size > 1) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.own_recipe_remove_step, number))
+                            Icon(AppIcons.Delete, contentDescription = stringResource(R.string.own_recipe_remove_step, number))
                         }
                     }
                 }
             }
             refused?.let { Problem(stepsText(it)) }
             OutlinedButton(onClick = { onEdit { it.withStep() } }) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.own_recipe_add_step), modifier = Modifier.padding(start = 8.dp))
             }
         }

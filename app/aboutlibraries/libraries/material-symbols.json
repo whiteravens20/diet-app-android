@@ -1,0 +1,16 @@
+{
+  "uniqueId": "com.google:material-symbols-rounded",
+  "artifactVersion": "10ecc147",
+  "name": "Material Symbols Rounded",
+  "description": "The application's icons: the paths of Material Symbols Rounded (weight 400, 24 dp, outlined and filled) from google/material-design-icons at 10ecc147, drawn by AppIcons.",
+  "website": "https://github.com/google/material-design-icons",
+  "developers": [
+    {
+      "name": "Google",
+      "organisationUrl": "https://fonts.google.com/icons"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}
