@@ -5,7 +5,7 @@ package net.whiteravens.dietapp.ui.common
 import java.util.Locale
 
 /** A Polish word of one letter, as a word between two plain spaces is written: after an opening quote or bracket too. */
-private val ONE_LETTER = Regex("""^[(„"»]?[wziaouWZIAOU]$""")
+internal val ONE_LETTER = Regex("""^[(„"»]?[wziaouWZIAOU]$""")
 
 /** A space of any kind, the no-break space among them, which Java's `\s` leaves out. */
 private val ANY_SPACE = Regex("""[\s\u00A0]""")

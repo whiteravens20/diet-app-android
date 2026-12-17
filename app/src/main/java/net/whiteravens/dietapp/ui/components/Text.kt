@@ -22,11 +22,17 @@ import androidx.compose.ui.unit.TextUnit
 import java.util.Locale
 import net.whiteravens.dietapp.ui.common.holdLetters
 import androidx.compose.material3.Text as MaterialText
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import net.whiteravens.dietapp.ui.common.NO_BREAK
+import net.whiteravens.dietapp.ui.common.loosenCutRuns
 
 /**
  * The app's text: Material's, with its words of one letter held to the next in Polish ([holdLetters]), whatever the
  * text is: the app's own words, a name from the data, or a list joined on the screen. Every screen writes through it,
- * and a test of the sources sees that none writes through Material's own.
+ * and a test of the sources sees that none writes through Material's own. A run of words held together that is longer
+ * than a whole line breaks between its words rather than inside one ([loosenCutRuns]).
  */
 @Composable
 fun Text(
@@ -50,8 +56,10 @@ fun Text(
     /** A size fitted to the room, in place of the style's, where the text must not break inside a word (MacroName). */
     autoSize: TextAutoSize? = null,
 ) {
+    val shown = holdLetters(text, LocalConfiguration.current.locales[0])
+    val loose = rememberLoose(shown)
     MaterialText(
-        text = holdLetters(text, LocalConfiguration.current.locales[0]),
+        text = loose.value?.text ?: shown,
         modifier = modifier,
         color = color,
         autoSize = autoSize,
@@ -67,7 +75,10 @@ fun Text(
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
-        onTextLayout = onTextLayout,
+        onTextLayout = { laid ->
+            loose.check(shown, laid)
+            onTextLayout?.invoke(laid)
+        },
         style = style,
     )
 }
@@ -94,8 +105,12 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
+    val shown = held(text, LocalConfiguration.current.locales[0])
+    // A text with links or annotations of its own keeps them: it is let go nowhere.
+    val loose = rememberLoose(shown.text)
+    val plain = !shown.hasLinkAnnotations(0, shown.length) && shown.getStringAnnotations(0, shown.length).isEmpty()
     MaterialText(
-        text = held(text, LocalConfiguration.current.locales[0]),
+        text = loose.value?.takeIf { plain }?.let { AnnotatedString(it.text, shown.spanStyles, shown.paragraphStyles) } ?: shown,
         modifier = modifier,
         color = color,
         fontSize = fontSize,
@@ -111,9 +126,35 @@ fun Text(
         maxLines = maxLines,
         minLines = minLines,
         inlineContent = inlineContent,
-        onTextLayout = onTextLayout,
+        onTextLayout = { laid ->
+            if (plain) loose.check(shown.text, laid)
+            onTextLayout(laid)
+        },
         style = style,
     )
+}
+
+/** A text let go at its words ([loosenCutRuns]) for the width it was laid out in. */
+private class Loosened(val text: String, val width: Int)
+
+/** What a text is let go to, if anything: read anew for each text shown. */
+@Composable
+private fun rememberLoose(shown: String): MutableState<Loosened?> = remember(shown) { mutableStateOf(null) }
+
+/**
+ * Lets the text go at its words when a line of it, as just laid out, ends inside a word of a run held together; a text
+ * laid out at another width than the one it was let go for is shown held again and read anew, since a wider line may
+ * take the run whole.
+ */
+private fun MutableState<Loosened?>.check(shown: String, laid: TextLayoutResult) {
+    val width = laid.layoutInput.constraints.maxWidth
+    val now = value
+    if (now != null) {
+        if (now.width != width) value = null
+        return
+    }
+    if (NO_BREAK !in shown || laid.lineCount < 2) return
+    loosenCutRuns(shown, (0 until laid.lineCount - 1).map { laid.getLineEnd(it) })?.let { value = Loosened(it, width) }
 }
 
 /**
