@@ -68,7 +68,9 @@ and the changes made without a network.
 ## Tech choices
 
 - **Kotlin + Jetpack Compose + Material 3** — modern, declarative, themable. The Compose
-  theme mirrors the web design system (emerald-forward palette).
+  theme takes the web design system's palettes and its typeface, Geist, shipped in the app;
+  its cards stand off the ground by their tone where the web's have an edge, and its icons are
+  Material Symbols Rounded.
 - **Hilt** — compile-time DI.
 - **Retrofit + OkHttp + kotlinx.serialization** — typed networking; the DTOs are held to
   the copy of the API's contract.
