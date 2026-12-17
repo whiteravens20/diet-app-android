@@ -87,7 +87,7 @@ class PalettesTest {
     }
 
     @Test
-    fun `the day's eaten card keeps its text readable on its tint and its bar and marks apart`() {
+    fun `the day's eaten colour reads where its figures are written and its bar and marks stand apart`() {
         val eaten = { palette: Palette, dark: Boolean -> eatenColorsOf(palette, dark) }
         val shortOf = { least: Double, pairs: (ColorScheme, EatenColors) -> List<Triple<String, Color, Color>> ->
             Palette.entries.flatMap { palette ->
@@ -100,13 +100,13 @@ class PalettesTest {
         }
         assertEquals(
             emptyList<String>(),
-            shortOf(4.5) { s, e -> listOf(Triple("text on the tint", s.onSurface, e.soft), Triple("muted text on the tint", s.onSurfaceVariant, e.soft)) },
+            // The figure of what is eaten, in its colour, on the plan card's tiles (the ground's tone) and on a card.
+            shortOf(4.5) { s, e -> listOf(Triple("an eaten figure on a tile", e.color, s.surface), Triple("an eaten figure on a card", e.color, s.surfaceContainerLow)) },
         )
         assertEquals(
             emptyList<String>(),
             shortOf(3.0) { s, e ->
                 listOf(
-                    Triple("edge of a control on the tint", s.outline, e.soft),
                     Triple("the bar on its track", e.color, e.line.copy(alpha = 0.5f).compositeOver(e.soft)),
                     Triple("a mark on the tint", e.color, e.soft),
                 )

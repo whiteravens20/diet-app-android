@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -270,8 +269,10 @@ private fun BandBar(share: Float, from: Float) {
     }
 }
 
-/** A figure of the card: what it is, what it comes to, and how to read it. */
-/** A figure of the plan; an [eaten] one, what of the plan is eaten, in the tint of the day's eaten. */
+/**
+ * A figure of the plan's card: what it is, what it comes to and how to read it; an [eaten] one, what of the plan is
+ * eaten, its figure in the colour of the day's eaten.
+ */
 private data class Figure(val label: String, val value: String, val hint: String, val eaten: Boolean = false)
 
 /**
@@ -285,13 +286,16 @@ private fun Figures(figures: List<Figure>) {
             val tint = LocalEatenColors.current
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = if (figure.eaten) tint.soft else MaterialTheme.colorScheme.surface,
-                border = if (figure.eaten) BorderStroke(1.dp, tint.line) else null,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(figure.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(figure.value, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        figure.value,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (figure.eaten) tint.color else MaterialTheme.colorScheme.onSurface,
+                    )
                     Text(figure.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

@@ -121,6 +121,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import net.whiteravens.dietapp.ui.screens.plans.DayHistoryDialog
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.domain.TargetNote
@@ -473,8 +476,8 @@ private fun DaySummary(
     val written = day.entries.isNotEmpty()
     // A meal from a recipe that is not eaten yet is all a rebalance moves, where the server says that would move one.
     val resizable = plan?.resizes == true && plan.meals.any { !it.eaten && it.recipeId != null }
-    // What the day has eaten, tinted apart from the plan's meals below.
-    AppCard(eaten = true) {
+    // A card as every card: what the day has eaten is told by its colour on the bar and the figures (DayFigures).
+    AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.diary_eaten_title), style = MaterialTheme.typography.titleMedium)
             DayFigures(day, state.leftOut)
@@ -567,11 +570,22 @@ private fun DaySummary(
 @Composable
 internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, alcoholLine: Boolean = true) {
     val share = if (day.target.calories > 0) (day.eaten.calories / day.target.calories).coerceIn(0.0, 1.0).toFloat() else 0f
+    // What was eaten is told by its colour, apart from the plan: the figures of what was eaten and the bar.
+    val tint = LocalEatenColors.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val line = stringResource(R.string.diary_eaten_line, formatNumber(day.eaten.calories.roundToInt()), formatNumber(day.target.calories.roundToInt()))
-        Text(if (day.estimated) "≈ $line" else line, style = MaterialTheme.typography.headlineSmall)
-        // The line above says it in figures: in the eaten colour, on a track of its edge at half over the card's tint.
-        val tint = LocalEatenColors.current
+        val eaten = formatNumber(day.eaten.calories.roundToInt()).let { if (day.estimated) "≈ $it" else it }
+        // The words as the language puts them; the figure of what was eaten in its colour, wherever they place it.
+        val (before, after) = stringResource(R.string.diary_eaten_line, EATEN_FIGURE, formatNumber(day.target.calories.roundToInt()))
+            .split(EATEN_FIGURE, limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        Text(
+            buildAnnotatedString {
+                append(before)
+                withStyle(SpanStyle(color = tint.color)) { append(eaten) }
+                append(after)
+            },
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        // The line above says it in figures: in the eaten colour, on a track of its edge at half over its soft tint.
         LinearProgressIndicator(
             progress = { share },
             modifier = Modifier.fillMaxWidth(),
@@ -628,7 +642,7 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
                 ) {
-                    Text(figure, style = MaterialTheme.typography.titleMedium)
+                    Text(figure, style = MaterialTheme.typography.titleMedium, color = tint.color)
                     Text(named, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     Text(
                         aim,
@@ -841,6 +855,9 @@ private fun shapedBy(day: DiaryDay): String? {
 
 /** The choices of "Ustawienia dnia" besides the kinds: the kind of the weekday in the week, and a target of the day's own. */
 private const val AS_THE_WEEK = "week"
+
+/** Where the eaten line's words put the figure of what was eaten: a character of no language, replaced as it is drawn. */
+private const val EATEN_FIGURE = "\uE000"
 private const val OWN_TARGET = "own"
 
 /**

@@ -14,30 +14,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
 /**
  * The card all screen content sits on: the card's surface (surfaceContainerLow), large radius, parted from the ground
  * by its tone alone, with no edge and no shadow (the web keeps its bordered cards; the app parts by tone, as Material
- * does). An [eaten] card says what the day has eaten: tinted apart from the plan's, as the web's `bg-eaten-soft`.
- * Beside what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked
- * with an edge in the primary colour; null elsewhere.
+ * does). What the day has eaten is told by its colour on the bars and figures inside, not by a card's tint. Beside
+ * what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked with an
+ * edge in the primary colour; null elsewhere.
  */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    eaten: Boolean = false,
     chosen: Boolean? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
-    val tint = LocalEatenColors.current
-    val color = when {
-        chosen == true -> MaterialTheme.colorScheme.secondaryContainer
-        eaten -> tint.soft
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val color = if (chosen == true) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val border = if (chosen == true) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     val marked = if (chosen != null) modifier.semantics { selected = chosen } else modifier
     val inner: @Composable () -> Unit = {
