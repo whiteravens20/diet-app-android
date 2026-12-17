@@ -200,6 +200,7 @@ import net.whiteravens.dietapp.ui.screens.diary.EntryWindowState
 import net.whiteravens.dietapp.ui.screens.diary.KindChip
 import net.whiteravens.dietapp.ui.screens.diary.missingOf
 import net.whiteravens.dietapp.domain.EffectList
+import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
  * One plan: what it is and what a day of it holds on average, its days, and the selected day's
@@ -2636,7 +2637,7 @@ private fun Plates(name: String, plates: List<PlateRow>, pot: Boolean, apart: Bo
             )
         }
         if (pot) {
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+            Surface(color = fillApart(), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.split_part_risk),
                     style = MaterialTheme.typography.bodySmall,

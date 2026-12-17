@@ -273,8 +273,10 @@ fun eatenColorsOf(palette: Palette, dark: Boolean): EatenColors {
  * outlineVariant, accent → secondary, warning → tertiary, which the app writes its notes in. The ground and the
  * containers part by tone, not by an edge, the app's own way (the web keeps its bordered cards): in light the ground a
  * step under the white of a card (surfaceContainerLow, the card token) and the containers a step under the ground; in
- * dark the card above the ground and the containers above the card. Each level holds every role written on it at AA
- * (PalettesTest). A notice is the web's: the warning's colour on a tenth
+ * dark the card above the ground and the containers above the card. A small fill (fillApart) takes the muted tone on a
+ * card and the bright one off it: the card's white in light, where the muted tone is too near the ground, and the
+ * muted tone in dark (surfaceBright). Each level holds every role written on it at AA (PalettesTest). A notice is the
+ * web's: the warning's colour on a tenth
  * of it over the page (tertiaryContainer). The other containers, which the web has no tokens for, are
  * tints of the scheme's primary at the lightness and share of its chroma the default scheme's were
  * picked at, so that every scheme draws them alike.
@@ -310,6 +312,7 @@ fun colorSchemeOf(palette: Palette, dark: Boolean): ColorScheme {
             onSurface = tokens.foreground.color,
             surfaceVariant = tokens.muted.color,
             onSurfaceVariant = tokens.mutedForeground.color,
+            surfaceBright = tokens.muted.color,
             surfaceContainerLowest = level(ground.lightness - 0.025),
             surfaceContainerLow = tokens.card.color,
             surfaceContainer = level(ground.lightness + 0.055, darkChroma),
@@ -342,6 +345,7 @@ fun colorSchemeOf(palette: Palette, dark: Boolean): ColorScheme {
             onSurface = tokens.foreground.color,
             surfaceVariant = tokens.muted.color,
             onSurfaceVariant = tokens.mutedForeground.color,
+            surfaceBright = tokens.card.color,
             surfaceContainerLowest = tokens.card.color,
             surfaceContainerLow = tokens.card.color,
             surfaceContainer = level(0.961, lightChroma),

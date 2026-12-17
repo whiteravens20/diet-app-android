@@ -29,6 +29,6 @@ fun Skeleton(modifier: Modifier = Modifier) {
         modifier
             .alpha(alpha)
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(fillApart()),
     )
 }

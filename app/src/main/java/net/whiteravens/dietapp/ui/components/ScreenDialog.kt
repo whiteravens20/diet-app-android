@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -24,7 +25,9 @@ fun ScreenDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         Surface(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
             color = MaterialTheme.colorScheme.background,
-            content = content,
-        )
+        ) {
+            // A window lies on no card, whatever composed it: its small fills take the tone off a card (fillApart).
+            CompositionLocalProvider(LocalOnCard provides false, content = content)
+        }
     }
 }

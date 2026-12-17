@@ -15,7 +15,7 @@ import org.junit.Test
  * tokens: text 4.5:1 against what it is written on, the edge of a control 3:1 against what surrounds it.
  */
 class PalettesTest {
-    /** The ground and every level of the ladder the cards and containers stand on, and the muted fill. */
+    /** The ground and every level of the ladder the cards and containers stand on, and the muted and bright fills. */
     private val surfaces = { s: ColorScheme ->
         listOf(
             "background" to s.background,
@@ -25,6 +25,7 @@ class PalettesTest {
             "high" to s.surfaceContainerHigh,
             "highest" to s.surfaceContainerHighest,
             "muted" to s.surfaceVariant,
+            "bright" to s.surfaceBright,
         )
     }
 
@@ -118,6 +119,20 @@ class PalettesTest {
     fun `a card stands off the ground by its tone alone`() {
         // No edge parts a card from the ground (AppCard): its tone does, in every palette and mode.
         assertEquals(emptyList<String>(), short(1.07) { s -> listOf(Triple("card on the ground", s.surfaceContainerLow, s.background)) })
+    }
+
+    @Test
+    fun `a small fill stands apart from what it lies on`() {
+        // A label's chip, a placeholder, a bar's track (fillApart): the bright tone off a card, the muted one on a card.
+        assertEquals(
+            emptyList<String>(),
+            short(1.07) { s ->
+                listOf(
+                    Triple("bright on the ground", s.surfaceBright, s.background),
+                    Triple("muted on a card", s.surfaceVariant, s.surfaceContainerLow),
+                )
+            },
+        )
     }
 
     @Test

@@ -55,7 +55,7 @@ fun MacroRing(
     val colors = macroColors()
     val values = energyOf(listOf(nutrition.protein, nutrition.fat, nutrition.carbs))
     val total = values.sum().takeIf { it > 0 } ?: 1.0
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = fillApart()
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Butt)

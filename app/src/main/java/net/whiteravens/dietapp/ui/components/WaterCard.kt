@@ -197,7 +197,7 @@ private fun TurnOffNote(onClose: () -> Unit, onOpenProfile: (() -> Unit)?) {
         }
     }
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small).padding(start = 12.dp),
+        Modifier.fillMaxWidth().background(fillApart(), MaterialTheme.shapes.small).padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))

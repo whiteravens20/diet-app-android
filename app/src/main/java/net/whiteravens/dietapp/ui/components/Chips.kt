@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 fun LabelChip(
     text: String,
     modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceVariant,
+    container: Color = fillApart(),
     content: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Surface(modifier = modifier, shape = RoundedCornerShape(999.dp), color = container) {

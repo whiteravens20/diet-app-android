@@ -35,6 +35,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
+import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
  * What AI the account has, as the web's settings show it: the mode it chose among those the
@@ -161,7 +162,7 @@ private fun ModeRow(mode: String, status: AiStatus, chosen: Boolean, enabled: Bo
 private fun Allowance(status: AiStatus) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = fillApart(),
         modifier = Modifier.padding(top = 12.dp).fillMaxWidth(),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

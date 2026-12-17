@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -84,7 +85,7 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier, more: String? = n
                 },
             ),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = fillApart(),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -169,44 +170,46 @@ fun ConfirmEmailNotice(state: ConfirmEmailViewModel.UiState, onResend: () -> Uni
         // A card's tone on the ground, as every card: no edge.
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(
-                    AppIcons.Email,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-                // One sentence, so that the notice takes little of the screen; the whole at "Details".
-                Text(
-                    if (more) {
-                        stringResource(if (state.unlocksAi) R.string.confirm_email_notice_ai else R.string.confirm_email_notice_plain, address)
-                    } else {
-                        stringResource(if (state.unlocksAi) R.string.confirm_email_short_ai else R.string.confirm_email_short_plain)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            when {
-                state.sent -> Text(
-                    stringResource(R.string.confirm_email_sent),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                state.error != null -> Text(
-                    errorMessage(state.error),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            // Its three buttons take a second line on a narrow phone, where a row would squeeze the last one.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onResend, enabled = !state.sending, shape = MaterialTheme.shapes.medium) {
-                    Text(stringResource(if (state.sending) R.string.confirm_email_sending else R.string.confirm_email_resend))
+        CompositionLocalProvider(LocalOnCard provides true) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        AppIcons.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    // One sentence, so that the notice takes little of the screen; the whole at "Details".
+                    Text(
+                        if (more) {
+                            stringResource(if (state.unlocksAi) R.string.confirm_email_notice_ai else R.string.confirm_email_notice_plain, address)
+                        } else {
+                            stringResource(if (state.unlocksAi) R.string.confirm_email_short_ai else R.string.confirm_email_short_plain)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-                TextButton(onClick = onLater) { Text(stringResource(R.string.confirm_email_later)) }
-                if (!more) TextButton(onClick = { more = true }) { Text(stringResource(R.string.confirm_email_more)) }
+                when {
+                    state.sent -> Text(
+                        stringResource(R.string.confirm_email_sent),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    state.error != null -> Text(
+                        errorMessage(state.error),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                // Its three buttons take a second line on a narrow phone, where a row would squeeze the last one.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onResend, enabled = !state.sending, shape = MaterialTheme.shapes.medium) {
+                        Text(stringResource(if (state.sending) R.string.confirm_email_sending else R.string.confirm_email_resend))
+                    }
+                    TextButton(onClick = onLater) { Text(stringResource(R.string.confirm_email_later)) }
+                    if (!more) TextButton(onClick = { more = true }) { Text(stringResource(R.string.confirm_email_more)) }
+                }
             }
         }
     }

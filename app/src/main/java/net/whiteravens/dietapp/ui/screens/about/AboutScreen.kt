@@ -58,6 +58,7 @@ import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateViewModel
+import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 
 /**
@@ -254,7 +255,7 @@ private fun Said(text: AnnotatedString, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun Address(address: String, onOpen: () -> Unit) {
-    Surface(onClick = onOpen, shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = onOpen, shape = MaterialTheme.shapes.small, color = fillApart(), modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
             BasicText(
                 address,

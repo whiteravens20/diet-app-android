@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -57,6 +58,7 @@ import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.Text
 
 /**
@@ -118,43 +120,45 @@ internal fun RebalanceCard(
         shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        // The edge in the app's colour, and its light shade behind the words.
-        val edge = MaterialTheme.colorScheme.primary
-        Column(
-            Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
-                .drawBehind { drawRect(edge, size = Size(4.dp.toPx(), size.height)) }
-                .padding(start = 20.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            said?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            // Why the engine's plain replacement stands where a model was asked to reword the text.
-            notice?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
-            if (rebalance != null || swap || (changeUndo != null && cause == null)) {
-                ChangeSaid(rebalance, swap, day, spreadable)
-            } else if (cause != null) {
-                CauseSaid(cause, day)
-            }
-            effects?.let { Effects(it, onOpenList, onShowDay) }
-            if (same.isNotEmpty()) Text(stringResource(R.string.plans_same_again_line, sameWords(same)), style = MaterialTheme.typography.bodyMedium)
-            // A recipe a substitution made without a model holds the catalogue's name as it is.
-            if (reword != null) Hint(stringResource(R.string.plans_reword_note))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                if (changeUndo != null) {
-                    OutlinedButton(onClick = onUndoChange, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
-                } else if (swap) {
-                    OutlinedButton(onClick = onUndoSwap, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
-                } else if (rebalance != null) {
-                    OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
+        CompositionLocalProvider(LocalOnCard provides true) {
+            // The edge in the app's colour, and its light shade behind the words.
+            val edge = MaterialTheme.colorScheme.primary
+            Column(
+                Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
+                    .drawBehind { drawRect(edge, size = Size(4.dp.toPx(), size.height)) }
+                    .padding(start = 20.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                said?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                // Why the engine's plain replacement stands where a model was asked to reword the text.
+                notice?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
+                if (rebalance != null || swap || (changeUndo != null && cause == null)) {
+                    ChangeSaid(rebalance, swap, day, spreadable)
+                } else if (cause != null) {
+                    CauseSaid(cause, day)
                 }
-                if (reword != null) {
-                    OutlinedButton(onClick = { onReword(reword) }, enabled = !busy) { Text(stringResource(R.string.plans_reword_button)) }
+                effects?.let { Effects(it, onOpenList, onShowDay) }
+                if (same.isNotEmpty()) Text(stringResource(R.string.plans_same_again_line, sameWords(same)), style = MaterialTheme.typography.bodyMedium)
+                // A recipe a substitution made without a model holds the catalogue's name as it is.
+                if (reword != null) Hint(stringResource(R.string.plans_reword_note))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    if (changeUndo != null) {
+                        OutlinedButton(onClick = onUndoChange, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
+                    } else if (swap) {
+                        OutlinedButton(onClick = onUndoSwap, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
+                    } else if (rebalance != null) {
+                        OutlinedButton(onClick = onUndo, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
+                    }
+                    if (reword != null) {
+                        OutlinedButton(onClick = { onReword(reword) }, enabled = !busy) { Text(stringResource(R.string.plans_reword_button)) }
+                    }
+                    if (spreadable) {
+                        OutlinedButton(onClick = onRest, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_rest)) }
+                    }
+                    onHistory?.let { TextButton(onClick = it) { Text(stringResource(R.string.plans_history_link)) } }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.plans_rebalance_dismiss)) }
                 }
-                if (spreadable) {
-                    OutlinedButton(onClick = onRest, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_rest)) }
-                }
-                onHistory?.let { TextButton(onClick = it) { Text(stringResource(R.string.plans_history_link)) } }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.plans_rebalance_dismiss)) }
             }
         }
     }

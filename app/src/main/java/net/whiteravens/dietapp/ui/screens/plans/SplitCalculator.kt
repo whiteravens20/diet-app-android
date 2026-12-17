@@ -59,6 +59,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
  * A portion a dish is split into: what it is called, the energy it is planned to hold where that is known, and
@@ -249,7 +250,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
         }
         if (amounts != null && way != Way.PIECES) Hint(stringResource(R.string.split_tare))
         if (byIngredient) {
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+            Surface(color = fillApart(), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.split_part_risk),
                     style = MaterialTheme.typography.bodySmall,
@@ -258,7 +259,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
                 )
             }
         }
-        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = fillApart(), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.split_risk),
                 style = MaterialTheme.typography.bodySmall,

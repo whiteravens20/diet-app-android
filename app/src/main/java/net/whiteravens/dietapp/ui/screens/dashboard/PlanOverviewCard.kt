@@ -66,6 +66,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
@@ -261,7 +262,7 @@ private fun BandBar(share: Float, from: Float) {
             .fillMaxWidth()
             .height(4.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(fillApart())
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(share, 0f..1f) },
     ) {
         Box(Modifier.fillMaxWidth(1f - from).fillMaxHeight().align(Alignment.CenterEnd).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)))
