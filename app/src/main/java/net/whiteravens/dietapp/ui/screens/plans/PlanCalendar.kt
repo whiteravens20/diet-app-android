@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -241,8 +242,9 @@ private fun DayCell(
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // Its number's room grows with the font, so that a day of two figures is not cut to its first.
             Box(
-                Modifier.size(20.dp).then(if (isToday) Modifier.background(colors.primary, CircleShape) else Modifier),
+                Modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).then(if (isToday) Modifier.background(colors.primary, CircleShape) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
