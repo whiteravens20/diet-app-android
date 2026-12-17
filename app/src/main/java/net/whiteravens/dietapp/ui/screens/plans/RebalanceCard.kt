@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.plans
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -115,8 +114,8 @@ internal fun RebalanceCard(
     val spreadable = ofTheDay && day?.offTarget != null
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        // Over the screen by its shadow, so with no edge of its own.
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {

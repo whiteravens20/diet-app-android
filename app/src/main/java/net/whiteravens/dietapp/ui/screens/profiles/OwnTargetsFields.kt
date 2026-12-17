@@ -29,6 +29,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.segmentColors
 import kotlin.math.roundToInt
 
 /**
@@ -66,6 +67,7 @@ internal fun OwnTargetsFields(
                     selected = own.way == way,
                     onClick = { onEdit { it.inWay(way) } },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = ways.size),
+                    colors = segmentColors(),
                 ) {
                     Text(stringResource(if (way == OwnWay.SPLIT) R.string.profile_custom_way_split else R.string.profile_custom_way_per_kg))
                 }
@@ -81,6 +83,7 @@ internal fun OwnTargetsFields(
                             selected = own.unit == unit,
                             onClick = { onEdit { it.inUnit(unit, target) } },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = units.size),
+                            colors = segmentColors(),
                         ) {
                             Text(stringResource(if (unit == SplitUnit.PERCENT) R.string.profile_custom_unit_percent else R.string.profile_custom_unit_grams))
                         }

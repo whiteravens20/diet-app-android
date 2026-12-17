@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.account
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +33,8 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.choiceBorder
+import net.whiteravens.dietapp.ui.components.choiceColor
 
 /**
  * What AI the account has, as the web's settings show it: the mode it chose among those the
@@ -115,8 +116,8 @@ internal fun AiModeCard(state: AiViewModel.UiState, contact: String?, onChoose: 
 private fun ModeRow(mode: String, status: AiStatus, chosen: Boolean, enabled: Boolean, ownMissing: Boolean, onChoose: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-        color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+        border = choiceBorder(chosen),
+        color = choiceColor(chosen),
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton, onClick = onChoose),

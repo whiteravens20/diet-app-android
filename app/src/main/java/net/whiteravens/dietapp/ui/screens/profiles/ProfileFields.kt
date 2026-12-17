@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -106,6 +107,9 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.choiceBorder
+import net.whiteravens.dietapp.ui.components.choiceColor
+import net.whiteravens.dietapp.ui.components.segmentColors
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -365,8 +369,8 @@ internal fun PaceChoice(
             if (at?.paceHeldForAge == true && !chosen) return@forEachIndexed
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                border = choiceBorder(chosen),
+                color = choiceColor(chosen),
                 modifier = Modifier
                     .fillMaxWidth()
                     .selectable(selected = chosen, role = Role.RadioButton, onClick = { onEdit { it.copy(weeklyLossTarget = pace) } }),
@@ -423,8 +427,8 @@ internal fun UseChoice(form: ProfileForm, onEdit: FormEdit) {
             // The whole row chooses; its name is its title, and the line under it is what it says of it.
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                border = choiceBorder(chosen),
+                color = choiceColor(chosen),
                 modifier = Modifier
                     .fillMaxWidth()
                     .selectable(selected = chosen, role = Role.RadioButton, onClick = { onEdit { it.copy(diaryOnly = diary) } }),
@@ -681,6 +685,7 @@ internal fun DietFields(
                         selected = form.mealCount == count,
                         onClick = { onEdit { it.copy(mealCount = count) } },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = counts.size),
+                        colors = segmentColors(),
                     ) { Text(count.toString()) }
                 }
             }
@@ -728,8 +733,8 @@ private fun TargetsWayChoice(form: ProfileForm, onEdit: FormEdit, now: Nutrition
             val chosen = form.targetsWay == way
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                border = choiceBorder(chosen),
+                color = choiceColor(chosen),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
@@ -1215,6 +1220,7 @@ private fun KindLimitRows(rows: List<KindLimitTyped>, marks: ProfileMarks, onEdi
     rows.forEachIndexed { index, row ->
         Surface(
             shape = MaterialTheme.shapes.medium,
+            color = Color.Transparent,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth(),
         ) {

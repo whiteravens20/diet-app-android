@@ -101,6 +101,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.domain.farFromPack
 import net.whiteravens.dietapp.ui.common.FarBeyondDialog
@@ -378,6 +379,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                             if (offered.isNotEmpty()) {
                                 Surface(
                                     shape = MaterialTheme.shapes.medium,
+                                    color = Color.Transparent,
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {

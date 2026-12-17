@@ -269,9 +269,12 @@ fun eatenColorsOf(palette: Palette, dark: Boolean): EatenColors {
 }
 
 /**
- * The Material colour scheme of [palette] in light or [dark] mode. Token to role: card →
- * surfaceContainer*, muted → surfaceVariant, border → outlineVariant, accent → secondary, warning →
- * tertiary, which the app writes its notes in. A notice is the web's: the warning's colour on a tenth
+ * The Material colour scheme of [palette] in light or [dark] mode. Token to role: muted → surfaceVariant, border →
+ * outlineVariant, accent → secondary, warning → tertiary, which the app writes its notes in. The ground and the
+ * containers part by tone, not by an edge, the app's own way (the web keeps its bordered cards): in light the ground a
+ * step under the white of a card (surfaceContainerLow, the card token) and the containers a step under the ground; in
+ * dark the card above the ground and the containers above the card. Each level holds every role written on it at AA
+ * (PalettesTest). A notice is the web's: the warning's colour on a tenth
  * of it over the page (tertiaryContainer). The other containers, which the web has no tokens for, are
  * tints of the scheme's primary at the lightness and share of its chroma the default scheme's were
  * picked at, so that every scheme draws them alike.
@@ -282,6 +285,11 @@ fun colorSchemeOf(palette: Palette, dark: Boolean): ColorScheme {
     fun tint(lightness: Double, share: Double) = Oklch(lightness, primary.chroma * share, primary.hue).color
     fun accentTint(lightness: Double, share: Double) = Oklch(lightness, tokens.accent.chroma * share, tokens.accent.hue).color
     val notice = tokens.warning.color.copy(alpha = 0.1f).compositeOver(tokens.background.color)
+    val ground = tokens.background
+    // The ladder keeps the ground's hue; a little more of its chroma in light, so that the white of a card stands off it.
+    fun level(lightness: Double, chroma: Double = ground.chroma) = Oklch(lightness, chroma, ground.hue).color
+    val lightChroma = if (ground.chroma > 0) minOf(0.014, ground.chroma * 2 + 0.004) else 0.0
+    val darkChroma = if (ground.chroma > 0) ground.chroma + 0.005 else 0.0
     return if (dark) {
         darkColorScheme(
             primary = primary.color,
@@ -302,11 +310,11 @@ fun colorSchemeOf(palette: Palette, dark: Boolean): ColorScheme {
             onSurface = tokens.foreground.color,
             surfaceVariant = tokens.muted.color,
             onSurfaceVariant = tokens.mutedForeground.color,
-            surfaceContainerLowest = tokens.card.color,
+            surfaceContainerLowest = level(ground.lightness - 0.025),
             surfaceContainerLow = tokens.card.color,
-            surfaceContainer = tokens.card.color,
+            surfaceContainer = level(ground.lightness + 0.055, darkChroma),
             surfaceContainerHigh = tokens.muted.color,
-            surfaceContainerHighest = tokens.muted.color,
+            surfaceContainerHighest = level(ground.lightness + 0.11, darkChroma),
             outline = tokens.mutedForeground.color,
             outlineVariant = tokens.border.color,
             error = tokens.destructive.color,
@@ -328,17 +336,17 @@ fun colorSchemeOf(palette: Palette, dark: Boolean): ColorScheme {
             onTertiary = tokens.background.color,
             tertiaryContainer = notice,
             onTertiaryContainer = tokens.warning.color,
-            background = tokens.background.color,
+            background = level(0.965, lightChroma),
             onBackground = tokens.foreground.color,
-            surface = tokens.background.color,
+            surface = level(0.965, lightChroma),
             onSurface = tokens.foreground.color,
             surfaceVariant = tokens.muted.color,
             onSurfaceVariant = tokens.mutedForeground.color,
             surfaceContainerLowest = tokens.card.color,
             surfaceContainerLow = tokens.card.color,
-            surfaceContainer = tokens.card.color,
-            surfaceContainerHigh = tokens.muted.color,
-            surfaceContainerHighest = tokens.muted.color,
+            surfaceContainer = level(0.961, lightChroma),
+            surfaceContainerHigh = level(0.958, lightChroma),
+            surfaceContainerHighest = level(0.956, lightChroma),
             outline = tokens.mutedForeground.color,
             outlineVariant = tokens.border.color,
             error = tokens.destructive.color,

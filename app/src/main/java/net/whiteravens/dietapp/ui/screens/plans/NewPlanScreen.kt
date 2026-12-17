@@ -4,7 +4,6 @@
 
 package net.whiteravens.dietapp.ui.screens.plans
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -332,7 +331,7 @@ private fun AdvancedOptions(
         (!withoutDays && (dayProblems.isNotEmpty() || refusals.days.isNotEmpty()))
     Surface(
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
         Column {
@@ -441,7 +440,7 @@ private fun DayOptions(
     val marked = problems.isNotEmpty() || refused.isNotEmpty()
     Surface(
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {

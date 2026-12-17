@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -413,6 +414,7 @@ private fun Search(label: String, form: EntryForm, host: EntryWindow, found: @Co
             form.recipes.isEmpty() && form.ingredients.isEmpty() -> Note(stringResource(R.string.diary_no_results))
             else -> Surface(
                 shape = MaterialTheme.shapes.medium,
+                color = Color.Transparent,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {

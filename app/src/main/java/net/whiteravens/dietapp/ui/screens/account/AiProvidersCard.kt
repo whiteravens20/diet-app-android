@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.account
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +48,8 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.Secret
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.choiceBorder
+import net.whiteravens.dietapp.ui.components.choiceColor
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 
@@ -345,8 +346,8 @@ private fun DataPolicyChoice(chosen: String, onChoose: (String) -> Unit) {
             val selected = policy == chosen
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else MaterialTheme.colorScheme.surface,
+                border = choiceBorder(selected),
+                color = choiceColor(selected),
                 modifier = Modifier
                     .fillMaxWidth()
                     .selectable(selected = selected, role = Role.RadioButton, onClick = { onChoose(policy) }),

@@ -15,6 +15,19 @@ import org.junit.Test
  * tokens: text 4.5:1 against what it is written on, the edge of a control 3:1 against what surrounds it.
  */
 class PalettesTest {
+    /** The ground and every level of the ladder the cards and containers stand on, and the muted fill. */
+    private val surfaces = { s: ColorScheme ->
+        listOf(
+            "background" to s.background,
+            "lowest" to s.surfaceContainerLowest,
+            "card" to s.surfaceContainerLow,
+            "container" to s.surfaceContainer,
+            "high" to s.surfaceContainerHigh,
+            "highest" to s.surfaceContainerHighest,
+            "muted" to s.surfaceVariant,
+        )
+    }
+
     private fun contrast(a: Color, b: Color): Double {
         val (light, dark) = listOf(a.luminance().toDouble(), b.luminance().toDouble()).sortedDescending()
         return (light + 0.05) / (dark + 0.05)
@@ -40,7 +53,6 @@ class PalettesTest {
 
     @Test
     fun `text is readable on every surface it is written on`() {
-        val surfaces = { s: ColorScheme -> listOf("background" to s.background, "card" to s.surfaceContainer, "muted" to s.surfaceVariant) }
         assertEquals(
             emptyList<String>(),
             short(4.5) { s ->
@@ -103,10 +115,16 @@ class PalettesTest {
     }
 
     @Test
+    fun `a card stands off the ground by its tone alone`() {
+        // No edge parts a card from the ground (AppCard): its tone does, in every palette and mode.
+        assertEquals(emptyList<String>(), short(1.07) { s -> listOf(Triple("card on the ground", s.surfaceContainerLow, s.background)) })
+    }
+
+    @Test
     fun `the edge of a control stands out from what surrounds it`() {
         assertEquals(
             emptyList<String>(),
-            short(3.0) { s -> listOf(Triple("edge on background", s.outline, s.background), Triple("edge on card", s.outline, s.surfaceContainer)) },
+            short(3.0) { s -> surfaces(s).map { (surface, behind) -> Triple("edge on $surface", s.outline, behind) } },
         )
     }
 }

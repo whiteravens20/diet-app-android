@@ -18,9 +18,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -91,5 +93,7 @@ private fun Entry(icon: ImageVector, label: String, elsewhere: String? = null, o
         leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        // In the card's own colour: a list's default is the ground's tone, which would frame the card's rows.
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }

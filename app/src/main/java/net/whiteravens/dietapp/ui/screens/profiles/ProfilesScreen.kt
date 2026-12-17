@@ -4,7 +4,6 @@
 
 package net.whiteravens.dietapp.ui.screens.profiles
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -337,8 +336,8 @@ private fun Lead(text: Int) {
 private fun MadeCard(made: Profile, onFirstPlan: () -> Unit, onOpenDiary: (profileId: String) -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        // What comes next, in the tone of a chosen card rather than an edge.
+        color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -500,9 +499,10 @@ private fun IngredientPicker(
         if (search.text.trim().length >= ProfilesViewModel.SEARCH_FROM) {
             val available = search.shown(ids)
             if (available.isNotEmpty()) {
+                // The results in a tone under the card's, as a list inside a card: no edge.
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column {

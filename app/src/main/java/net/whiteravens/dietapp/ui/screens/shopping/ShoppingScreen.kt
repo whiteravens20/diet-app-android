@@ -109,6 +109,7 @@ import androidx.compose.ui.focus.focusRequester
 import net.whiteravens.dietapp.domain.FarAmount
 import net.whiteravens.dietapp.ui.common.FarBeyondDialog
 import net.whiteravens.dietapp.ui.common.weightLabel
+import net.whiteravens.dietapp.ui.components.segmentColors
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -869,6 +870,7 @@ internal fun ShoppingItemRow(
                                 onClick = { onInGrams(inG) },
                                 enabled = !readOnly && !busy,
                                 shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+                                colors = segmentColors(),
                             ) { Text(unitName(if (inG) "g" else item.displayUnit)) }
                         }
                     }

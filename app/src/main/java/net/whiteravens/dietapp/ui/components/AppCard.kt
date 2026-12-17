@@ -17,10 +17,11 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
 /**
- * The web design system's card: `bg-card` surface, 1dp `border`, large radius,
- * whisper of elevation. All screen content sits on these. An [eaten] card says what the day has
- * eaten: tinted apart from the plan's, as the web's `bg-eaten-soft` with its `border-eaten-line`. Beside what is open
- * of its list, in a wide window, [chosen] says whether the card is the one open, which is marked; null elsewhere.
+ * The card all screen content sits on: the card's surface (surfaceContainerLow), large radius, parted from the ground
+ * by its tone alone, with no edge and no shadow (the web keeps its bordered cards; the app parts by tone, as Material
+ * does). An [eaten] card says what the day has eaten: tinted apart from the plan's, as the web's `bg-eaten-soft`.
+ * Beside what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked
+ * with an edge in the primary colour; null elsewhere.
  */
 @Composable
 fun AppCard(
@@ -35,12 +36,9 @@ fun AppCard(
     val color = when {
         chosen == true -> MaterialTheme.colorScheme.secondaryContainer
         eaten -> tint.soft
-        else -> MaterialTheme.colorScheme.surfaceContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
-    val border = when {
-        chosen == true -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-        else -> BorderStroke(1.dp, if (eaten) tint.line else MaterialTheme.colorScheme.outlineVariant)
-    }
+    val border = if (chosen == true) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     val marked = if (chosen != null) modifier.semantics { selected = chosen } else modifier
     val inner: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().padding(12.dp), content = content)
@@ -52,7 +50,6 @@ fun AppCard(
             shape = shape,
             color = color,
             border = border,
-            shadowElevation = 1.dp,
         ) { inner() }
     } else {
         Surface(
@@ -60,7 +57,6 @@ fun AppCard(
             shape = shape,
             color = color,
             border = border,
-            shadowElevation = 1.dp,
         ) { inner() }
     }
 }

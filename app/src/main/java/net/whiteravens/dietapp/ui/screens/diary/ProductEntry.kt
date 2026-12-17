@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -110,6 +111,7 @@ internal fun ProductSearch(form: EntryForm, lookups: Boolean, host: EntryWindow)
             }
             else -> Surface(
                 shape = MaterialTheme.shapes.medium,
+                color = Color.Transparent,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -141,6 +143,7 @@ private fun AddOwnProduct(host: EntryWindow) {
 internal fun PickedProduct(product: Product, host: EntryWindow) {
     Surface(
         shape = MaterialTheme.shapes.medium,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
