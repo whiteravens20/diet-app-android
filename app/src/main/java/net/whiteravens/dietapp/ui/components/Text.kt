@@ -25,7 +25,7 @@ import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import net.whiteravens.dietapp.ui.common.NO_BREAK
+import net.whiteravens.dietapp.ui.common.hasLoosenable
 import net.whiteravens.dietapp.ui.common.loosenCutRuns
 
 /**
@@ -58,6 +58,9 @@ fun Text(
 ) {
     val shown = holdLetters(text, LocalConfiguration.current.locales[0])
     val loose = rememberLoose(shown)
+    // Read as laid out only where something may be let go, or the caller asks: a text read so leaves Compose's quicker
+    // way of laying out a plain string.
+    val loosenable = remember(shown) { hasLoosenable(shown) }
     MaterialText(
         text = loose.value?.text ?: shown,
         modifier = modifier,
@@ -75,9 +78,13 @@ fun Text(
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
-        onTextLayout = { laid ->
-            loose.check(shown, laid)
-            onTextLayout?.invoke(laid)
+        onTextLayout = if (loosenable || onTextLayout != null) {
+            { laid ->
+                if (loosenable) loose.check(shown, laid)
+                onTextLayout?.invoke(laid)
+            }
+        } else {
+            null
         },
         style = style,
     )
@@ -108,7 +115,8 @@ fun Text(
     val shown = held(text, LocalConfiguration.current.locales[0])
     // A text with links or annotations of its own keeps them: it is let go nowhere.
     val loose = rememberLoose(shown.text)
-    val plain = !shown.hasLinkAnnotations(0, shown.length) && shown.getStringAnnotations(0, shown.length).isEmpty()
+    val plain = !shown.hasLinkAnnotations(0, shown.length) && shown.getStringAnnotations(0, shown.length).isEmpty() &&
+        remember(shown.text) { hasLoosenable(shown.text) }
     MaterialText(
         text = loose.value?.takeIf { plain }?.let { AnnotatedString(it.text, shown.spanStyles, shown.paragraphStyles) } ?: shown,
         modifier = modifier,
@@ -153,7 +161,7 @@ private fun MutableState<Loosened?>.check(shown: String, laid: TextLayoutResult)
         if (now.width != width) value = null
         return
     }
-    if (NO_BREAK !in shown || laid.lineCount < 2) return
+    if (laid.lineCount < 2) return
     loosenCutRuns(shown, (0 until laid.lineCount - 1).map { laid.getLineEnd(it) })?.let { value = Loosened(it, width) }
 }
 

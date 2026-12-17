@@ -3,7 +3,9 @@
 package net.whiteravens.dietapp.ui.common
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LooseRunsTest {
@@ -32,19 +34,38 @@ class LooseRunsTest {
     }
 
     @Test
-    fun `the parts of a number stay together`() {
-        val text = "razem\u00A02\u00A0300\u00A0kcal\u00A0dziennie"
-        assertEquals("razem 2\u00A0300 kcal dziennie", loosenCutRuns(text, cut(text, "dziennie", 4)))
+    fun `a figure keeps the word before it`() {
+        val text = "dziś\u00A0średnio\u00A02286"
+        assertEquals("dziś średnio\u00A02286", loosenCutRuns(text, cut(text, "średnio", 3)))
+    }
+
+    @Test
+    fun `a figure keeps its unit and its parts`() {
+        val text = "2\u00A0300\u00A0kcal\u00A0dziennie"
+        assertEquals("2\u00A0300\u00A0kcal dziennie", loosenCutRuns(text, cut(text, "dziennie", 4)))
+        // A figure and its unit alone, too long for a line, have nothing to let go: as every line of figures holds them.
+        val alone = "2\u00A0300\u00A0kcal"
+        assertNull(loosenCutRuns(alone, cut(alone, "kcal", 2)))
     }
 
     @Test
     fun `a sign stays with the word it stands by`() {
         // A minus with its number.
         val minus = "dzień\u00A0–\u00A034\u00A0kcal\u00A0do\u00A0celu"
-        assertEquals("dzień\u00A0–\u00A034 kcal do celu", loosenCutRuns(minus, cut(minus, "celu", 2)))
+        assertEquals("dzień\u00A0–\u00A034\u00A0kcal do celu", loosenCutRuns(minus, cut(minus, "celu", 2)))
         // A dot with the word before it, as the app's lines of figures write it: a line may break after it.
-        val dot = "Energia\u00A02300\u00A0kcal\u00A0· białko"
-        assertEquals("Energia 2300 kcal\u00A0· białko", loosenCutRuns(dot, cut(dot, "kcal", 2)))
+        val dot = "deficyt\u00A0kaloryczny\u00A0· białko"
+        assertEquals("deficyt kaloryczny\u00A0· białko", loosenCutRuns(dot, cut(dot, "kaloryczny", 4)))
+    }
+
+    @Test
+    fun `only a text with something to let go is read as it is laid out`() {
+        // Words of one letter and lines of figures hold nothing that may be let go.
+        assertFalse(hasLoosenable("Kasza z\u00A0tofu i\u00A0pieczarkami"))
+        assertFalse(hasLoosenable("Zapotrzebowanie 2848\u00A0kcal\u00A0· deficyt 550\u00A0kcal"))
+        assertFalse(hasLoosenable("Bez twardych spacji"))
+        // A phrase held together does.
+        assertTrue(hasLoosenable("57%\u00A0ponownego\u00A0użycia\u00A0składników"))
     }
 
     @Test
