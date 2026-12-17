@@ -21,7 +21,7 @@ Everything the app does, in more words than the [README](../README.md) has room 
   to accept or put off, and, once the newest weight reaches the one worked towards, the offer to
   move to keeping it. A profile's favourite sets are
   made and changed in the web application, which its card opens in the browser. The bell
-  in its header counts the notifications not read yet, each with the profile it is for: a
+  in the bar at its top counts the notifications not read yet, each with the profile it is for: a
   reminder to log a weight, which leads to that profile's weights, a reminder to drink, which
   leads to its water, a reminder to cook ahead, and a request to review
   a profile's preferences after a catalogue update took away something it had marked,

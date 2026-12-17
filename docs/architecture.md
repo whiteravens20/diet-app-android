@@ -15,7 +15,17 @@ produces — it never computes nutrition itself. The backend is the single sourc
   and a plan stand in two panes (`ui/components/Panes.kt`): the sections beside the one open,
   the list beside the pantry, the recipes beside the one open and a plan's days beside the day
   open; what is open stays open when the window narrows. Every other screen stands in a column
-  of 840 dp at most, in the middle of its room.
+  of 840 dp at most, in the middle of its room. Each screen has its title, its way back and its
+  actions in one bar at the top (`ui/components/AppScreen.kt`); what a screen is for stands behind
+  the bar's "Jak to działa" and opens under the title. The bar stays while the screen scrolls,
+  except a recipe's and a plan's, whose long names would stand over them: theirs goes as the
+  screen is read on and comes back when it is scrolled back. Folds, the rows of a list, a deeper
+  screen and the day's bar move in short motions (`ui/theme/Motion.kt`), which the phone's own
+  setting for animations turns off; a tick, an eaten mark, water and an undo answer with a short
+  touch (`ui/components/Touch.kt`), as the phone's setting for touch allows. Every text goes
+  through the app's `Text` (`ui/components/Text.kt`): it holds a Polish word of one letter to the
+  next, and a run of words that the app's texts hold together but that is longer than a whole
+  line breaks between its words rather than inside one (`ui/common/LooseRuns.kt`).
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
