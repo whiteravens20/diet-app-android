@@ -58,15 +58,16 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel.IngredientList
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * The account's profiles: each with what it is, to edit or delete; a new one up to what the
@@ -91,71 +92,72 @@ fun ProfilesScreen(
     val maxProfiles = rules?.maxProfiles ?: InstanceRules.DEFAULT_MAX_PROFILES
     val list = state.list
 
-    PullToRead(state.pulled, viewModel::pull) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ScreenHeader(
-                title = stringResource(R.string.profiles_title),
-                subtitle = pluralStringResource(R.plurals.profiles_subhead, maxProfiles, maxProfiles),
-                onBack = onBack,
-            )
-            // A change refused outside a form (a preference, a profile that could not be deleted) is said here.
-            state.error?.let { ErrorBanner(errorMessage(it)) }
-            state.readAt?.takeIf { state.offline }?.let { readAt -> OfflineAsOf(readAt) }
+    AppScreen(
+        title = stringResource(R.string.profiles_title),
+        onBack = onBack,
+        note = pluralStringResource(R.plurals.profiles_subhead, maxProfiles, maxProfiles),
+    ) {
+        PullToRead(state.pulled, viewModel::pull) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(screenPadding()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // A change refused outside a form (a preference, a profile that could not be deleted) is said here.
+                state.error?.let { ErrorBanner(errorMessage(it)) }
+                state.readAt?.takeIf { state.offline }?.let { readAt -> OfflineAsOf(readAt) }
 
-            when {
-                state.loading && list.isEmpty() -> {
-                    Skeleton(Modifier.fillMaxWidth().height(96.dp))
-                    Skeleton(Modifier.fillMaxWidth().height(96.dp))
-                }
-
-                state.loadError != null && list.isEmpty() -> {
-                    ErrorBanner(errorMessage(state.loadError!!))
-                    Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
-                }
-
-                else -> {
-                    list.forEach { profile ->
-                        ProfileCard(
-                            profile = profile,
-                            unit = state.unit,
-                            deleting = state.deleting,
-                            onEdit = { onEdit(profile.id) },
-                            onDelete = { deleting = profile.id },
-                        )
-                    }
-                    if (list.isEmpty()) FirstProfile(rules = rules, onMade = viewModel::made)
-
-                    state.made?.takeIf { made -> list.any { it.id == made.id } }?.let { made -> MadeCard(made, onFirstPlan, onOpenDiary) }
-
-                    if (list.isNotEmpty() && list.size < maxProfiles) {
-                        Button(onClick = onAdd, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profiles_add)) }
-                    }
-                    if (list.size >= maxProfiles) {
-                        Text(
-                            pluralStringResource(R.plurals.profiles_at_limit, maxProfiles, maxProfiles),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                when {
+                    state.loading && list.isEmpty() -> {
+                        Skeleton(Modifier.fillMaxWidth().height(96.dp))
+                        Skeleton(Modifier.fillMaxWidth().height(96.dp))
                     }
 
-                    if (list.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.profile_preferences_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                        )
-                        Text(
-                            stringResource(R.string.profile_preferences_subhead),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        list.forEach { profile -> PreferencesCard(profile, state, viewModel, rules) }
+                    state.loadError != null && list.isEmpty() -> {
+                        ErrorBanner(errorMessage(state.loadError!!))
+                        Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                    }
+
+                    else -> {
+                        list.forEach { profile ->
+                            ProfileCard(
+                                profile = profile,
+                                unit = state.unit,
+                                deleting = state.deleting,
+                                onEdit = { onEdit(profile.id) },
+                                onDelete = { deleting = profile.id },
+                            )
+                        }
+                        if (list.isEmpty()) FirstProfile(rules = rules, onMade = viewModel::made)
+
+                        state.made?.takeIf { made -> list.any { it.id == made.id } }?.let { made -> MadeCard(made, onFirstPlan, onOpenDiary) }
+
+                        if (list.isNotEmpty() && list.size < maxProfiles) {
+                            Button(onClick = onAdd, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profiles_add)) }
+                        }
+                        if (list.size >= maxProfiles) {
+                            Text(
+                                pluralStringResource(R.plurals.profiles_at_limit, maxProfiles, maxProfiles),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
+                        if (list.isNotEmpty()) {
+                            Text(
+                                stringResource(R.string.profile_preferences_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                            )
+                            Text(
+                                stringResource(R.string.profile_preferences_subhead),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            list.forEach { profile -> PreferencesCard(profile, state, viewModel, rules) }
+                        }
                     }
                 }
             }

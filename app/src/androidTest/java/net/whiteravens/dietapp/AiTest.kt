@@ -43,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
+import net.whiteravens.dietapp.testing.pressTheBackArrow
 
 @RunWith(AndroidJUnit4::class)
 class AiTest {
@@ -234,7 +235,7 @@ class AiTest {
         screen.onAllNodesWithText(text(R.string.account_group_general)).assertCountEquals(0)
         screen.onNodeWithText(text(R.string.account_ai_mode_admin)).performClick()
         screen.waitForTheApi { Instance.aiMode(account) == "admin" }
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
 
         // Back on the recipes, the draft waits no longer, and nothing says AI is off.
         screen.waitUntil(20_000) { screen.onAllNodes(draft and isEnabled()).fetchSemanticsNodes().isNotEmpty() }

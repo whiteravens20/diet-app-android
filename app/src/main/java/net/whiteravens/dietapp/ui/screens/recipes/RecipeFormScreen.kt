@@ -75,8 +75,8 @@ import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.unitName
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ErrorBanner
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.FieldRow
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -85,6 +85,7 @@ import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /** A change of the form, as the view model takes it. */
 private typealias RecipeEdit = ((RecipeForm) -> RecipeForm) -> Unit
@@ -108,47 +109,48 @@ fun RecipeFormScreen(
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
     val editing = state.editing != null
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    AppScreen(
+        title = stringResource(if (editing) R.string.own_recipe_edit_title else R.string.own_recipe_new_title),
+        onBack = onBack,
+        note = stringResource(
+            when {
+                !editing -> R.string.own_recipe_new_intro
+                state.fromSwap -> R.string.own_recipe_edit_intro_swap
+                else -> R.string.own_recipe_edit_intro
+            },
+        ),
     ) {
-        ScreenHeader(
-            title = stringResource(if (editing) R.string.own_recipe_edit_title else R.string.own_recipe_new_title),
-            subtitle = stringResource(
-                when {
-                    !editing -> R.string.own_recipe_new_intro
-                    state.fromSwap -> R.string.own_recipe_edit_intro_swap
-                    else -> R.string.own_recipe_edit_intro
-                },
-            ),
-            onBack = onBack,
-        )
-        when {
-            state.loading -> {
-                Skeleton(Modifier.fillMaxWidth().height(240.dp))
-                Skeleton(Modifier.fillMaxWidth().height(160.dp))
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(screenPadding()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when {
+                state.loading -> {
+                    Skeleton(Modifier.fillMaxWidth().height(240.dp))
+                    Skeleton(Modifier.fillMaxWidth().height(160.dp))
+                }
 
-            state.loadError != null -> {
-                ErrorBanner(errorMessage(state.loadError!!))
-                Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
-            }
+                state.loadError != null -> {
+                    ErrorBanner(errorMessage(state.loadError!!))
+                    Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                }
 
-            else -> {
-                val marks = state.marks
-                AboutCard(state.form, marks, viewModel::edit, proposed = state.preview?.traits, cuisines = rules.cuisinesOffered)
-                LinesCard(state, marks, viewModel)
-                StepsCard(state.form, marks, viewModel::edit)
-                ServingCard(state)
-                SaveFailure(state, marks, onOpenRecipe)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = viewModel::save, enabled = !state.saving, shape = MaterialTheme.shapes.medium) {
-                        Text(stringResource(if (state.saving) R.string.own_recipe_saving else R.string.own_recipe_save))
+                else -> {
+                    val marks = state.marks
+                    AboutCard(state.form, marks, viewModel::edit, proposed = state.preview?.traits, cuisines = rules.cuisinesOffered)
+                    LinesCard(state, marks, viewModel)
+                    StepsCard(state.form, marks, viewModel::edit)
+                    ServingCard(state)
+                    SaveFailure(state, marks, onOpenRecipe)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick = viewModel::save, enabled = !state.saving, shape = MaterialTheme.shapes.medium) {
+                            Text(stringResource(if (state.saving) R.string.own_recipe_saving else R.string.own_recipe_save))
+                        }
+                        TextButton(onClick = onBack) { Text(stringResource(R.string.common_cancel)) }
                     }
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.common_cancel)) }
                 }
             }
         }

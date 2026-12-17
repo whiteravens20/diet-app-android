@@ -32,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * A plan's day and its history: portions held say so on their meals, on the day made again and on the day off its
@@ -130,7 +131,7 @@ class DayHistoryTest {
 
         // From the diary of today, beside the way to its plan.
         screen.onNode(hasText(text(R.string.plans_open_diary)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         val fromTheDiary = hasText(text(R.string.plans_history_link)) and hasClickAction()
         screen.scrollTo(fromTheDiary)
         screen.keepScreenshot("history-the-diarys-link")

@@ -55,6 +55,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * The reminder to write the day down, as an account holder meets it: switched on in the profile's form with an hour of
@@ -94,7 +95,7 @@ class DiaryReminderTest {
 
     /** The diary open on [day] of the profile [name]: its chip chosen (the first profile is chosen where nothing says), the day's line under the date. */
     private fun diaryOf(name: String, day: LocalDate) {
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         screen.waitUntilInTheApp(20_000) { screen.onAllNodes(hasText(name) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         screen.waitForText(formatDayDate(day.toString()))
     }

@@ -26,6 +26,7 @@ import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.waitForScreen
 import net.whiteravens.dietapp.testing.waitForText
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,7 +47,7 @@ class ProductsTest {
         // The entry stands there once the instance has said that it has products.
         screen.waitForText(text(R.string.products_title))
         screen.onNodeWithText(text(R.string.products_title)).performScrollTo().performClick()
-        screen.waitForText(text(R.string.products_subhead))
+        screen.waitForScreen(text(R.string.products_title))
     }
 
     /** Opens the menu of the product called [name], which holds what the card does beside changing it. */

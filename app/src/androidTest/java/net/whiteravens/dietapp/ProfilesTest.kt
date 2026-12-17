@@ -49,6 +49,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
 import kotlin.math.abs
+import net.whiteravens.dietapp.testing.pressTheBackArrow
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * Profiles as an account holder makes and keeps them: the first one in three steps from the empty
@@ -199,7 +201,7 @@ class ProfilesTest {
 
         // The dashboard shows the target the profile now has, as the day's figure ("0 z 2298 kcal").
         val target = Instance.dailyTarget(account, made.getString("id"))
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
         screen.waitForText(heldTogether("$target ${text(R.string.unit_kcal)}"), substring = true)
     }
 
@@ -234,11 +236,11 @@ class ProfilesTest {
         screen.keepScreenshot("profiles-first-made-diary")
         assertEquals(true, Instance.profiles(account).single().getBoolean("diaryOnly"))
         press(text(R.string.profile_wizard_made_cta_diary))
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
 
         // Its dashboard leaves the planner's cards out: no plan to make, and under "Więcej" the week and the macros alone.
         // The diary has no bar of tabs: its way back leads to the dashboard it was opened over.
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
         screen.scrollToText(text(R.string.dashboard_more_diary))
         screen.onAllNodesWithText(text(R.string.overview_none_cta)).assertCountEquals(0)
         screen.onAllNodesWithText(text(R.string.dashboard_more)).assertCountEquals(0)

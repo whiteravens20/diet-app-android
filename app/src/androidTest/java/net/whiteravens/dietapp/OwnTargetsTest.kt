@@ -37,6 +37,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.testing.pressTheBackArrow
 
 /**
  * The custom diet's targets as an account holder sets them: in the profile's form the split in per cent and in
@@ -217,7 +218,7 @@ class OwnTargetsTest {
         press(text(R.string.profile_autosave_done))
         screen.waitForText(text(R.string.profiles_add))
         // The dashboard is reached from the bar, which the profiles' screen does not show.
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
 
         // 3 g a kilogram fits at 80 kg; at 150 kg it goes past the 45 % of protein: the dashboard says it is held there.
         Instance.changeProfile(account, profileId, JSONObject().put("customProteinPerKg", 3))

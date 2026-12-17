@@ -76,8 +76,10 @@ import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.notifications.NotificationsBell
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * A profile's day, its target, what its plan of the moment comes to, its water and its weights, one
@@ -126,136 +128,124 @@ fun DashboardScreen(
         }
     }
 
-    PullToRead(state.pulled, viewModel::pull) {
-        when {
-            state.loading -> DashboardSkeleton()
+    // The home's bar says whose it is, its mark and its name, with the bell of the notifications not read yet.
+    AppScreen(
+        title = stringResource(R.string.app_name),
+        leading = { AppMark(size = 32.dp) },
+        note = pluralStringResource(R.plurals.dashboard_subtitle, state.profiles.size, state.profiles.size),
+        actions = { NotificationsBell(state.shownUnread, onClick = onOpenNotifications) },
+    ) {
+        PullToRead(state.pulled, viewModel::pull) {
+            when {
+                state.loading -> DashboardSkeleton()
 
-            state.error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                ErrorBanner(errorMessage(state.error!!))
-                Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
-                    Text(stringResource(R.string.common_retry))
-                }
-            }
-
-            state.profiles.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                EmptyState(
-                    icon = AppIcons.Person,
-                    title = stringResource(R.string.dashboard_welcome),
-                    description = stringResource(R.string.dashboard_no_profiles),
-                    cta = {
-                        Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
-                            Text(stringResource(R.string.dashboard_create_first_profile_cta))
-                        }
-                    },
-                )
-            }
-
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                state = list,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    Column(Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(verticalAlignment = Alignment.Top) {
-                            // The application's home says whose it is, its mark and its name: the bar below names the tab.
-                            Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    AppMark(size = 32.dp)
-                                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                                }
-                                Text(
-                                    pluralStringResource(R.plurals.dashboard_subtitle, state.profiles.size, state.profiles.size),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                )
-                            }
-                            NotificationsBell(state.shownUnread, onClick = onOpenNotifications)
-                        }
+                state.error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(screenPadding())) {
+                    ErrorBanner(errorMessage(state.error!!))
+                    Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
+                        Text(stringResource(R.string.common_retry))
                     }
                 }
-                if (newer != null) item(key = "update") { UpdateCard(viewModel = update) }
-                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
-                // The profiles to choose among, only where there are two or more: one is shown at a time.
-                if (state.shown.size > 1) {
-                    item(key = "profiles") {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.shown.forEach { stats ->
-                                FilterChip(
-                                    selected = stats.profile.id == state.active?.profile?.id,
-                                    onClick = { viewModel.pickProfile(stats.profile.id) },
-                                    label = { Text(stats.profile.name) },
-                                )
+
+                state.profiles.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    EmptyState(
+                        icon = AppIcons.Person,
+                        title = stringResource(R.string.dashboard_welcome),
+                        description = stringResource(R.string.dashboard_no_profiles),
+                        cta = {
+                            Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
+                                Text(stringResource(R.string.dashboard_create_first_profile_cta))
                             }
-                        }
-                    }
+                        },
+                    )
                 }
-                state.active?.let { stats ->
-                    item(key = stats.profile.id) {
-                        val today: @Composable () -> Unit = {
-                            TodayCard(
-                                stats,
-                                leftOut = state.leftOut(stats),
-                                offline = state.offline,
-                                onOpen = { onOpenDiary(stats.profile.id, false) },
-                                onAdd = { onOpenDiary(stats.profile.id, true) },
-                                onScan = { onScan(stats.profile.id) }.takeIf { rules?.productsOffered == true && !state.offline },
-                            )
-                        }
-                        // All that is known of it without a network, started so.
-                        if (stats.keptOnly) return@item KeptSummary(stats, today)
-                        ProfileSummary(
-                            stats,
-                            today,
-                            onOpenPlan,
-                            onNewPlan = { onNewPlan(stats.profile.id) },
-                            onTargetChanged = { viewModel.targetChanged(stats.profile.id) },
-                            carbsLessFibre = rules?.carbsLessFibre?.contains(stats.profile.dietType) == true,
-                            unit = state.unit,
-                            // The pace changed with the choice: the profile and its target are read again.
-                            onProfileChanged = { viewModel.shownAgain(cameToTheFront = false) },
-                            weight = {
-                                val inView = remember { BringIntoViewRequester() }
-                                if (stats.profile.id == showWeightOf) {
-                                    LaunchedEffect(inView) {
-                                        inView.bringIntoView()
-                                        onWeightShown()
-                                    }
-                                }
-                                Box(Modifier.bringIntoViewRequester(inView)) {
-                                    WeightCard(
-                                        stats,
-                                        waiting = stats.weights?.firstOrNull()?.id in state.waitingEntries,
-                                        unit = state.unit,
-                                        log = state.weightLogs[stats.profile.id] ?: DashboardViewModel.WeightLog(),
-                                        onType = { viewModel.typeWeight(stats.profile.id, it) },
-                                        onLog = { viewModel.logWeight(stats.profile.id) },
-                                        onRemoveLatest = { viewModel.removeLatestWeight(stats.profile.id) },
+
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = list,
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (newer != null) item(key = "update") { UpdateCard(viewModel = update) }
+                    state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+                    // The profiles to choose among, only where there are two or more: one is shown at a time.
+                    if (state.shown.size > 1) {
+                        item(key = "profiles") {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                state.shown.forEach { stats ->
+                                    FilterChip(
+                                        selected = stats.profile.id == state.active?.profile?.id,
+                                        onClick = { viewModel.pickProfile(stats.profile.id) },
+                                        label = { Text(stats.profile.name) },
                                     )
                                 }
-                            },
-                            water = water@{
-                                // A profile that does not track water has no card of it, and a reminder of before that led here
-                                // is done with, so that the card does not come into view by itself once water is tracked again.
-                                if (!stats.profile.waterTracking) {
-                                    if (stats.profile.id == showWaterOf) LaunchedEffect(Unit) { onWaterShown() }
-                                    return@water
-                                }
-                                val inView = remember { BringIntoViewRequester() }
-                                if (stats.profile.id == showWaterOf) {
-                                    LaunchedEffect(inView) {
-                                        inView.bringIntoView()
-                                        onWaterShown()
+                            }
+                        }
+                    }
+                    state.active?.let { stats ->
+                        item(key = stats.profile.id) {
+                            val today: @Composable () -> Unit = {
+                                TodayCard(
+                                    stats,
+                                    leftOut = state.leftOut(stats),
+                                    offline = state.offline,
+                                    onOpen = { onOpenDiary(stats.profile.id, false) },
+                                    onAdd = { onOpenDiary(stats.profile.id, true) },
+                                    onScan = { onScan(stats.profile.id) }.takeIf { rules?.productsOffered == true && !state.offline },
+                                )
+                            }
+                            // All that is known of it without a network, started so.
+                            if (stats.keptOnly) return@item KeptSummary(stats, today)
+                            ProfileSummary(
+                                stats,
+                                today,
+                                onOpenPlan,
+                                onNewPlan = { onNewPlan(stats.profile.id) },
+                                onTargetChanged = { viewModel.targetChanged(stats.profile.id) },
+                                carbsLessFibre = rules?.carbsLessFibre?.contains(stats.profile.dietType) == true,
+                                unit = state.unit,
+                                // The pace changed with the choice: the profile and its target are read again.
+                                onProfileChanged = { viewModel.shownAgain(cameToTheFront = false) },
+                                weight = {
+                                    val inView = remember { BringIntoViewRequester() }
+                                    if (stats.profile.id == showWeightOf) {
+                                        LaunchedEffect(inView) {
+                                            inView.bringIntoView()
+                                            onWeightShown()
+                                        }
                                     }
-                                }
-                                Box(Modifier.bringIntoViewRequester(inView)) {
-                                    WaterCard(profileId = stats.profile.id, day = LocalDate.now(), onOpenProfile = { onEditProfile(stats.profile.id) })
-                                }
-                            },
-                        ) {
-                            FavoriteSetsInTheBrowser(onOpen = { web.open("dashboard") })
+                                    Box(Modifier.bringIntoViewRequester(inView)) {
+                                        WeightCard(
+                                            stats,
+                                            waiting = stats.weights?.firstOrNull()?.id in state.waitingEntries,
+                                            unit = state.unit,
+                                            log = state.weightLogs[stats.profile.id] ?: DashboardViewModel.WeightLog(),
+                                            onType = { viewModel.typeWeight(stats.profile.id, it) },
+                                            onLog = { viewModel.logWeight(stats.profile.id) },
+                                            onRemoveLatest = { viewModel.removeLatestWeight(stats.profile.id) },
+                                        )
+                                    }
+                                },
+                                water = water@{
+                                    // A profile that does not track water has no card of it, and a reminder of before that led here
+                                    // is done with, so that the card does not come into view by itself once water is tracked again.
+                                    if (!stats.profile.waterTracking) {
+                                        if (stats.profile.id == showWaterOf) LaunchedEffect(Unit) { onWaterShown() }
+                                        return@water
+                                    }
+                                    val inView = remember { BringIntoViewRequester() }
+                                    if (stats.profile.id == showWaterOf) {
+                                        LaunchedEffect(inView) {
+                                            inView.bringIntoView()
+                                            onWaterShown()
+                                        }
+                                    }
+                                    Box(Modifier.bringIntoViewRequester(inView)) {
+                                        WaterCard(profileId = stats.profile.id, day = LocalDate.now(), onOpenProfile = { onEditProfile(stats.profile.id) })
+                                    }
+                                },
+                            ) {
+                                FavoriteSetsInTheBrowser(onOpen = { web.open("dashboard") })
+                            }
                         }
                     }
                 }
@@ -429,7 +419,7 @@ private fun FavoriteSetsInTheBrowser(onOpen: () -> Unit) {
 
 @Composable
 private fun DashboardSkeleton() {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(screenPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Skeleton(Modifier.height(32.dp).fillMaxWidth(0.5f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Skeleton(Modifier.weight(1f).height(96.dp))

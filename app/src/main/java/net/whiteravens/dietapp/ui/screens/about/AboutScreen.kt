@@ -52,14 +52,15 @@ import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppMark
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * What the instance publishes of itself, which version of the application this is, and the legal
@@ -81,96 +82,97 @@ fun AboutScreen(
     // Read again on being shown again: the instance may have changed what it publishes.
     WhenShownAgain(viewModel::shownAgain)
 
-    PullToRead(pulled, viewModel::pull) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ScreenHeader(title = stringResource(R.string.about_title), onBack = onBack)
-            reading.readAt?.takeIf { reading.offline }?.let { readAt -> OfflineAsOf(readAt) }
+    AppScreen(title = stringResource(R.string.about_title), onBack = onBack) {
+        PullToRead(pulled, viewModel::pull) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(screenPadding()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                reading.readAt?.takeIf { reading.offline }?.let { readAt -> OfflineAsOf(readAt) }
 
-            AppCard {
-                Title(stringResource(R.string.about_instance))
-                Fact(
-                    stringResource(R.string.about_server_version),
-                    when (val v = version) {
-                        ServerVersion.Checked -> BuildConfig.API_VERSION
-                        is ServerVersion.Other -> v.server
-                        ServerVersion.Unsupported, ServerVersion.Unknown -> stringResource(R.string.about_server_version_unknown)
-                    },
-                )
-                rules?.let { r ->
-                    Fact(stringResource(R.string.about_max_profiles), r.maxProfiles.toString())
-                    r.maxRepeatsPerRecipe?.let { most ->
-                        Fact(stringResource(R.string.about_max_repeats), pluralStringResource(R.plurals.about_max_repeats_times, most, most))
+                AppCard {
+                    Title(stringResource(R.string.about_instance))
+                    Fact(
+                        stringResource(R.string.about_server_version),
+                        when (val v = version) {
+                            ServerVersion.Checked -> BuildConfig.API_VERSION
+                            is ServerVersion.Other -> v.server
+                            ServerVersion.Unsupported, ServerVersion.Unknown -> stringResource(R.string.about_server_version_unknown)
+                        },
+                    )
+                    rules?.let { r ->
+                        Fact(stringResource(R.string.about_max_profiles), r.maxProfiles.toString())
+                        r.maxRepeatsPerRecipe?.let { most ->
+                            Fact(stringResource(R.string.about_max_repeats), pluralStringResource(R.plurals.about_max_repeats_times, most, most))
+                        }
+                        r.operatorAi?.let { terms -> OperatorAi(terms) }
                     }
-                    r.operatorAi?.let { terms -> OperatorAi(terms) }
+                    Said(stringResource(R.string.about_operator), Modifier.padding(top = 12.dp))
+                    val contact = rules?.operatorContact
+                    if (contact != null) {
+                        SelectionContainer { Text(contact, style = MaterialTheme.typography.bodyMedium) }
+                    } else {
+                        Said(stringResource(R.string.about_operator_not_set))
+                    }
+                    rules?.supportUrl?.let { address ->
+                        TextButton(onClick = { web.openOutside(address) }) { Text(stringResource(R.string.about_support)) }
+                    }
+                    TextButton(onClick = { web.openPublic("terms") }) { Text(stringResource(R.string.about_terms)) }
                 }
-                Said(stringResource(R.string.about_operator), Modifier.padding(top = 12.dp))
-                val contact = rules?.operatorContact
-                if (contact != null) {
-                    SelectionContainer { Text(contact, style = MaterialTheme.typography.bodyMedium) }
-                } else {
-                    Said(stringResource(R.string.about_operator_not_set))
-                }
-                rules?.supportUrl?.let { address ->
-                    TextButton(onClick = { web.openOutside(address) }) { Text(stringResource(R.string.about_support)) }
-                }
-                TextButton(onClick = { web.openPublic("terms") }) { Text(stringResource(R.string.about_terms)) }
-            }
 
-            AppCard {
-                // The application's mark beside what it is, as the launcher shows it.
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AppMark(size = 40.dp)
-                    Title(stringResource(R.string.about_app))
+                AppCard {
+                    // The application's mark beside what it is, as the launcher shows it.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AppMark(size = 40.dp)
+                        Title(stringResource(R.string.about_app))
+                    }
+                    Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
+                    Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
+                    if (update.hasChannel) NewerBuild(update)
                 }
-                Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
-                Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
-                if (update.hasChannel) NewerBuild(update)
-            }
 
-            // What the phone keeps and what it sends out; the instance's own page says the rest, open to anyone.
-            AppCard {
-                Title(stringResource(R.string.about_privacy))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Said(stringResource(R.string.about_privacy_permissions))
-                    Said(stringResource(R.string.about_privacy_none))
-                    Said(stringResource(R.string.about_privacy_session))
-                    // A build that asks nowhere for a newer one, as the Play build, which Google Play updates, says nothing of it.
-                    if (update.hasChannel) Said(stringResource(R.string.about_privacy_updates))
-                    Said(stringResource(R.string.about_privacy_unlock))
+                // What the phone keeps and what it sends out; the instance's own page says the rest, open to anyone.
+                AppCard {
+                    Title(stringResource(R.string.about_privacy))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Said(stringResource(R.string.about_privacy_permissions))
+                        Said(stringResource(R.string.about_privacy_none))
+                        Said(stringResource(R.string.about_privacy_session))
+                        // A build that asks nowhere for a newer one, as the Play build, which Google Play updates, says nothing of it.
+                        if (update.hasChannel) Said(stringResource(R.string.about_privacy_updates))
+                        Said(stringResource(R.string.about_privacy_unlock))
+                    }
+                    TextButton(onClick = { web.openOutside(PRIVACY_POLICY_URL) }) { Text(stringResource(R.string.about_privacy_policy)) }
+                    TextButton(onClick = { web.openPublic("privacy") }) { Text(stringResource(R.string.about_privacy_page)) }
                 }
-                TextButton(onClick = { web.openOutside(PRIVACY_POLICY_URL) }) { Text(stringResource(R.string.about_privacy_policy)) }
-                TextButton(onClick = { web.openPublic("privacy") }) { Text(stringResource(R.string.about_privacy_page)) }
-            }
 
-            AppCard {
-                Title(stringResource(R.string.about_legal))
-                val links = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The attribution, the address of the original source whole on a line of its own,
-                    // and the copyright line, as NOTICE has them; White Ravens in the copyright line leads to its home page.
-                    Said(stringResource(R.string.about_notice, ATTRIBUTION))
-                    Address(ATTRIBUTION_URL) { web.openOutside(ATTRIBUTION_URL) }
-                    Said(withHomeLinks(COPYRIGHT, links) { web.openOutside(HOME_URL) })
-                    Said(stringResource(R.string.about_licence), Modifier.padding(top = 8.dp))
-                    Said(stringResource(R.string.about_warranty))
-                    Said(stringResource(R.string.about_changed))
-                    Said(stringResource(R.string.about_problems))
-                    Said(stringResource(R.string.about_products_source), Modifier.padding(top = 8.dp))
+                AppCard {
+                    Title(stringResource(R.string.about_legal))
+                    val links = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // The attribution, the address of the original source whole on a line of its own,
+                        // and the copyright line, as NOTICE has them; White Ravens in the copyright line leads to its home page.
+                        Said(stringResource(R.string.about_notice, ATTRIBUTION))
+                        Address(ATTRIBUTION_URL) { web.openOutside(ATTRIBUTION_URL) }
+                        Said(withHomeLinks(COPYRIGHT, links) { web.openOutside(HOME_URL) })
+                        Said(stringResource(R.string.about_licence), Modifier.padding(top = 8.dp))
+                        Said(stringResource(R.string.about_warranty))
+                        Said(stringResource(R.string.about_changed))
+                        Said(stringResource(R.string.about_problems))
+                        Said(stringResource(R.string.about_products_source), Modifier.padding(top = 8.dp))
+                    }
+                    // The places the notices name, apart from them.
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    TextButton(onClick = { web.openOutside(OPEN_FOOD_FACTS) }) { Text(stringResource(R.string.about_products_link)) }
+                    TextButton(onClick = { web.openOutside(LICENCE_URL) }) { Text(stringResource(R.string.about_licence_text)) }
+                    TextButton(onClick = { web.openOutside("$SOURCE_URL/issues") }) { Text(stringResource(R.string.about_issues)) }
+                    TextButton(onClick = { web.openOutside("$SOURCE_URL/security/policy") }) { Text(stringResource(R.string.about_security)) }
+                    TextButton(onClick = { web.openOutside(SOURCE_URL) }) { Text(stringResource(R.string.about_source)) }
+                    TextButton(onClick = onLibraries) { Text(stringResource(R.string.about_libraries)) }
                 }
-                // The places the notices name, apart from them.
-                HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                TextButton(onClick = { web.openOutside(OPEN_FOOD_FACTS) }) { Text(stringResource(R.string.about_products_link)) }
-                TextButton(onClick = { web.openOutside(LICENCE_URL) }) { Text(stringResource(R.string.about_licence_text)) }
-                TextButton(onClick = { web.openOutside("$SOURCE_URL/issues") }) { Text(stringResource(R.string.about_issues)) }
-                TextButton(onClick = { web.openOutside("$SOURCE_URL/security/policy") }) { Text(stringResource(R.string.about_security)) }
-                TextButton(onClick = { web.openOutside(SOURCE_URL) }) { Text(stringResource(R.string.about_source)) }
-                TextButton(onClick = onLibraries) { Text(stringResource(R.string.about_libraries)) }
             }
         }
     }

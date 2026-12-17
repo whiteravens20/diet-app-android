@@ -80,6 +80,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import net.whiteravens.dietapp.testing.pressTheBackArrow
+import net.whiteravens.dietapp.testing.waitForScreen
 
 @RunWith(AndroidJUnit4::class)
 class PlansTest {
@@ -385,7 +387,7 @@ class PlansTest {
         // In the pantry it stands as frozen, apart from anything fresh of the food: reached from the calendar's tabs, by
         // the way back at the top of the plan, which the meals have scrolled out of view.
         screen.onAllNodes(hasScrollToNodeAction())[0].performScrollToIndex(0)
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
         screen.scrollToText(text(R.string.plans_calendar_title))
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.pantry_title)).performClick()
@@ -458,13 +460,13 @@ class PlansTest {
         screen.waitForText(line)
         screen.keepScreenshot("plans-the-way-to-splitting")
         screen.onNodeWithText(line).performFirstLinkClick()
-        screen.waitForText(text(R.string.split_page_intro))
+        screen.waitForScreen(text(R.string.split_page_title))
         screen.onNode(hasText(text(R.string.split_on_scale)) and hasSetTextAction()).performTextInput("1001")
         screen.waitUntil(10_000) { amounts() == listOf(501L, 500L) }
         // The sentence of the risk stands under this one; the journeys' texts are formatted, and its "100%" is no format.
         screen.onNodeWithText(text(R.string.split_tare)).performScrollTo()
         screen.keepScreenshot("split-a-dish-on-its-own")
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
 
         // The dish cooked for two days is split from its meal, by the energy the plan gives each day's portion, into
         // whole grams that add up to the food alone: the scale's weight less the empty pot's.
@@ -607,7 +609,7 @@ class PlansTest {
         // The diary says of a portion from the pot that a split comes only near it.
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         val fromPot = text(R.string.diary_meal_kcal_from_pot, "\u0000").split("\u0000")[1].trim()
         screen.scrollToText(fromPot, substring = true)
         screen.keepScreenshot("diary-a-pot-portion")
@@ -1234,7 +1236,7 @@ class PlansTest {
         screen.onNode(back).performClick()
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         val eaten = text(R.string.diary_meal_topping, "\u0000", "\u0000").substringBefore("\u0000") + shown(topped.topping)
         screen.scrollToText(eaten, substring = true)
         screen.keepScreenshot("diary-a-topping")

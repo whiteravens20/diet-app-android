@@ -26,9 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
-import net.whiteravens.dietapp.ui.components.ScreenHeader
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.navigation.AboutRoute
 import net.whiteravens.dietapp.ui.navigation.AccountRoute
 import net.whiteravens.dietapp.ui.navigation.DiaryRoute
@@ -60,20 +61,21 @@ val moreEntries: List<MoreEntry>
 fun MoreScreen(onOpen: (Any) -> Unit, viewModel: MoreViewModel = hiltViewModel()) {
     val web = rememberWebPages()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
-    Column(
-        // A phone of few lines scrolls: the list is longer than some screens.
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ScreenHeader(title = stringResource(R.string.nav_more))
-        AppCard {
-            moreEntries.filter { it.route != ProductsRoute || rules?.productsOffered == true }.forEach { entry ->
-                Entry(entry.icon, stringResource(entry.label)) { onOpen(entry.route) }
+    AppScreen(title = stringResource(R.string.nav_more)) {
+        Column(
+            // A phone of few lines scrolls: the list is longer than some screens.
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(screenPadding()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AppCard {
+                moreEntries.filter { it.route != ProductsRoute || rules?.productsOffered == true }.forEach { entry ->
+                    Entry(entry.icon, stringResource(entry.label)) { onOpen(entry.route) }
+                }
+                Entry(AppIcons.Calculator, stringResource(R.string.calculator_title), stringResource(R.string.web_opens_in_the_browser)) {
+                    web.open("calculator")
+                }
+                Entry(AppIcons.Info, stringResource(R.string.about_title)) { onOpen(AboutRoute) }
             }
-            Entry(AppIcons.Calculator, stringResource(R.string.calculator_title), stringResource(R.string.web_opens_in_the_browser)) {
-                web.open("calculator")
-            }
-            Entry(AppIcons.Info, stringResource(R.string.about_title)) { onOpen(AboutRoute) }
         }
     }
 }

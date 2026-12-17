@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,6 +24,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertInOneRow
@@ -36,6 +40,7 @@ import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
+import net.whiteravens.dietapp.testing.waitForScreen
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import org.junit.Assert.assertEquals
@@ -92,6 +97,16 @@ class RecipesTest {
         screen.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(ingredient))
         screen.waitForText(ingredient)
         screen.keepScreenshot("recipes-a-recipe")
+
+        // The recipe's bar goes as the recipe is read on, a long name with it, and comes back as soon as the recipe is
+        // scrolled back, the way back with it. Only a finger moves it: a list taken straight to a line, as the steps
+        // above take it, leaves the bar where it is.
+        val back = hasContentDescription(text(R.string.common_back))
+        val page = screen.onNode(hasScrollToNodeAction())
+        page.performTouchInput { swipeUp() }
+        screen.waitUntil(5_000) { !screen.onNode(back).isDisplayed() }
+        page.performTouchInput { swipeDown(startY = centerY, endY = centerY + height / 4f) }
+        screen.waitUntil(5_000) { screen.onNode(back).isDisplayed() }
     }
 
     @Test
@@ -176,7 +191,7 @@ class RecipesTest {
         screen.signIn(account)
         screen.openTab(text(R.string.nav_recipes))
         screen.onNode(hasText(text(R.string.recipes_write)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForText(text(R.string.own_recipe_new_intro))
+        screen.waitForScreen(text(R.string.own_recipe_new_title))
 
         // Two of an egg in its first unit, grams: nothing more is said.
         addIngredient(egg, "2")
@@ -200,7 +215,7 @@ class RecipesTest {
         screen.openTab(text(R.string.nav_recipes))
 
         screen.onNode(hasText(text(R.string.recipes_write)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForText(text(R.string.own_recipe_new_intro))
+        screen.waitForScreen(text(R.string.own_recipe_new_title))
         // Servings and the two times stand side by side. How hard it is and its cuisine need more than a phone's form
         // gives, whole, and stand one under the other here.
         screen.assertInOneRow(
@@ -227,7 +242,8 @@ class RecipesTest {
         val allergens = text(R.string.recipe_allergens)
         screen.waitForText(allergens, substring = true)
         screen.putKeyboardAway()
-        screen.onNodeWithText(text(R.string.own_recipe_new_title)).performScrollTo()
+        // The form from its top, its first field: the bar names the window.
+        screen.onNodeWithText(text(R.string.own_recipe_field_title)).performScrollTo()
         screen.keepScreenshot("recipes-written-by-hand")
         screen.onNodeWithText(allergens, substring = true).performScrollTo()
         screen.keepScreenshot("recipes-written-serving")
@@ -262,7 +278,7 @@ class RecipesTest {
 
         // Edited from its view, it is saved as a new version in its place.
         screen.onNode(edit).performClick()
-        screen.waitForText(text(R.string.own_recipe_edit_intro))
+        screen.waitForScreen(text(R.string.own_recipe_edit_title))
         // The form shows once the recipe is read: the note written stands open, the button stands where none was.
         screen.waitForText(text(R.string.own_recipe_field_servings))
         screen.onNode(oatsNote and hasSetTextAction()).assertTextContains("fine")

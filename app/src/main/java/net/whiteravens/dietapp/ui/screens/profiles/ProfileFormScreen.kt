@@ -40,7 +40,6 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.KeptCorrection
 import net.whiteravens.dietapp.ui.components.Text
@@ -51,8 +50,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import java.time.LocalDate
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldColumn
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * A profile's form, for a new profile or one kept, in four parts: the body, the goal, the food and
@@ -87,100 +88,98 @@ fun ProfileFormScreen(
     LaunchedEffect(state.left) { if (state.left) onBack() }
     if (state.askLeaving) LeaveBehind(offline = state.autosave == Autosave.OFFLINE, onStay = viewModel::stay, onLeave = viewModel::leaveBehind)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ScreenHeader(
-            title = state.editing?.let { stringResource(R.string.profiles_editing, it) } ?: stringResource(R.string.profiles_new),
-            onBack = if (keeping) leave else onBack,
-        )
-        if (keeping) {
-            Text(
-                stringResource(R.string.profile_autosave_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        when {
-            state.loading -> {
-                Skeleton(Modifier.fillMaxWidth().height(240.dp))
-                Skeleton(Modifier.fillMaxWidth().height(120.dp))
-            }
-
-            // A kept profile that could not be read has no form to show.
-            state.error != null && state.editing == null && state.saved == null && !state.saving -> {
-                ErrorBanner(errorMessage(state.error!!))
-                Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
-            }
-
-            else -> {
-                val form = state.form
-                val marks = state.marks
-                // A section that needs an answer opens by itself: a field to fix.
-                val needing = sectionsNeeding(marks)
-                LaunchedEffect(needing) { if (!opened.containsAll(needing)) opened = opened + needing }
-                // A section folded while one of its fields is typed in keeps what the field holds: the field is left as it goes.
-                val section = @Composable { which: ProfileSection, first: Boolean ->
-                    FormSection(which, sectionLine(which, form, state.unit), which in opened, first) { open ->
-                        opened = if (open) opened + which else opened - which
-                    }
-                }
-                // A field of a kept profile keeps what it holds once it is left.
-                CompositionLocalProvider(LocalFieldLeft provides if (keeping) viewModel::keep else null) {
-                    AppCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            section(ProfileSection.BODY, true)
-                            FoldColumn(ProfileSection.BODY in opened, 8.dp) {
-                                NameField(form, marks, viewModel::edit)
-                                BodyFields(form, state.unit, marks, viewModel::edit)
-                            }
-                            section(ProfileSection.GOAL, false)
-                            FoldColumn(ProfileSection.GOAL in opened, 8.dp) { GoalFields(state, viewModel) }
-                            section(ProfileSection.FOOD, false)
-                            FoldColumn(ProfileSection.FOOD in opened, 8.dp) {
-                                // First in how the profile eats, where the instance names it.
-                                if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
-                                DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit), gramsNow = state.preview?.calculation?.targetMacros)
-                                // Each meal's share of the day in the diary, in the form of a kept profile where the instance names it.
-                                if (rules?.mealShares == true && state.editingId != null) MealSharesChoice(form, viewModel::edit)
-                            }
-                            // The planner's variety is out of sight for the diary alone, and keeps what it holds.
-                            if (!form.diaryOnly) {
-                                section(ProfileSection.VARIETY, false)
-                                FoldColumn(ProfileSection.VARIETY in opened, 8.dp) { LimitFields(form, marks, viewModel::edit) }
-                            }
-                            section(ProfileSection.LABELS, false)
-                            FoldColumn(ProfileSection.LABELS in opened, 8.dp) {
-                                LabelLimitFields(form, marks, viewModel::edit, target = state.preview?.calculation?.dailyTarget)
-                            }
-                        }
-                    }
-                }
-                CaloriePreviewCard(
-                    state.preview,
-                    state.behind,
-                    state.waiting,
-                    state.previewFailed,
-                    state.previewRefused,
-                    carbsLessFibre = rules?.carbsLessFibre?.contains(form.dietType) == true,
-                    unit = state.unit,
+    AppScreen(title = state.editing?.let { stringResource(R.string.profiles_editing, it) } ?: stringResource(R.string.profiles_new), onBack = if (keeping) leave else onBack) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(screenPadding()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (keeping) {
+                Text(
+                    stringResource(R.string.profile_autosave_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                state.error?.let { ErrorBanner(errorMessage(it)) }
-                if (keeping) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = leave, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profile_autosave_done)) }
-                        AutosaveStatus(state.autosave, Modifier.weight(1f))
-                    }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = viewModel::save, enabled = !state.saving, shape = MaterialTheme.shapes.medium) {
-                            Text(stringResource(if (state.saving) R.string.profile_saving else R.string.profile_create))
+            }
+            when {
+                state.loading -> {
+                    Skeleton(Modifier.fillMaxWidth().height(240.dp))
+                    Skeleton(Modifier.fillMaxWidth().height(120.dp))
+                }
+
+                // A kept profile that could not be read has no form to show.
+                state.error != null && state.editing == null && state.saved == null && !state.saving -> {
+                    ErrorBanner(errorMessage(state.error!!))
+                    Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                }
+
+                else -> {
+                    val form = state.form
+                    val marks = state.marks
+                    // A section that needs an answer opens by itself: a field to fix.
+                    val needing = sectionsNeeding(marks)
+                    LaunchedEffect(needing) { if (!opened.containsAll(needing)) opened = opened + needing }
+                    // A section folded while one of its fields is typed in keeps what the field holds: the field is left as it goes.
+                    val section = @Composable { which: ProfileSection, first: Boolean ->
+                        FormSection(which, sectionLine(which, form, state.unit), which in opened, first) { open ->
+                            opened = if (open) opened + which else opened - which
                         }
-                        TextButton(onClick = onBack) { Text(stringResource(R.string.common_cancel)) }
+                    }
+                    // A field of a kept profile keeps what it holds once it is left.
+                    CompositionLocalProvider(LocalFieldLeft provides if (keeping) viewModel::keep else null) {
+                        AppCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                section(ProfileSection.BODY, true)
+                                FoldColumn(ProfileSection.BODY in opened, 8.dp) {
+                                    NameField(form, marks, viewModel::edit)
+                                    BodyFields(form, state.unit, marks, viewModel::edit)
+                                }
+                                section(ProfileSection.GOAL, false)
+                                FoldColumn(ProfileSection.GOAL in opened, 8.dp) { GoalFields(state, viewModel) }
+                                section(ProfileSection.FOOD, false)
+                                FoldColumn(ProfileSection.FOOD in opened, 8.dp) {
+                                    // First in how the profile eats, where the instance names it.
+                                    if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
+                                    DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit), gramsNow = state.preview?.calculation?.targetMacros)
+                                    // Each meal's share of the day in the diary, in the form of a kept profile where the instance names it.
+                                    if (rules?.mealShares == true && state.editingId != null) MealSharesChoice(form, viewModel::edit)
+                                }
+                                // The planner's variety is out of sight for the diary alone, and keeps what it holds.
+                                if (!form.diaryOnly) {
+                                    section(ProfileSection.VARIETY, false)
+                                    FoldColumn(ProfileSection.VARIETY in opened, 8.dp) { LimitFields(form, marks, viewModel::edit) }
+                                }
+                                section(ProfileSection.LABELS, false)
+                                FoldColumn(ProfileSection.LABELS in opened, 8.dp) {
+                                    LabelLimitFields(form, marks, viewModel::edit, target = state.preview?.calculation?.dailyTarget)
+                                }
+                            }
+                        }
+                    }
+                    CaloriePreviewCard(
+                        state.preview,
+                        state.behind,
+                        state.waiting,
+                        state.previewFailed,
+                        state.previewRefused,
+                        carbsLessFibre = rules?.carbsLessFibre?.contains(form.dietType) == true,
+                        unit = state.unit,
+                    )
+                    state.error?.let { ErrorBanner(errorMessage(it)) }
+                    if (keeping) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = leave, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.profile_autosave_done)) }
+                            AutosaveStatus(state.autosave, Modifier.weight(1f))
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = viewModel::save, enabled = !state.saving, shape = MaterialTheme.shapes.medium) {
+                                Text(stringResource(if (state.saving) R.string.profile_saving else R.string.profile_create))
+                            }
+                            TextButton(onClick = onBack) { Text(stringResource(R.string.common_cancel)) }
+                        }
                     }
                 }
             }

@@ -17,6 +17,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -38,6 +39,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.swipe
@@ -101,6 +104,18 @@ fun ComposeTestRule.waitForText(sought: String, timeoutMillis: Long = 20_000, su
 }
 
 /**
+ * Waits until the screen titled [title] is up: its bar names it as the screen's heading. What a screen is for stands
+ * behind its bar's "Jak to działa" and is no sign of it, and the same words on a button elsewhere are no heading.
+ */
+fun ComposeTestRule.waitForScreen(title: String, timeoutMillis: Long = 20_000) {
+    waitUntilInTheApp(timeoutMillis) { screenIsUp(title) }
+}
+
+/** Whether the screen titled [title] is up now: its heading is on the screen. */
+fun ComposeTestRule.screenIsUp(title: String): Boolean =
+    onAllNodes(hasText(shown(title)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().isNotEmpty()
+
+/**
  * Waits until [condition] holds, as [waitUntil] does, also through a moment when the application's screen cannot be
  * read: while another activity stands in front of it, as the one a tap on a notification goes through does, or while
  * the activity is paused to take a new intent. Compose counts a screen only while its activity is resumed, and a reading
@@ -133,13 +148,38 @@ private fun ComposeTestRule.noScreenNow(): Boolean =
 fun ComposeTestRule.scrollTo(sought: SemanticsMatcher, timeoutMillis: Long = 20_000) {
     try {
         waitUntil(timeoutMillis) {
-            runCatching { onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(sought) }.isSuccess
+            // What stands outside every list, as a screen's bar does, is in view as it is once it is whole: a bar that went
+            // up with its list as the list was read on comes back first, the list scrolled back as a finger scrolls it.
+            // Read once and judged as read: a window that closes takes what it held away, and that is looked for again.
+            val outside = onAllNodes(sought and !hasAnyAncestor(hasScrollToNodeAction())).fetchSemanticsNodes()
+            if (outside.isNotEmpty()) {
+                val held = outside[0]
+                when {
+                    !held.layoutInfo.isAttached -> false
+                    wholeAtItsTop(held) -> true
+                    else -> false.also {
+                        runCatching { onAllNodes(hasScrollToNodeAction())[0].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -3000f) } }
+                    }
+                }
+            } else {
+                runCatching { onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(sought) }.isSuccess
+            }
         }
     } catch (e: ComposeTimeoutException) {
         val held = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
         held.fetchSemanticsNodes().indices.forEach { held[it].printToLog("ScreenHeld", maxDepth = 0) }
         throw e
     }
+}
+
+/** Whether [node] shows whole at its top: a bar gone up with its list cuts off what it holds there, or shows none of it. */
+private fun wholeAtItsTop(node: SemanticsNode): Boolean =
+    node.boundsInRoot.height > 0f && node.boundsInRoot.top - node.positionInRoot.y < 1f
+
+/** Presses the screen's way back, in its bar or, in a window that holds it, scrolled to first. */
+fun ComposeTestRule.pressTheBackArrow() {
+    scrollTo(hasContentDescription(text(R.string.common_back)))
+    onNodeWithContentDescription(text(R.string.common_back)).performClick()
 }
 
 /**

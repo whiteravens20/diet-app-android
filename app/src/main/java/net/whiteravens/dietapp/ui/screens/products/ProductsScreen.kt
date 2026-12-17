@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +52,6 @@ import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.offProductPage
@@ -63,7 +61,9 @@ import net.whiteravens.dietapp.ui.screens.diary.plainNumber
 import net.whiteravens.dietapp.ui.components.DOT
 import java.io.IOException
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 private const val ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
 
@@ -92,75 +92,70 @@ fun ProductsScreen(onBack: () -> Unit, viewModel: ProductsViewModel = hiltViewMo
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item {
-            ScreenHeader(
-                title = stringResource(R.string.products_title),
-                subtitle = stringResource(R.string.products_subhead),
-                onBack = onBack,
-            )
-        }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = viewModel::openNew) { Text(stringResource(R.string.products_add)) }
-                OutlinedButton(onClick = { saveTo.launch("products-added.json") }) { Text(stringResource(R.string.products_file)) }
+    AppScreen(title = stringResource(R.string.products_title), onBack = onBack, note = stringResource(R.string.products_subhead)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = screenPadding(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = viewModel::openNew) { Text(stringResource(R.string.products_add)) }
+                    OutlinedButton(onClick = { saveTo.launch("products-added.json") }) { Text(stringResource(R.string.products_file)) }
+                }
+                // The limits are said once the account comes near the most it may hold.
+                if (state.items.size >= NEAR_THE_MOST) {
+                    Note(
+                        stringResource(
+                            R.string.products_limits,
+                            formatNumber(OwnProductLimits.MOST_HELD),
+                            formatNumber(OwnProductLimits.WRITTEN_A_DAY),
+                            formatNumber(OwnProductLimits.SENT_A_DAY),
+                        ),
+                    )
+                }
+                if (state.fileSaved) Note(stringResource(R.string.products_file_saved))
             }
-            // The limits are said once the account comes near the most it may hold.
-            if (state.items.size >= NEAR_THE_MOST) {
-                Note(
-                    stringResource(
-                        R.string.products_limits,
-                        formatNumber(OwnProductLimits.MOST_HELD),
-                        formatNumber(OwnProductLimits.WRITTEN_A_DAY),
-                        formatNumber(OwnProductLimits.SENT_A_DAY),
-                    ),
-                )
+            state.refused?.takeIf { state.refusedOn == null }?.let { refused ->
+                item { ErrorBanner(if (refused is IOException) stringResource(R.string.products_offline) else errorMessage(refused)) }
             }
-            if (state.fileSaved) Note(stringResource(R.string.products_file_saved))
-        }
-        state.refused?.takeIf { state.refusedOn == null }?.let { refused ->
-            item { ErrorBanner(if (refused is IOException) stringResource(R.string.products_offline) else errorMessage(refused)) }
-        }
-        when {
-            state.loading -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
-            state.failed != null -> item {
-                Column {
-                    val failed = state.failed!!
-                    ErrorBanner(if (failed is IOException) stringResource(R.string.products_offline) else errorMessage(failed))
-                    Button(onClick = viewModel::read, modifier = Modifier.padding(top = 12.dp)) {
-                        Text(stringResource(R.string.common_retry))
+            when {
+                state.loading -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
+                state.failed != null -> item {
+                    Column {
+                        val failed = state.failed!!
+                        ErrorBanner(if (failed is IOException) stringResource(R.string.products_offline) else errorMessage(failed))
+                        Button(onClick = viewModel::read, modifier = Modifier.padding(top = 12.dp)) {
+                            Text(stringResource(R.string.common_retry))
+                        }
+                    }
+                }
+                state.items.isEmpty() -> item {
+                    EmptyState(
+                        icon = AppIcons.Inventory,
+                        title = stringResource(R.string.products_empty_title),
+                        description = stringResource(R.string.products_empty_body),
+                    )
+                }
+                else -> items(state.items, key = { it.product.id }) { own -> RowMotion {
+                        OwnProductCard(
+                            own,
+                            state.asking?.takeIf { it.first == own.product.id }?.second,
+                            state.busy,
+                            state.refused?.takeIf { state.refusedOn == own.product.id },
+                            viewModel,
+                        )
                     }
                 }
             }
-            state.items.isEmpty() -> item {
-                EmptyState(
-                    icon = AppIcons.Inventory,
-                    title = stringResource(R.string.products_empty_title),
-                    description = stringResource(R.string.products_empty_body),
-                )
-            }
-            else -> items(state.items, key = { it.product.id }) { own -> RowMotion {
-                    OwnProductCard(
-                        own,
-                        state.asking?.takeIf { it.first == own.product.id }?.second,
-                        state.busy,
-                        state.refused?.takeIf { state.refusedOn == own.product.id },
-                        viewModel,
-                    )
-                }
-            }
-        }
-        // Where the base comes from and its licence, under the list.
-        item {
-            Column {
-                Note(stringResource(R.string.products_source))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { web.openOutside(OPEN_FOOD_FACTS) }) { Text(stringResource(R.string.diary_product_source_name)) }
-                    TextButton(onClick = { web.openOutside(ODBL) }) { Text(stringResource(R.string.diary_product_source_licence)) }
+            // Where the base comes from and its licence, under the list.
+            item {
+                Column {
+                    Note(stringResource(R.string.products_source))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { web.openOutside(OPEN_FOOD_FACTS) }) { Text(stringResource(R.string.diary_product_source_name)) }
+                        TextButton(onClick = { web.openOutside(ODBL) }) { Text(stringResource(R.string.diary_product_source_licence)) }
+                    }
                 }
             }
         }

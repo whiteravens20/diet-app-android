@@ -31,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * The diary's files, as an account holder saves one: the folded card under the week opened, the entries of the last 30
@@ -53,7 +54,7 @@ class DiaryFilesSavedTest {
         screen.startSignedIn(account)
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         screen.scrollTo(hasText(text(R.string.diary_files_title)) and hasClickAction())
         screen.onNode(hasText(text(R.string.diary_files_title)) and hasClickAction()).performClick()
         screen.scrollTo(hasText(text(R.string.diary_files_entries)) and hasClickAction())

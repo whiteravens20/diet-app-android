@@ -42,6 +42,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.security.MessageDigest
+import net.whiteravens.dietapp.testing.pressTheBackArrow
 
 /**
  * A newer build offered on the dashboard, the phone's allowance asked for, the build downloaded,
@@ -102,7 +103,7 @@ class UpdateTest {
         screen.onNodeWithText(text(R.string.about_update_check)).performScrollTo().performClick()
         val newer = text(R.string.about_update_newer, "edge-newer", "#").substringBefore("#")
         screen.waitForText(newer, substring = true)
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
 
         // The dashboard offers the build, and asks first for the phone's allowance to install it.
         screen.openTab(text(R.string.tab_dashboard))

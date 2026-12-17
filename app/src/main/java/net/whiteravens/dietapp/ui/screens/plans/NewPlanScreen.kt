@@ -52,7 +52,6 @@ import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.FieldRow
 import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -64,10 +63,12 @@ import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import net.whiteravens.dietapp.ui.screens.profiles.SupplyNote
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /** When a plan begins and for how long: the width both need side by side at the font's usual size, the date taking more. */
 internal val DATE_AND_LENGTH = FieldRow(296.dp, 3f, 2f)
@@ -85,219 +86,217 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
     LaunchedEffect(state.made) { state.made?.let(onMade) }
     val profile = state.profile
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ScreenHeader(
-            title = profile?.let { stringResource(R.string.plans_generate_for, it.figures.name) } ?: stringResource(R.string.plans_generate),
-            onBack = onBack,
-        )
-        when {
-            state.loading -> Skeleton(Modifier.fillMaxWidth().height(320.dp))
+    AppScreen(title = profile?.let { stringResource(R.string.plans_generate_for, it.figures.name) } ?: stringResource(R.string.plans_generate), onBack = onBack) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(screenPadding()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when {
+                state.loading -> Skeleton(Modifier.fillMaxWidth().height(320.dp))
 
-            profile == null -> {
-                state.error?.let { ErrorBanner(errorMessage(it)) }
-                Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
-            }
+                profile == null -> {
+                    state.error?.let { ErrorBanner(errorMessage(it)) }
+                    Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                }
 
-            else -> {
-                val form = state.form
-                val problems = if (state.showProblems) form.problems() else emptySet()
-                val dayProblems = if (state.showProblems) form.dayProblems() else emptyMap()
-                val refusals = state.refusals
-                AppCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // When it begins and for how long, side by side where both fit at the font's size; one under the other where not.
-                        SideBySide(DATE_AND_LENGTH) { place ->
-                            DateField(
-                                stringResource(R.string.plans_start_date),
-                                form.startDate,
-                                onPick = { day -> viewModel.edit { it.copy(startDate = day) } },
-                                modifier = place(0),
+                else -> {
+                    val form = state.form
+                    val problems = if (state.showProblems) form.problems() else emptySet()
+                    val dayProblems = if (state.showProblems) form.dayProblems() else emptyMap()
+                    val refusals = state.refusals
+                    AppCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // When it begins and for how long, side by side where both fit at the font's size; one under the other where not.
+                            SideBySide(DATE_AND_LENGTH) { place ->
+                                DateField(
+                                    stringResource(R.string.plans_start_date),
+                                    form.startDate,
+                                    onPick = { day -> viewModel.edit { it.copy(startDate = day) } },
+                                    modifier = place(0),
+                                )
+                                FormField(
+                                    value = form.durationDays,
+                                    onValueChange = { typed -> viewModel.edit { it.copy(durationDays = typed) } },
+                                    label = stringResource(R.string.plans_duration_days),
+                                    modifier = place(1),
+                                    problem = numberProblem(PlanField.DURATION in problems, refusals.plan[PlanField.DURATION]),
+                                )
+                            }
+                            CheckRow(
+                                label = stringResource(R.string.plans_meal_prep),
+                                hint = stringResource(R.string.plans_meal_prep_hint),
+                                checked = form.mealPrepFriendly,
+                            ) { ticked -> viewModel.edit { it.copy(mealPrepFriendly = ticked) } }
+                            if (form.cookAheadCannotPair) Hint(stringResource(R.string.plans_prep_cannot_pair), MaterialTheme.colorScheme.tertiary)
+                            if (state.overlaps) Hint(stringResource(R.string.plans_overlap_note), MaterialTheme.colorScheme.tertiary)
+                            // Another profile of the account the plan is made together with: each gets a plan, the times both have shared.
+                            if (state.others.isNotEmpty()) {
+                                ChoiceField(
+                                    label = stringResource(R.string.plans_joint_plan_with),
+                                    options = listOf<String?>(null) + state.others.map { it.first },
+                                    selected = form.withProfileId,
+                                    optionLabel = { id -> state.others.firstOrNull { it.first == id }?.second ?: stringResource(R.string.plans_joint_plan_none) },
+                                    onSelect = { chosen -> viewModel.edit { it.copy(withProfileId = chosen) } },
+                                )
+                                Text(
+                                    stringResource(R.string.plans_joint_plan_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                // Of a plan made together: the dishes both eat cooked each portion apart, unless unticked.
+                                if (form.withProfileId != null) {
+                                    CheckRow(
+                                        label = stringResource(R.string.plans_joint_cook_apart),
+                                        hint = stringResource(R.string.plans_joint_cook_apart_hint),
+                                        checked = form.cookApart,
+                                    ) { ticked -> viewModel.edit { it.copy(cookApart = ticked) } }
+                                }
+                            }
+
+                            val custom = profile.figures.customMacroSplit
+                            val perKg = profile.figures.customProteinPerKg
+                            ChoiceField(
+                                label = stringResource(R.string.plans_diet),
+                                // The custom diet is named by the targets the profile keeps for it; without them the form asks for them.
+                                options = listOf<String?>(null) + ProfileChoices.DIETS,
+                                selected = form.dietType,
+                                optionLabel = { diet ->
+                                    when {
+                                        diet == null -> stringResource(R.string.plans_as_in_profile, dietTypeLabel(profile.figures.dietType))
+                                        diet == "custom" && custom != null && perKg != null ->
+                                            stringResource(R.string.plans_diet_custom_per_kg, formatNumber(perKg, 1), custom.fat)
+                                        diet == "custom" && custom != null -> stringResource(R.string.plans_diet_custom, custom.protein.toString(), custom.fat.toString(), custom.carbs.toString())
+                                        else -> when (rules?.supplyOf(diet, state.planMealCount)?.level) {
+                                            SupplyLevel.NONE -> stringResource(R.string.catalogue_diet_none, dietTypeLabel(diet))
+                                            SupplyLevel.THIN -> stringResource(R.string.catalogue_diet_thin, dietTypeLabel(diet))
+                                            else -> dietTypeLabel(diet)
+                                        }
+                                    }
+                                },
+                                onSelect = { chosen -> viewModel.edit { it.copy(dietType = chosen) } },
+                            )
+                            ChoiceField(
+                                label = stringResource(R.string.plans_meals_a_day),
+                                options = listOf<Int?>(null) + PlanChoices.MEAL_COUNTS.toList(),
+                                selected = form.mealCount,
+                                optionLabel = { count ->
+                                    count?.toString() ?: stringResource(R.string.plans_as_in_profile, profile.figures.mealCount.toString())
+                                },
+                                onSelect = { chosen -> viewModel.edit { it.copy(mealCount = chosen) } },
                             )
                             FormField(
-                                value = form.durationDays,
-                                onValueChange = { typed -> viewModel.edit { it.copy(durationDays = typed) } },
-                                label = stringResource(R.string.plans_duration_days),
-                                modifier = place(1),
-                                problem = numberProblem(PlanField.DURATION in problems, refusals.plan[PlanField.DURATION]),
-                            )
-                        }
-                        CheckRow(
-                            label = stringResource(R.string.plans_meal_prep),
-                            hint = stringResource(R.string.plans_meal_prep_hint),
-                            checked = form.mealPrepFriendly,
-                        ) { ticked -> viewModel.edit { it.copy(mealPrepFriendly = ticked) } }
-                        if (form.cookAheadCannotPair) Hint(stringResource(R.string.plans_prep_cannot_pair), MaterialTheme.colorScheme.tertiary)
-                        if (state.overlaps) Hint(stringResource(R.string.plans_overlap_note), MaterialTheme.colorScheme.tertiary)
-                        // Another profile of the account the plan is made together with: each gets a plan, the times both have shared.
-                        if (state.others.isNotEmpty()) {
-                            ChoiceField(
-                                label = stringResource(R.string.plans_joint_plan_with),
-                                options = listOf<String?>(null) + state.others.map { it.first },
-                                selected = form.withProfileId,
-                                optionLabel = { id -> state.others.firstOrNull { it.first == id }?.second ?: stringResource(R.string.plans_joint_plan_none) },
-                                onSelect = { chosen -> viewModel.edit { it.copy(withProfileId = chosen) } },
+                                value = form.calorieTarget,
+                                onValueChange = { typed -> viewModel.edit { it.copy(calorieTarget = typed) } },
+                                label = stringResource(R.string.plans_calorie_target),
+                                optional = true,
+                                placeholder = state.profileTarget?.toString(),
+                                problem = numberProblem(PlanField.CALORIE_TARGET in problems, refusals.plan[PlanField.CALORIE_TARGET]),
                             )
                             Text(
-                                stringResource(R.string.plans_joint_plan_hint),
+                                stringResource(if (state.asksTargets) R.string.plans_choices_hint_own_targets else R.string.plans_choices_hint) +
+                                    (state.profileTarget?.let { " " + stringResource(R.string.plans_calorie_target_hint, formatNumber(it)) } ?: ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            // Of a plan made together: the dishes both eat cooked each portion apart, unless unticked.
-                            if (form.withProfileId != null) {
-                                CheckRow(
-                                    label = stringResource(R.string.plans_joint_cook_apart),
-                                    hint = stringResource(R.string.plans_joint_cook_apart_hint),
-                                    checked = form.cookApart,
-                                ) { ticked -> viewModel.edit { it.copy(cookApart = ticked) } }
-                            }
-                        }
-
-                        val custom = profile.figures.customMacroSplit
-                        val perKg = profile.figures.customProteinPerKg
-                        ChoiceField(
-                            label = stringResource(R.string.plans_diet),
-                            // The custom diet is named by the targets the profile keeps for it; without them the form asks for them.
-                            options = listOf<String?>(null) + ProfileChoices.DIETS,
-                            selected = form.dietType,
-                            optionLabel = { diet ->
-                                when {
-                                    diet == null -> stringResource(R.string.plans_as_in_profile, dietTypeLabel(profile.figures.dietType))
-                                    diet == "custom" && custom != null && perKg != null ->
-                                        stringResource(R.string.plans_diet_custom_per_kg, formatNumber(perKg, 1), custom.fat)
-                                    diet == "custom" && custom != null -> stringResource(R.string.plans_diet_custom, custom.protein.toString(), custom.fat.toString(), custom.carbs.toString())
-                                    else -> when (rules?.supplyOf(diet, state.planMealCount)?.level) {
-                                        SupplyLevel.NONE -> stringResource(R.string.catalogue_diet_none, dietTypeLabel(diet))
-                                        SupplyLevel.THIN -> stringResource(R.string.catalogue_diet_thin, dietTypeLabel(diet))
-                                        else -> dietTypeLabel(diet)
-                                    }
-                                }
-                            },
-                            onSelect = { chosen -> viewModel.edit { it.copy(dietType = chosen) } },
-                        )
-                        ChoiceField(
-                            label = stringResource(R.string.plans_meals_a_day),
-                            options = listOf<Int?>(null) + PlanChoices.MEAL_COUNTS.toList(),
-                            selected = form.mealCount,
-                            optionLabel = { count ->
-                                count?.toString() ?: stringResource(R.string.plans_as_in_profile, profile.figures.mealCount.toString())
-                            },
-                            onSelect = { chosen -> viewModel.edit { it.copy(mealCount = chosen) } },
-                        )
-                        FormField(
-                            value = form.calorieTarget,
-                            onValueChange = { typed -> viewModel.edit { it.copy(calorieTarget = typed) } },
-                            label = stringResource(R.string.plans_calorie_target),
-                            optional = true,
-                            placeholder = state.profileTarget?.toString(),
-                            problem = numberProblem(PlanField.CALORIE_TARGET in problems, refusals.plan[PlanField.CALORIE_TARGET]),
-                        )
-                        Text(
-                            stringResource(if (state.asksTargets) R.string.plans_choices_hint_own_targets else R.string.plans_choices_hint) +
-                                (state.profileTarget?.let { " " + stringResource(R.string.plans_calorie_target_hint, formatNumber(it)) } ?: ""),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        state.heldAtPlan?.let { at ->
-                            Hint(
-                                stringResource(
-                                    R.string.plans_per_kg_held_at_plan,
-                                    formatNumber(state.planTarget!!),
-                                    formatNumber(at.protein / (profile.figures.weightKg), 1),
-                                    formatNumber(at.keptGrams.roundToInt()),
-                                ),
-                                MaterialTheme.colorScheme.tertiary,
-                            )
-                        }
-                        if (state.asksTargets) {
-                            // The targets are the profile's, so they are worked out at the profile's own target, as its form works them out.
-                            OwnTargetsFields(
-                                own = form.own,
-                                target = state.profileTarget,
-                                weightKg = profile.figures.weightKg,
-                                notNumbers = if (state.showProblems) form.own.notNumbers else emptySet(),
-                                refusals = state.ownRefusals,
-                                onEdit = { change -> viewModel.edit { it.copy(own = change(it.own)) } },
-                                note = stringResource(R.string.plans_own_targets_saved),
-                            )
-                            state.ownFault?.let { fault ->
-                                ErrorBanner(
+                            state.heldAtPlan?.let { at ->
+                                Hint(
                                     stringResource(
-                                        when (fault) {
-                                            OwnFault.SUM -> R.string.refusal_split_sum
-                                            OwnFault.LIMITS -> R.string.refusal_split_limits
-                                            OwnFault.PER_KG -> R.string.refusal_per_kg
-                                        },
+                                        R.string.plans_per_kg_held_at_plan,
+                                        formatNumber(state.planTarget!!),
+                                        formatNumber(at.protein / (profile.figures.weightKg), 1),
+                                        formatNumber(at.keptGrams.roundToInt()),
                                     ),
+                                    MaterialTheme.colorScheme.tertiary,
                                 )
                             }
-                            state.targetsFailed?.let { ErrorBanner(stringResource(R.string.plans_save_targets_failed)) }
-                        }
+                            if (state.asksTargets) {
+                                // The targets are the profile's, so they are worked out at the profile's own target, as its form works them out.
+                                OwnTargetsFields(
+                                    own = form.own,
+                                    target = state.profileTarget,
+                                    weightKg = profile.figures.weightKg,
+                                    notNumbers = if (state.showProblems) form.own.notNumbers else emptySet(),
+                                    refusals = state.ownRefusals,
+                                    onEdit = { change -> viewModel.edit { it.copy(own = change(it.own)) } },
+                                    note = stringResource(R.string.plans_own_targets_saved),
+                                )
+                                state.ownFault?.let { fault ->
+                                    ErrorBanner(
+                                        stringResource(
+                                            when (fault) {
+                                                OwnFault.SUM -> R.string.refusal_split_sum
+                                                OwnFault.LIMITS -> R.string.refusal_split_limits
+                                                OwnFault.PER_KG -> R.string.refusal_per_kg
+                                            },
+                                        ),
+                                    )
+                                }
+                                state.targetsFailed?.let { ErrorBanner(stringResource(R.string.plans_save_targets_failed)) }
+                            }
 
-                        Text(stringResource(R.string.plans_apply_prefs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                        Text(
-                            stringResource(R.string.plans_apply_prefs_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        CheckRow(stringResource(R.string.plans_honour_avoid), checked = form.respectExclusions) { ticked ->
-                            viewModel.edit { it.copy(respectExclusions = ticked) }
-                        }
-                        CheckRow(stringResource(R.string.plans_prefer_favorites), checked = form.respectFavorites) { ticked ->
-                            viewModel.edit { it.copy(respectFavorites = ticked) }
-                        }
-                        // A plan that wastes less counts the pantry: its box stays ticked while the plan is to waste less.
-                        CheckRow(
-                            stringResource(R.string.plans_prefer_inventory),
-                            checked = form.respectInventory || form.wasteLevel.lessWaste,
-                            enabled = !form.wasteLevel.lessWaste,
-                        ) { ticked ->
-                            viewModel.edit { it.copy(respectInventory = ticked) }
-                        }
-                        WasteLevelChoice(
-                            less = rules?.lessWaste?.get(state.planDiet),
-                            none = rules?.noWaste?.get(state.planDiet),
-                            rules = rules?.waste,
-                            repeats = state.profile?.let { Repeats.of(it.preferences) },
-                            level = form.wasteLevel,
-                        ) { level ->
-                            viewModel.edit { it.copy(wasteLevel = level) }
-                        }
+                            Text(stringResource(R.string.plans_apply_prefs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                            Text(
+                                stringResource(R.string.plans_apply_prefs_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            CheckRow(stringResource(R.string.plans_honour_avoid), checked = form.respectExclusions) { ticked ->
+                                viewModel.edit { it.copy(respectExclusions = ticked) }
+                            }
+                            CheckRow(stringResource(R.string.plans_prefer_favorites), checked = form.respectFavorites) { ticked ->
+                                viewModel.edit { it.copy(respectFavorites = ticked) }
+                            }
+                            // A plan that wastes less counts the pantry: its box stays ticked while the plan is to waste less.
+                            CheckRow(
+                                stringResource(R.string.plans_prefer_inventory),
+                                checked = form.respectInventory || form.wasteLevel.lessWaste,
+                                enabled = !form.wasteLevel.lessWaste,
+                            ) { ticked ->
+                                viewModel.edit { it.copy(respectInventory = ticked) }
+                            }
+                            WasteLevelChoice(
+                                less = rules?.lessWaste?.get(state.planDiet),
+                                none = rules?.noWaste?.get(state.planDiet),
+                                rules = rules?.waste,
+                                repeats = state.profile?.let { Repeats.of(it.preferences) },
+                                level = form.wasteLevel,
+                            ) { level ->
+                                viewModel.edit { it.copy(wasteLevel = level) }
+                            }
 
-                        AdvancedOptions(
-                            form = form,
-                            problems = problems,
-                            dayProblems = dayProblems,
-                            refusals = refusals,
-                            liked = state.liked,
-                            sets = state.sets,
-                            defaultMaxRepeats = rules?.maxRepeatsPerRecipe,
-                            planMealCount = state.planMealCount,
-                            mealSlots = rules?.mealSlots.orEmpty(),
-                            relaxations = rules?.relaxations.orEmpty(),
-                            onEdit = viewModel::edit,
-                            onEditDay = viewModel::editDay,
-                            meatless = Meatless(state.planDiet, state.meatlessShown, rules?.meatlessBreakfasts),
-                        )
-                        SupplyNote(rules, state.planDiet, state.planMealCount)
-                        state.error?.let { ErrorBanner(errorMessage(it)) }
-                        Button(
-                            onClick = viewModel::generate,
-                            enabled = !state.generating,
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(if (state.generating) R.string.plans_generating else R.string.plans_generate_button))
+                            AdvancedOptions(
+                                form = form,
+                                problems = problems,
+                                dayProblems = dayProblems,
+                                refusals = refusals,
+                                liked = state.liked,
+                                sets = state.sets,
+                                defaultMaxRepeats = rules?.maxRepeatsPerRecipe,
+                                planMealCount = state.planMealCount,
+                                mealSlots = rules?.mealSlots.orEmpty(),
+                                relaxations = rules?.relaxations.orEmpty(),
+                                onEdit = viewModel::edit,
+                                onEditDay = viewModel::editDay,
+                                meatless = Meatless(state.planDiet, state.meatlessShown, rules?.meatlessBreakfasts),
+                            )
+                            SupplyNote(rules, state.planDiet, state.planMealCount)
+                            state.error?.let { ErrorBanner(errorMessage(it)) }
+                            Button(
+                                onClick = viewModel::generate,
+                                enabled = !state.generating,
+                                shape = MaterialTheme.shapes.medium,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(if (state.generating) R.string.plans_generating else R.string.plans_generate_button))
+                            }
                         }
                     }
-                }
-                state.inTheWay?.let { inTheWay ->
-                    InTheWayBox(inTheWay.needed, busy = state.generating, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay)
+                    state.inTheWay?.let { inTheWay ->
+                        InTheWayBox(inTheWay.needed, busy = state.generating, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay)
+                    }
                 }
             }
         }

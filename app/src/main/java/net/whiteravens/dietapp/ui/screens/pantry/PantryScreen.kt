@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,7 +75,6 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
@@ -102,8 +100,10 @@ import net.whiteravens.dietapp.domain.farFromPack
 import net.whiteravens.dietapp.ui.common.FarBeyondDialog
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.ScreenDialog
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * What a profile has at home, as the web's page keeps it: something of the catalogue put in, with
@@ -130,130 +130,125 @@ fun PantryScreen(
     // Read again on being shown again: a shopping list ticked in the meantime changes the pantry too.
     WhenShownAgain(viewModel::shownAgain)
 
-    Box(Modifier.fillMaxSize()) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    ScreenHeader(
-                        title = stringResource(R.string.pantry_title),
-                        subtitle = stringResource(R.string.pantry_subhead),
-                        onBack = onBack,
-                    )
-                }
-                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+    AppScreen(title = stringResource(R.string.pantry_title), onBack = onBack, note = stringResource(R.string.pantry_subhead)) {
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
 
-                when {
-                    state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
+                    when {
+                        state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
 
-                    state.profilesError != null -> item {
-                        Column {
-                            ErrorBanner(errorMessage(state.profilesError!!))
-                            Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
-                            }
-                        }
-                    }
-
-                    state.profiles.isEmpty() -> item {
-                        EmptyState(
-                            icon = AppIcons.Inventory,
-                            title = stringResource(R.string.pantry_no_profile),
-                            description = stringResource(R.string.pantry_no_profile_body),
-                            cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.pantry_no_profile_cta)) } },
-                        )
-                    }
-
-                    else -> {
-                        // The profiles to choose among, only where there are two or more.
-                        if (state.profiles.size > 1) {
-                            item {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.profiles.forEach { profile ->
-                                        FilterChip(
-                                            selected = profile.id == state.profileId,
-                                            onClick = { viewModel.pickProfile(profile.id) },
-                                            enabled = !state.busy,
-                                            label = { Text(profile.name) },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        // Something put in that did not go in is said in the window it was put in with.
-                        state.failed?.takeUnless { (what, _) -> what == PantryViewModel.Failure.ADD && state.addWindow }?.let { (what, error) ->
-                            item {
-                                val lead = stringResource(
-                                    when (what) {
-                                        PantryViewModel.Failure.ADD -> R.string.pantry_err_add
-                                        PantryViewModel.Failure.CHANGE -> R.string.pantry_err_change
-                                        PantryViewModel.Failure.REMOVE -> R.string.pantry_err_remove
-                                        PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
-                                    },
-                                )
-                                ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                            }
-                        }
-                        // The rows first: what is put in is put in in a window over them.
-                        item {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = viewModel::openAdd, enabled = state.profileId != null) {
-                                    Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.pantry_add))
-                                }
-                                // Beside adding, where the instance clears a pantry at once, while the pantry shows
-                                // anything and the phone has the network the clearing needs.
-                                if (rules?.pantryClear == true && groups.isNotEmpty() && !state.offline && !state.loading) {
-                                    OutlinedButton(onClick = viewModel::openClear, enabled = state.profileId != null) {
-                                        Icon(AppIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(stringResource(R.string.pantry_clear), color = MaterialTheme.colorScheme.error)
-                                    }
+                        state.profilesError != null -> item {
+                            Column {
+                                ErrorBanner(errorMessage(state.profilesError!!))
+                                Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
                                 }
                             }
                         }
 
-                        when {
-                            state.loading -> items(2) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
+                        state.profiles.isEmpty() -> item {
+                            EmptyState(
+                                icon = AppIcons.Inventory,
+                                title = stringResource(R.string.pantry_no_profile),
+                                description = stringResource(R.string.pantry_no_profile_body),
+                                cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.pantry_no_profile_cta)) } },
+                            )
+                        }
 
-                            state.error != null -> item {
-                                Column {
-                                    ErrorBanner(errorMessage(state.error!!))
-                                    Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                        Text(stringResource(R.string.common_retry))
-                                    }
-                                }
-                            }
-
-                            groups.isEmpty() -> item {
-                                EmptyState(
-                                    icon = AppIcons.Inventory,
-                                    title = stringResource(R.string.pantry_empty_title),
-                                    description = stringResource(R.string.pantry_empty_body),
-                                )
-                            }
-
-                            else -> items(groups, key = { (category, _) -> "group-$category" }) { (category, rows) -> RowMotion {
-                                    AppCard {
-                                        Text(categoryLabel(category), style = MaterialTheme.typography.titleMedium)
-                                        rows.forEachIndexed { index, row ->
-                                            if (index > 0) HorizontalDivider()
-                                            RowItem(
-                                                row = row,
-                                                number = state.packageNumbers[row.id],
-                                                waiting = row.id in state.waitingRows,
-                                                added = row.id in state.waitingAdditions,
+                        else -> {
+                            // The profiles to choose among, only where there are two or more.
+                            if (state.profiles.size > 1) {
+                                item {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        state.profiles.forEach { profile ->
+                                            FilterChip(
+                                                selected = profile.id == state.profileId,
+                                                onClick = { viewModel.pickProfile(profile.id) },
                                                 enabled = !state.busy,
-                                                onChange = { viewModel.change(row, it) },
-                                                onRemove = { viewModel.remove(row, undoFor) },
-                                                onFreeze = { viewModel.openFreeze(row) },
-                                                online = !state.offline,
-                                                onKeep = { viewModel.openKeep(row) },
+                                                label = { Text(profile.name) },
                                             )
+                                        }
+                                    }
+                                }
+                            }
+                            // Something put in that did not go in is said in the window it was put in with.
+                            state.failed?.takeUnless { (what, _) -> what == PantryViewModel.Failure.ADD && state.addWindow }?.let { (what, error) ->
+                                item {
+                                    val lead = stringResource(
+                                        when (what) {
+                                            PantryViewModel.Failure.ADD -> R.string.pantry_err_add
+                                            PantryViewModel.Failure.CHANGE -> R.string.pantry_err_change
+                                            PantryViewModel.Failure.REMOVE -> R.string.pantry_err_remove
+                                            PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
+                                        },
+                                    )
+                                    ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                }
+                            }
+                            // The rows first: what is put in is put in in a window over them.
+                            item {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = viewModel::openAdd, enabled = state.profileId != null) {
+                                        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.pantry_add))
+                                    }
+                                    // Beside adding, where the instance clears a pantry at once, while the pantry shows
+                                    // anything and the phone has the network the clearing needs.
+                                    if (rules?.pantryClear == true && groups.isNotEmpty() && !state.offline && !state.loading) {
+                                        OutlinedButton(onClick = viewModel::openClear, enabled = state.profileId != null) {
+                                            Icon(AppIcons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.pantry_clear), color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
+                            }
+
+                            when {
+                                state.loading -> items(2) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
+
+                                state.error != null -> item {
+                                    Column {
+                                        ErrorBanner(errorMessage(state.error!!))
+                                        Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                            Text(stringResource(R.string.common_retry))
+                                        }
+                                    }
+                                }
+
+                                groups.isEmpty() -> item {
+                                    EmptyState(
+                                        icon = AppIcons.Inventory,
+                                        title = stringResource(R.string.pantry_empty_title),
+                                        description = stringResource(R.string.pantry_empty_body),
+                                    )
+                                }
+
+                                else -> items(groups, key = { (category, _) -> "group-$category" }) { (category, rows) -> RowMotion {
+                                        AppCard {
+                                            Text(categoryLabel(category), style = MaterialTheme.typography.titleMedium)
+                                            rows.forEachIndexed { index, row ->
+                                                if (index > 0) HorizontalDivider()
+                                                RowItem(
+                                                    row = row,
+                                                    number = state.packageNumbers[row.id],
+                                                    waiting = row.id in state.waitingRows,
+                                                    added = row.id in state.waitingAdditions,
+                                                    enabled = !state.busy,
+                                                    onChange = { viewModel.change(row, it) },
+                                                    onRemove = { viewModel.remove(row, undoFor) },
+                                                    onFreeze = { viewModel.openFreeze(row) },
+                                                    online = !state.offline,
+                                                    onKeep = { viewModel.openKeep(row) },
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -262,9 +257,9 @@ fun PantryScreen(
                     }
                 }
             }
-        }
-        removed?.let { removal ->
-            RemovedBar(removal.row.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            removed?.let { removal ->
+                RemovedBar(removal.row.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            }
         }
     }
     if (state.addWindow) AddWindow(state, viewModel)

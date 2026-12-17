@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,18 +49,19 @@ import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.ServerUrlDialog
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.navigation.wideWindow
 
 /**
@@ -373,59 +376,62 @@ fun AccountScreen(
         Skeleton(Modifier.fillMaxWidth().height(120.dp))
     }
 
-    PullToRead(state.pulled, onPull = {
-        viewModel.pull()
-        readTheOthers()
-    }) {
-        if (wide) {
-            Panes(
-                startWidth = LIST_PANE,
-                start = {
-                    Column(
-                        modifier = Modifier.fillMaxSize().verticalScroll(listScroll).padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ScreenHeader(title = stringResource(R.string.account_title), onBack = onBack)
-                        notes()
-                        when {
-                            state.loading -> reading()
-                            state.user != null -> listBody(shown)
-                        }
-                        signOut()
-                    }
-                },
-                end = {
-                    // Each section from its top.
-                    key(shown) {
+    // One bar over the screen: in a wide window the account's, its sections beside the list; else the section open, its
+    // way back leading to the list where the list opened it.
+    AppScreen(
+        title = if (wide) stringResource(R.string.account_title) else stringResource(shown?.title ?: R.string.account_title),
+        onBack = if (backToList) ({ section = null }) else onBack,
+    ) {
+        PullToRead(state.pulled, onPull = {
+            viewModel.pull()
+            readTheOthers()
+        }) {
+            if (wide) {
+                Panes(
+                    startWidth = LIST_PANE,
+                    start = {
                         Column(
-                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                            modifier = Modifier.fillMaxSize().verticalScroll(listScroll).padding(screenPadding()),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            shown?.let { ScreenHeader(title = stringResource(it.title)) }
-                            if (!state.loading) shown?.let { sectionBody(it) }
+                            notes()
+                            when {
+                                state.loading -> reading()
+                                state.user != null -> listBody(shown)
+                            }
+                            signOut()
                         }
-                    }
-                },
-            )
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(if (shown == null) listScroll else rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ScreenHeader(
-                    title = stringResource(shown?.title ?: R.string.account_title),
-                    onBack = if (backToList) ({ section = null }) else onBack,
+                    },
+                    end = {
+                        // Each section from its top.
+                        key(shown) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(screenPadding()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                // The section open beside the list, named as its heading: the bar names the screen.
+                                shown?.let { Text(stringResource(it.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) }
+                                if (!state.loading) shown?.let { sectionBody(it) }
+                            }
+                        }
+                    },
                 )
-                notes()
-                when {
-                    state.loading -> reading()
-                    shown != null -> sectionBody(shown)
-                    state.user != null -> listBody(null)
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(if (shown == null) listScroll else rememberScrollState())
+                        .padding(screenPadding()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    notes()
+                    when {
+                        state.loading -> reading()
+                        shown != null -> sectionBody(shown)
+                        state.user != null -> listBody(null)
+                    }
+                    if (shown == null) signOut()
                 }
-                if (shown == null) signOut()
             }
         }
     }

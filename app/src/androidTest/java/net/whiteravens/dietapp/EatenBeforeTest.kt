@@ -29,6 +29,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * What the diary's add window offers before anything is chosen, as an account holder meets it: what was eaten often at
@@ -59,7 +60,7 @@ class EatenBeforeTest {
 
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         val add = hasText(text(R.string.diary_add_title)) and hasClickAction()
         screen.scrollTo(add)
         screen.onNode(add).performScrollTo().performClick()

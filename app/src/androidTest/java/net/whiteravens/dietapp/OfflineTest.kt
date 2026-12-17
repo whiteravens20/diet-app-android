@@ -42,6 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import net.whiteravens.dietapp.testing.pressTheBackArrow
 
 /**
  * What the phone keeps of a plan is there to read when the network is not, and a meal is marked
@@ -78,7 +79,7 @@ class OfflineTest {
         screen.onNodeWithText(card, substring = true).performClick()
         screen.scrollToText(shown(title))
         // The way back is at the top of the plan, which the meals may have scrolled out of view.
-        screen.onNodeWithContentDescription(text(R.string.common_back)).performScrollTo().performClick()
+        screen.pressTheBackArrow()
         screen.scrollToText(card, substring = true)
 
         // Opened again without it: the copy, said to be one with the time it was read, and its meals.

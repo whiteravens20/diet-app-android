@@ -33,6 +33,7 @@ import org.junit.runner.RunWith
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * The kinds of the days of a profile's week, as an account holder meets them: chosen day by day in the profile's form
@@ -101,7 +102,7 @@ class WeekKindsTest {
 
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         screen.scrollToText(text(R.string.plans_settings_line_training))
         val open = hasText(text(R.string.diary_day_setting_open)) and hasClickAction()
         screen.scrollTo(open)

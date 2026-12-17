@@ -22,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import net.whiteravens.dietapp.testing.waitForScreen
 
 /**
  * The meals of the diary, as an account holder meets them: a day no plan holds shows the profile's meals with nothing
@@ -48,7 +49,7 @@ class DiaryMealsTest {
         screen.startSignedIn(account)
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
 
         for (name in listOf(R.string.meal_breakfast, R.string.meal_lunch, R.string.meal_dinner)) {
             screen.scrollTo(hasContentDescription(text(R.string.diary_add_to, text(name))))

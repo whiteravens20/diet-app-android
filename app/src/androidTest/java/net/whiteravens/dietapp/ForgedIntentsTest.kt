@@ -26,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import java.util.UUID
+import net.whiteravens.dietapp.testing.screenIsUp
 
 /**
  * What another application on the phone may send the main activity, which is exported as the launcher: the intents
@@ -97,7 +98,7 @@ class ForgedIntentsTest {
         given()
         screen.waitForText(text(R.string.about_title))
         assertTrue("a forged tap opened the list of notifications", !listShown())
-        assertTrue("a forged tap opened the diary", screen.onAllNodesWithText(text(R.string.diary_subhead)).fetchSemanticsNodes().isEmpty())
+        assertTrue("a forged tap opened the diary", !screen.screenIsUp(text(R.string.diary_title)))
 
         // The application's own tap opens the list.
         context.startActivity(PhoneNotifier.opening(context))

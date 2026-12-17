@@ -153,6 +153,14 @@ class DashboardTest {
         // A plan from today is the one under way.
         screen.waitForText(text(R.string.overview_title_active))
         screen.keepScreenshot("dashboard-the-plan-under-way")
+        // What the screen is for stands behind the bar's "How it works": it opens under the title and closes again.
+        val howItWorks = hasContentDescription(text(R.string.common_how_it_works)) and hasClickAction()
+        val note = hasText(shown(plural(R.plurals.dashboard_subtitle, 1, 1)))
+        screen.onNode(howItWorks).performClick()
+        screen.onNode(note).assertIsDisplayed()
+        screen.keepScreenshot("dashboard-what-it-is-for")
+        screen.onNode(howItWorks).performClick()
+        screen.onNode(note).assertDoesNotExist()
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
     }

@@ -201,12 +201,14 @@ import net.whiteravens.dietapp.ui.screens.diary.EntryWindowState
 import net.whiteravens.dietapp.ui.screens.diary.KindChip
 import net.whiteravens.dietapp.ui.screens.diary.missingOf
 import net.whiteravens.dietapp.domain.EffectList
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.toggled
 
 /**
@@ -538,14 +540,7 @@ fun PlanDetailScreen(
     // What the plan is, over its days: the head of its list, or of the list of its days beside the day open.
     val planItems: LazyListScope.() -> Unit = planItems@{
         item {
-            Header(
-                plan,
-                onBack,
-                onTableAndPrint = { plan?.let { web.open("meal-plans", "profile" to it.profileId, "plan" to it.id) } },
-                onApplySet = { viewModel.openSetWindow() }.takeUnless { readOnly || busy },
-                onDelete = { confirmingDelete = true }.takeUnless { readOnly || busy },
-                onHouseholdList = plan?.takeIf { it.joint != null }?.let { together -> { onOpenHouseholdList(together.profileId, together.id) } },
-            )
+            Header(plan)
         }
         // How the dishes both eat are cooked, from today: a day, or a meal, is changed on its own.
         plan?.joint?.let { joint ->
@@ -883,50 +878,66 @@ fun PlanDetailScreen(
         val shown = layout.visibleItemsInfo.any { it.index == at && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
         if (at >= 0 && !shown) days.animateScrollToItem(at)
     }
-    Box(Modifier.fillMaxSize()) {
-        PullToRead(state.pulled, viewModel::pull) {
-            if (wide) {
-                Panes(
-                    startWidth = LIST_PANE,
-                    start = {
-                        LazyColumn(
-                            state = days,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            planItems()
-                            dayList()
-                        }
-                    },
-                    end = {
-                        Box(Modifier.fillMaxSize()) {
+    // The bar names the plan beside the way back, whole on as many lines as it takes, with what can be done with it; it
+    // names none while the plan is read, and goes as the days are read on.
+    AppScreen(
+        title = plan?.let { planSummary(it.durationDays, it.dietType) }.orEmpty(),
+        onBack = onBack,
+        pinned = false,
+        actions = {
+            if (plan != null) PlanActions(
+                onTableAndPrint = { web.open("meal-plans", "profile" to plan.profileId, "plan" to plan.id) },
+                onApplySet = { viewModel.openSetWindow() }.takeUnless { readOnly || busy },
+                onDelete = { confirmingDelete = true }.takeUnless { readOnly || busy },
+                onHouseholdList = plan.takeIf { it.joint != null }?.let { together -> { onOpenHouseholdList(together.profileId, together.id) } },
+            )
+        },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                if (wide) {
+                    Panes(
+                        startWidth = LIST_PANE,
+                        start = {
                             LazyColumn(
-                                state = list,
+                                state = days,
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
+                                contentPadding = screenPadding(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                dayItems()
+                                planItems()
+                                dayList()
                             }
-                            card()
-                        }
-                    },
-                )
-            } else {
-                LazyColumn(
-                    state = list,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    planItems()
-                    dayChips()
-                    dayItems()
+                        },
+                        end = {
+                            Box(Modifier.fillMaxSize()) {
+                                LazyColumn(
+                                    state = list,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = screenPadding(underCard),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    dayItems()
+                                }
+                                card()
+                            }
+                        },
+                    )
+                } else {
+                    LazyColumn(
+                        state = list,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = screenPadding(underCard),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        planItems()
+                        dayChips()
+                        dayItems()
+                    }
                 }
             }
+            if (!wide) card()
         }
-        if (!wide) card()
     }
     val historyDay = historyFor?.let { id -> plan?.days?.firstOrNull { it.id == id } }
     if (plan != null && historyDay != null) {
@@ -992,26 +1003,11 @@ private fun DayRow(day: PlanDay, chosen: Boolean, today: Boolean, thawing: Boole
     }
 }
 
-/** What the plan is, when it begins, what a day of it holds on average, and whether a model had a hand in it; and what can be done with it. */
+/** When the plan begins, what a day of it holds on average, whom it is made with, and whether a model had a hand in it: the bar names it. */
 @Composable
-private fun Header(
-    plan: MealPlan?,
-    onBack: () -> Unit,
-    onTableAndPrint: () -> Unit,
-    onApplySet: (() -> Unit)?,
-    onDelete: (() -> Unit)?,
-    /** Of a plan made together: its shopping as one, by a household list of both plans. */
-    onHouseholdList: (() -> Unit)? = null,
-) {
+private fun Header(plan: MealPlan?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back))
-        }
-        Column(Modifier.padding(start = 4.dp).weight(1f)) {
-            Text(
-                if (plan != null) planSummary(plan.durationDays, plan.dietType) else stringResource(R.string.nav_meal_plans),
-                style = MaterialTheme.typography.titleLarge,
-            )
+        Column(Modifier.weight(1f)) {
             if (plan != null) {
                 Text(
                     planMeta(plan.startDate, plan.averageDailyNutrition.calories, plan.ingredientReuse),
@@ -1029,7 +1025,6 @@ private fun Header(
                 if (plan.byModel) AiMark(stringResource(R.string.ai_mark_plan), Modifier.padding(top = 6.dp), spelledOut = true)
             }
         }
-        if (plan != null) PlanActions(onTableAndPrint, onApplySet, onDelete, onHouseholdList)
     }
 }
 

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,11 +49,12 @@ import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.LocalDate
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * The account's notifications not read yet, the newest first, each with the profile it is for. One
@@ -79,94 +79,95 @@ fun NotificationsScreen(
     // Read again on being shown again: a notification may have come, or been read elsewhere.
     WhenShownAgain(viewModel::shownAgain)
 
-    PullToRead(state.pulled, viewModel::pull) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item { ScreenHeader(title = stringResource(R.string.notifications_title), onBack = onBack) }
-            state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
-            if (state.shownItems.isNotEmpty()) {
-                item {
-                    // On a line of its own: beside the title, the words would squeeze it on a narrow phone.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = viewModel::readAll, enabled = state.marking == null) {
-                            Text(stringResource(R.string.notifications_read_all))
+    AppScreen(title = stringResource(R.string.notifications_title), onBack = onBack) {
+        PullToRead(state.pulled, viewModel::pull) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = screenPadding(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+                if (state.shownItems.isNotEmpty()) {
+                    item {
+                        // On a line of its own: beside the title, the words would squeeze it on a narrow phone.
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = viewModel::readAll, enabled = state.marking == null) {
+                                Text(stringResource(R.string.notifications_read_all))
+                            }
                         }
                     }
                 }
-            }
-            state.error?.let { error ->
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ErrorBanner(errorMessage(error))
-                        // What could not be read is asked for again; a notification not marked read stays to try again.
-                        if (state.shownItems.isEmpty()) {
-                            Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                state.error?.let { error ->
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ErrorBanner(errorMessage(error))
+                            // What could not be read is asked for again; a notification not marked read stays to try again.
+                            if (state.shownItems.isEmpty()) {
+                                Button(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
+                            }
                         }
                     }
                 }
-            }
-            when {
-                state.loading -> items(2) { Skeleton(Modifier.fillMaxWidth().height(72.dp)) }
+                when {
+                    state.loading -> items(2) { Skeleton(Modifier.fillMaxWidth().height(72.dp)) }
 
-                state.shownItems.isEmpty() && state.error == null -> item {
-                    Text(
-                        stringResource(R.string.notifications_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                    state.shownItems.isEmpty() && state.error == null -> item {
+                        Text(
+                            stringResource(R.string.notifications_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
 
-                else -> items(state.shownItems, key = { it.id }) { notification -> RowMotion {
-                        val go: (() -> Unit)? = when (val about = notification.about) {
-                            is NotificationAbout.WeightReminder -> { { onWeight(notification.profileId) } }
-                            // The profile's water card, as the web's link under a reminder's amounts.
-                            is NotificationAbout.WaterReminder -> { { onWater(notification.profileId) } }
-                            // The day in the diary, as the web's link under the reminder.
-                            is NotificationAbout.DiaryReminder -> { { onDiary(notification.profileId, about.day) } }
-                            NotificationAbout.PreferencesReview -> onPreferences
-                            is NotificationAbout.ProductAccepted,
-                            is NotificationAbout.ProductRejected,
-                            is NotificationAbout.ProductWithdrawn,
-                            is NotificationAbout.ProductReplaced,
-                            -> onProducts
-                            // The web opens nothing from it either: what it cooks is in the plan's day.
-                            is NotificationAbout.CookingReminder,
-                            is NotificationAbout.Other,
-                            -> null
-                        }
-                        NotificationCard(
-                            notification,
-                            profileName = state.names[notification.profileId],
-                            enabled = state.marking == null,
-                            onOpen = go?.let { { viewModel.open(notification, it) } },
-                            onDismiss = { viewModel.dismiss(notification) },
-                            opensDiary = notification.about is NotificationAbout.DiaryReminder,
-                            water = (notification.about as? NotificationAbout.WaterReminder)?.let {
-                                WaterPress(
-                                    adding = notification.id in state.adding,
-                                    added = state.added[notification.id],
-                                    failed = notification.id in state.notAdded,
-                                    onAdd = { ml -> viewModel.addWater(notification, ml) },
-                                )
-                            },
-                            // Its answers while its day has not passed, and a reminder made before they were said has none.
-                            thaw = (notification.about as? NotificationAbout.CookingReminder)
-                                ?.takeIf { it.foods.isNotEmpty() && !it.date.isBefore(LocalDate.now()) }
-                                ?.let { about ->
-                                    ThawPress(
-                                        answering = notification.id in state.thawing,
-                                        answered = state.thawed[notification.id],
-                                        failed = notification.id in state.notThawed,
-                                        onAnswer = { none -> viewModel.answerThaw(notification, none) },
-                                        // The day before the meal holds the note of what comes out for it, with the window.
-                                        onPick = { onPlan(about.foods.first().planId, about.date.minusDays(1).toString()) },
+                    else -> items(state.shownItems, key = { it.id }) { notification -> RowMotion {
+                            val go: (() -> Unit)? = when (val about = notification.about) {
+                                is NotificationAbout.WeightReminder -> { { onWeight(notification.profileId) } }
+                                // The profile's water card, as the web's link under a reminder's amounts.
+                                is NotificationAbout.WaterReminder -> { { onWater(notification.profileId) } }
+                                // The day in the diary, as the web's link under the reminder.
+                                is NotificationAbout.DiaryReminder -> { { onDiary(notification.profileId, about.day) } }
+                                NotificationAbout.PreferencesReview -> onPreferences
+                                is NotificationAbout.ProductAccepted,
+                                is NotificationAbout.ProductRejected,
+                                is NotificationAbout.ProductWithdrawn,
+                                is NotificationAbout.ProductReplaced,
+                                -> onProducts
+                                // The web opens nothing from it either: what it cooks is in the plan's day.
+                                is NotificationAbout.CookingReminder,
+                                is NotificationAbout.Other,
+                                -> null
+                            }
+                            NotificationCard(
+                                notification,
+                                profileName = state.names[notification.profileId],
+                                enabled = state.marking == null,
+                                onOpen = go?.let { { viewModel.open(notification, it) } },
+                                onDismiss = { viewModel.dismiss(notification) },
+                                opensDiary = notification.about is NotificationAbout.DiaryReminder,
+                                water = (notification.about as? NotificationAbout.WaterReminder)?.let {
+                                    WaterPress(
+                                        adding = notification.id in state.adding,
+                                        added = state.added[notification.id],
+                                        failed = notification.id in state.notAdded,
+                                        onAdd = { ml -> viewModel.addWater(notification, ml) },
                                     )
                                 },
-                        )
+                                // Its answers while its day has not passed, and a reminder made before they were said has none.
+                                thaw = (notification.about as? NotificationAbout.CookingReminder)
+                                    ?.takeIf { it.foods.isNotEmpty() && !it.date.isBefore(LocalDate.now()) }
+                                    ?.let { about ->
+                                        ThawPress(
+                                            answering = notification.id in state.thawing,
+                                            answered = state.thawed[notification.id],
+                                            failed = notification.id in state.notThawed,
+                                            onAnswer = { none -> viewModel.answerThaw(notification, none) },
+                                            // The day before the meal holds the note of what comes out for it, with the window.
+                                            onPick = { onPlan(about.foods.first().planId, about.date.minusDays(1).toString()) },
+                                        )
+                                    },
+                            )
+                        }
                     }
                 }
             }

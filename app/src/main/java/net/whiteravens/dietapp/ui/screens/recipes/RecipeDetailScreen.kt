@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +82,8 @@ import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.screens.favorites.sentimentLabel
 import net.whiteravens.dietapp.ui.components.DOT
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * Full recipe: meta chips, how each profile marked it, per-serving nutrition, ingredients, steps; one
@@ -108,98 +110,91 @@ fun RecipeDetailScreen(
     }
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
 
-    PullToRead(state.pulled, viewModel::pull) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!inAPane) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                AppIcons.ArrowBack,
-                                contentDescription = stringResource(R.string.common_back),
-                            )
-                        }
-                    }
-                    Text(
-                        recipe?.title ?: stringResource(R.string.nav_recipes),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 4.dp).weight(1f),
-                    )
-                    recipe?.let { RecipeShareMenu(toSend(it)) }
-                    if (recipe?.own == true) {
-                        IconButton(onClick = { onEdit(recipe.id) }) {
-                            Icon(AppIcons.Edit, contentDescription = stringResource(R.string.own_recipe_edit_title))
-                        }
-                        IconButton(onClick = { deleting = true }, enabled = !state.deleting) {
-                            Icon(AppIcons.Delete, contentDescription = stringResource(R.string.recipe_delete_title))
+    AppScreen(
+        // The recipe's name beside the way back, whole on as many lines as it takes, and none while it is read; the bar
+        // goes as the recipe is read on, a long name with it.
+        title = recipe?.title.orEmpty(),
+        onBack = onBack.takeUnless { inAPane },
+        pinned = false,
+        actions = {
+            recipe?.let { RecipeShareMenu(toSend(it)) }
+            if (recipe?.own == true) {
+                IconButton(onClick = { onEdit(recipe.id) }) {
+                    Icon(AppIcons.Edit, contentDescription = stringResource(R.string.own_recipe_edit_title))
+                }
+                IconButton(onClick = { deleting = true }, enabled = !state.deleting) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.recipe_delete_title))
+                }
+            }
+        },
+    ) {
+        PullToRead(state.pulled, viewModel::pull) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = screenPadding(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                state.deleteFailed?.let { item { ErrorBanner(stringResource(R.string.recipes_delete_failed)) } }
+                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+
+                state.error?.let {
+                    item {
+                        Column {
+                            ErrorBanner(errorMessage(it))
+                            Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
+                                Text(stringResource(R.string.common_retry))
+                            }
                         }
                     }
                 }
-            }
-            state.deleteFailed?.let { item { ErrorBanner(stringResource(R.string.recipes_delete_failed)) } }
-            state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
 
-            state.error?.let {
-                item {
-                    Column {
-                        ErrorBanner(errorMessage(it))
-                        Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
-                            Text(stringResource(R.string.common_retry))
-                        }
+                if (recipe == null) {
+                    if (state.loading) skeletonItems()
+                    return@LazyColumn
+                }
+
+                // The amounts below are those of the recipe as written: what the meal takes is another number.
+                if (portion != null) {
+                    item {
+                        val ofTheRecipe = pluralStringResource(R.plurals.plans_portion_recipe, recipe.servings, recipe.servings)
+                        Text(
+                            if (sameServings(recipe.servings, portion)) {
+                                stringResource(if (whole) R.string.recipe_portion_whole_same else R.string.recipe_portion_meal_same, ofTheRecipe)
+                            } else {
+                                stringResource(
+                                    if (whole) R.string.recipe_portion_whole else R.string.recipe_portion_meal,
+                                    ofTheRecipe,
+                                    servingsWord(portion),
+                                )
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
-            }
 
-            if (recipe == null) {
-                if (state.loading) skeletonItems()
-                return@LazyColumn
-            }
-
-            // The amounts below are those of the recipe as written: what the meal takes is another number.
-            if (portion != null) {
                 item {
-                    val ofTheRecipe = pluralStringResource(R.plurals.plans_portion_recipe, recipe.servings, recipe.servings)
-                    Text(
-                        if (sameServings(recipe.servings, portion)) {
-                            stringResource(if (whole) R.string.recipe_portion_whole_same else R.string.recipe_portion_meal_same, ofTheRecipe)
-                        } else {
-                            stringResource(
-                                if (whole) R.string.recipe_portion_whole else R.string.recipe_portion_meal,
-                                ofTheRecipe,
-                                servingsWord(portion),
-                            )
+                    val prefs = state.prefsProfile
+                    RecipeBody(
+                        recipe,
+                        marks = { Marks(state.shownMarks, state.waitingProfiles, marking = state.marking, failed = state.markFailed, onToggle = viewModel::toggleMark) },
+                        prefsFor = {
+                            if (prefs != null) PrefsFor(state.profiles, prefs.id, state.savingPrefs, state.prefsFailed, onPick = viewModel::pickPrefsProfile)
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineMarks = if (prefs == null) {
+                            null
+                        } else {
+                            { line ->
+                                LineMarks(
+                                    favourite = line.ingredientId in prefs.preferences.favoriteIngredientIds,
+                                    avoided = line.ingredientId in prefs.preferences.excludedIngredientIds,
+                                    saving = state.savingPrefs,
+                                    onToggle = { avoid -> viewModel.toggleIngredient(line.ingredientId, avoid) },
+                                )
+                            }
+                        },
                     )
                 }
-            }
-
-            item {
-                val prefs = state.prefsProfile
-                RecipeBody(
-                    recipe,
-                    marks = { Marks(state.shownMarks, state.waitingProfiles, marking = state.marking, failed = state.markFailed, onToggle = viewModel::toggleMark) },
-                    prefsFor = {
-                        if (prefs != null) PrefsFor(state.profiles, prefs.id, state.savingPrefs, state.prefsFailed, onPick = viewModel::pickPrefsProfile)
-                    },
-                    lineMarks = if (prefs == null) {
-                        null
-                    } else {
-                        { line ->
-                            LineMarks(
-                                favourite = line.ingredientId in prefs.preferences.favoriteIngredientIds,
-                                avoided = line.ingredientId in prefs.preferences.excludedIngredientIds,
-                                saving = state.savingPrefs,
-                                onToggle = { avoid -> viewModel.toggleIngredient(line.ingredientId, avoid) },
-                            )
-                        }
-                    },
-                )
             }
         }
     }

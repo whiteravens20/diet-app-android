@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,13 +61,14 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.modelPartText
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * The recipe library: the shared recipes and the account's own, searched by words and narrowed by
@@ -146,125 +146,121 @@ fun RecipesScreen(
     }
 
     val mine = state.tab == RecipesViewModel.Tab.MINE
-    PullToRead(state.pulled, viewModel::pull) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item {
-                ScreenHeader(
-                    title = stringResource(R.string.nav_recipes),
-                    subtitle = stringResource(R.string.recipes_subtitle),
-                )
-            }
-            state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
-            item {
-                // A recipe drafted by a model is of a profile: there is none to draft for without one.
-                OwnRecipeButtons(drafts = state.profiles.isNotEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
-            }
-            item {
-                TabRow(selectedTabIndex = state.tab.ordinal) {
-                    Tab(selected = !mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.LIBRARY) }, text = { Text(stringResource(R.string.recipes_tab_library)) })
-                    Tab(selected = mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.MINE) }, text = { Text(stringResource(R.string.recipes_tab_mine)) })
-                }
-            }
-            if (!mine) {
+    AppScreen(title = stringResource(R.string.nav_recipes), note = stringResource(R.string.recipes_subtitle)) {
+        PullToRead(state.pulled, viewModel::pull) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = screenPadding(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
                 item {
-                    OutlinedField(
-                        value = query,
-                        onValueChange = { viewModel.query.value = it },
-                        placeholder = { Text(stringResource(R.string.recipes_search_placeholder)) },
-                        leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                        singleLine = true,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    // A recipe drafted by a model is of a profile: there is none to draft for without one.
+                    OwnRecipeButtons(drafts = state.profiles.isNotEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val atWork = state.filter.atWork
-                        OutlinedButton(onClick = { filtering = true }) {
-                            Text(if (atWork > 0) pluralStringResource(R.plurals.recipes_filters_on, atWork, atWork) else stringResource(R.string.recipes_filters))
-                        }
-                        if (state.filter.narrowed) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear_filters)) }
+                    TabRow(selectedTabIndex = state.tab.ordinal) {
+                        Tab(selected = !mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.LIBRARY) }, text = { Text(stringResource(R.string.recipes_tab_library)) })
+                        Tab(selected = mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.MINE) }, text = { Text(stringResource(R.string.recipes_tab_mine)) })
                     }
                 }
-            }
-            state.submitted?.let { sent ->
-                item {
-                    Text(
-                        sent.exceptionOrNull()?.let { stringResource(R.string.recipes_submit_failed) + " " + errorMessage(it) } ?: stringResource(R.string.recipes_submit_done),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (sent.isSuccess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-            }
-
-            when {
-                state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(110.dp)) }
-
-                state.error != null && state.items.isEmpty() -> item {
-                    Column {
-                        ErrorBanner(errorMessage(state.error!!))
-                        Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                            Text(stringResource(R.string.common_retry))
+                if (!mine) {
+                    item {
+                        OutlinedField(
+                            value = query,
+                            onValueChange = { viewModel.query.value = it },
+                            placeholder = { Text(stringResource(R.string.recipes_search_placeholder)) },
+                            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val atWork = state.filter.atWork
+                            OutlinedButton(onClick = { filtering = true }) {
+                                Text(if (atWork > 0) pluralStringResource(R.plurals.recipes_filters_on, atWork, atWork) else stringResource(R.string.recipes_filters))
+                            }
+                            if (state.filter.narrowed) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear_filters)) }
                         }
                     }
                 }
-
-                state.items.isEmpty() && mine -> item {
-                    EmptyState(
-                        icon = AppIcons.Restaurant,
-                        title = stringResource(R.string.recipes_mine_empty_title),
-                        description = stringResource(R.string.recipes_mine_empty),
-                    )
-                }
-
-                state.items.isEmpty() -> item {
-                    Text(
-                        stringResource(
-                            when {
-                                state.filter.favoriteIngredients -> R.string.recipes_none_favorites
-                                state.filter.narrowed || state.filter.search.isNotBlank() -> R.string.recipes_none_filtered
-                                else -> R.string.recipes_none_at_all
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                else -> {
-                    state.error?.let { item { ErrorBanner(errorMessage(it)) } }
-                    items(state.items, key = { it.id }) { recipe -> RowMotion {
-                            RecipeCard(
-                                recipe,
-                                onClick = { onOpenRecipe(recipe.id) },
-                                mine = mine,
-                                busy = state.changing != null,
-                                onSubmit = { submitting = recipe.id },
-                                onDelete = { deleting = recipe.id },
-                                chosen = if (beside) recipe.id == open else null,
-                            )
-                        }
+                state.submitted?.let { sent ->
+                    item {
+                        Text(
+                            sent.exceptionOrNull()?.let { stringResource(R.string.recipes_submit_failed) + " " + errorMessage(it) } ?: stringResource(R.string.recipes_submit_done),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (sent.isSuccess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
                     }
-                    if (state.loadingMore) {
-                        item {
-                            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                }
+
+                when {
+                    state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(110.dp)) }
+
+                    state.error != null && state.items.isEmpty() -> item {
+                        Column {
+                            ErrorBanner(errorMessage(state.error!!))
+                            Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                Text(stringResource(R.string.common_retry))
                             }
                         }
                     }
-                    // The next page that could not be read is asked for again where it would have come.
-                    state.moreError?.let { error ->
-                        item {
-                            Column {
-                                ErrorBanner(errorMessage(error))
-                                Button(onClick = viewModel::loadMore, modifier = Modifier.padding(top = 12.dp)) {
-                                    Text(stringResource(R.string.common_retry))
+
+                    state.items.isEmpty() && mine -> item {
+                        EmptyState(
+                            icon = AppIcons.Restaurant,
+                            title = stringResource(R.string.recipes_mine_empty_title),
+                            description = stringResource(R.string.recipes_mine_empty),
+                        )
+                    }
+
+                    state.items.isEmpty() -> item {
+                        Text(
+                            stringResource(
+                                when {
+                                    state.filter.favoriteIngredients -> R.string.recipes_none_favorites
+                                    state.filter.narrowed || state.filter.search.isNotBlank() -> R.string.recipes_none_filtered
+                                    else -> R.string.recipes_none_at_all
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    else -> {
+                        state.error?.let { item { ErrorBanner(errorMessage(it)) } }
+                        items(state.items, key = { it.id }) { recipe -> RowMotion {
+                                RecipeCard(
+                                    recipe,
+                                    onClick = { onOpenRecipe(recipe.id) },
+                                    mine = mine,
+                                    busy = state.changing != null,
+                                    onSubmit = { submitting = recipe.id },
+                                    onDelete = { deleting = recipe.id },
+                                    chosen = if (beside) recipe.id == open else null,
+                                )
+                            }
+                        }
+                        if (state.loadingMore) {
+                            item {
+                                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                }
+                            }
+                        }
+                        // The next page that could not be read is asked for again where it would have come.
+                        state.moreError?.let { error ->
+                            item {
+                                Column {
+                                    ErrorBanner(errorMessage(error))
+                                    Button(onClick = viewModel::loadMore, modifier = Modifier.padding(top = 12.dp)) {
+                                        Text(stringResource(R.string.common_retry))
+                                    }
                                 }
                             }
                         }

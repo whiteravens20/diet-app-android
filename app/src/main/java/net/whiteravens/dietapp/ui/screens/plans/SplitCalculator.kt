@@ -51,7 +51,6 @@ import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ScreenDialog
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -59,7 +58,9 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
  * A portion a dish is split into: what it is called, the energy it is planned to hold where that is known, and
@@ -392,16 +393,13 @@ internal fun SplitDialog(cooked: List<Pair<Meal, String>>, ownName: String, onDi
 /** A cooked dish split on its own, into portions chosen here: what the plans' screen leads to. */
 @Composable
 fun SplitScreen(onBack: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ScreenHeader(
-            title = stringResource(R.string.split_page_title),
-            subtitle = stringResource(R.string.split_page_intro),
-            onBack = onBack,
-        )
-        AppCard { SplitCalculator(planned = null) }
+    AppScreen(title = stringResource(R.string.split_page_title), onBack = onBack, note = stringResource(R.string.split_page_intro)) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(screenPadding()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AppCard { SplitCalculator(planned = null) }
+        }
     }
 }
 

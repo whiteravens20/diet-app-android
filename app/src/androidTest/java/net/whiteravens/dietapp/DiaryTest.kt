@@ -52,6 +52,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
 import net.whiteravens.dietapp.testing.savedStateHolds
+import net.whiteravens.dietapp.testing.waitForScreen
 import org.junit.Assert.assertTrue
 
 /**
@@ -76,7 +77,7 @@ class DiaryTest {
     private fun openTheDiary() {
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.diary_title)).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
     }
 
     /** The way back, wherever the list was scrolled to: a header scrolled far enough is no longer composed. */
@@ -332,7 +333,7 @@ class DiaryTest {
         val toTheDiary = hasText(text(R.string.plans_open_diary)) and hasClickAction()
         screen.scrollTo(toTheDiary)
         screen.onNode(toTheDiary).performScrollTo().performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         screen.scrollToText(text(R.string.diary_plan_over))
         screen.keepScreenshot("diary-the-plans-day-over-its-target")
 
@@ -351,7 +352,7 @@ class DiaryTest {
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.recipes_ingredients)) and inTheWindow).fetchSemanticsNodes().isNotEmpty() }
         screen.keepScreenshot("diary-a-meal-of-the-plan-opened")
         screen.onNode(hasText(text(R.string.common_close)) and inTheWindow).performClick()
-        screen.waitForText(text(R.string.diary_subhead))
+        screen.waitForScreen(text(R.string.diary_title))
         screen.onAllNodes(eaten)[0].assertExists()
     }
 

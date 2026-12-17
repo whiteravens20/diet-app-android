@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +58,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
@@ -67,13 +67,13 @@ import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
 import net.whiteravens.dietapp.ui.components.ScreenDialog
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
 
 /**
@@ -104,124 +104,119 @@ fun FavoritesScreen(
     var changing by rememberSaveable { mutableStateOf<String?>(null) }
     var howItWorks by rememberSaveable { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize()) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    ScreenHeader(
-                        title = stringResource(R.string.favorites_title),
-                        subtitle = stringResource(R.string.favorites_subhead),
-                        onBack = onBack,
-                    )
-                }
-                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+    AppScreen(title = stringResource(R.string.favorites_title), onBack = onBack, note = stringResource(R.string.favorites_subhead)) {
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
 
-                when {
-                    state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
+                    when {
+                        state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
 
-                    state.profilesError != null -> item {
-                        Column {
-                            ErrorBanner(errorMessage(state.profilesError!!))
-                            Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
-                            }
-                        }
-                    }
-
-                    state.profiles.isEmpty() -> item {
-                        EmptyState(
-                            icon = AppIcons.Star,
-                            title = stringResource(R.string.favorites_no_profile),
-                            description = stringResource(R.string.favorites_no_profile_body),
-                            cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.favorites_no_profile_cta)) } },
-                        )
-                    }
-
-                    else -> {
-                        // The profiles to choose among, only where there are two or more.
-                        if (state.profiles.size > 1) {
-                            item {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.profiles.forEach { profile ->
-                                        FilterChip(
-                                            selected = profile.id == state.profileId,
-                                            onClick = { viewModel.pickProfile(profile.id) },
-                                            enabled = !state.busy,
-                                            label = { Text(profile.name) },
-                                        )
-                                    }
+                        state.profilesError != null -> item {
+                            Column {
+                                ErrorBanner(errorMessage(state.profilesError!!))
+                                Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
                                 }
                             }
                         }
-                        // The search and the filters once there is something to narrow: over nothing marked they ask for nothing.
-                        // What a mark does to the plans stands behind "How it works".
-                        if (!state.nothingMarked) {
-                            item {
-                                SearchAndFilters(
-                                    query = query,
-                                    onQuery = { viewModel.query.value = it.take(FavoriteFilter.SEARCH_LENGTH) },
-                                    filter = state.filter,
-                                    onFilters = { filtering = true },
-                                    onClear = { viewModel.narrow(state.filter.cleared()) },
-                                )
-                            }
-                            item { HowItWorks(stringResource(R.string.favorites_legend), howItWorks) { howItWorks = it } }
-                        }
-                        state.failed?.let { (what, error) ->
-                            item {
-                                val lead = stringResource(if (what == FavoritesViewModel.Failure.SAVE) R.string.favorites_err_save else R.string.favorites_err_remove)
-                                ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                            }
+
+                        state.profiles.isEmpty() -> item {
+                            EmptyState(
+                                icon = AppIcons.Star,
+                                title = stringResource(R.string.favorites_no_profile),
+                                description = stringResource(R.string.favorites_no_profile_body),
+                                cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.favorites_no_profile_cta)) } },
+                            )
                         }
 
-                        when {
-                            state.loading -> items(3) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
-
-                            state.error != null -> item {
-                                Column {
-                                    ErrorBanner(errorMessage(state.error!!))
-                                    Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                        Text(stringResource(R.string.common_retry))
-                                    }
-                                }
-                            }
-
-                            shown.isEmpty() && state.filter.narrowed -> item {
-                                Text(
-                                    stringResource(R.string.favorites_none_filtered),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-
-                            shown.isEmpty() -> item {
-                                EmptyState(
-                                    icon = AppIcons.Star,
-                                    title = stringResource(R.string.favorites_empty_title),
-                                    description = stringResource(R.string.favorites_empty_body),
-                                    cta = { Button(onClick = onRecipes) { Text(stringResource(R.string.favorites_empty_cta)) } },
-                                )
-                            }
-
-                            else -> {
+                        else -> {
+                            // The profiles to choose among, only where there are two or more.
+                            if (state.profiles.size > 1) {
                                 item {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        state.profiles.forEach { profile ->
+                                            FilterChip(
+                                                selected = profile.id == state.profileId,
+                                                onClick = { viewModel.pickProfile(profile.id) },
+                                                enabled = !state.busy,
+                                                label = { Text(profile.name) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            // The search and the filters once there is something to narrow: over nothing marked they ask for nothing.
+                            // What a mark does to the plans stands behind "How it works".
+                            if (!state.nothingMarked) {
+                                item {
+                                    SearchAndFilters(
+                                        query = query,
+                                        onQuery = { viewModel.query.value = it.take(FavoriteFilter.SEARCH_LENGTH) },
+                                        filter = state.filter,
+                                        onFilters = { filtering = true },
+                                        onClear = { viewModel.narrow(state.filter.cleared()) },
+                                    )
+                                }
+                                item { HowItWorks(stringResource(R.string.favorites_legend), howItWorks) { howItWorks = it } }
+                            }
+                            state.failed?.let { (what, error) ->
+                                item {
+                                    val lead = stringResource(if (what == FavoritesViewModel.Failure.SAVE) R.string.favorites_err_save else R.string.favorites_err_remove)
+                                    ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                }
+                            }
+
+                            when {
+                                state.loading -> items(3) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
+
+                                state.error != null -> item {
+                                    Column {
+                                        ErrorBanner(errorMessage(state.error!!))
+                                        Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                            Text(stringResource(R.string.common_retry))
+                                        }
+                                    }
+                                }
+
+                                shown.isEmpty() && state.filter.narrowed -> item {
                                     Text(
-                                        pluralStringResource(R.plurals.favorites_count, shown.size, shown.size),
+                                        stringResource(R.string.favorites_none_filtered),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                items(shown, key = { it.recipeId }) { kept -> RowMotion {
-                                        MarkRow(
-                                            item = state.shown(kept),
-                                            waiting = kept.recipeId in state.waitingRecipes,
-                                            onOpen = { onOpenRecipe(kept.recipeId) },
-                                            onChange = { changing = kept.recipeId },
+
+                                shown.isEmpty() -> item {
+                                    EmptyState(
+                                        icon = AppIcons.Star,
+                                        title = stringResource(R.string.favorites_empty_title),
+                                        description = stringResource(R.string.favorites_empty_body),
+                                        cta = { Button(onClick = onRecipes) { Text(stringResource(R.string.favorites_empty_cta)) } },
+                                    )
+                                }
+
+                                else -> {
+                                    item {
+                                        Text(
+                                            pluralStringResource(R.plurals.favorites_count, shown.size, shown.size),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                    }
+                                    items(shown, key = { it.recipeId }) { kept -> RowMotion {
+                                            MarkRow(
+                                                item = state.shown(kept),
+                                                waiting = kept.recipeId in state.waitingRecipes,
+                                                onOpen = { onOpenRecipe(kept.recipeId) },
+                                                onChange = { changing = kept.recipeId },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -229,9 +224,9 @@ fun FavoritesScreen(
                     }
                 }
             }
-        }
-        removed?.let { removal ->
-            RemovedBar(removal.item.title, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            removed?.let { removal ->
+                RemovedBar(removal.item.title, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            }
         }
     }
 

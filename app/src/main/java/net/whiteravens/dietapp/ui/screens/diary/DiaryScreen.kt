@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -98,7 +97,6 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
@@ -131,9 +129,11 @@ import net.whiteravens.dietapp.domain.DayKind
 import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 import net.whiteravens.dietapp.ui.theme.Motion
@@ -212,131 +212,130 @@ fun DiaryScreen(
     // that nothing of it stays under the card.
     var cardHeight by remember { mutableIntStateOf(0) }
     val underCard = if (state.rebalance != null) with(LocalDensity.current) { cardHeight.toDp() + 16.dp } else 0.dp
-    Box(Modifier.fillMaxSize()) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + underCard),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    ScreenHeader(title = stringResource(R.string.diary_title), subtitle = stringResource(R.string.diary_subhead), onBack = onBack)
-                }
-                if (state.offline) item { OfflineAsOf(state.readAt, works = R.string.offline_diary_works) }
+    AppScreen(title = stringResource(R.string.diary_title), onBack = onBack, note = stringResource(R.string.diary_subhead)) {
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(underCard),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (state.offline) item { OfflineAsOf(state.readAt, works = R.string.offline_diary_works) }
 
-                when {
-                    state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
+                    when {
+                        state.loadingProfiles -> item { Skeleton(Modifier.fillMaxWidth().height(160.dp)) }
 
-                    state.profilesError != null -> item {
-                        Column {
-                            ErrorBanner(errorMessage(state.profilesError!!))
-                            Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
+                        state.profilesError != null -> item {
+                            Column {
+                                ErrorBanner(errorMessage(state.profilesError!!))
+                                Button(onClick = viewModel::loadProfiles, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
+                                }
                             }
                         }
-                    }
 
-                    state.profiles.isEmpty() -> item {
-                        EmptyState(
-                            icon = AppIcons.Diary,
-                            title = stringResource(R.string.diary_title),
-                            description = stringResource(R.string.diary_no_profile),
-                            cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.diary_no_profile_cta)) } },
-                        )
-                    }
+                        state.profiles.isEmpty() -> item {
+                            EmptyState(
+                                icon = AppIcons.Diary,
+                                title = stringResource(R.string.diary_title),
+                                description = stringResource(R.string.diary_no_profile),
+                                cta = { Button(onClick = onProfiles) { Text(stringResource(R.string.diary_no_profile_cta)) } },
+                            )
+                        }
 
-                    else -> {
-                        // The profiles to choose among, only where there are two or more.
-                        if (state.profiles.size > 1) {
-                            item {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.profiles.forEach { profile ->
-                                        FilterChip(
-                                            selected = profile.id == state.profileId,
-                                            onClick = { viewModel.pickProfile(profile.id) },
-                                            label = { Text(profile.name) },
+                        else -> {
+                            // The profiles to choose among, only where there are two or more.
+                            if (state.profiles.size > 1) {
+                                item {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        state.profiles.forEach { profile ->
+                                            FilterChip(
+                                                selected = profile.id == state.profileId,
+                                                onClick = { viewModel.pickProfile(profile.id) },
+                                                label = { Text(profile.name) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            // Grams that stand whose protein the weight now takes out of bounds: said over the days, as on the dashboard.
+                            state.gramsOutside?.let { grams ->
+                                item(key = "grams-outside") {
+                                    WarningBox {
+                                        Text(
+                                            noteText(TargetNote.GramsProteinOutside(grams.proteinPerKg, over = grams.proteinOutside == "over")),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
                                         )
                                     }
                                 }
                             }
-                        }
-                        // Grams that stand whose protein the weight now takes out of bounds: said over the days, as on the dashboard.
-                        state.gramsOutside?.let { grams ->
-                            item(key = "grams-outside") {
-                                WarningBox {
+                            item(key = "day") {
+                                // Copying another day here is a thing done to this day: beside its date.
+                                DayPicker(state.date, onPick = viewModel::pickDay, onCopy = viewModel::openCopy.takeIf { !state.ahead && !state.tooOld })
+                            }
+                            // What the last copy into this day came to, under its date, while the page stays on it.
+                            state.copied?.let { copied ->
+                                item(key = "copied") {
                                     Text(
-                                        noteText(TargetNote.GramsProteinOutside(grams.proteinPerKg, over = grams.proteinOutside == "over")),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
+                                        if (copied.count == 0) stringResource(R.string.diary_copied_nothing) else pluralStringResource(R.plurals.diary_copied, copied.count, copied.count),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                     )
                                 }
                             }
-                        }
-                        item(key = "day") {
-                            // Copying another day here is a thing done to this day: beside its date.
-                            DayPicker(state.date, onPick = viewModel::pickDay, onCopy = viewModel::openCopy.takeIf { !state.ahead && !state.tooOld })
-                        }
-                        // What the last copy into this day came to, under its date, while the page stays on it.
-                        state.copied?.let { copied ->
-                            item(key = "copied") {
-                                Text(
-                                    if (copied.count == 0) stringResource(R.string.diary_copied_nothing) else pluralStringResource(R.plurals.diary_copied, copied.count, copied.count),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                )
-                            }
-                        }
-                        state.failed?.let { (what, error) ->
-                            item {
-                                val lead = stringResource(
-                                    when (what) {
-                                        DiaryViewModel.Failure.REMOVE -> R.string.diary_err_remove
-                                        DiaryViewModel.Failure.EATEN -> R.string.diary_err_eaten
-                                        DiaryViewModel.Failure.REBALANCE -> R.string.diary_err_rebalance
-                                        DiaryViewModel.Failure.COPY -> R.string.diary_err_copy
-                                    },
-                                )
-                                ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                            }
-                        }
-                        when {
-                            state.loading -> item { Skeleton(Modifier.fillMaxWidth().height(220.dp)) }
-
-                            state.error != null -> item {
-                                Column {
-                                    ErrorBanner(errorMessage(state.error!!))
-                                    Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                        Text(stringResource(R.string.common_retry))
-                                    }
+                            state.failed?.let { (what, error) ->
+                                item {
+                                    val lead = stringResource(
+                                        when (what) {
+                                            DiaryViewModel.Failure.REMOVE -> R.string.diary_err_remove
+                                            DiaryViewModel.Failure.EATEN -> R.string.diary_err_eaten
+                                            DiaryViewModel.Failure.REBALANCE -> R.string.diary_err_rebalance
+                                            DiaryViewModel.Failure.COPY -> R.string.diary_err_copy
+                                        },
+                                    )
+                                    ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                                 }
                             }
+                            when {
+                                state.loading -> item { Skeleton(Modifier.fillMaxWidth().height(220.dp)) }
 
-                            else -> day(state, viewModel, onOpenPlan, onOpenMeal, onEditProfile, hidden, onHistory = { historyOpen = true }) {
-                                viewModel.remove(it, undoFor)
+                                state.error != null -> item {
+                                    Column {
+                                        ErrorBanner(errorMessage(state.error!!))
+                                        Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                            Text(stringResource(R.string.common_retry))
+                                        }
+                                    }
+                                }
+
+                                else -> day(state, viewModel, onOpenPlan, onOpenMeal, onEditProfile, hidden, onHistory = { historyOpen = true }) {
+                                    viewModel.remove(it, undoFor)
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        if (state.rebalance != null || state.effects != null) {
-            RebalanceCard(
-                rebalance = state.rebalance,
-                day = state.rebalancedDay,
-                notice = null,
-                busy = state.changing,
-                onUndo = viewModel::undoRebalance,
-                onRest = viewModel::spread,
-                onDismiss = viewModel::dismissRebalance,
-                effects = state.effects,
-                onOpenList = onOpenList,
-                onShowDay = { date -> state.rebalancedPlan?.let { onOpenPlan(it, date) } },
-                onHistory = { historyOpen = true }.takeIf { state.day?.plan?.dayId != null },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).onSizeChanged { cardHeight = it.height },
-            )
-        }
-        removed?.let { removal ->
-            RemovedBar(removal.entry.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            if (state.rebalance != null || state.effects != null) {
+                RebalanceCard(
+                    rebalance = state.rebalance,
+                    day = state.rebalancedDay,
+                    notice = null,
+                    busy = state.changing,
+                    onUndo = viewModel::undoRebalance,
+                    onRest = viewModel::spread,
+                    onDismiss = viewModel::dismissRebalance,
+                    effects = state.effects,
+                    onOpenList = onOpenList,
+                    onShowDay = { date -> state.rebalancedPlan?.let { onOpenPlan(it, date) } },
+                    onHistory = { historyOpen = true }.takeIf { state.day?.plan?.dayId != null },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).onSizeChanged { cardHeight = it.height },
+                )
+            }
+            removed?.let { removal ->
+                RemovedBar(removal.entry.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            }
         }
     }
 }

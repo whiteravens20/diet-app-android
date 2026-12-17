@@ -5,7 +5,6 @@ package net.whiteravens.dietapp.ui.screens.plans
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,12 +48,13 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.OfflineBanner
 import net.whiteravens.dietapp.ui.components.PullToRead
-import net.whiteravens.dietapp.ui.components.ScreenHeader
 import net.whiteravens.dietapp.ui.components.Skeleton
 import java.time.LocalDate
 import java.time.YearMonth
+import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.screenPadding
 
 /** Plans per profile: profile chips, a new plan, the profile's plans as a calendar, and the offline-first list of them. */
 @Composable
@@ -70,120 +70,116 @@ fun MealPlansScreen(
     WhenShownAgain(viewModel::shownAgain)
     val today = remember { LocalDate.now() }
 
-    PullToRead(state.pulled, viewModel::pull) {
-        when {
-            state.loading -> ListSkeleton()
+    AppScreen(title = stringResource(R.string.nav_meal_plans), note = stringResource(R.string.plans_subtitle)) {
+        PullToRead(state.pulled, viewModel::pull) {
+            when {
+                state.loading -> ListSkeleton()
 
-            state.profiles.isEmpty() && state.error == null -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                EmptyState(
-                    icon = AppIcons.DateRange,
-                    title = stringResource(R.string.plans_no_profile),
-                    description = stringResource(R.string.plans_no_profile_body),
-                    cta = {
-                        Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
-                            Text(stringResource(R.string.plans_no_profile_cta))
-                        }
-                    },
-                )
-            }
-
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    ScreenHeader(
-                        title = stringResource(R.string.nav_meal_plans),
-                        subtitle = stringResource(R.string.plans_subtitle),
+                state.profiles.isEmpty() && state.error == null -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    EmptyState(
+                        icon = AppIcons.DateRange,
+                        title = stringResource(R.string.plans_no_profile),
+                        description = stringResource(R.string.plans_no_profile_body),
+                        cta = {
+                            Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
+                                Text(stringResource(R.string.plans_no_profile_cta))
+                            }
+                        },
                     )
                 }
-                item { SplitLine(onSplit) }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.profiles, key = { it.id }) { profile ->
-                            FilterChip(
-                                selected = profile.id == state.selectedProfileId,
-                                onClick = { viewModel.selectProfile(profile.id) },
-                                label = { Text(profile.name) },
-                            )
-                        }
-                    }
-                }
-                state.error?.let { error ->
+
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item { SplitLine(onSplit) }
                     item {
-                        Column {
-                            ErrorBanner(errorMessage(error))
-                            Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(state.profiles, key = { it.id }) { profile ->
+                                FilterChip(
+                                    selected = profile.id == state.selectedProfileId,
+                                    onClick = { viewModel.selectProfile(profile.id) },
+                                    label = { Text(profile.name) },
+                                )
                             }
                         }
                     }
-                }
-                if (state.offline) {
+                    state.error?.let { error ->
+                        item {
+                            Column {
+                                ErrorBanner(errorMessage(error))
+                                Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
+                                }
+                            }
+                        }
+                    }
+                    if (state.offline) {
+                        item {
+                            state.syncedAt?.let { readAt -> OfflineAsOf(readAt) }
+                                ?: OfflineBanner(stringResource(R.string.offline_cached, "—"))
+                        }
+                    }
+                    val profileId = state.selectedProfileId
                     item {
-                        state.syncedAt?.let { readAt -> OfflineAsOf(readAt) }
-                            ?: OfflineBanner(stringResource(R.string.offline_cached, "—"))
-                    }
-                }
-                val profileId = state.selectedProfileId
-                item {
-                    Button(
-                        onClick = { profileId?.let { onNewPlan(it, null) } },
-                        enabled = profileId != null,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.plans_generate), Modifier.padding(start = 8.dp))
-                    }
-                }
-                if (profileId != null) {
-                    item {
-                        Text(
-                            state.profiles.find { it.id == profileId }?.let { stringResource(R.string.plans_for, it.name) } ?: stringResource(R.string.nav_meal_plans),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                        )
-                    }
-                }
-                // Without plans only where they could be read: a failure to read them is said above.
-                if (state.plans.isEmpty() && !state.refreshing && profileId != null && state.error == null) {
-                    item {
-                        EmptyState(
-                            icon = AppIcons.DateRange,
-                            title = stringResource(R.string.plans_empty),
-                            description = stringResource(R.string.plans_empty_body),
-                        )
-                    }
-                }
-                // The plan under way first, the rest in the list's order: today's plan is what the screen is opened for.
-                items(underWayFirst(state.plans, today), key = { it.id }) { plan -> RowMotion {
-                        PlanCard(plan, onClick = { onOpenPlan(plan.id, null) })
-                    }
-                }
-                if (state.hasMore) {
-                    item {
-                        OutlinedButton(
-                            onClick = viewModel::showMore,
-                            enabled = !state.loadingMore,
+                        Button(
+                            onClick = { profileId?.let { onNewPlan(it, null) } },
+                            enabled = profileId != null,
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.plans_show_more)) }
+                        ) {
+                            Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(stringResource(R.string.plans_generate), Modifier.padding(start = 8.dp))
+                        }
                     }
-                }
-                // The calendar after the plans, as the web has it.
-                if (profileId != null) {
-                    item {
-                        PlanCalendar(
-                            calendar = state.calendar,
-                            today = today,
-                            onLeaf = viewModel::leaf,
-                            onThisMonth = { viewModel.showMonth(YearMonth.from(today)) },
-                            onRetry = viewModel::retryCalendar,
-                            onOpen = { planId, date -> onOpenPlan(planId, date.toString()) },
-                            // A day without a plan is where the next one can begin: the form starts on it.
-                            onStart = { date -> onNewPlan(profileId, date.toString()) },
-                        )
+                    if (profileId != null) {
+                        item {
+                            Text(
+                                state.profiles.find { it.id == profileId }?.let { stringResource(R.string.plans_for, it.name) } ?: stringResource(R.string.nav_meal_plans),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                            )
+                        }
+                    }
+                    // Without plans only where they could be read: a failure to read them is said above.
+                    if (state.plans.isEmpty() && !state.refreshing && profileId != null && state.error == null) {
+                        item {
+                            EmptyState(
+                                icon = AppIcons.DateRange,
+                                title = stringResource(R.string.plans_empty),
+                                description = stringResource(R.string.plans_empty_body),
+                            )
+                        }
+                    }
+                    // The plan under way first, the rest in the list's order: today's plan is what the screen is opened for.
+                    items(underWayFirst(state.plans, today), key = { it.id }) { plan -> RowMotion {
+                            PlanCard(plan, onClick = { onOpenPlan(plan.id, null) })
+                        }
+                    }
+                    if (state.hasMore) {
+                        item {
+                            OutlinedButton(
+                                onClick = viewModel::showMore,
+                                enabled = !state.loadingMore,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.plans_show_more)) }
+                        }
+                    }
+                    // The calendar after the plans, as the web has it.
+                    if (profileId != null) {
+                        item {
+                            PlanCalendar(
+                                calendar = state.calendar,
+                                today = today,
+                                onLeaf = viewModel::leaf,
+                                onThisMonth = { viewModel.showMonth(YearMonth.from(today)) },
+                                onRetry = viewModel::retryCalendar,
+                                onOpen = { planId, date -> onOpenPlan(planId, date.toString()) },
+                                // A day without a plan is where the next one can begin: the form starts on it.
+                                onStart = { date -> onNewPlan(profileId, date.toString()) },
+                            )
+                        }
                     }
                 }
             }
@@ -224,7 +220,7 @@ private fun PlanCard(plan: MealPlanSummary, onClick: () -> Unit) {
 
 @Composable
 private fun ListSkeleton() {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(screenPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Skeleton(Modifier.height(32.dp).fillMaxWidth(0.5f))
         Skeleton(Modifier.height(32.dp).fillMaxWidth(0.7f))
         repeat(3) { Skeleton(Modifier.fillMaxWidth().height(88.dp)) }
