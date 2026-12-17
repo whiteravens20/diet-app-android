@@ -109,25 +109,29 @@ internal fun WeekSummaryContent(
                         Text(title, style = MaterialTheme.typography.titleMedium)
                         if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
+                    FoldArrow(open)
                 }
-                if (!open) return@Column
             } else {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 dates?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            when {
-                week == null && state.error != null -> {
-                    Text(stringResource(R.string.week_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                week == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                else -> WeekLines(week, state.unit)
-            }
-            if (weeks) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onPrevious) { Text(stringResource(R.string.week_previous)) }
-                    OutlinedButton(onClick = onNext, enabled = !state.last) { Text(stringResource(R.string.week_next)) }
+            // Folded, the card is its line alone; a card that does not fold always shows its week.
+            FoldBody(onOpen == null || open) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    when {
+                        week == null && state.error != null -> {
+                            Text(stringResource(R.string.week_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        week == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        else -> WeekLines(week, state.unit)
+                    }
+                    if (weeks) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onPrevious) { Text(stringResource(R.string.week_previous)) }
+                            OutlinedButton(onClick = onNext, enabled = !state.last) { Text(stringResource(R.string.week_next)) }
+                        }
+                    }
                 }
             }
         }

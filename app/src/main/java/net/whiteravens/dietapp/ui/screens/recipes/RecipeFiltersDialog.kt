@@ -56,6 +56,8 @@ import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
@@ -140,9 +142,9 @@ internal fun RecipeFiltersDialog(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(if (more) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
+                FoldArrow(more)
             }
-            if (more) {
+            FoldColumn(more, 16.dp) {
                 ChipChoice(stringResource(R.string.recipes_cuisine), cuisines, draft.cuisine, { cuisineLabel(it) }) { draft = draft.copy(cuisine = it) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Figure(stringResource(R.string.recipes_min_protein), protein, FilterFigure.PROTEIN, problemOf(FilterFigure.PROTEIN), Modifier.weight(1f)) {

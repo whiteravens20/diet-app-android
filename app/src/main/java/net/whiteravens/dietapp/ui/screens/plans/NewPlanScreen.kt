@@ -64,6 +64,8 @@ import net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices
 import net.whiteravens.dietapp.ui.screens.profiles.SupplyNote
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.fillApart
 
@@ -342,68 +344,69 @@ private fun AdvancedOptions(
                     modifier = Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     Text(stringResource(R.string.plans_advanced_toggle), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    Icon(if (open || marked) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
+                    FoldArrow(open || marked)
                 }
-                if (!open && !marked) return@Column
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(if (withoutDays) R.string.plans_advanced_per_day_joint else R.string.plans_advanced_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Surface(shape = MaterialTheme.shapes.small, color = fillApart().copy(alpha = 0.4f)) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(R.string.plans_advanced_legend_title), style = MaterialTheme.typography.labelMedium)
-                            // Without settings of days the box explains only what the options hold.
-                            if (!withoutDays) {
-                                listOf(
-                                    R.string.plans_advanced_legend_day_kind,
-                                    R.string.plans_advanced_legend_meals,
-                                    R.string.plans_advanced_legend_calories,
-                                    R.string.plans_advanced_legend_cook_time,
-                                    R.string.plans_advanced_legend_use_up_by,
-                                    R.string.plans_advanced_legend_set,
-                                    R.string.plans_advanced_legend_lock,
-                                ).forEach { line -> Legend(stringResource(line)) }
+                FoldBody(open || marked) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(if (withoutDays) R.string.plans_advanced_per_day_joint else R.string.plans_advanced_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Surface(shape = MaterialTheme.shapes.small, color = fillApart().copy(alpha = 0.4f)) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(stringResource(R.string.plans_advanced_legend_title), style = MaterialTheme.typography.labelMedium)
+                                // Without settings of days the box explains only what the options hold.
+                                if (!withoutDays) {
+                                    listOf(
+                                        R.string.plans_advanced_legend_day_kind,
+                                        R.string.plans_advanced_legend_meals,
+                                        R.string.plans_advanced_legend_calories,
+                                        R.string.plans_advanced_legend_cook_time,
+                                        R.string.plans_advanced_legend_use_up_by,
+                                        R.string.plans_advanced_legend_set,
+                                        R.string.plans_advanced_legend_lock,
+                                    ).forEach { line -> Legend(stringResource(line)) }
+                                }
+                                if (meatless.offer != null) Legend(stringResource(R.string.plans_advanced_legend_meatless))
+                                Legend(
+                                    defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_legend_variety_most, it.toString()) }
+                                        ?: stringResource(R.string.plans_advanced_legend_variety_none),
+                                )
                             }
-                            if (meatless.offer != null) Legend(stringResource(R.string.plans_advanced_legend_meatless))
-                            Legend(
-                                defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_legend_variety_most, it.toString()) }
-                                    ?: stringResource(R.string.plans_advanced_legend_variety_none),
-                            )
                         }
-                    }
-                    MeatlessBreakfasts(
-                        diet = meatless.diet,
-                        checked = meatless.shown,
-                        hint = stringResource(if (withoutDays) R.string.meatless_plan_hint_joint else R.string.meatless_plan_hint),
-                        offer = meatless.offer,
-                        onChange = { ticked -> onEdit { it.copy(meatless = ticked) } },
-                    )
-                    FormField(
-                        value = form.maxRepeats,
-                        onValueChange = { typed -> onEdit { it.copy(maxRepeats = typed) } },
-                        label = stringResource(R.string.plans_advanced_variety_floor),
-                        optional = true,
-                        placeholder = defaultMaxRepeats?.toString(),
-                        hint = defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_variety_floor_hint_most, it.toString()) }
-                            ?: stringResource(R.string.plans_advanced_variety_floor_hint_none),
-                        problem = numberProblem(PlanField.MAX_REPEATS in problems, refusals.plan[PlanField.MAX_REPEATS]),
-                    )
-                    Text(stringResource(R.string.plans_advanced_may_give_way), style = MaterialTheme.typography.titleSmall)
-                    // The limits as the instance names them, in the order in which they give way.
-                    relaxations.forEach { limit ->
-                        // Each limit says where it is set: not all of them are set in this form.
-                        CheckRow(limitName(limit), hint = limitWhere(limit), checked = limit in form.mayGiveWay) { ticked ->
-                            onEdit { it.copy(mayGiveWay = inGiveWayOrder(relaxations, if (ticked) it.mayGiveWay + limit else it.mayGiveWay - limit)) }
+                        MeatlessBreakfasts(
+                            diet = meatless.diet,
+                            checked = meatless.shown,
+                            hint = stringResource(if (withoutDays) R.string.meatless_plan_hint_joint else R.string.meatless_plan_hint),
+                            offer = meatless.offer,
+                            onChange = { ticked -> onEdit { it.copy(meatless = ticked) } },
+                        )
+                        FormField(
+                            value = form.maxRepeats,
+                            onValueChange = { typed -> onEdit { it.copy(maxRepeats = typed) } },
+                            label = stringResource(R.string.plans_advanced_variety_floor),
+                            optional = true,
+                            placeholder = defaultMaxRepeats?.toString(),
+                            hint = defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_variety_floor_hint_most, it.toString()) }
+                                ?: stringResource(R.string.plans_advanced_variety_floor_hint_none),
+                            problem = numberProblem(PlanField.MAX_REPEATS in problems, refusals.plan[PlanField.MAX_REPEATS]),
+                        )
+                        Text(stringResource(R.string.plans_advanced_may_give_way), style = MaterialTheme.typography.titleSmall)
+                        // The limits as the instance names them, in the order in which they give way.
+                        relaxations.forEach { limit ->
+                            // Each limit says where it is set: not all of them are set in this form.
+                            CheckRow(limitName(limit), hint = limitWhere(limit), checked = limit in form.mayGiveWay) { ticked ->
+                                onEdit { it.copy(mayGiveWay = inGiveWayOrder(relaxations, if (ticked) it.mayGiveWay + limit else it.mayGiveWay - limit)) }
+                            }
                         }
-                    }
-                    Text(stringResource(R.string.plans_advanced_may_give_way_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (!withoutDays) {
-                        Text(stringResource(R.string.plans_advanced_per_day), style = MaterialTheme.typography.titleSmall)
-                        form.dates.forEach { date ->
-                            DayOptions(date, form.day(date), dayProblems[date].orEmpty(), refusals.days[date].orEmpty(), liked, sets, planMealCount, mealSlots) { change ->
-                                onEditDay(date, change)
+                        Text(stringResource(R.string.plans_advanced_may_give_way_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (!withoutDays) {
+                            Text(stringResource(R.string.plans_advanced_per_day), style = MaterialTheme.typography.titleSmall)
+                            form.dates.forEach { date ->
+                                DayOptions(date, form.day(date), dayProblems[date].orEmpty(), refusals.days[date].orEmpty(), liked, sets, planMealCount, mealSlots) { change ->
+                                    onEditDay(date, change)
+                                }
                             }
                         }
                     }
@@ -456,69 +459,70 @@ private fun DayOptions(
                     if (day != DayDraft()) {
                         Text(dayKindLabel(day.kind), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
-                    Icon(if (open || marked) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
+                    FoldArrow(open || marked)
                 }
-                if (!open && !marked) return@Column
-                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ChoiceField(
-                        label = stringResource(R.string.plans_advanced_day_kind),
-                        options = PlanChoices.DAY_KINDS,
-                        selected = day.kind,
-                        optionLabel = { dayKindLabel(it) },
-                        onSelect = { kind -> onEdit { it.copy(kind = kind, kindChosen = true) } },
-                    )
-                    if (day.skipped) return@Column
-                    ChoiceField(
-                        label = stringResource(R.string.plans_advanced_meal_count),
-                        options = listOf<Int?>(null) + PlanChoices.MEAL_COUNTS.toList(),
-                        selected = day.mealCount,
-                        optionLabel = { it?.toString() ?: stringResource(R.string.plans_advanced_use_default) },
-                        // The meals the day has change, and with them the meal a recipe was locked to.
-                        onSelect = { count -> onEdit { it.copy(mealCount = count, lockSlot = null, lockRecipeId = null) } },
-                    )
-                    FormField(
-                        value = day.calorieTarget,
-                        onValueChange = { typed -> onEdit { it.copy(calorieTarget = typed) } },
-                        label = stringResource(R.string.plans_advanced_calories),
-                        problem = numberProblem(DayField.CALORIE_TARGET in problems, refused[DayField.CALORIE_TARGET]),
-                    )
-                    FormField(
-                        value = day.cookTime,
-                        onValueChange = { typed -> onEdit { it.copy(cookTime = typed) } },
-                        label = stringResource(R.string.plans_advanced_cook_time),
-                        problem = numberProblem(DayField.COOK_TIME in problems, refused[DayField.COOK_TIME]),
-                    )
-                    CheckRow(stringResource(R.string.plans_advanced_use_up_by), checked = day.useUpBy) { ticked -> onEdit { it.copy(useUpBy = ticked) } }
-                    if (sets.isNotEmpty()) {
+                FoldBody(open || marked) {
+                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         ChoiceField(
-                            label = stringResource(R.string.plans_advanced_favorite_set),
-                            options = listOf<String?>(null) + sets.map { it.id },
-                            selected = day.setId,
-                            optionLabel = { id -> sets.find { it.id == id }?.label ?: stringResource(R.string.plans_advanced_favorite_set_none) },
-                            onSelect = { id -> onEdit { it.copy(setId = id) } },
+                            label = stringResource(R.string.plans_advanced_day_kind),
+                            options = PlanChoices.DAY_KINDS,
+                            selected = day.kind,
+                            optionLabel = { dayKindLabel(it) },
+                            onSelect = { kind -> onEdit { it.copy(kind = kind, kindChosen = true) } },
                         )
-                    }
-                    val slots = mealSlots[day.mealCount ?: planMealCount].orEmpty()
-                    ChoiceField(
-                        label = stringResource(R.string.plans_advanced_lock_slot),
-                        options = listOf<String?>(null) + slots,
-                        selected = day.lockSlot,
-                        optionLabel = { slot -> slot?.let { mealTypeLabel(it) } ?: stringResource(R.string.plans_advanced_lock_none) },
-                        onSelect = { slot -> onEdit { it.copy(lockSlot = slot, lockRecipeId = null) } },
-                    )
-                    val slot = day.lockSlot
-                    if (slot != null) {
-                        val forSlot = liked.filter { slot in it.mealTypes }
-                        if (forSlot.isEmpty()) {
-                            Text(stringResource(R.string.plans_advanced_no_favorites_for_lock), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else {
+                        if (day.skipped) return@Column
+                        ChoiceField(
+                            label = stringResource(R.string.plans_advanced_meal_count),
+                            options = listOf<Int?>(null) + PlanChoices.MEAL_COUNTS.toList(),
+                            selected = day.mealCount,
+                            optionLabel = { it?.toString() ?: stringResource(R.string.plans_advanced_use_default) },
+                            // The meals the day has change, and with them the meal a recipe was locked to.
+                            onSelect = { count -> onEdit { it.copy(mealCount = count, lockSlot = null, lockRecipeId = null) } },
+                        )
+                        FormField(
+                            value = day.calorieTarget,
+                            onValueChange = { typed -> onEdit { it.copy(calorieTarget = typed) } },
+                            label = stringResource(R.string.plans_advanced_calories),
+                            problem = numberProblem(DayField.CALORIE_TARGET in problems, refused[DayField.CALORIE_TARGET]),
+                        )
+                        FormField(
+                            value = day.cookTime,
+                            onValueChange = { typed -> onEdit { it.copy(cookTime = typed) } },
+                            label = stringResource(R.string.plans_advanced_cook_time),
+                            problem = numberProblem(DayField.COOK_TIME in problems, refused[DayField.COOK_TIME]),
+                        )
+                        CheckRow(stringResource(R.string.plans_advanced_use_up_by), checked = day.useUpBy) { ticked -> onEdit { it.copy(useUpBy = ticked) } }
+                        if (sets.isNotEmpty()) {
                             ChoiceField(
-                                label = stringResource(R.string.plans_advanced_lock_recipe),
-                                options = listOf<String?>(null) + forSlot.map { it.recipeId },
-                                selected = day.lockRecipeId,
-                                optionLabel = { id -> forSlot.find { it.recipeId == id }?.title ?: stringResource(R.string.plans_advanced_lock_recipe_placeholder) },
-                                onSelect = { id -> onEdit { it.copy(lockRecipeId = id) } },
+                                label = stringResource(R.string.plans_advanced_favorite_set),
+                                options = listOf<String?>(null) + sets.map { it.id },
+                                selected = day.setId,
+                                optionLabel = { id -> sets.find { it.id == id }?.label ?: stringResource(R.string.plans_advanced_favorite_set_none) },
+                                onSelect = { id -> onEdit { it.copy(setId = id) } },
                             )
+                        }
+                        val slots = mealSlots[day.mealCount ?: planMealCount].orEmpty()
+                        ChoiceField(
+                            label = stringResource(R.string.plans_advanced_lock_slot),
+                            options = listOf<String?>(null) + slots,
+                            selected = day.lockSlot,
+                            optionLabel = { slot -> slot?.let { mealTypeLabel(it) } ?: stringResource(R.string.plans_advanced_lock_none) },
+                            onSelect = { slot -> onEdit { it.copy(lockSlot = slot, lockRecipeId = null) } },
+                        )
+                        val slot = day.lockSlot
+                        if (slot != null) {
+                            val forSlot = liked.filter { slot in it.mealTypes }
+                            if (forSlot.isEmpty()) {
+                                Text(stringResource(R.string.plans_advanced_no_favorites_for_lock), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                ChoiceField(
+                                    label = stringResource(R.string.plans_advanced_lock_recipe),
+                                    options = listOf<String?>(null) + forSlot.map { it.recipeId },
+                                    selected = day.lockRecipeId,
+                                    optionLabel = { id -> forSlot.find { it.recipeId == id }?.title ?: stringResource(R.string.plans_advanced_lock_recipe_placeholder) },
+                                    onSelect = { id -> onEdit { it.copy(lockRecipeId = id) } },
+                                )
+                            }
                         }
                     }
                 }

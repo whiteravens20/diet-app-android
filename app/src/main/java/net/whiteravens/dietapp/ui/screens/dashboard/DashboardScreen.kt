@@ -76,6 +76,8 @@ import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.notifications.NotificationsBell
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import kotlin.math.roundToInt
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldBody
 
 /**
  * A profile's day, its target, what its plan of the moment comes to, its water and its weights, one
@@ -393,13 +395,9 @@ private fun More(label: String, content: @Composable () -> Unit) {
                 .padding(vertical = 12.dp),
         ) {
             Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Icon(
-                if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (open) content()
+        FoldBody(open, content)
     }
 }
 

@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import java.time.LocalDate
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldColumn
 
 /**
  * A profile's form, for a new profile or one kept, in four parts: the body, the goal, the food and
@@ -132,14 +134,14 @@ fun ProfileFormScreen(
                     AppCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             section(ProfileSection.BODY, true)
-                            if (ProfileSection.BODY in opened) {
+                            FoldColumn(ProfileSection.BODY in opened, 8.dp) {
                                 NameField(form, marks, viewModel::edit)
                                 BodyFields(form, state.unit, marks, viewModel::edit)
                             }
                             section(ProfileSection.GOAL, false)
-                            if (ProfileSection.GOAL in opened) GoalFields(state, viewModel)
+                            FoldColumn(ProfileSection.GOAL in opened, 8.dp) { GoalFields(state, viewModel) }
                             section(ProfileSection.FOOD, false)
-                            if (ProfileSection.FOOD in opened) {
+                            FoldColumn(ProfileSection.FOOD in opened, 8.dp) {
                                 // First in how the profile eats, where the instance names it.
                                 if (rules?.diaryOnly == true) UseChoice(form, viewModel::edit)
                                 DietFields(form, marks, rules, viewModel::edit, target = state.ownTarget, weightKg = form.bodyWeightKg(state.unit), gramsNow = state.preview?.calculation?.targetMacros)
@@ -149,10 +151,10 @@ fun ProfileFormScreen(
                             // The planner's variety is out of sight for the diary alone, and keeps what it holds.
                             if (!form.diaryOnly) {
                                 section(ProfileSection.VARIETY, false)
-                                if (ProfileSection.VARIETY in opened) LimitFields(form, marks, viewModel::edit)
+                                FoldColumn(ProfileSection.VARIETY in opened, 8.dp) { LimitFields(form, marks, viewModel::edit) }
                             }
                             section(ProfileSection.LABELS, false)
-                            if (ProfileSection.LABELS in opened) {
+                            FoldColumn(ProfileSection.LABELS in opened, 8.dp) {
                                 LabelLimitFields(form, marks, viewModel::edit, target = state.preview?.calculation?.dailyTarget)
                             }
                         }
@@ -208,11 +210,7 @@ private fun FormSection(section: ProfileSection, line: String, open: Boolean, fi
                 Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Icon(
-            if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

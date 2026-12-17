@@ -2,23 +2,36 @@
 
 package net.whiteravens.dietapp.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.ui.theme.Motion
 
 /** A line that opens to say [what]: how something on the screen works, for whoever asks. */
 @Composable
@@ -46,12 +59,30 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Icon(
-                if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (open) content()
+        FoldBody(open, content)
     }
 }
+
+/** What a fold holds, shown while [open]: it opens and closes in a short motion rather than jumping. */
+@Composable
+internal fun FoldBody(open: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = open,
+        enter = expandVertically(Motion.fold()) + fadeIn(Motion.fold()),
+        exit = shrinkVertically(Motion.fold()) + fadeOut(Motion.fold()),
+    ) { content() }
+}
+
+/** The arrow of a fold: down while it is closed, turning up as it opens. */
+@Composable
+internal fun FoldArrow(open: Boolean, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
+    val turn by animateFloatAsState(if (open) 180f else 0f, Motion.fold(), label = "fold")
+    Icon(AppIcons.KeyboardArrowDown, contentDescription = null, tint = tint, modifier = modifier.rotate(turn))
+}
+
+/** A fold's [content] laid out as a column, its items [spacing] apart, shown while [open] in the fold's motion. */
+@Composable
+internal fun FoldColumn(open: Boolean, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) =
+    FoldBody(open) { Column(verticalArrangement = Arrangement.spacedBy(spacing), content = content) }

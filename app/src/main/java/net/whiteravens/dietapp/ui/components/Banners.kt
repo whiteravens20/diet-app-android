@@ -101,17 +101,10 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier, more: String? = n
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                if (more != null) {
-                    Icon(
-                        if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                if (more != null) FoldArrow(open, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (open && more != null) {
-                Text(more, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (more != null) {
+                FoldBody(open) { Text(more, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
     }

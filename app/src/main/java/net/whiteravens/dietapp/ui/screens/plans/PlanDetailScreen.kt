@@ -200,6 +200,9 @@ import net.whiteravens.dietapp.ui.screens.diary.EntryWindowState
 import net.whiteravens.dietapp.ui.screens.diary.KindChip
 import net.whiteravens.dietapp.ui.screens.diary.missingOf
 import net.whiteravens.dietapp.domain.EffectList
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldBody
+import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.fillApart
 
 /**
@@ -1078,11 +1081,7 @@ private fun PlanFacts(
                         .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
                 ) {
                     Text(stringResource(R.string.plans_facts), style = MaterialTheme.typography.titleSmall)
-                    Icon(
-                        if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (onReroll != null) {
@@ -1102,7 +1101,7 @@ private fun PlanFacts(
                     TextButton(onClick = { onReroll(RerollStart(RerollScope.WHOLE, holdLimits = true)) }) { Text(stringResource(R.string.plans_hold_limits)) }
                 }
             }
-            if (open) {
+            FoldColumn(open, 6.dp) {
                 // Each macro by its kind, as the plan's profile keeps it now.
                 val kinds = plan.macroKinds.ofDay(target.carbsFloor)
                 Fact(
@@ -1174,13 +1173,9 @@ private fun PacksLine(packs: PlanPacks, together: String?, useUp: (@Composable (
                 },
                 Modifier.weight(1f),
             )
-            Icon(
-                if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (open) {
+        FoldBody(open) {
             Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (packs.open.isEmpty() && packs.frozen.isEmpty()) Fact(stringResource(R.string.plans_packs_all_finished))
                 foodsLeft(packs.open).forEach { food -> FoodLeftLine(food, onKeepLeft) }

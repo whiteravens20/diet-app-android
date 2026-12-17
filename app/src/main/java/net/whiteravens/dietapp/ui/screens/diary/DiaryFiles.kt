@@ -41,6 +41,8 @@ import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.LocalDate
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldBody
 
 /** The words of the diary's files in the app's language: the two headers, yes and no, a meal's name and an amount. */
 data class DiaryFileWords(
@@ -139,9 +141,9 @@ fun DiaryFilesCard(profileId: String, viewModel: DiaryViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Icon(if (open) AppIcons.KeyboardArrowUp else AppIcons.KeyboardArrowDown, contentDescription = null)
+            FoldArrow(open)
         }
-        if (open) {
+        FoldBody(open) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.diary_files_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DateField(stringResource(R.string.diary_files_from), first, onPick = { from = it.toString() }, years = earliest.year..today.year, latest = today)
