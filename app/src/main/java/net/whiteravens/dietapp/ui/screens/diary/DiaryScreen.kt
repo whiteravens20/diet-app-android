@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.diary
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,7 +31,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -44,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -115,9 +112,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import net.whiteravens.dietapp.ui.screens.plans.DayHistoryDialog
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.domain.TargetNote
@@ -131,13 +125,17 @@ import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.FIGURE_PLACE
 import net.whiteravens.dietapp.ui.components.MacroName
+import net.whiteravens.dietapp.ui.components.Reading
+import net.whiteravens.dietapp.ui.components.ScaleBar
+import net.whiteravens.dietapp.ui.components.dayScale
+import net.whiteravens.dietapp.ui.components.macroScale
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
-import net.whiteravens.dietapp.ui.theme.Motion
 
 /**
  * The diary, as the web's page keeps it: of a profile and a day, what was eaten against the day's
@@ -569,7 +567,7 @@ private fun DaySummary(
                 shapedBy(day)?.let { Note(it) }
                 OutlinedButton(onClick = onSettings, enabled = !state.offline) { Text(stringResource(R.string.diary_day_setting_open)) }
             }
-            // Where the target comes from, what ≈ and the marks of the label mean: once, under the figures they explain.
+            // Where the target comes from, what the bar's field, ≈ and the marks of the label mean: once, under the figures they explain.
             var explained by rememberSaveable { mutableStateOf(false) }
             HowItWorks(open = explained, onOpen = { explained = it }) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -582,6 +580,8 @@ private fun DaySummary(
                             },
                         ),
                     )
+                    // What the field around the bar's mark is: the week's "on target".
+                    if (day.target.calories > 0) Note(stringResource(R.string.diary_scale_note))
                     if (day.estimated) Note(stringResource(R.string.diary_estimated_note))
                     if (day.eatenAlcohol != null) Note(stringResource(R.string.diary_alcohol_note))
                     day.eatenLabel?.let { LabelLegend(it) }
@@ -601,31 +601,21 @@ private fun DaySummary(
 @Composable
 internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, alcoholLine: Boolean = true) {
     val share = if (day.target.calories > 0) (day.eaten.calories / day.target.calories).coerceIn(0.0, 1.0).toFloat() else 0f
-    // What was eaten is told by its colour, apart from the plan: the figures of what was eaten and the bar.
+    // What was eaten is told by its colour, apart from the plan: the figures of what was eaten and the bars.
     val tint = LocalEatenColors.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val eaten = formatNumber(day.eaten.calories.roundToInt()).let { if (day.estimated) "≈ $it" else it }
-        // The words as the language puts them; the figure of what was eaten in its colour, wherever they place it.
-        val (before, after) = stringResource(R.string.diary_eaten_line, EATEN_FIGURE, formatNumber(day.target.calories.roundToInt()))
-            .split(EATEN_FIGURE, limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        Text(
-            buildAnnotatedString {
-                append(before)
-                withStyle(SpanStyle(color = tint.color)) { append(eaten) }
-                append(after)
-            },
-            style = MaterialTheme.typography.headlineSmall,
+        // Read as a scale reads: the figure of what was eaten large and in its colour, the words as the language puts them
+        // a step down, wherever they place it.
+        Reading(
+            stringResource(R.string.diary_eaten_line, FIGURE_PLACE, formatNumber(day.target.calories.roundToInt())),
+            figure = eaten,
+            figureColor = tint.color,
+            wordsColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // The line above says it in figures: in the eaten colour, on a track of its edge at half over its soft tint. It moves
-        // to the day's new share in the motion of a screen rather than jumping; the figures change at once.
-        val shown by animateFloatAsState(share, Motion.screen(), label = "day")
-        LinearProgressIndicator(
-            progress = { shown },
-            modifier = Modifier.fillMaxWidth(),
-            color = tint.color,
-            trackColor = tint.line.copy(alpha = 0.5f).compositeOver(tint.soft),
-            drawStopIndicator = {},
-        )
+        // The line above in a bar, as a kitchen scale draws it: the mark of the target, its bounds around it (the week's
+        // "on target"), and a fifth past it, so that a day over them shows as one. Read out as the share of the target eaten.
+        ScaleBar(dayScale(day.eaten.calories, day.target.calories), fill = tint.color, line = tint.line, thick = true, progress = share)
         // What of the day's energy is alcohol, from the labels that give it: in none of its macronutrients.
         if (alcoholLine) {
             day.eatenAlcohol?.let { alcohol ->
@@ -676,6 +666,14 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
                 ) {
                     Text(figure, style = MaterialTheme.typography.titleMedium, color = tint.color)
+                    // A mark where the words below name a figure, a diet's band as a field: in the warning's colour where
+                    // they are, by the same standing, so that the bar and the words cannot differ.
+                    ScaleBar(
+                        macroScale(grams, target, day.target.carbsFloor.takeIf { name == R.string.diary_carbs }),
+                        fill = if (over) MaterialTheme.colorScheme.tertiary else tint.color,
+                        line = tint.line,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    )
                     MacroName(named)
                     Text(
                         aim,
@@ -888,9 +886,6 @@ private fun shapedBy(day: DiaryDay): String? {
 
 /** The choices of "Ustawienia dnia" besides the kinds: the kind of the weekday in the week, and a target of the day's own. */
 private const val AS_THE_WEEK = "week"
-
-/** Where the eaten line's words put the figure of what was eaten: a character of no language, replaced as it is drawn. */
-private const val EATEN_FIGURE = "\uE000"
 private const val OWN_TARGET = "own"
 
 /**

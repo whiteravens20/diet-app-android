@@ -2247,6 +2247,7 @@
     <string name="water_chart_later">Wykres tygodnia pojawi się od drugiego dnia z wodą.</string>
     <string name="diary_target_from_plan">Cel to cel dnia planu.</string>
     <string name="diary_target_from_profile">Żaden plan nie obejmuje tego dnia: cel to cel profilu z\u00A0tego dnia. Dzień treningowy lub odpoczynku z\u00A0Twojego tygodnia albo „Ustawienia dnia” go zmieniają.</string>
+    <string name="diary_scale_note" formatted="false">Pole wokół kreski celu na pasku dnia to granice celu (±10%), te same co w\u00A0podsumowaniu tygodnia.</string>
     <string name="diary_target_from_skipped">Plan pomija ten dzień: cel to cel profilu z\u00A0tego dnia. Dzień treningowy lub odpoczynku z\u00A0Twojego tygodnia albo „Ustawienia dnia” go zmieniają.</string>
     <string name="diary_day_setting_open">Ustawienia dnia</string>
     <string name="diary_day_setting_title">Ustawienia dnia</string>

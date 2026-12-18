@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import net.whiteravens.dietapp.domain.Palette
+import net.whiteravens.dietapp.ui.components.scaleTrack
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -113,6 +114,42 @@ class PalettesTest {
                 )
             },
         )
+    }
+
+    @Test
+    fun `the day's scale reads apart from its card in every palette`() {
+        // The bars of the day's figures on a card (ScaleBar): the fill, in what is eaten or the warning's colour, on the
+        // field of what counts as within and on the track; the mark on the card, with a gap of the card's colour beside it
+        // where it stands over the fill. The field stands apart from the track, and the track from the card.
+        val parts = { palette: Palette, dark: Boolean ->
+            val s = colorSchemeOf(palette, dark)
+            val e = eatenColorsOf(palette, dark)
+            Triple(s, e, scaleTrack(e.line, s.surfaceContainerLow))
+        }
+        val shortOf = { least: Double, pairs: (ColorScheme, EatenColors, Color) -> List<Triple<String, Color, Color>> ->
+            Palette.entries.flatMap { palette ->
+                listOf(false, true).flatMap { dark ->
+                    val (s, e, track) = parts(palette, dark)
+                    pairs(s, e, track)
+                        .filter { (_, one, other) -> contrast(one, other) < least }
+                        .map { (name, one, other) -> "${palette.wire} ${if (dark) "dark" else "light"}: $name ${"%.2f".format(contrast(one, other))}" }
+                }
+            }
+        }
+        assertEquals(
+            emptyList<String>(),
+            shortOf(3.0) { s, e, track ->
+                listOf(
+                    Triple("the fill on its field", e.color, e.line),
+                    Triple("the fill on its track", e.color, track),
+                    Triple("a warning's fill on the field", s.tertiary, e.line),
+                    Triple("a warning's fill on the track", s.tertiary, track),
+                    Triple("the mark on the card", s.onSurface, s.surfaceContainerLow),
+                )
+            },
+        )
+        assertEquals(emptyList<String>(), shortOf(1.2) { _, e, track -> listOf(Triple("the field off its track", e.line, track)) })
+        assertEquals(emptyList<String>(), shortOf(1.07) { s, _, track -> listOf(Triple("the track off the card", track, s.surfaceContainerLow)) })
     }
 
     @Test

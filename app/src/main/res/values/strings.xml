@@ -2086,6 +2086,7 @@
     <string name="water_chart_later">The week’s chart shows from the second day with water.</string>
     <string name="diary_target_from_plan">The target is that of the plan\'s day.</string>
     <string name="diary_target_from_profile">No plan holds this day: the target is the profile\'s own as it stood that day. A training or rest day of your week, or the day\'s settings, change it.</string>
+    <string name="diary_scale_note" formatted="false">The band around the target mark on the day\'s bar is the target\'s bounds (±10%), the same as in the week\'s summary.</string>
     <string name="diary_target_from_skipped">The plan skips this day: the target is the profile\'s own as it stood that day. A training or rest day of your week, or the day\'s settings, change it.</string>
     <string name="diary_day_setting_open">Day settings</string>
     <string name="diary_day_setting_title">Day settings</string>
