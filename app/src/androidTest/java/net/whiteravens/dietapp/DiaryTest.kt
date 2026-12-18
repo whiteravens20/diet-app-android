@@ -699,6 +699,26 @@ class DiaryTest {
     }
 
     @Test
+    fun theDiarysOwnScanOpensTheCameraOverItsWindow() {
+        val account = Instance.newAccount()
+        Instance.newProfile(account, name = "Ala")
+        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(BuildConfig.APPLICATION_ID, Manifest.permission.CAMERA)
+        screen.startSignedIn(account)
+        openTheDiary()
+
+        // Beside the day's button to add to it.
+        val scan = hasText(text(R.string.diary_product_scan)) and hasClickAction()
+        screen.scrollTo(scan)
+        screen.keepScreenshot("diary-add-and-scan")
+        screen.onNode(scan).performScrollTo().performClick()
+        screen.waitForText(text(R.string.scanner_title))
+
+        // Typing the code leads back to the window, on a product.
+        screen.onNodeWithText(text(R.string.scanner_type_instead)).performClick()
+        screen.waitForText(text(R.string.diary_product_field))
+    }
+
+    @Test
     fun theCameraIsOfferedAndCanBePutAside() {
         val account = Instance.newAccount()
         Instance.newProfile(account, name = "Ala")

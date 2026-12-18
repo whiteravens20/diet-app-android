@@ -341,6 +341,7 @@ fun DiaryScreen(
 }
 
 /** A day: what was eaten, how something is added or why it is not, its meals, and another day to copy. */
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.day(
     state: DiaryViewModel.UiState,
     viewModel: DiaryViewModel,
@@ -377,13 +378,23 @@ private fun LazyListScope.day(
         }
     }
     item(key = "add") {
+        val rules by viewModel.rules.collectAsStateWithLifecycle()
         when {
             state.ahead -> Note(stringResource(R.string.diary_ahead_note))
             state.tooOld -> Note(stringResource(R.string.diary_too_old_note))
             state.full -> Note(stringResource(R.string.diary_full_note, formatNumber(MOST_DIARY_ENTRIES)))
-            else -> Button(onClick = viewModel::openWindowNow) {
-                Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.diary_add_title))
+            else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = viewModel::openWindowNow) {
+                    Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Text(stringResource(R.string.diary_add_title))
+                }
+                // The camera, as on the dashboard: where the instance offers products, and a network can look one up.
+                if (rules?.productsOffered == true && !state.offline) {
+                    OutlinedButton(onClick = viewModel::scanNow) {
+                        Icon(AppIcons.Barcode, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Text(stringResource(R.string.diary_product_scan))
+                    }
+                }
             }
         }
     }

@@ -474,6 +474,12 @@ class DiaryViewModel @Inject constructor(
         openWindow(if (current.date == current.today) mealAt(LocalTime.now()) else current.slots.firstOrNull() ?: MEAL_TYPES.first())
     }
 
+    /** The window [openWindowNow] opens, with the camera over it, on a product: the diary's own way to scan one. */
+    fun scanNow() {
+        openWindowNow()
+        window.openScanner()
+    }
+
     /** Puts the open window away: what was typed in it goes with it, and so does an answer on its way to it. */
     fun closeWindow() {
         window.stop()

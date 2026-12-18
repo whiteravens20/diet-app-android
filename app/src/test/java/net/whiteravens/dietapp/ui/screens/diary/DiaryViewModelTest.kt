@@ -1339,6 +1339,20 @@ class DiaryViewModelTest {
     }
 
     @Test
+    fun `the diary's own scan opens the window at its meal, with the camera over it, on a product`() {
+        coEvery { diary.day(any(), LocalDate.parse("2026-10-20")) } returns day(date = LocalDate.parse("2026-10-20"), entries = listOf(entry("e", slot = "snack")))
+        val model = model(date = "2026-10-20")
+
+        model.scanNow()
+        assertTrue(model.state.value.scanning)
+        assertEquals(EntryKind.PRODUCT, model.state.value.form?.kind)
+        assertEquals("snack", model.state.value.form?.slot)
+        model.window.closeScanner()
+        assertFalse(model.state.value.scanning)
+        assertEquals(EntryKind.PRODUCT, model.state.value.form?.kind)
+    }
+
+    @Test
     fun `the way from the dashboard opens the camera over the window`() {
         val model = DiaryViewModel(
             SavedStateHandle(mapOf("adding" to true, "scanning" to true)),
