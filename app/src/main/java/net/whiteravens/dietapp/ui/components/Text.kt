@@ -27,12 +27,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import net.whiteravens.dietapp.ui.common.hasLoosenable
 import net.whiteravens.dietapp.ui.common.loosenCutRuns
+import net.whiteravens.dietapp.ui.common.UNIT
 
 /**
  * The app's text: Material's, with its words of one letter held to the next in Polish ([holdLetters]), whatever the
  * text is: the app's own words, a name from the data, or a list joined on the screen. Every screen writes through it,
  * and a test of the sources sees that none writes through Material's own. A run of words held together that is longer
- * than a whole line breaks between its words rather than inside one ([loosenCutRuns]).
+ * than a whole line breaks at its places rather than inside a word or a number ([loosenCutRuns]).
  */
 @Composable
 fun Text(
@@ -142,27 +143,35 @@ fun Text(
     )
 }
 
-/** A text let go at its words ([loosenCutRuns]) for the width it was laid out in. */
-private class Loosened(val text: String, val width: Int)
+/** A text let go at its places up to [level] ([loosenCutRuns]) for the width it was laid out in. */
+private class Loosened(val text: String, val width: Int, val level: Int)
 
 /** What a text is let go to, if anything: read anew for each text shown. */
 @Composable
 private fun rememberLoose(shown: String): MutableState<Loosened?> = remember(shown) { mutableStateOf(null) }
 
 /**
- * Lets the text go at its words when a line of it, as just laid out, ends inside a word of a run held together; a text
- * laid out at another width than the one it was let go for is shown held again and read anew, since a wider line may
- * take the run whole.
+ * Lets the text go at the next of its places (between its words, then at a figure, then between a figure and its unit)
+ * when a line of it, as just laid out, ends inside a word of a run held together, until none does or none is left; a
+ * text laid out at another width than the one it was let go for is shown held again and read anew, since a wider line
+ * may take the run whole.
  */
 private fun MutableState<Loosened?>.check(shown: String, laid: TextLayoutResult) {
     val width = laid.layoutInput.constraints.maxWidth
     val now = value
-    if (now != null) {
-        if (now.width != width) value = null
+    if (now != null && now.width != width) {
+        value = null
         return
     }
     if (laid.lineCount < 2) return
-    loosenCutRuns(shown, (0 until laid.lineCount - 1).map { laid.getLineEnd(it) })?.let { value = Loosened(it, width) }
+    val text = now?.text ?: shown
+    val ends = (0 until laid.lineCount - 1).map { laid.getLineEnd(it) }
+    for (level in (now?.level ?: 0) + 1..UNIT) {
+        loosenCutRuns(text, ends, level)?.let {
+            value = Loosened(it, width, level)
+            return
+        }
+    }
 }
 
 /**

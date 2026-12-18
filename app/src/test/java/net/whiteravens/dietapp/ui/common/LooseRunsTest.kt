@@ -40,19 +40,50 @@ class LooseRunsTest {
     }
 
     @Test
-    fun `a figure keeps its unit and its parts`() {
+    fun `a figure keeps its unit and its parts while its part fits a line`() {
         val text = "2\u00A0300\u00A0kcal\u00A0dziennie"
         assertEquals("2\u00A0300\u00A0kcal dziennie", loosenCutRuns(text, cut(text, "dziennie", 4)))
-        // A figure and its unit alone, too long for a line, have nothing to let go: as every line of figures holds them.
+        // A figure and its unit alone, too long for a line, have nothing to let go between words: they part only last,
+        // and the figure's own parts never.
         val alone = "2\u00A0300\u00A0kcal"
         assertNull(loosenCutRuns(alone, cut(alone, "kcal", 2)))
+        assertNull(loosenCutRuns(alone, cut(alone, "kcal", 2), FIGURE))
+        assertEquals("2\u00A0300 kcal", loosenCutRuns(alone, cut(alone, "kcal", 2), UNIT))
+    }
+
+    @Test
+    fun `a longer group breaks at a figure first, and between a figure and its unit only after that`() {
+        val text = "Dzień:\u00A01850\u00A0z\u00A02100\u00A0kcal\u00A0· białko\u00A087\u00A0z\u00A0120\u00A0g"
+        val ends = cut(text, "2100", 2)
+        // Nothing between words: the cut run is let go at its figures, and the run after it is left held.
+        assertNull(loosenCutRuns(text, ends))
+        val figures = loosenCutRuns(text, ends, FIGURE)
+        assertEquals("Dzień: 1850 z\u00A02100\u00A0kcal\u00A0· białko\u00A087\u00A0z\u00A0120\u00A0g", figures)
+        // Its part still cut, at its unit: the figure parts from it then.
+        val unit = loosenCutRuns(figures!!, cut(figures, "kcal", 2), UNIT)
+        assertEquals("Dzień: 1850 z\u00A02100 kcal\u00A0· białko\u00A087\u00A0z\u00A0120\u00A0g", unit)
+    }
+
+    @Test
+    fun `a run breaks after an arrow, never before it`() {
+        val text = "Posiłek:\u00A0512\u00A0→\u00A0640\u00A0kcal\u00A0·"
+        assertEquals("Posiłek: 512\u00A0→ 640\u00A0kcal\u00A0·", loosenCutRuns(text, cut(text, "640", 1), FIGURE))
+    }
+
+    @Test
+    fun `a group of figures of at most eight characters is never broken`() {
+        val short = "550\u00A0kcal"
+        assertNull(loosenCutRuns(short, cut(short, "kcal", 2), UNIT))
+        val label = "białko\u00A087"
+        assertEquals("białko 87", loosenCutRuns(label, cut(label, "białko", 3), FIGURE))
     }
 
     @Test
     fun `a sign stays with the word it stands by`() {
-        // A minus with its number.
+        // A minus with its number, at every place.
         val minus = "dzień\u00A0–\u00A034\u00A0kcal\u00A0do\u00A0celu"
         assertEquals("dzień\u00A0–\u00A034\u00A0kcal do celu", loosenCutRuns(minus, cut(minus, "celu", 2)))
+        assertEquals("dzień\u00A0–\u00A034 kcal do celu", loosenCutRuns(minus, cut(minus, "celu", 2), UNIT))
         // A dot with the word before it, as the app's lines of figures write it: a line may break after it.
         val dot = "deficyt\u00A0kaloryczny\u00A0· białko"
         assertEquals("deficyt kaloryczny\u00A0· białko", loosenCutRuns(dot, cut(dot, "kaloryczny", 4)))
@@ -60,12 +91,13 @@ class LooseRunsTest {
 
     @Test
     fun `only a text with something to let go is read as it is laid out`() {
-        // Words of one letter and lines of figures hold nothing that may be let go.
+        // Words of one letter and short groups of figures hold nothing that may be let go.
         assertFalse(hasLoosenable("Kasza z\u00A0tofu i\u00A0pieczarkami"))
-        assertFalse(hasLoosenable("Zapotrzebowanie 2848\u00A0kcal\u00A0· deficyt 550\u00A0kcal"))
+        assertFalse(hasLoosenable("deficyt 550\u00A0kcal · 120\u00A0g\u00A0· Od\u00A018 gru"))
         assertFalse(hasLoosenable("Bez twardych spacji"))
-        // A phrase held together does.
+        // A phrase held together does, and so does a group of figures longer than eight characters.
         assertTrue(hasLoosenable("57%\u00A0ponownego\u00A0użycia\u00A0składników"))
+        assertTrue(hasLoosenable("Zapotrzebowanie 2848\u00A0kcal\u00A0· deficyt 550\u00A0kcal"))
     }
 
     @Test
