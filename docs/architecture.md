@@ -25,7 +25,10 @@ produces — it never computes nutrition itself. The backend is the single sourc
   touch (`ui/components/Touch.kt`), as the phone's setting for touch allows. Every text goes
   through the app's `Text` (`ui/components/Text.kt`): it holds a Polish word of one letter to the
   next, and a run of words that the app's texts hold together but that is longer than a whole
-  line breaks between its words rather than inside one (`ui/common/LooseRuns.kt`).
+  line breaks at its places rather than inside a word or a number (`ui/common/LooseRuns.kt`):
+  between its words first, then, in a group of figures longer than eight characters, between a
+  word and its figure, after an arrow or before a word of one letter, and only last between a
+  figure and its unit. The web breaks its texts the same way.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
