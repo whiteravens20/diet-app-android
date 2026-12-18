@@ -205,7 +205,9 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
+import net.whiteravens.dietapp.ui.components.FIGURE_PLACE
 import net.whiteravens.dietapp.ui.components.MacroName
+import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -1337,15 +1339,14 @@ private fun DaySummary(
             Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    R.string.plans_calorie_line,
-                    formatNumber(day.nutrition.calories.roundToInt()),
-                    formatNumber(day.calorieTarget.roundToInt()),
-                    formatSigned(day.calorieDelta),
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (day.offTarget == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+            // The day's figure read as the diary reads its own, large, without a bar: the plan holds the day at its target,
+            // so a bar would stand at its mark day after day. Off its target the whole line is in the colour of an error.
+            val off = day.offTarget != null
+            Reading(
+                stringResource(R.string.plans_calorie_line, FIGURE_PLACE, formatNumber(day.calorieTarget.roundToInt()), formatSigned(day.calorieDelta)),
+                figure = formatNumber(day.nutrition.calories.roundToInt()),
+                figureColor = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                wordsColor = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             DayChanges(day, onOtherWays, onChange, onSettings, onToday, onHelp = onHelp, onCookDay = onCookDay)
