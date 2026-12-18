@@ -65,6 +65,18 @@ class LooseRunsTest {
     }
 
     @Test
+    fun `a run that a line breaks at one of its no-break spaces is let go as one cut inside a word`() {
+        val text = "Dzień:\u00A01850\u00A0z\u00A02100\u00A0kcal\u00A0·"
+        val loose = "Dzień: 1850 z\u00A02100\u00A0kcal\u00A0·"
+        // The line ends before the space that holds the unit, or after it.
+        assertEquals(loose, loosenCutRuns(text, listOf(text.indexOf("\u00A0kcal")), FIGURE))
+        assertEquals(loose, loosenCutRuns(text, listOf(text.indexOf("kcal")), FIGURE))
+        // A line that ends at a plain space breaks where it may.
+        val plain = "Dzień:\u00A01850 białko"
+        assertNull(loosenCutRuns(plain, listOf(plain.indexOf("białko")), FIGURE))
+    }
+
+    @Test
     fun `a run breaks after an arrow, never before it`() {
         val text = "Posiłek:\u00A0512\u00A0→\u00A0640\u00A0kcal\u00A0·"
         assertEquals("Posiłek: 512\u00A0→ 640\u00A0kcal\u00A0·", loosenCutRuns(text, cut(text, "640", 1), FIGURE))

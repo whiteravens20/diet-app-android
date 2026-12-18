@@ -21,20 +21,23 @@ private const val SHORT = 8
 
 /**
  * A text whose lines, as laid out, end at [lineEnds] (where each line but the last ends), with a line ending inside a
- * word because the run of words its no-break spaces hold together is longer than a whole line: the no-break spaces of
- * that run at places of [level] and the ones before it become plain ones, so that it breaks there instead. A run breaks
- * between its words first; a part still longer than a line, a group of figures longer than eight characters, then
- * between a word and its figure ("Dzień: | 1850"), after an arrow ("512 → | 640") or before a word of one letter
- * ("1850 | z 2100"); and only a part longer still between a figure and its unit ("2100 | kcal"). It never breaks inside
- * a number ("2 300"), before a sign ("kcal ·"), after a sign other than an arrow ("– 34"), or after a word of one
- * letter, which keeps the next ([holdLetters]). Null when no line ends inside a word of such a run, or the run holds
- * nothing that may be let go at [level].
+ * word, or at one of its no-break spaces, because the run of words they hold together is longer than a whole line: the
+ * no-break spaces of that run at places of [level] and the ones before it become plain ones, so that it breaks there
+ * instead. A run breaks between its words first; a part still longer than a line, a group of figures longer than eight
+ * characters, then between a word and its figure ("Dzień: | 1850"), after an arrow ("512 → | 640") or before a word of
+ * one letter ("1850 | z 2100"); and only a part longer still between a figure and its unit ("2100 | kcal"). It never
+ * breaks inside a number ("2 300"), before a sign ("kcal ·"), after a sign other than an arrow ("– 34"), or after a word
+ * of one letter, which keeps the next ([holdLetters]). Null when no line ends so in such a run, or the run holds nothing
+ * that may be let go at [level].
  */
 fun loosenCutRuns(text: String, lineEnds: List<Int>, level: Int = WORDS): String? {
     val loose = BooleanArray(text.length)
     for (end in lineEnds) {
-        // A line that ends between two letters or digits ends inside a word, at none of the line's own places to break.
-        if (end <= 0 || end >= text.length || !text[end - 1].isLetterOrDigit() || !text[end].isLetterOrDigit()) continue
+        if (end <= 0 || end >= text.length) continue
+        // A line that ends between two letters or digits ends inside a word, at none of the line's own places to break;
+        // one that ends at a no-break space breaks where the text holds. Either happens only to a run longer than a line.
+        val inWord = text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit()
+        if (!inWord && text[end - 1] != NO_BREAK && text[end] != NO_BREAK) continue
         var start = end
         while (start > 0 && !breaksAt(text[start - 1])) start--
         var stop = end
