@@ -66,7 +66,7 @@ Everything the app does, in more words than the [README](../README.md) has room 
   deleted.
 - **Diary.** What a profile ate on a day, planned or not, against the day's target: on the
   dashboard as today's card, with the way to add to it, and on a screen of its own, any day
-  of it. The plan's meals of the day marked eaten where they are shown, and beside them
+  of it; both offer the camera beside the button to add, where the server offers products. The plan's meals of the day marked eaten where they are shown, and beside them
   entries: a recipe in servings, an ingredient of the catalogue in an amount, a product by
   its barcode, read with the camera or typed, or by words of its name, or a meal of your own
   by its figures, the macronutrients left out estimated by the server and said to be. An
