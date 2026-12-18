@@ -4,7 +4,6 @@ package net.whiteravens.dietapp.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import net.whiteravens.dietapp.domain.Palette
 import net.whiteravens.dietapp.ui.components.scaleTrack
@@ -89,7 +88,7 @@ class PalettesTest {
     }
 
     @Test
-    fun `the day's eaten colour reads where its figures are written and its bar and marks stand apart`() {
+    fun `the day's eaten colour reads where its figures are written and its marks stand apart`() {
         val eaten = { palette: Palette, dark: Boolean -> eatenColorsOf(palette, dark) }
         val shortOf = { least: Double, pairs: (ColorScheme, EatenColors) -> List<Triple<String, Color, Color>> ->
             Palette.entries.flatMap { palette ->
@@ -105,15 +104,9 @@ class PalettesTest {
             // The figure of what is eaten, in its colour, on the plan card's tiles (the ground's tone) and on a card.
             shortOf(4.5) { s, e -> listOf(Triple("an eaten figure on a tile", e.color, s.surface), Triple("an eaten figure on a card", e.color, s.surfaceContainerLow)) },
         )
-        assertEquals(
-            emptyList<String>(),
-            shortOf(3.0) { s, e ->
-                listOf(
-                    Triple("the bar on its track", e.color, e.line.copy(alpha = 0.5f).compositeOver(e.soft)),
-                    Triple("a mark on the tint", e.color, e.soft),
-                )
-            },
-        )
+        // The tick of an eaten mark (its box in the eaten colour, the tick in its tint); the day's bars have a test of
+        // their own.
+        assertEquals(emptyList<String>(), shortOf(3.0) { _, e -> listOf(Triple("a mark on the tint", e.color, e.soft)) })
     }
 
     @Test
