@@ -135,6 +135,7 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit, onNewPlan: () -
 }
 
 /** What the plan comes to: its figures, its macronutrients and its days. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Details(overview: PlanOverview) {
 
@@ -175,11 +176,13 @@ private fun Details(overview: PlanOverview) {
         val floor = overview.macrosTarget.carbsFloor.takeIf { name == R.string.macro_carbs }
         val share = if (target <= 0.0) 0f else (planned / target).toFloat().coerceIn(0f, 1f)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row {
+            // The name at the start and its amount at the end; where a large font leaves no room beside it, the amount
+            // goes under the name, so that neither is squeezed into a column that cuts its words.
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     if (name == R.string.macro_carbs) carbsName(name, lessFibre = overview.countedCarbs != null) else stringResource(name),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 8.dp),
                 )
                 Text(
                     when {
