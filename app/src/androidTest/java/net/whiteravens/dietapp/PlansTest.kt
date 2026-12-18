@@ -46,6 +46,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import net.whiteravens.dietapp.testing.asRead
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertInOneRow
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
@@ -330,7 +331,7 @@ class PlansTest {
         screen.waitForText(rest.food)
         val (before, after) = text(R.string.plans_rest_of_pack, "\u0000").split("\u0000")
         val restLine = SemanticsMatcher("the line of the rest of a pack") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.startsWith(before) && it.text.endsWith(after) }
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { asRead(it.text).startsWith(asRead(before)) && asRead(it.text).endsWith(asRead(after)) }
         }
         screen.waitUntil(20_000) { screen.onAllNodes(restLine and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         screen.onAllNodes(restLine and hasAnyAncestor(isDialog()))[0].performScrollTo().assertIsDisplayed()
@@ -367,7 +368,7 @@ class PlansTest {
         val freeze = shown(text(R.string.plans_freeze_rest, "\u0000", "\u0000").substringBefore(':'))
         val food = shown(rest.name)
         val line = SemanticsMatcher("the line that says what to freeze") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.startsWith(freeze) && food in it.text }
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { asRead(it.text).startsWith(asRead(freeze)) && asRead(food) in asRead(it.text) }
         }
         // The meal may lie below the screen: reached by scrolling, not waited for.
         screen.scrollTo(line)

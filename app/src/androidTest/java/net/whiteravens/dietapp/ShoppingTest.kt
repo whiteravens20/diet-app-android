@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.testing.asRead
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.joined
@@ -265,7 +266,7 @@ class ShoppingTest {
         screen.scrollTo(hasText(other) and isToggleable())
         screen.waitUntil(20_000) {
             val shown = screen.onAllNodes(isToggleable()).fetchSemanticsNodes()
-            shown.isNotEmpty() && shown.all { node -> node.config[SemanticsProperties.Text].any { other.lowercase() in it.text.lowercase() } }
+            shown.isNotEmpty() && shown.all { node -> node.config[SemanticsProperties.Text].any { asRead(other).lowercase() in asRead(it.text).lowercase() } }
         }
         screen.onNode(hasText(other) and isToggleable()).assertExists()
         screen.keepScreenshot("shopping-an-entry-looked-for")

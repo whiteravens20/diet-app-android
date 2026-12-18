@@ -32,7 +32,6 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot as isComposeRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -97,11 +96,29 @@ fun plural(@PluralsRes id: Int, count: Int, vararg args: Any): String =
 
 /**
  * Waits until something on the screen shows [sought], or a text holding it where [substring], as a person waits for a
- * screen to load. Looked for as the screen shows it ([shown]).
+ * screen to load. Looked for as the screen shows it ([hasShownText]).
  */
 fun ComposeTestRule.waitForText(sought: String, timeoutMillis: Long = 20_000, substring: Boolean = false) {
-    waitUntilInTheApp(timeoutMillis) { onAllNodesWithText(shown(sought), substring = substring).fetchSemanticsNodes().isNotEmpty() }
+    waitUntilInTheApp(timeoutMillis) { onAllNodes(hasShownText(sought, substring)).fetchSemanticsNodes().isNotEmpty() }
 }
+
+/**
+ * Whether a node shows [text], or a text holding it where [substring], as the eye reads it ([shown]): a no-break space
+ * and a plain one alike, since the app lets a no-break space go where the run it holds does not fit a line (at a large
+ * font, a run of a narrow column), and a word joiner as nothing. Its text and the text of a field are read, as [hasText]
+ * reads them.
+ */
+fun hasShownText(text: String, substring: Boolean = false): SemanticsMatcher {
+    val sought = asRead(shown(text))
+    return SemanticsMatcher("shows '$text' as the eye reads it") { node ->
+        val texts = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+            listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText)?.text)
+        texts.any { said -> asRead(said).let { if (substring) sought in it else it == sought } }
+    }
+}
+
+/** A text as the eye reads it: its no-break spaces as plain ones, its word joiners as nothing ([hasShownText]). */
+fun asRead(text: String): String = text.replace('\u00A0', ' ').replace("\u2060", "")
 
 /**
  * Waits until the screen titled [title] is up: its bar names it as the screen's heading. What a screen is for stands
@@ -287,7 +304,7 @@ fun ComposeTestRule.assertAboveTheNavigationBar(matcher: SemanticsMatcher) {
 
 /** [scrollTo] what shows [sought], or a text holding it where [substring], looked for as the screen shows it ([shown]). */
 fun ComposeTestRule.scrollToText(sought: String, substring: Boolean = false, timeoutMillis: Long = 20_000) =
-    scrollTo(hasText(shown(sought), substring = substring), timeoutMillis)
+    scrollTo(hasShownText(sought, substring), timeoutMillis)
 
 /** Presses [item] among the options of the day a plan shows, behind the button beside the day's sum. */
 fun ComposeTestRule.dayChange(item: String) {

@@ -26,6 +26,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import net.whiteravens.dietapp.testing.asRead
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.heldTogether
@@ -214,8 +216,8 @@ class DashboardTest {
         // The plan under way: its carbohydrate less fibre, named so, against keto's ceiling.
         val lessFibre = text(R.string.carbs_less_fibre)
         screen.waitForText(text(R.string.overview_title_active))
-        screen.scrollTo(hasText(lessFibre))
-        screen.onAllNodes(hasText(lessFibre))[0].performScrollTo().assertIsDisplayed()
+        screen.scrollTo(hasShownText(lessFibre))
+        screen.onAllNodes(hasShownText(lessFibre))[0].performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-plan-under-way")
 
         // The week in sum, said less its fibre against the band, and the target's split, its legend naming it so too.
@@ -223,7 +225,7 @@ class DashboardTest {
         screen.scrollToText(text(R.string.week_title))
         val counted = text(R.string.macros_carbs_less_fibre_ceiling, "\u0000", "\u0000").substringBefore("\u0000")
         val week = SemanticsMatcher("the week's carbohydrate less fibre") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { counted in it.text }
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { asRead(counted) in asRead(it.text) }
         }
         screen.scrollTo(week)
         screen.onAllNodes(week)[0].performScrollTo().assertIsDisplayed()
@@ -231,7 +233,7 @@ class DashboardTest {
         screen.scrollToText(text(R.string.dashboard_macro_split))
         // The legend says each part with its share of the energy, "Carbs less fibre · 5%": no other line of the screen
         // has the name with the dot after it.
-        screen.onNode(hasText(lessFibre + DOT, substring = true)).performScrollTo().assertIsDisplayed()
+        screen.onNode(hasShownText(lessFibre + DOT, substring = true)).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-target")
     }
 
