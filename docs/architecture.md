@@ -28,7 +28,13 @@ produces — it never computes nutrition itself. The backend is the single sourc
   line breaks at its places rather than inside a word or a number (`ui/common/LooseRuns.kt`):
   between its words first, then, in a group of figures longer than eight characters, between a
   word and its figure, after an arrow or before a word of one letter, and only last between a
-  figure and its unit. The web breaks its texts the same way.
+  figure and its unit. The web breaks its texts the same way. The day's figures read as a
+  kitchen scale (`ui/components/DayScale.kt`): what was eaten large and in its colour, the words
+  of its line a step down, and a bar that reaches a fifth past the target, with a mark at the
+  target and a field for the tenth either side, the bounds the week's summary counts a day
+  within. Each macro has a thin bar marked at the figure its words name, a diet's band of
+  carbohydrate as a field, filled in the warning's colour exactly where its words are. A plan's
+  day reads its figure the same way, without a bar, since the plan holds the day at its target.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
