@@ -387,7 +387,7 @@ private fun More(label: String, content: @Composable () -> Unit) {
             Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        FoldBody(open, content)
+        FoldBody(open, spacing = 8.dp, content = content)
     }
 }
 

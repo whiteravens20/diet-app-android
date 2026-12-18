@@ -238,6 +238,22 @@ class DashboardTest {
     }
 
     @Test
+    fun theWeekTheSplitAndTheFavouriteSetsStandOneUnderAnotherInTheFoldUnderTheDay() {
+        val account = Instance.newAccount()
+        Instance.newProfile(account, name = "Ala")
+        screen.signIn(account)
+
+        // Opened, the fold holds its three cards one under another, none drawn over another.
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.favorite_sets_title))
+        val tops = listOf(R.string.week_title, R.string.dashboard_macro_split, R.string.favorite_sets_title).map { title ->
+            screen.onAllNodes(hasShownText(text(title))).fetchSemanticsNodes().first().boundsInRoot
+        }
+        tops.zipWithNext().forEach { (above, below) -> assertTrue("$above stands over $below", above.bottom <= below.top) }
+        screen.keepScreenshot("dashboard-the-fold-under-the-day")
+    }
+
+    @Test
     fun onLowCarbTheTargetsSplitSaysCarbohydrateAsTheDietsBand() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala", dietType = "low_carb")

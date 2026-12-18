@@ -61,18 +61,22 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
             )
             FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        FoldBody(open, content)
+        FoldBody(open, spacing = 2.dp, content = content)
     }
 }
 
-/** What a fold holds, shown while [open]: it opens and closes in a short motion rather than jumping. */
+/**
+ * What a fold holds, shown while [open]: it opens and closes in a short motion rather than jumping. The things it holds
+ * stand one under another, [spacing] apart, as in the column the fold is in: the motion's own box would lay them over
+ * each other.
+ */
 @Composable
-internal fun FoldBody(open: Boolean, content: @Composable () -> Unit) {
+internal fun FoldBody(open: Boolean, spacing: Dp = 0.dp, content: @Composable () -> Unit) {
     AnimatedVisibility(
         visible = open,
         enter = expandVertically(Motion.fold()) + fadeIn(Motion.fold()),
         exit = shrinkVertically(Motion.fold()) + fadeOut(Motion.fold()),
-    ) { content() }
+    ) { Column(verticalArrangement = Arrangement.spacedBy(spacing)) { content() } }
 }
 
 /** The arrow of a fold: down while it is closed, turning up as it opens. */
