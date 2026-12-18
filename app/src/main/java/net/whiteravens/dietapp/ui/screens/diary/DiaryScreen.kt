@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.diary
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -439,9 +440,14 @@ private fun LazyListScope.day(
     }
 }
 
+/** What the day's name and its buttons ask of a line at the phone's usual size of text: with the copy, and without. */
+private val DAY_LINE_WITH_COPY = 320.dp
+private val DAY_LINE = 200.dp
+
 /** The day shown, the days on either side of it, and today. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (() -> Unit)?) {
+internal fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (() -> Unit)?) {
     val today = LocalDate.now()
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -459,10 +465,26 @@ private fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (() 
                 Icon(AppIcons.KeyboardArrowRight, contentDescription = stringResource(R.string.diary_next_day))
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(formatDayDate(date.toString()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        val name: @Composable (Modifier) -> Unit = { modifier ->
+            Text(formatDayDate(date.toString()), style = MaterialTheme.typography.titleSmall, modifier = modifier.padding(start = 12.dp))
+        }
+        val buttons: @Composable () -> Unit = {
             onCopy?.let { copy -> TextButton(onClick = copy) { Text(stringResource(R.string.diary_copy_title)) } }
             TextButton(onClick = { onPick(today) }, enabled = date != today) { Text(stringResource(R.string.diary_today)) }
+        }
+        // The day's name beside its buttons where both fit at the font's size; at a larger font the buttons stand under it.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= (if (onCopy != null) DAY_LINE_WITH_COPY else DAY_LINE) * LocalDensity.current.fontScale) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    name(Modifier.weight(1f))
+                    buttons()
+                }
+            } else {
+                Column(Modifier.fillMaxWidth()) {
+                    name(Modifier)
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { buttons() }
+                }
+            }
         }
     }
 }

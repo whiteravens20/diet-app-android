@@ -97,7 +97,7 @@
 -keep class net.whiteravens.dietapp.domain.DiaryPlanMeal { *; }
 -keep class net.whiteravens.dietapp.domain.DiaryTopping { *; }
 -keep class net.whiteravens.dietapp.domain.Macros { *; }
--keep class net.whiteravens.dietapp.ui.screens.diary.DiaryScreenKt { *** OtherPlanMealRow(...); *** DayFigures(...); }
+-keep class net.whiteravens.dietapp.ui.screens.diary.DiaryScreenKt { *** OtherPlanMealRow(...); *** DayFigures(...); *** DayPicker(...); }
 -keep class net.whiteravens.dietapp.domain.DiaryDay { *; }
 -keep class net.whiteravens.dietapp.domain.Nutrition { *; }
 
