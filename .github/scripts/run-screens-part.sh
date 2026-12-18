@@ -47,7 +47,9 @@ fi
 if [ -n "${WIDE:-}" ]; then
   journeys+=(-Pandroid.testInstrumentationRunnerArguments.wide=true)
 fi
-# The tests stop after 20 minutes (a part's take 7 to 15), so that a part that hangs ends within the job's limit.
+# The tests stop after 25 minutes, so that a part that hangs ends within the job's limit. A part's take 12 to 21, a few
+# more on a slow runner, and the copying of what they left comes after them: at 20 a part whose tests had all passed
+# was stopped.
 # shellcheck disable=SC2086 # each holds Gradle's arguments, one or more, or nothing.
-timeout -k 1m 20m ./gradlew -PtestBuildType="$build_type" ${AUTHORITY_ARGUMENT:-} ${NOTIFIED_ACCOUNT:-} \
+timeout -k 1m 25m ./gradlew -PtestBuildType="$build_type" ${AUTHORITY_ARGUMENT:-} ${NOTIFIED_ACCOUNT:-} \
   "${journeys[@]}" "connected${variant}AndroidTest"
