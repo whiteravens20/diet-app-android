@@ -4,6 +4,14 @@ package net.whiteravens.dietapp.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -129,11 +136,7 @@ internal fun WaterCardContent(
                     }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                WATER_AMOUNTS_ML.forEach { ml ->
-                    Button(onClick = { haptics.confirmed(); onAdd(ml) }, enabled = ready) { Text(stringResource(R.string.water_add_ml, ml)) }
-                }
-            }
+            WaterAmounts(enabled = ready, onAdd = onAdd)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FormField(
                     value = state.typed,
@@ -300,3 +303,49 @@ private fun WaterChart(day: WaterDay) {
 }
 
 private val CHART_HEIGHT = 120.dp
+
+/** What the quick amounts ask of a line at the phone's usual size of text, joined in one group. */
+private val WATER_GROUP = 240.dp
+
+/**
+ * The quick amounts of water: one action in three amounts, so one group of tonal buttons joined in a row where the three
+ * fit a line at the font's size; at a larger font each stands on its own, in rows, so that no amount is cut. A press
+ * answers with a short touch, as the phone's setting for touch allows.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun WaterAmounts(enabled: Boolean, onAdd: (Int) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val amount: @Composable (Int, Modifier, Shape) -> Unit = { ml, modifier, shape ->
+        FilledTonalButton(
+            onClick = { haptics.confirmed(); onAdd(ml) },
+            enabled = enabled,
+            shape = shape,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = modifier,
+        ) { Text(stringResource(R.string.water_add_ml, ml)) }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= WATER_GROUP * LocalDensity.current.fontScale) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                WATER_AMOUNTS_ML.forEachIndexed { index, ml -> amount(ml, Modifier.weight(1f), joined(index, WATER_AMOUNTS_ML.size)) }
+            }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                WATER_AMOUNTS_ML.forEach { ml -> amount(ml, Modifier, ButtonDefaults.filledTonalShape) }
+            }
+        }
+    }
+}
+
+/** The shape of the [index]th of [count] buttons joined in a row: round at the row's ends, nearly square between them. */
+private fun joined(index: Int, count: Int): Shape {
+    val end = CornerSize(50)
+    val between = CornerSize(6.dp)
+    return RoundedCornerShape(
+        topStart = if (index == 0) end else between,
+        topEnd = if (index == count - 1) end else between,
+        bottomEnd = if (index == count - 1) end else between,
+        bottomStart = if (index == 0) end else between,
+    )
+}
