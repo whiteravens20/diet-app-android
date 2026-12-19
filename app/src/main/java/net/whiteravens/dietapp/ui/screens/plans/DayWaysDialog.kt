@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -140,7 +140,7 @@ private fun Way(index: Int, way: DayWay, target: String, busy: Boolean, onTake: 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.plans_ways_way, (index + 1).toString()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Button(onClick = onTake, enabled = !busy) { Text(stringResource(R.string.plans_ways_take)) }
+                FilledTonalButton(onClick = onTake, enabled = !busy) { Text(stringResource(R.string.plans_ways_take)) }
             }
             way.reason?.let { AiMark(stringResource(R.string.ai_mark_weighed, it), spelledOut = true) }
             way.meals.forEach { meal ->

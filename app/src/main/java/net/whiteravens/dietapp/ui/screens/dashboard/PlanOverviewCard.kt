@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +86,7 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
                 overview == null -> {
                     Text(stringResource(R.string.overview_none), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.overview_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
+                    FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
                 }
                 else -> Overview(overview, onOpen = { onOpen(overview.planId) }, onNewPlan = onNewPlan)
             }
@@ -119,7 +119,7 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit, onNewPlan: () -
     val past = overview.status == "past"
     // Making a plan is here, where the plan stands: the next one first where this one has ended.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (past) Button(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
+        if (past) FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
         OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.overview_open)) }
         if (!past) TextButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_new_plan)) }
     }

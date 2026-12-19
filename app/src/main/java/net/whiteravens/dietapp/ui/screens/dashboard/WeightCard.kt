@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -119,7 +119,7 @@ internal fun WeightCard(
                 else -> Unit
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onLog, enabled = !log.logging && log.typed.isNotBlank()) {
+                FilledTonalButton(onClick = onLog, enabled = !log.logging && log.typed.isNotBlank()) {
                     Text(stringResource(if (log.logging) R.string.weight_logging else R.string.weight_log))
                 }
                 if (latest != null) {

@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -1276,7 +1277,7 @@ private fun UseUpPanel(
                             formatNumber(swap.after.protein.roundToInt()),
                         ),
                     )
-                    Button(onClick = { onTake(swap) }, enabled = !working) { Text(stringResource(R.string.plans_offer_take)) }
+                    FilledTonalButton(onClick = { onTake(swap) }, enabled = !working) { Text(stringResource(R.string.plans_offer_take)) }
                 }
             }
         }
