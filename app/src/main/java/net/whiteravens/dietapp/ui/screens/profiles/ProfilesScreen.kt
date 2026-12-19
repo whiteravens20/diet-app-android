@@ -4,6 +4,11 @@
 
 package net.whiteravens.dietapp.ui.screens.profiles
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -186,12 +191,30 @@ fun ProfilesScreen(
     }
 }
 
-/** A profile in the list: its name and what it is, to edit or delete. */
+/** A profile in the list: its name and what it is, to edit, and to delete from its menu, which asks first. */
 @Composable
 private fun ProfileCard(profile: ProfileDetails, unit: WeightUnit, deleting: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     val figures = profile.figures
     AppCard {
-        Text(figures.name, style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(figures.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            // Deleting stands apart from editing, in the card's menu: what cannot be undone is not a press away.
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { menu = true }, enabled = !deleting) {
+                    Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.profiles_options), figures.name))
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
+                        onClick = {
+                            menu = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
+        }
         Text(
             stringResource(
                 R.string.profiles_summary,
@@ -203,12 +226,7 @@ private fun ProfileCard(profile: ProfileDetails, unit: WeightUnit, deleting: Boo
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onEdit, shape = MaterialTheme.shapes.medium) { Text(stringResource(R.string.common_edit)) }
-            TextButton(onClick = onDelete, enabled = !deleting) {
-                Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
-            }
-        }
+        OutlinedButton(onClick = onEdit, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.common_edit)) }
     }
 }
 

@@ -310,7 +310,10 @@ class ProfilesTest {
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts") }
         screen.keepScreenshot("profiles-preferences")
 
-        press(text(R.string.common_delete))
+        // Deleting stands in the card's menu, and asks first.
+        screen.putKeyboardAway()
+        screen.onNodeWithContentDescription(text(R.string.plans_action_for, text(R.string.profiles_options), "Ala")).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isPopup())).performClick()
         screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
         screen.waitForText(text(R.string.profile_wizard_title))
         assertEquals(0, Instance.profiles(account).size)
