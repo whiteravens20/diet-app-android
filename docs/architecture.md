@@ -35,6 +35,10 @@ produces — it never computes nutrition itself. The backend is the single sourc
   within. Each macro has a thin bar marked at the figure its words name, a diet's band of
   carbohydrate as a field, filled in the warning's colour exactly where its words are. A plan's
   day reads its figure the same way, without a bar, since the plan holds the day at its target.
+  A screen has one filled button, the one its work starts with (a window's, the one that
+  confirms); the buttons beside it or repeated down a list are tonal, outlined or text, and
+  the water's quick amounts are one joined group of tonal buttons, each on its own at a large
+  font. What cannot be undone stands in a menu or behind a window that asks first.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
