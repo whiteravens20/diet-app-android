@@ -2,6 +2,9 @@
 
 package net.whiteravens.dietapp.ui.components
 
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -102,6 +106,7 @@ private fun NewerBuild(
     other: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val autoBlocker = remember { viewModel.autoBlocker() }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(AppIcons.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         Text(stringResource(R.string.update_available, shown.versionName), style = MaterialTheme.typography.titleMedium)
@@ -126,21 +131,42 @@ private fun NewerBuild(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            if (!allowed) Said(stringResource(R.string.update_allow_hint))
+            val why = (now as? UpdateStep.Failed)?.why
+            when {
+                !allowed -> Said(stringResource(R.string.update_allow_hint))
+                why == UpdateFailure.AUTO_BLOCKER -> Said(stringResource(R.string.update_auto_blocker_hint))
+                why == UpdateFailure.PROTECTION -> Said(stringResource(R.string.update_protection_hint))
+                // Said before it stops the update, with no word of its own to the user.
+                now == UpdateStep.Idle && autoBlocker != null -> Said(stringResource(R.string.update_auto_blocker_first))
+            }
             FlowRow(
                 modifier = Modifier.padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (allowed) {
-                    Button(onClick = { viewModel.get(shown) }) { Text(stringResource(R.string.update_get)) }
-                } else {
-                    Button(onClick = { context.startActivity(viewModel.allowance()) }) { Text(stringResource(R.string.update_allow)) }
+                when {
+                    !allowed -> Button(onClick = { context.startActivity(viewModel.allowance()) }) { Text(stringResource(R.string.update_allow)) }
+                    why == UpdateFailure.AUTO_BLOCKER -> {
+                        // Turned off first: until it is, getting the build again ends the same way.
+                        Button(onClick = { context.openAutoBlocker(autoBlocker) }) { Text(stringResource(R.string.update_auto_blocker)) }
+                        // Outlined, for a tonal one is of the card's own tint.
+                        OutlinedButton(
+                            onClick = { viewModel.get(shown) },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        ) { Text(stringResource(R.string.update_get)) }
+                    }
+                    else -> Button(onClick = { viewModel.get(shown) }) { Text(stringResource(R.string.update_get)) }
                 }
                 other()
             }
         }
     }
+}
+
+/** Opens [itsPage], Auto Blocker's own, or, where the phone has none or keeps it to itself, the security settings that list it. */
+private fun Context.openAutoBlocker(itsPage: Intent?) {
+    listOfNotNull(itsPage, Intent(Settings.ACTION_SECURITY_SETTINGS)).firstOrNull { page -> runCatching { startActivity(page) }.isSuccess }
 }
 
 @Composable
@@ -155,5 +181,7 @@ private fun failureText(failed: UpdateStep.Failed): String = when (failed.why) {
     UpdateFailure.CHECKSUM -> stringResource(R.string.update_failed_checksum)
     UpdateFailure.NOT_OURS -> stringResource(R.string.update_failed_not_ours)
     UpdateFailure.CANCELLED -> stringResource(R.string.update_failed_cancelled)
+    UpdateFailure.AUTO_BLOCKER -> stringResource(R.string.update_failed_stopped)
+    UpdateFailure.PROTECTION -> stringResource(R.string.update_failed_protection)
     UpdateFailure.INSTALL -> stringResource(R.string.update_failed_install, failed.detail.orEmpty())
 }

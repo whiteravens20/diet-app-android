@@ -6,6 +6,11 @@
 
     <!-- Google Play updates the application: it installs no build of its own, nor takes the system's answers about one. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <queries>
+        <package
+            android:name="com.samsung.android.rampart"
+            tools:node="remove" />
+    </queries>
     <!-- WorkManager's, for work in the foreground, which the application never asks for. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <!-- androidx.biometric's, for the fingerprint of Android 9 and earlier; the application starts at Android 10. -->

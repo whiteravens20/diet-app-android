@@ -1165,6 +1165,12 @@
     <string name="update_failed_not_ours">Pobrany plik nie jest tą aplikacją podpisaną tym samym kluczem, więc został usunięty.</string>
     <string name="update_failed_cancelled">Aktualizacja została anulowana.</string>
     <string name="update_failed_install">Telefon nie zainstalował nowej wersji: %1$s</string>
+    <string name="update_auto_blocker_first">Na Samsungu wyłącz najpierw Automatyczną blokadę, jeśli jest włączona: zatrzymałaby aktualizację.</string>
+    <string name="update_failed_stopped">Telefon zatrzymał aktualizację.</string>
+    <string name="update_auto_blocker_hint">Na Samsungu robi to Automatyczna blokada: gdy jest włączona, przepuszcza tylko aplikacje ze Sklepu Play i Galaxy Store. Wyłącz ją, pobierz nową wersję jeszcze raz, a po aktualizacji włącz ją z powrotem.</string>
+    <string name="update_auto_blocker">Otwórz Automatyczną blokadę</string>
+    <string name="update_failed_protection">Aktualizację zatrzymała ochrona telefonu, zwykle Google Play Protect.</string>
+    <string name="update_protection_hint">Pobierz nową wersję jeszcze raz i w oknie tej ochrony wybierz „Zainstaluj mimo to”.</string>
     <string name="about_update_check">Sprawdź, czy jest nowa wersja</string>
     <string name="about_update_latest">To najnowsza wersja (sprawdzono %1$s).</string>
     <string name="about_update_checked">Sprawdzono %1$s.</string>

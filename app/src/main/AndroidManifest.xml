@@ -20,6 +20,8 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- Samsung's Auto Blocker, which stops an update of the application while it is on (UpdateInstaller). -->
+        <package android:name="com.samsung.android.rampart" />
     </queries>
 
     <application

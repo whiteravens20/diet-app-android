@@ -48,6 +48,8 @@ class UpdateViewModel @Inject constructor(
 
     fun allowance(): Intent = installer.allowance()
 
+    fun autoBlocker(): Intent? = installer.autoBlocker()
+
     /** Gets [version]. It is got on after the screen is left, and what comes of it shows wherever its card is. */
     fun get(version: VersionFile) {
         application.launch { installer.get(version) }

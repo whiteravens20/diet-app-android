@@ -1071,6 +1071,12 @@
     <string name="update_failed_not_ours">The downloaded file is not this app signed with the same key, so it was deleted.</string>
     <string name="update_failed_cancelled">The update was cancelled.</string>
     <string name="update_failed_install">The phone did not install the new version: %1$s</string>
+    <string name="update_auto_blocker_first">On a Samsung, turn Auto Blocker off first if it is on: it would stop the update.</string>
+    <string name="update_failed_stopped">The phone stopped the update.</string>
+    <string name="update_auto_blocker_hint">On a Samsung that is Auto Blocker: while it is on, it lets in only apps from the Play Store and the Galaxy Store. Turn it off, download the new version again, and turn it back on after the update.</string>
+    <string name="update_auto_blocker">Open Auto Blocker</string>
+    <string name="update_failed_protection">The phone\'s protection, usually Google Play Protect, stopped the update.</string>
+    <string name="update_protection_hint">Download the new version again and choose “Install anyway” in its window.</string>
     <string name="about_update_check">Check for a new version</string>
     <string name="about_update_latest">This is the newest version (checked %1$s).</string>
     <string name="about_update_checked">Checked %1$s.</string>

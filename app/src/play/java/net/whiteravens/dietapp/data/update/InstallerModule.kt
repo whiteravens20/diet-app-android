@@ -28,6 +28,8 @@ class NoInstaller @Inject constructor() : Installer {
 
     override fun allowance(): Intent = Intent(Settings.ACTION_APPLICATION_SETTINGS)
 
+    override fun autoBlocker(): Intent? = null
+
     override suspend fun get(version: VersionFile) = Unit
 
     override fun asked() = Unit

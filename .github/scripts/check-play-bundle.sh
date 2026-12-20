@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Checks the build for Google Play (`bundleRelease -Pplay`, app/build.gradle.kts) against what Google Play asks of an
 # application and what the project promises of every build: no updater of its own (no permission to install packages,
-# no receiver of the installer's answers, no code that hands a package to the system's installer), no permission the
-# application never uses, no Google library in what it ships, and native code aligned for phones with 16 KB pages. And
-# that the release built without -Pplay, the build handed out on GitHub, still holds its updater. Used by
-# .github/workflows/test.yml.
+# no receiver of the installer's answers, no look for Samsung's Auto Blocker, which stops such an update, no code that
+# hands a package to the system's installer), no permission the application never uses, no Google library in what it
+# ships, and native code aligned for phones with 16 KB pages. And that the release built without -Pplay, the build
+# handed out on GitHub, still holds its updater. Used by .github/workflows/test.yml.
 #
 # Usage: .github/scripts/check-play-bundle.sh <Play build's merged manifest> <release's merged manifest> <bundle> <lockfile>
 set -euo pipefail
@@ -20,10 +20,11 @@ fail() {
 }
 
 for gone in android.permission.REQUEST_INSTALL_PACKAGES android.permission.FOREGROUND_SERVICE android.permission.USE_FINGERPRINT \
-  net.whiteravens.dietapp.data.update.UpdateStatusReceiver; do
+  net.whiteravens.dietapp.data.update.UpdateStatusReceiver com.samsung.android.rampart; do
   if grep -q "android:name=\"$gone\"" "$play"; then fail "The Play build's manifest holds $gone."; fi
 done
-for kept in android.permission.REQUEST_INSTALL_PACKAGES net.whiteravens.dietapp.data.update.UpdateStatusReceiver; do
+for kept in android.permission.REQUEST_INSTALL_PACKAGES net.whiteravens.dietapp.data.update.UpdateStatusReceiver \
+  com.samsung.android.rampart; do
   if ! grep -q "android:name=\"$kept\"" "$release"; then fail "The release built without -Pplay lost $kept: the build handed out on GitHub updates itself."; fi
 done
 

@@ -24,6 +24,12 @@ enum class UpdateFailure {
 
     /** The user said no to the system's question. */
     CANCELLED,
+
+    /** Samsung's check of where it comes from stopped it, as its Auto Blocker does with all but what the stores install. */
+    AUTO_BLOCKER,
+
+    /** The phone's check of applications, such as Google Play Protect, stopped it. */
+    PROTECTION,
 }
 
 /** Where getting a newer build stands. */
@@ -56,6 +62,12 @@ interface Installer {
 
     /** The system's page where this application is allowed to install applications. */
     fun allowance(): Intent
+
+    /**
+     * The page of Samsung's Auto Blocker, or null on a phone without one. While it is on, an update of this
+     * application is stopped; whether it is on, Samsung lets no application read.
+     */
+    fun autoBlocker(): Intent?
 
     /** Downloads the build [version] names, checks it and hands it to the system's installer. */
     suspend fun get(version: VersionFile)

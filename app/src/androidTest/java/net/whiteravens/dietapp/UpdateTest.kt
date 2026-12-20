@@ -4,6 +4,8 @@ package net.whiteravens.dietapp
 
 import android.app.Activity
 import android.app.Instrumentation.ActivityResult
+import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -21,7 +23,10 @@ import androidx.test.espresso.intent.matcher.IntentMatchers.hasData
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.data.update.UpdateChannel
+import net.whiteravens.dietapp.data.update.UpdateInstaller
+import net.whiteravens.dietapp.data.update.UpdateStatusReceiver
 import net.whiteravens.dietapp.testing.Instance
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.startSignedIn
@@ -48,7 +53,8 @@ import net.whiteravens.dietapp.testing.pressTheBackArrow
 /**
  * A newer build told of in "About" and offered on the dashboard, the phone's allowance asked for, the
  * build downloaded, checked and handed to the system's installer, whose question to the user is stood in
- * for: the build is this application's own APK, which the test serves as a newer one from a channel of its own.
+ * for, and what the application says where the phone stops it. The build is this application's own APK,
+ * which the test serves as a newer one from a channel of its own.
  */
 @RunWith(AndroidJUnit4::class)
 class UpdateTest {
@@ -154,11 +160,38 @@ class UpdateTest {
             Intents.release()
         }
 
-        // Put off, the build is offered no more on the dashboard, and "About" still gets it.
+        // Samsung's Auto Blocker drops the session after the user agreed, with no window of its own: no one's "no".
+        theSystemAnswers("INSTALL_FAILED_ABORTED: Self update is blocked by unknown source package")
+        screen.waitForText(text(R.string.update_failed_stopped))
+        screen.onNode(hasShownText(text(R.string.update_auto_blocker_hint))).assertIsDisplayed()
+        screen.onNodeWithText(text(R.string.update_failed_cancelled)).assertDoesNotExist()
+        screen.keepScreenshot("update-stopped-by-auto-blocker")
+        // Its page where the phone has one; here, on a phone without one, the security settings.
+        Intents.init()
+        try {
+            intending(hasAction(Settings.ACTION_SECURITY_SETTINGS)).respondWith(ActivityResult(Activity.RESULT_OK, null))
+            screen.onNodeWithText(text(R.string.update_auto_blocker)).performClick()
+            intended(hasAction(Settings.ACTION_SECURITY_SETTINGS))
+        } finally {
+            Intents.release()
+        }
+
+        // Google Play Protect, whose stop the system calls a failed verification, and the user's own no.
+        theSystemAnswers("INSTALL_FAILED_VERIFICATION_FAILURE")
+        screen.waitForText(text(R.string.update_failed_protection))
+        screen.onNode(hasShownText(text(R.string.update_protection_hint))).assertIsDisplayed()
+        screen.keepScreenshot("update-stopped-by-protection")
+        theSystemAnswers("INSTALL_FAILED_ABORTED: User rejected permissions")
+        screen.waitForText(text(R.string.update_failed_cancelled))
+        screen.onNode(hasShownText(text(R.string.update_protection_hint))).assertDoesNotExist()
+
+        // Put off, the build is offered no more on the dashboard, and "About" still gets it. The session dropped with
+        // it is answered as well, and nothing is said of that.
         screen.onNodeWithText(text(R.string.update_later)).performClick()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.update_available, "edge-newer")).fetchSemanticsNodes().isEmpty() }
         openAbout()
         screen.waitForText(text(R.string.update_available, "edge-newer"))
+        screen.onNodeWithText(text(R.string.update_failed_cancelled)).assertDoesNotExist()
         screen.onNodeWithText(text(R.string.update_later)).assertDoesNotExist()
         screen.onNodeWithText(text(R.string.update_get)).assertIsDisplayed()
         screen.keepScreenshot("about-a-version-put-off")
@@ -168,5 +201,15 @@ class UpdateTest {
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.about_title)).performClick()
         screen.waitForText(text(R.string.about_app))
+    }
+
+    /** The answer of the system's installer to a session it calls aborted, with its [words], as it sends one. */
+    private fun theSystemAnswers(words: String) {
+        context.sendBroadcast(
+            Intent(context, UpdateStatusReceiver::class.java)
+                .setAction(UpdateInstaller.STATUS)
+                .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE_ABORTED)
+                .putExtra(PackageInstaller.EXTRA_STATUS_MESSAGE, words),
+        )
     }
 }
