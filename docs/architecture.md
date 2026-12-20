@@ -70,7 +70,9 @@ produces — it never computes nutrition itself. The backend is the single sourc
   Android's installer (`UpdateInstaller`, with the receiver of its answers, in
   `src/selfUpdate`); the Play build (`-Pplay`) has `NoInstaller` (`src/play`) behind the same
   `Installer`, for Google Play updates it, and its manifest drops the permission to install
-  packages. A build's channel is a `BuildConfig` field set per build type in
+  packages. Android calls aborted the user's no, a session the app dropped itself and one the
+  phone's protection stopped alike, so the installer's answer is read by its words as well
+  (`installAnswer`). A build's channel is a `BuildConfig` field set per build type in
   `app/build.gradle.kts`.
 - `di/` holds the Hilt modules that wire the network, JSON, the tokens and the cache's
   database together.

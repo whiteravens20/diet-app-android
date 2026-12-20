@@ -148,10 +148,12 @@ Everything the app does, in more words than the [README](../README.md) has room 
   choice stays. Light or dark follows the phone.
 - **New versions.** A build handed out asks for the number of its newest version when it
   starts and when you come back to it, at most every six hours, from a small file beside its
-  APK on GitHub. A newer one shows on the dashboard; once the phone lets the app install apps,
-  it is downloaded, checked against that file's SHA-256 and against the app's own package and
-  signing key, and handed to Android, which asks before it installs. Asking can be turned off
-  in the account's settings.
+  APK on GitHub. A newer one shows on the dashboard, where "Later" puts it off for a day, and
+  in "About", beside asking again. Once the phone lets the app install apps, it is downloaded,
+  checked against that file's SHA-256 and against the app's own package and signing key, and
+  handed to Android, which asks before it installs. Where the phone stops it after that, as
+  Auto Blocker does on a Samsung, the app says what stopped it and what to do. Asking can be
+  turned off in the account's settings.
 - **English and Polish**, refusals of the server included: a request the server refuses is
   explained in the app's language, in the words the web application uses.
 
