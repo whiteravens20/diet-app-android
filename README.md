@@ -126,8 +126,9 @@ independent security review.
   not fix yet stays in the suite as a test that passes while the defect is there and fails
   once it is gone.
 - The screens' tests run on Android 14 and Android 17 emulators on every push and pull
-  request, on the release build as R8 shrinks it on an emulator set to Polish, and, for the
-  journeys of a wide window, on the emulator of a tablet held sideways, also in Polish, each
+  request, on the release build as R8 shrinks it on an emulator set to Polish, for the app's
+  own update on Android 10, the oldest it installs on, and, for the journeys of a wide
+  window, on the emulator of a tablet held sideways, these two also in Polish, each
   against a diet-app instance started in the same job from the image of the version
   `contract/` was copied from, pinned by its digest, with its catalogue loaded. A push to `dev` of a commit
   whose screens already passed in a run started by hand on that commit does not run them
