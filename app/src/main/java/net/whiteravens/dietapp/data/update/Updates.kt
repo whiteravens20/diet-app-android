@@ -7,6 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import net.whiteravens.dietapp.BuildConfig
@@ -81,6 +82,17 @@ class Updates internal constructor(
         }
         store.keep(clock.instant(), answer)
         return answer != null
+    }
+
+    /**
+     * Asks now, for what to download: the newer build the channel names at this moment, or null where it names none.
+     * Every build of a channel is published under the file name of the one before it, so a build an earlier ask named
+     * may be gone, and the file under its name another's. With no answer, the build named last: getting it then says
+     * that it could not.
+     */
+    suspend fun toGet(): VersionFile? {
+        ask()
+        return store.latest.first()?.takeIf { it.versionCode > versionCode }
     }
 
     suspend fun turn(on: Boolean) = store.turn(on)

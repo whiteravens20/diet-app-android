@@ -151,12 +151,12 @@ private fun NewerBuild(
                         Button(onClick = { context.openAutoBlocker(autoBlocker) }) { Text(stringResource(R.string.update_auto_blocker)) }
                         // Outlined, for a tonal one is of the card's own tint.
                         OutlinedButton(
-                            onClick = { viewModel.get(shown) },
+                            onClick = { viewModel.get() },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         ) { Text(stringResource(R.string.update_get)) }
                     }
-                    else -> Button(onClick = { viewModel.get(shown) }) { Text(stringResource(R.string.update_get)) }
+                    else -> Button(onClick = { viewModel.get() }) { Text(stringResource(R.string.update_get)) }
                 }
                 other()
             }

@@ -1149,7 +1149,7 @@
     <string name="appearance_palette_hint">Dopóki nie wybierzesz tu innego, aplikacja ma schemat ustawiony dla konta w aplikacji webowej. Wybór zrobiony tutaj zostaje na tym telefonie, a jasny lub ciemny wygląd zależy od ustawienia telefonu.</string>
     <string name="updates_title">Nowe wersje aplikacji</string>
     <string name="updates_ask">Sprawdzaj, czy jest nowa wersja</string>
-    <string name="updates_ask_hint">Aplikacja pyta GitHub o numer najnowszej wersji przy uruchomieniu i po powrocie na ekran, najwyżej raz na 6 godzin. Nie wysyła przy tym nic o koncie.</string>
+    <string name="updates_ask_hint">Aplikacja pyta GitHub o numer najnowszej wersji przy uruchomieniu i po powrocie na ekran, najwyżej raz na 6 godzin, a także tuż przed pobraniem. Nie wysyła przy tym nic o koncie.</string>
     <string name="update_available">Jest nowa wersja aplikacji: %1$s</string>
     <string name="update_size">Plik ma %1$s MB.</string>
     <string name="update_get">Pobierz</string>

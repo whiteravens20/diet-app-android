@@ -69,6 +69,10 @@ class UpdateTest {
     @Volatile
     private var named = BuildConfig.VERSION_CODE + 1
 
+    /** The SHA-256 the channel names where it is not the APK's it serves: that of a build since replaced under its name. */
+    @Volatile
+    private var replaced: String? = null
+
     private fun shell(command: String) {
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command).close()
     }
@@ -80,7 +84,7 @@ class UpdateTest {
         val apk = File(context.applicationInfo.sourceDir).readBytes()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
         fun version() = """{"versionCode":$named,"versionName":"edge-newer","apiVersion":"${BuildConfig.API_VERSION}",""" +
-            """"apk":"diet-app-edge.apk","sha256":"$sha256","size":${apk.size}}"""
+            """"apk":"diet-app-edge.apk","sha256":"${replaced ?: sha256}","size":${apk.size}}"""
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
                 "/channel/version.json" -> MockResponse().setBody(version())
@@ -116,8 +120,10 @@ class UpdateTest {
         screen.onNodeWithText(text(R.string.update_allow)).assertDoesNotExist()
         screen.keepScreenshot("about-the-newest-version")
 
-        // A newer one stands out there, with getting it beside asking again.
+        // A newer one stands out there, with getting it beside asking again. It is a build the channel replaces under
+        // the same file name before it is got: what is got is the one named then.
         named = BuildConfig.VERSION_CODE + 1
+        replaced = "ab".repeat(32)
         screen.onNodeWithText(text(R.string.about_update_check)).performClick()
         screen.waitForText(text(R.string.update_available, "edge-newer"))
         screen.onNodeWithText(text(R.string.update_allow)).assertIsDisplayed()
@@ -145,6 +151,7 @@ class UpdateTest {
             screen.waitForText(text(R.string.update_get))
 
             // Got from "About", which is left at once: it goes on, and the dashboard says where it stands.
+            replaced = null
             openAbout()
             screen.onNodeWithText(text(R.string.update_get)).performClick()
             screen.pressTheBackArrow()

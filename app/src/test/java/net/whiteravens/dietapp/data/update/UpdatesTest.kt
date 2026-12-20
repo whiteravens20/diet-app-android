@@ -146,6 +146,33 @@ class UpdatesTest {
     }
 
     @Test
+    fun `what is got is what the channel names at that moment, which may have replaced what it named before`() = runBlocking {
+        val updates = updates()
+        server.enqueue(versionFile(449))
+        updates.ask()
+
+        server.enqueue(versionFile(450))
+        assertEquals(450, updates.toGet()?.versionCode)
+        assertEquals(2, server.requestCount)
+        assertEquals(450, updates.available.first()?.versionCode)
+
+        // A channel that names nothing newer than the build that runs gives nothing to get.
+        server.enqueue(versionFile(448))
+        assertNull(updates.toGet())
+    }
+
+    @Test
+    fun `with no answer, what is got is the build named last`() = runBlocking {
+        val updates = updates()
+        server.enqueue(versionFile(449))
+        updates.ask()
+
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(449, updates.toGet()?.versionCode)
+        assertEquals(Asked(now, answered = false), updates.asked.first())
+    }
+
+    @Test
     fun `a build put off is offered again a day later, on coming back, asked for or not`() = runBlocking {
         val updates = updates()
         server.enqueue(versionFile(449))

@@ -50,9 +50,12 @@ class UpdateViewModel @Inject constructor(
 
     fun autoBlocker(): Intent? = installer.autoBlocker()
 
-    /** Gets [version]. It is got on after the screen is left, and what comes of it shows wherever its card is. */
-    fun get(version: VersionFile) {
-        application.launch { installer.get(version) }
+    /**
+     * Gets the newer build the channel names now ([Updates.toGet]), which may have replaced the one its card shows. It is
+     * got on after the screen is left, and what comes of it shows wherever its card is.
+     */
+    fun get() {
+        application.launch { updates.toGet()?.let { installer.get(it) } }
     }
 
     /** Hides the card of [version] for a day, and drops what was downloaded of it. */
