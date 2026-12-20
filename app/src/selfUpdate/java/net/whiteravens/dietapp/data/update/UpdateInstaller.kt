@@ -124,7 +124,7 @@ internal class ApkDownload(private val client: OkHttpClient) {
 internal class ApkCheck(private val context: Context) {
     fun isOurs(apk: File): Boolean {
         val packages = context.packageManager
-        val archive = packages.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES) ?: return false
+        val archive = packages.getPackageArchiveInfo(apk.path, SIGNERS_OF_A_FILE) ?: return false
         if (archive.packageName != context.packageName) return false
         val signedAs = signers(archive)
         return signedAs.isNotEmpty() && signedAs == signers(packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES))
@@ -134,6 +134,16 @@ internal class ApkCheck(private val context: Context) {
         info.signingInfo?.apkContentsSigners.orEmpty().map { signature ->
             MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
         }.toSet()
+
+    private companion object {
+        /**
+         * Asked for both ways: Android 10 reads the signers of a file only when asked the old way, and gives them in
+         * the new field only when asked the new one. With the new one alone it names none, and every build downloaded
+         * there would be taken for another application's.
+         */
+        @Suppress("DEPRECATION")
+        const val SIGNERS_OF_A_FILE = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+    }
 }
 
 /**
