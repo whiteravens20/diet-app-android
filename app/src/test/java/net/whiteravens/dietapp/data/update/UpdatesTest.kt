@@ -3,6 +3,8 @@
 package net.whiteravens.dietapp.data.update
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,9 +47,10 @@ class UpdatesTest {
         override fun withZone(zone: ZoneId): Clock = this
     }
 
-    private val store by lazy {
-        UpdateStore(PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(folder.root, "updates.preferences_pb") }), json)
+    private val preferences by lazy {
+        PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(folder.root, "updates.preferences_pb") })
     }
+    private val store by lazy { UpdateStore(preferences, json) }
 
     @Before
     fun start() {
@@ -135,9 +138,44 @@ class UpdatesTest {
         updates.ask()
         updates.putOff(449)
         assertNull(updates.available.first())
+        assertEquals(449, updates.latest.first()?.versionCode)
 
         server.enqueue(versionFile(450))
         updates.ask()
         assertEquals(450, updates.available.first()?.versionCode)
+    }
+
+    @Test
+    fun `a build put off is offered again a day later, on coming back, asked for or not`() = runBlocking {
+        val updates = updates()
+        server.enqueue(versionFile(449))
+        updates.ask()
+        updates.putOff(449)
+
+        // Neither coming back nor asking ends it before its time.
+        now = now.plus(Duration.ofHours(23))
+        server.enqueue(versionFile(449))
+        updates.askIfDue()
+        server.enqueue(versionFile(449))
+        updates.ask()
+        assertEquals(3, server.requestCount)
+        assertNull(updates.available.first())
+
+        now = now.plus(Duration.ofHours(1))
+        updates.askIfDue()
+        assertEquals(3, server.requestCount)
+        assertEquals(449, updates.available.first()?.versionCode)
+    }
+
+    @Test
+    fun `a build put off by a version that kept no time of it is offered again on coming back`() = runBlocking {
+        val updates = updates()
+        server.enqueue(versionFile(449))
+        updates.ask()
+        preferences.edit { it[intPreferencesKey("put_off")] = 449 }
+        assertNull(updates.available.first())
+
+        updates.askIfDue()
+        assertEquals(449, updates.available.first()?.versionCode)
     }
 }

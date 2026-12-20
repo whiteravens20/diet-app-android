@@ -57,8 +57,12 @@ class Updates internal constructor(
 
     val on = store.on
 
-    /** Asks, unless asking is off or the last ask was less than [EVERY] ago. */
+    /**
+     * What is due on a start or on coming back to the front: a build put off [LATER] ago is offered again, and the
+     * channel asked, unless asking is off or the last ask was less than [EVERY] ago.
+     */
     suspend fun askIfDue() {
+        store.offerAgain(until = clock.instant().minus(LATER))
         if (!store.isOn()) return
         val last = store.askedAt()
         if (last != null && Duration.between(last, clock.instant()) < EVERY) return
@@ -81,10 +85,13 @@ class Updates internal constructor(
 
     suspend fun turn(on: Boolean) = store.turn(on)
 
-    /** Hides the card of [versionCode] until a newer one is out. */
-    suspend fun putOff(versionCode: Int) = store.putOff(versionCode)
+    /** Hides the card of [versionCode] for [LATER], or until a newer one is out. */
+    suspend fun putOff(versionCode: Int) = store.putOff(versionCode, clock.instant())
 
     companion object {
         val EVERY: Duration = Duration.ofHours(6)
+
+        /** How long "Later" lasts. */
+        val LATER: Duration = Duration.ofDays(1)
     }
 }

@@ -42,7 +42,7 @@ class UpdateStore internal constructor(private val store: DataStore<Preferences>
     /** The version file of the last answer, or null before one came. */
     val latest: Flow<VersionFile?> = store.data.map { prefs -> prefs[LATEST]?.let { runCatching { json.decodeFromString<VersionFile>(it) }.getOrNull() } }
 
-    /** The version code the user put off with "Later", or null. */
+    /** The version code the user put off with "Later", or null: none was, or its time is over ([offerAgain]). */
     val putOff: Flow<Int?> = store.data.map { it[PUT_OFF] }
 
     suspend fun turn(on: Boolean) {
@@ -62,8 +62,21 @@ class UpdateStore internal constructor(private val store: DataStore<Preferences>
         }
     }
 
-    suspend fun putOff(versionCode: Int) {
-        store.edit { it[PUT_OFF] = versionCode }
+    suspend fun putOff(versionCode: Int, at: Instant) {
+        store.edit { prefs ->
+            prefs[PUT_OFF] = versionCode
+            prefs[PUT_OFF_AT] = at.toEpochMilli()
+        }
+    }
+
+    /** Offers again a build put off up to [until]; one whose time was not kept was put off longer ago. */
+    suspend fun offerAgain(until: Instant) {
+        store.edit { prefs ->
+            if ((prefs[PUT_OFF_AT] ?: 0) <= until.toEpochMilli()) {
+                prefs.remove(PUT_OFF)
+                prefs.remove(PUT_OFF_AT)
+            }
+        }
     }
 
     private companion object {
@@ -72,5 +85,6 @@ class UpdateStore internal constructor(private val store: DataStore<Preferences>
         val ANSWERED = booleanPreferencesKey("answered")
         val LATEST = stringPreferencesKey("latest")
         val PUT_OFF = intPreferencesKey("put_off")
+        val PUT_OFF_AT = longPreferencesKey("put_off_at")
     }
 }

@@ -43,7 +43,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 
 /**
  * The card of a newer build where the user did not ask for one, on the dashboard and at the sign-in: nothing shows
- * while none is out, or once the user put it off.
+ * while none is out, or for a day once the user put it off.
  */
 @Composable
 fun UpdateCard(modifier: Modifier = Modifier, viewModel: UpdateViewModel = hiltViewModel()) {

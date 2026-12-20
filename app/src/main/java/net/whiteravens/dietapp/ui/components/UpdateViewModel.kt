@@ -55,7 +55,7 @@ class UpdateViewModel @Inject constructor(
         application.launch { installer.get(version) }
     }
 
-    /** Hides [version] until a newer one is out, and drops what was downloaded of it. */
+    /** Hides the card of [version] for a day, and drops what was downloaded of it. */
     fun later(version: VersionFile) {
         installer.reset()
         viewModelScope.launch { updates.putOff(version.versionCode) }
