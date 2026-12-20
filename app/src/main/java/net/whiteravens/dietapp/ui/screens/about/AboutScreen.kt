@@ -53,6 +53,7 @@ import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppMark
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.NewerBuildCard
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -94,6 +95,21 @@ fun AboutScreen(
                 reading.readAt?.takeIf { reading.offline }?.let { readAt -> OfflineAsOf(readAt) }
 
                 AppCard {
+                    // First, what the screen is of, with a newer build where one is out; its mark as the launcher shows it.
+                    Row(
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        AppMark(size = 40.dp)
+                        Text(stringResource(R.string.about_app), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
+                    Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
+                    if (update.hasChannel) NewestBuild(update)
+                }
+
+                AppCard {
                     Title(stringResource(R.string.about_instance))
                     Fact(
                         stringResource(R.string.about_server_version),
@@ -121,17 +137,6 @@ fun AboutScreen(
                         TextButton(onClick = { web.openOutside(address) }) { Text(stringResource(R.string.about_support)) }
                     }
                     TextButton(onClick = { web.openPublic("terms") }) { Text(stringResource(R.string.about_terms)) }
-                }
-
-                AppCard {
-                    // The application's mark beside what it is, as the launcher shows it.
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AppMark(size = 40.dp)
-                        Title(stringResource(R.string.about_app))
-                    }
-                    Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
-                    Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
-                    if (update.hasChannel) NewerBuild(update)
                 }
 
                 // What the phone keeps and what it sends out; the instance's own page says the rest, open to anyone.
@@ -178,26 +183,42 @@ fun AboutScreen(
     }
 }
 
-/** When the application last asked for a newer build of itself, what it heard, and asking now. */
+/**
+ * When the application last asked for a newer build of itself, what it heard, and asking now. A newer one stands out
+ * here as on the dashboard, with getting it beside asking again, one put off there too.
+ */
 @Composable
-private fun NewerBuild(update: UpdateViewModel) {
+private fun NewestBuild(update: UpdateViewModel) {
     val on by update.on.collectAsStateWithLifecycle()
     val asked by update.asked.collectAsStateWithLifecycle()
     val latest by update.latest.collectAsStateWithLifecycle()
     val asking by update.asking.collectAsStateWithLifecycle()
     val last = asked
     val newer = latest?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
-    Said(
-        when {
-            !on -> stringResource(R.string.about_update_off)
-            last == null -> stringResource(R.string.about_update_never)
-            !last.answered -> stringResource(R.string.about_update_failed, formatMoment(last.at))
-            newer != null -> stringResource(R.string.about_update_newer, newer.versionName, formatMoment(last.at))
-            else -> stringResource(R.string.about_update_latest, formatMoment(last.at))
-        },
-        Modifier.padding(top = 8.dp),
-    )
-    if (on) TextButton(onClick = update::askNow, enabled = !asking) { Text(stringResource(R.string.about_update_check)) }
+    if (!on) {
+        Said(stringResource(R.string.about_update_off), Modifier.padding(top = 8.dp))
+        return
+    }
+    val heard = when {
+        last == null -> stringResource(R.string.about_update_never)
+        !last.answered -> stringResource(R.string.about_update_failed, formatMoment(last.at))
+        newer != null -> stringResource(R.string.about_update_checked, formatMoment(last.at))
+        else -> stringResource(R.string.about_update_latest, formatMoment(last.at))
+    }
+    if (newer != null) {
+        NewerBuildCard(
+            shown = newer,
+            viewModel = update,
+            other = stringResource(R.string.about_update_check_again),
+            onOther = update::askNow,
+            modifier = Modifier.padding(top = 12.dp),
+            otherEnabled = !asking,
+            note = heard,
+        )
+    } else {
+        Said(heard, Modifier.padding(top = 8.dp))
+        TextButton(onClick = update::askNow, enabled = !asking) { Text(stringResource(R.string.about_update_check)) }
+    }
 }
 
 /** The text of each group of accounts the instance's AI may be for (`OperatorAiAccess`). */

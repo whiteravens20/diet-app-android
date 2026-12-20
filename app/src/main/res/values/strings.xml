@@ -1073,7 +1073,8 @@
     <string name="update_failed_install">The phone did not install the new version: %1$s</string>
     <string name="about_update_check">Check for a new version</string>
     <string name="about_update_latest">This is the newest version (checked %1$s).</string>
-    <string name="about_update_newer">A new version is out: %1$s (checked %2$s). The dashboard downloads it.</string>
+    <string name="about_update_checked">Checked %1$s.</string>
+    <string name="about_update_check_again">Check again</string>
     <string name="about_update_failed">Could not check for a new version (%1$s).</string>
     <string name="about_update_never">Not checked for a new version yet.</string>
     <string name="about_update_off">Checking for a new version is turned off in the account\'s settings.</string>

@@ -5,6 +5,7 @@ package net.whiteravens.dietapp
 import android.app.Activity
 import android.app.Instrumentation.ActivityResult
 import android.provider.Settings
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -45,9 +46,9 @@ import java.security.MessageDigest
 import net.whiteravens.dietapp.testing.pressTheBackArrow
 
 /**
- * A newer build offered on the dashboard, the phone's allowance asked for, the build downloaded,
- * checked and handed to the system's installer, whose question to the user is stood in for: the
- * build is this application's own APK, which the test serves as a newer one from a channel of its own.
+ * A newer build told of in "About" and offered on the dashboard, the phone's allowance asked for, the
+ * build downloaded, checked and handed to the system's installer, whose question to the user is stood in
+ * for: the build is this application's own APK, which the test serves as a newer one from a channel of its own.
  */
 @RunWith(AndroidJUnit4::class)
 class UpdateTest {
@@ -57,6 +58,10 @@ class UpdateTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val server = MockWebServer()
     private val channel get() = File(context.filesDir, UpdateChannel.TEST_CHANNEL)
+
+    /** The version code the channel names: the next one, unless the test says another. */
+    @Volatile
+    private var named = BuildConfig.VERSION_CODE + 1
 
     private fun shell(command: String) {
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command).close()
@@ -68,11 +73,11 @@ class UpdateTest {
         assumeTrue(BuildConfig.DEBUG)
         val apk = File(context.applicationInfo.sourceDir).readBytes()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
-        val version = """{"versionCode":${BuildConfig.VERSION_CODE + 1},"versionName":"edge-newer","apiVersion":"${BuildConfig.API_VERSION}",""" +
+        fun version() = """{"versionCode":$named,"versionName":"edge-newer","apiVersion":"${BuildConfig.API_VERSION}",""" +
             """"apk":"diet-app-edge.apk","sha256":"$sha256","size":${apk.size}}"""
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
-                "/channel/version.json" -> MockResponse().setBody(version)
+                "/channel/version.json" -> MockResponse().setBody(version())
                 "/channel/diet-app-edge.apk" -> MockResponse().setBody(Buffer().write(apk))
                 else -> MockResponse().setResponseCode(404)
             }
@@ -97,12 +102,21 @@ class UpdateTest {
         Instance.newProfile(account)
         screen.startSignedIn(account)
 
-        // Asked for from "About": the start asked before the test named its channel.
-        screen.openTab(text(R.string.nav_more))
-        screen.onNodeWithText(text(R.string.about_title)).performClick()
+        // Asked for from "About": the start asked before the test named its channel. While none is out, it says so.
+        named = BuildConfig.VERSION_CODE
+        openAbout()
         screen.onNodeWithText(text(R.string.about_update_check)).performScrollTo().performClick()
-        val newer = text(R.string.about_update_newer, "edge-newer", "#").substringBefore("#")
-        screen.waitForText(newer, substring = true)
+        screen.waitForText(text(R.string.about_update_latest, "#").substringBefore("#"), substring = true)
+        screen.onNodeWithText(text(R.string.update_allow)).assertDoesNotExist()
+        screen.keepScreenshot("about-the-newest-version")
+
+        // A newer one stands out there, with getting it beside asking again.
+        named = BuildConfig.VERSION_CODE + 1
+        screen.onNodeWithText(text(R.string.about_update_check)).performClick()
+        screen.waitForText(text(R.string.update_available, "edge-newer"))
+        screen.onNodeWithText(text(R.string.update_allow)).assertIsDisplayed()
+        screen.onNodeWithText(text(R.string.about_update_check_again)).assertIsDisplayed()
+        screen.keepScreenshot("about-a-newer-version")
         screen.pressTheBackArrow()
 
         // The dashboard offers the build, and asks first for the phone's allowance to install it.
@@ -123,19 +137,36 @@ class UpdateTest {
             screen.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
             screen.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             screen.waitForText(text(R.string.update_get))
+
+            // Got from "About", which is left at once: it goes on, and the dashboard says where it stands.
+            openAbout()
             screen.onNodeWithText(text(R.string.update_get)).performClick()
+            screen.pressTheBackArrow()
+            screen.openTab(text(R.string.tab_dashboard))
 
             // Downloaded, checked as this application signed as it is, and handed to the system,
             // which asks the user: its question, stood in for here, is started by the application.
             screen.waitForText(text(R.string.update_handed), timeoutMillis = 120_000)
             screen.waitUntil(20_000) { runCatching { intended(hasAction(containsString("CONFIRM_INSTALL"))) }.isSuccess }
+            screen.onNodeWithText(text(R.string.update_handed)).assertIsDisplayed()
             screen.keepScreenshot("update-handed")
         } finally {
             Intents.release()
         }
 
-        // Put off, the build is offered no more.
+        // Put off, the build is offered no more on the dashboard, and "About" still gets it.
         screen.onNodeWithText(text(R.string.update_later)).performClick()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.update_available, "edge-newer")).fetchSemanticsNodes().isEmpty() }
+        openAbout()
+        screen.waitForText(text(R.string.update_available, "edge-newer"))
+        screen.onNodeWithText(text(R.string.update_later)).assertDoesNotExist()
+        screen.onNodeWithText(text(R.string.update_get)).assertIsDisplayed()
+        screen.keepScreenshot("about-a-version-put-off")
+    }
+
+    private fun openAbout() {
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.about_title)).performClick()
+        screen.waitForText(text(R.string.about_app))
     }
 }

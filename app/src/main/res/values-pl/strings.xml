@@ -1167,7 +1167,8 @@
     <string name="update_failed_install">Telefon nie zainstalował nowej wersji: %1$s</string>
     <string name="about_update_check">Sprawdź, czy jest nowa wersja</string>
     <string name="about_update_latest">To najnowsza wersja (sprawdzono %1$s).</string>
-    <string name="about_update_newer">Jest nowa wersja: %1$s (sprawdzono %2$s). Pobierzesz ją z pulpitu.</string>
+    <string name="about_update_checked">Sprawdzono %1$s.</string>
+    <string name="about_update_check_again">Sprawdź ponownie</string>
     <string name="about_update_failed">Nie udało się sprawdzić, czy jest nowa wersja (%1$s).</string>
     <string name="about_update_never">Jeszcze nie sprawdzano, czy jest nowa wersja.</string>
     <string name="about_update_off">Sprawdzanie nowej wersji jest wyłączone w ustawieniach konta.</string>

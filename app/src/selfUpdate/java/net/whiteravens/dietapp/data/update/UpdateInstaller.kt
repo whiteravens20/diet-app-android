@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -135,8 +136,8 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
     override fun allowance(): Intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
 
     override suspend fun get(version: VersionFile) {
-        if (_step.value is UpdateStep.Downloading || _step.value == UpdateStep.Checking) return
-        _step.value = UpdateStep.Downloading(0, version.size)
+        val before = _step.getAndUpdate { if (it.busy) it else UpdateStep.Downloading(0, version.size) }
+        if (before.busy) return
         _step.value = runCatching { withContext(Dispatchers.IO) { fetchAndHand(version) } }.fold(
             onSuccess = { UpdateStep.Handed },
             onFailure = { failure ->
@@ -144,6 +145,9 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
             },
         )
     }
+
+    /** Whether a build is being got: another one is not started beside it. */
+    private val UpdateStep.busy get() = this is UpdateStep.Downloading || this == UpdateStep.Checking
 
     private fun fetchAndHand(version: VersionFile) {
         val channel = UpdateChannel.of(context) ?: throw UpdateException(UpdateFailure.NOT_FROM_CHANNEL)

@@ -78,6 +78,7 @@ class PalettesTest {
                 listOf(
                     Triple("on primary", s.onPrimary, s.primary),
                     Triple("on the primary's container", s.onPrimaryContainer, s.primaryContainer),
+                    Triple("an error on the primary's container", s.error, s.primaryContainer),
                     Triple("on the secondary container", s.onSecondaryContainer, s.secondaryContainer),
                     Triple("on an error", s.onError, s.error),
                     Triple("on an error's container", s.onErrorContainer, s.errorContainer),

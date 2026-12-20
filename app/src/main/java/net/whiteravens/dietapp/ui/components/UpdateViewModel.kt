@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import net.whiteravens.dietapp.data.update.Installer
 import net.whiteravens.dietapp.data.update.UpdateStep
 import net.whiteravens.dietapp.data.update.Updates
 import net.whiteravens.dietapp.data.update.VersionFile
+import net.whiteravens.dietapp.di.ApplicationScope
 import javax.inject.Inject
 
 /** A newer build of the application: whether one is out, getting it, and asking for it. */
@@ -24,6 +26,7 @@ import javax.inject.Inject
 class UpdateViewModel @Inject constructor(
     private val updates: Updates,
     private val installer: Installer,
+    @ApplicationScope private val application: CoroutineScope,
 ) : ViewModel() {
     /** Whether this build asks anywhere at all. */
     val hasChannel: Boolean = updates.hasChannel()
@@ -45,8 +48,9 @@ class UpdateViewModel @Inject constructor(
 
     fun allowance(): Intent = installer.allowance()
 
+    /** Gets [version]. It is got on after the screen is left, and what comes of it shows wherever its card is. */
     fun get(version: VersionFile) {
-        viewModelScope.launch { installer.get(version) }
+        application.launch { installer.get(version) }
     }
 
     /** Hides [version] until a newer one is out, and drops what was downloaded of it. */

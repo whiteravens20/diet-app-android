@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -37,20 +38,38 @@ import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.formatNumber
 
 /**
- * A newer build of the application: what it is, and getting it, which downloads it, checks it and
- * hands it to the system, which asks before it installs. Until the phone lets the application install
- * applications, the card says so and opens the system's page for it. Nothing shows while no newer
- * build is out, or once the user put this one off. It stands apart from the other cards in the
- * theme's primary colour, a frame and a light tint of it, for news, not the amber of a warning.
+ * The card of a newer build where the user did not ask for one, on the dashboard and at the sign-in: nothing shows
+ * while none is out, or once the user put it off.
  */
 @Composable
 fun UpdateCard(modifier: Modifier = Modifier, viewModel: UpdateViewModel = hiltViewModel()) {
     val version by viewModel.available.collectAsStateWithLifecycle()
+    val shown = version ?: return
+    NewerBuildCard(shown, viewModel, stringResource(R.string.update_later), { viewModel.later(shown) }, modifier)
+}
+
+/**
+ * A newer build of the application, [shown]: what it is, with [note] of it where there is one, and getting it, which
+ * downloads it, checks it and hands it to the system, which asks before it installs. Until the phone lets the
+ * application install applications, the card says so and opens the system's page for it. [other] names what else may be
+ * done, beside getting it, and [onOther] does it. The card stands apart from the others in the theme's primary colour,
+ * a frame and a light tint of it, for news, not the amber of a warning; on that tint the primary colour itself is too
+ * light for words, so what is not filled is written in the tint's own ink.
+ */
+@Composable
+fun NewerBuildCard(
+    shown: VersionFile,
+    viewModel: UpdateViewModel,
+    other: String,
+    onOther: () -> Unit,
+    modifier: Modifier = Modifier,
+    otherEnabled: Boolean = true,
+    note: String? = null,
+) {
     val step by viewModel.step.collectAsStateWithLifecycle()
     var allowed by remember { mutableStateOf(viewModel.allowed()) }
     // The allowance is given on the system's page: read again on coming back from it.
     WhenShownAgain { allowed = viewModel.allowed() }
-    val shown = version ?: return
 
     Surface(
         modifier = modifier,
@@ -60,19 +79,35 @@ fun UpdateCard(modifier: Modifier = Modifier, viewModel: UpdateViewModel = hiltV
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
         shadowElevation = 1.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp)) { UpdateContent(shown, step, allowed, viewModel) }
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            NewerBuild(shown, note, step, allowed, viewModel) {
+                TextButton(
+                    onClick = onOther,
+                    enabled = otherEnabled,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                ) { Text(other) }
+            }
+        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun UpdateContent(shown: VersionFile, step: UpdateStep, allowed: Boolean, viewModel: UpdateViewModel) {
+private fun NewerBuild(
+    shown: VersionFile,
+    note: String?,
+    step: UpdateStep,
+    allowed: Boolean,
+    viewModel: UpdateViewModel,
+    other: @Composable () -> Unit,
+) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(AppIcons.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         Text(stringResource(R.string.update_available, shown.versionName), style = MaterialTheme.typography.titleMedium)
     }
-    Text(stringResource(R.string.update_size, formatNumber(shown.size / 1_048_576.0, 1)), style = MaterialTheme.typography.bodySmall)
+    val size = stringResource(R.string.update_size, formatNumber(shown.size / 1_048_576.0, 1))
+    Text(listOfNotNull(size, note).joinToString(" "), style = MaterialTheme.typography.bodySmall)
     when (val now = step) {
         is UpdateStep.Downloading -> {
             val share = if (now.of > 0) (now.done.toFloat() / now.of).coerceIn(0f, 1f) else 0f
@@ -86,19 +121,23 @@ private fun UpdateContent(shown: VersionFile, step: UpdateStep, allowed: Boolean
             if (now is UpdateStep.Failed) {
                 Text(
                     failureText(now),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
             if (!allowed) Said(stringResource(R.string.update_allow_hint))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            FlowRow(
+                modifier = Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 if (allowed) {
                     Button(onClick = { viewModel.get(shown) }) { Text(stringResource(R.string.update_get)) }
                 } else {
                     Button(onClick = { context.startActivity(viewModel.allowance()) }) { Text(stringResource(R.string.update_allow)) }
                 }
-                TextButton(onClick = { viewModel.later(shown) }) { Text(stringResource(R.string.update_later)) }
+                other()
             }
         }
     }
@@ -106,7 +145,7 @@ private fun UpdateContent(shown: VersionFile, step: UpdateStep, allowed: Boolean
 
 @Composable
 private fun Said(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable
