@@ -5,6 +5,7 @@ package net.whiteravens.dietapp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -12,11 +13,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.ui.components.NameAndTrail
+import net.whiteravens.dietapp.ui.components.Text as AppText
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -64,5 +67,28 @@ class NameAndTrailTest {
         assertTrue("under the name: $name, $trail", trail.top >= name.bottom)
         // The name has the line to itself, and holds a whole word on a line: not a letter or two, as it did squeezed.
         assertTrue("words whole: $name", name.right - name.left > 100.dp)
+    }
+
+    @Test
+    fun aNameLetGoBesideWhatFollowsItStandsStill() {
+        // Held together, "kupione na wagę 1000 g" is a little wider than the whole line, and is let go between its words;
+        // its longest word then fits the room beside the amount, and the narrower room keeps it let go. Held again there,
+        // it would take the whole line once more and be let go again without end, as in a shopping list at a large font.
+        val held = "kupione\u00A0na\u00A0wagę\u00A01000\u00A0g"
+        compose.setContent {
+            DietAppTheme {
+                val whole = rememberTextMeasurer().measure(held, LocalTextStyle.current).size.width
+                Box(Modifier.width(with(LocalDensity.current) { whole.toDp() } - 10.dp)) {
+                    NameAndTrail(name = { AppText(held, Modifier.testTag("name")) }) {
+                        Text("240 g", Modifier.testTag("trail"))
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        val name = compose.onNodeWithTag("name").getUnclippedBoundsInRoot()
+        val trail = compose.onNodeWithTag("trail").getUnclippedBoundsInRoot()
+        assertTrue("beside the name: $name, $trail", trail.left >= name.right && trail.top < name.bottom)
     }
 }

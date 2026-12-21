@@ -153,13 +153,15 @@ private fun rememberLoose(shown: String): MutableState<Loosened?> = remember(sho
 /**
  * Lets the text go at the next of its places (between its words, then at a figure, then between a figure and its unit)
  * when a line of it, as just laid out, ends inside a word of a run held together, until none does or none is left; a
- * text laid out at another width than the one it was let go for is shown held again and read anew, since a wider line
- * may take the run whole.
+ * text laid out wider than it was let go for is shown held again and read anew, since a wider line may take the run
+ * whole. A narrower line cannot, so the text stays let go: a layout that narrows a text once it is let go (a name
+ * beside an amount, which takes the line once its longest word is shorter) would otherwise hold it and let it go
+ * again without end.
  */
 private fun MutableState<Loosened?>.check(shown: String, laid: TextLayoutResult) {
     val width = laid.layoutInput.constraints.maxWidth
     val now = value
-    if (now != null && now.width != width) {
+    if (now != null && width > now.width) {
         value = null
         return
     }
