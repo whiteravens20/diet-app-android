@@ -33,6 +33,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.pressInSight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -92,7 +93,7 @@ class PantryTest {
 
     /** Closes the window by its button: the rows are there again. */
     private fun closeTheWindow() {
-        screen.onNode(inTheWindow(text(R.string.common_close))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_close))).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_add_title))).fetchSemanticsNodes().isEmpty() }
     }
 
@@ -132,7 +133,7 @@ class PantryTest {
         screen.waitForText(text(R.string.far_beyond_title))
         screen.waitForText(text(R.string.amount_kg, "110"), substring = true)
         screen.keepScreenshot("pantry-far-beyond-a-pack")
-        screen.onNode(inTheWindow(text(R.string.far_beyond_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.far_beyond_save))).pressInSight()
         screen.waitForText("${text(R.string.pantry_err_add)} ${text(R.string.error_code_quantity_too_large)}")
         screen.keepScreenshot("pantry-more-than-a-row-holds")
 
@@ -159,7 +160,7 @@ class PantryTest {
         screen.onNode(amountInWindow).performTextReplacement("5")
         screen.putKeyboardAway()
         screen.keepScreenshot("pantry-held-fresh-in-the-window")
-        screen.onNode(inTheWindow(text(R.string.common_save))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
         screen.waitForTheApi { Instance.pantry(account, profileId)[eggId]?.first == 5.0 }
         // Back to the search, for the next.
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_ingredient)) and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
@@ -176,10 +177,10 @@ class PantryTest {
         screen.onNode(eggAmount).performScrollTo().performTextReplacement("40")
         screen.putKeyboardAway()
         screen.waitForText(weighing(text(R.string.unit_name_piece), 2200), substring = true)
-        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and !hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and !hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.far_beyond_title))
         screen.keepScreenshot("pantry-far-beyond-a-pack-in-a-row")
-        screen.onNode(inTheWindow(text(R.string.far_beyond_change))).performClick()
+        screen.onNode(inTheWindow(text(R.string.far_beyond_change))).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.far_beyond_title))).fetchSemanticsNodes().isEmpty() }
         assertEquals(5.0, Instance.pantry(account, profileId)[eggId]?.first)
         screen.onNode(eggAmount).performScrollTo().performTextReplacement("4")
@@ -220,7 +221,7 @@ class PantryTest {
         pick(egg)
         screen.onNode(field(R.string.pantry_quantity)).performScrollTo().performTextInput("6")
         screen.putKeyboardAway()
-        screen.onNode(hasText(text(R.string.pantry_frozen_box)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.pantry_frozen_box)) and hasAnyAncestor(isDialog())).pressInSight()
         val portions = field(R.string.pantry_portions)
         screen.onNode(portions).performScrollTo().performTextReplacement("4")
         screen.putKeyboardAway()
@@ -239,7 +240,7 @@ class PantryTest {
         screen.onNode(hasText(text(R.string.pantry_portions)) and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("3")
         screen.putKeyboardAway()
         screen.keepScreenshot("pantry-the-freezing-window")
-        screen.onNode(hasText(text(R.string.pantry_freeze)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.pantry_freeze)) and hasClickAction() and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi { Instance.frozenPackages(account, profileId)[milkId]?.size == 3 }
         assertEquals(
             listOf(333.0 to thirtyDaysOn, 333.0 to thirtyDaysOn, 334.0 to thirtyDaysOn),
@@ -326,7 +327,7 @@ class PantryTest {
         screen.onNode(hasText(text(R.string.pantry_clear_warning_freezer), substring = true) and hasAnyAncestor(isDialog())).assertExists()
         screen.keepScreenshot("pantry-clear")
 
-        screen.onNode(inTheWindow(text(R.string.pantry_clear_confirm))).performClick()
+        screen.onNode(inTheWindow(text(R.string.pantry_clear_confirm))).pressInSight()
         screen.waitForTheApi { Instance.pantry(account, profileId).isEmpty() }
         screen.waitForText(text(R.string.pantry_empty_title))
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_clear)) and hasClickAction()).fetchSemanticsNodes().isEmpty() }

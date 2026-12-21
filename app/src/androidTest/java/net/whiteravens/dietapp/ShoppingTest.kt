@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.pressInSight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -172,7 +173,7 @@ class ShoppingTest {
         screen.onNodeWithContentDescription(text(R.string.plans_options)).performClick()
         screen.onNode(hasText(text(R.string.plans_joint_list)) and hasAnyAncestor(isPopup())).assertExists()
         screen.keepScreenshot("plans-the-household-list-in-the-menu")
-        screen.onNode(hasText(text(R.string.plans_joint_list)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_joint_list)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         val list = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
         // The form comes once the plans of its days are read: both chosen, it can be made at once.
         val make = hasText(text(R.string.household_make)) and hasClickAction()
@@ -317,7 +318,7 @@ class ShoppingTest {
         screen.onNodeWithContentDescription(text(R.string.shopping_list_options)).performClick()
         screen.onNodeWithText(text(R.string.common_delete)).performClick()
         screen.waitForText(text(R.string.shopping_delete_confirm))
-        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.shoppingListIds(account, planId).isEmpty() }
         screen.waitForText(text(R.string.shopping_no_lists_title))
     }

@@ -50,6 +50,7 @@ import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.testing.openTheDashboardsMore
+import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.common.formatDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -299,7 +300,7 @@ class DashboardTest {
 
         // The last entry taken back once it is confirmed; the one before it stays, and is the one offered next.
         screen.onNode(takingBack(text(R.string.weight_remove_latest))).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.weights(account, profileId) == listOf(80.6) }
         val before = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(80.6)
         screen.waitForText("(${text(R.string.weight_remove_latest_label, heldTogether("$before kg"), formatDate(threeDaysAgo.toString()))})", substring = true)

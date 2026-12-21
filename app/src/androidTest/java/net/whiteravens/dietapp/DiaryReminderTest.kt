@@ -56,6 +56,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * The reminder to write the day down, as an account holder meets it: switched on in the profile's form with an hour of
@@ -120,7 +121,7 @@ class DiaryReminderTest {
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optBoolean("diaryReminders") }
         val ten = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(context.resources.configuration.locales[0]).format(LocalTime.of(22, 0))
         press(text(R.string.profile_diary_reminder_hour))
-        screen.onNode(hasText(ten) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(ten) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optInt("diaryReminderHour") == 22 }
         screen.onNodeWithText(text(R.string.profile_diary_reminders_hint)).performScrollTo()
         screen.keepScreenshot("diary-reminder-profile")
@@ -198,11 +199,11 @@ class DiaryReminderTest {
         val add = hasText(text(R.string.diary_add)) and hasClickAction()
         screen.scrollTo(add)
         screen.onNode(add).performScrollTo().performClick()
-        screen.onAllNodes(inTheWindow(text(R.string.diary_kind_meal)))[0].performClick()
+        screen.onAllNodes(inTheWindow(text(R.string.diary_kind_meal)))[0].pressInSight()
         screen.onNode(hasText(text(R.string.diary_meal_name)) and hasSetTextAction()).performScrollTo().performTextInput("Soup")
         screen.onNode(hasText(text(R.string.diary_calories)) and hasSetTextAction()).performScrollTo().performTextInput("300")
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_submit))).pressInSight()
         screen.waitUntil(10_000) { !remindsOf(today) }
         assertTrue(remindsOf(yesterday))
         manager.cancelAll()

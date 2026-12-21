@@ -26,6 +26,7 @@ import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
+import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import org.junit.Assert.assertTrue
@@ -85,8 +86,8 @@ class RunningDayTest {
 
         // A training day: each dish left that grows says its servings and kcal now and after (one already at the most
         // its portion takes stays as it is), above what the day comes to.
-        screen.onNode(hasText(text(R.string.plans_settings_kind)) and hasAnyAncestor(isDialog())).performClick()
-        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_settings_kind)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         val dayLine = startOf(R.string.plans_settings_day_calories)
         screen.waitForText(dayLine, substring = true)
         screen.onNodeWithText(dayLine, substring = true).performScrollTo()
@@ -99,7 +100,7 @@ class RunningDayTest {
         screen.waitForText(text(R.string.plans_list_out_of_date_days), substring = true)
         screen.onNode(spread).performScrollTo()
         screen.keepScreenshot("running-day-short")
-        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).pressInSight()
     }
 
     @Test
@@ -114,6 +115,6 @@ class RunningDayTest {
         screen.keepScreenshot("running-day-last-day")
         val spread = hasText(startOf(R.string.plans_settings_spread_short), substring = true) and hasAnyAncestor(isDialog())
         assertTrue(screen.onAllNodes(spread).fetchSemanticsNodes().isEmpty())
-        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).pressInSight()
     }
 }

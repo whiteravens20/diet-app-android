@@ -28,6 +28,7 @@ import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.components.DOT
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -50,7 +51,7 @@ class FavoritesTest {
 
     /** Picks [option] in the list a field of choices opened. */
     /** Presses [words] in the window in front. */
-    private fun inTheWindow(words: String) = screen.onNode(hasText(words) and hasAnyAncestor(isDialog())).performClick()
+    private fun inTheWindow(words: String) = screen.onNode(hasText(words) and hasAnyAncestor(isDialog())).pressInSight()
 
     /**
      * Opens the window where the mark of the recipe called [title] is changed. The window shows the title as the app
@@ -110,7 +111,7 @@ class FavoritesTest {
         screen.waitUntil(20_000) { screen.onAllNodes(secondTag and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         screen.onNode(secondTag).performTextInput("for later")
         screen.putKeyboardAway()
-        screen.onNode(hasText(text(R.string.favorites_add_tag)) and isEnabled() and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.favorites_add_tag)) and isEnabled() and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.marks(account, profileId)[second.first]?.second == listOf("for later") }
         screen.keepScreenshot("favorites-a-mark-in-its-window")
         closeTheWindow()

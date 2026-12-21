@@ -141,7 +141,7 @@ class OwnTargetsTest {
         // Where the instance names the kinds, each target has its list under the targets, an aim to begin with.
         screen.openProfileSection(R.string.profile_section_food)
         press(text(R.string.profile_kinds_protein))
-        screen.onNode(hasText(text(R.string.profile_kind_least)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.profile_kind_least)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONObject("macroKinds")?.optString("protein") == "least" }
         // The three lists and what they mean, in one picture.
         screen.onNodeWithText(text(R.string.profile_kinds_hint)).performScrollTo()
@@ -150,7 +150,7 @@ class OwnTargetsTest {
         // On keto with the diet's targets the band rules carbohydrate: a line in place of its list.
         press(text(R.string.profile_diet_type))
         // Its name may carry what the catalogue holds of it at this number of meals: found by the name within.
-        screen.onNode(hasText(text(R.string.diet_keto), substring = true) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.diet_keto), substring = true) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getString("dietType") == "keto" }
         screen.waitForText(text(R.string.profile_kinds_band))
         screen.onNodeWithText(text(R.string.profile_kinds_hint)).performScrollTo()
@@ -171,7 +171,7 @@ class OwnTargetsTest {
         // The custom diet, chosen, is kept with the split the form begins with.
         screen.openProfileSection(R.string.profile_section_food)
         press(text(R.string.profile_diet_type))
-        screen.onNode(hasText(text(R.string.diet_custom)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.diet_custom)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getString("dietType") == "custom" }
         screen.onNodeWithText(text(R.string.profile_custom_split)).performScrollTo()
         screen.keepScreenshot("own-targets-split")
@@ -243,7 +243,7 @@ class OwnTargetsTest {
 
         // The custom diet is on offer to a profile without targets, and the form asks for them.
         press(text(R.string.plans_diet))
-        screen.onNode(hasText(text(R.string.diet_custom)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.diet_custom)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_own_targets_saved))
         screen.onNodeWithText(text(R.string.profile_custom_split)).performScrollTo()
         screen.keepScreenshot("own-targets-plan-asks")

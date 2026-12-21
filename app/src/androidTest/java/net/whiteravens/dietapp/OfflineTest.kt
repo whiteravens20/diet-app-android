@@ -43,6 +43,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import net.whiteravens.dietapp.testing.pressTheBackArrow
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * What the phone keeps of a plan is there to read when the network is not, and a meal is marked
@@ -111,7 +112,8 @@ class OfflineTest {
         screen.scrollToText(card, substring = true)
         screen.onNodeWithText(card, substring = true).performClick()
         val eaten = text(R.string.plans_action_for, text(R.string.plans_mark_eaten), title)
-        screen.waitUntil(20_000) { screen.onAllNodesWithContentDescription(eaten).fetchSemanticsNodes().isNotEmpty() }
+        // Below the plan's facts and its day: at a large font the list has drawn no meal yet, and is scrolled to the box.
+        screen.scrollTo(hasContentDescription(eaten))
         val list = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
 
         // Without a network the meal is marked eaten all the same, and says that the mark waits to be
@@ -173,7 +175,7 @@ class OfflineTest {
         screen.scrollTo(change)
         screen.onAllNodes(change)[0].performClick()
         screen.onNodeWithText(text(R.string.plans_remove)).performClick()
-        screen.onNode(hasText(text(R.string.plans_remove_confirm)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.plans_remove_confirm)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodes(change).fetchSemanticsNodes().isEmpty() }
         screen.scrollToText("Grandma's soup")
         screen.keepScreenshot("offline-a-meal-of-ones-own-added")

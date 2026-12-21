@@ -33,6 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * A plan's day and its history: portions held say so on their meals, on the day made again and on the day off its
@@ -78,7 +79,7 @@ class DayHistoryTest {
         screen.waitForText(text(R.string.plans_reroll_held_day))
         screen.onNode(hasText(shown(text(R.string.plans_reroll_held_day))) and hasAnyAncestor(isDialog())).performScrollTo()
         screen.keepScreenshot("history-a-held-day-made-again")
-        screen.onNode(inTheWindow(text(R.string.common_cancel))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_cancel))).pressInSight()
 
         // Its mark asks what to do: sizing the day stays there, off, and says a hold has to come off first.
         val over = hasText(text(R.string.plans_day_over)) and hasClickAction()
@@ -87,7 +88,7 @@ class DayHistoryTest {
         screen.onNode(hasText(text(R.string.plans_resize_day)) and hasAnyAncestor(isDialog())).assertIsNotEnabled()
         screen.onNode(hasText(shown(text(R.string.history_held_off))) and hasAnyAncestor(isDialog())).assertExists()
         screen.keepScreenshot("history-a-held-day-off-its-target")
-        screen.onNode(inTheWindow(text(R.string.common_close))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_close))).pressInSight()
 
         // A meal's portion let go from its changes: the day is sized with it, and the card says that the list no longer
         // matches the plan, with the way to it.
@@ -118,10 +119,10 @@ class DayHistoryTest {
         screen.keepScreenshot("history-the-window-its-changes")
 
         // Every hold left taken off from it: the day is sized again, and its portions can be held as they are once more.
-        screen.onNode(inTheWindow(text(R.string.history_release))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.history_release))).pressInSight()
         screen.waitForTheApi(30_000) { Instance.heldMeals(account, planId).isEmpty() }
         screen.waitUntil(30_000) { screen.onAllNodes(inTheWindow(text(R.string.history_keep))).fetchSemanticsNodes().isNotEmpty() }
-        screen.onNode(inTheWindow(text(R.string.common_close))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_close))).pressInSight()
 
         // The day's links in sight: its diary and its history. A change made from the history put the card away.
         val history = hasText(text(R.string.plans_history_link)) and hasClickAction()

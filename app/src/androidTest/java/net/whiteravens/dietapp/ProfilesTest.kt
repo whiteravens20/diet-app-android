@@ -52,6 +52,7 @@ import java.util.Locale
 import kotlin.math.abs
 import net.whiteravens.dietapp.testing.pressTheBackArrow
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * Profiles as an account holder makes and keeps them: the first one in three steps from the empty
@@ -93,7 +94,7 @@ class ProfilesTest {
 
         // A choice is kept the moment it is made, with no button to press.
         press(text(R.string.profile_activity_level))
-        screen.onNode(hasText(text(R.string.activity_active)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.activity_active)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getString("activityLevel") == "active" }
 
         // A kept profile opens with its first section, the others folded to a line of what they hold.
@@ -266,10 +267,10 @@ class ProfilesTest {
         screen.onNodeWithText(text(R.string.profile_age)).performScrollTo().performTextReplacement("31")
         // A choice of neither of the two is kept as it was made.
         press(text(R.string.profile_sex))
-        screen.onNode(hasText(text(R.string.sex_non_binary)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.sex_non_binary)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         // What the chosen level of activity means stands under its field, and follows the choice.
         press(text(R.string.profile_activity_level))
-        screen.onNode(hasText(text(R.string.activity_very_active)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.activity_very_active)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForText(text(R.string.profile_activity_hint_very_active))
         screen.keepScreenshot("profiles-what-a-level-means")
         // The water a day may stay empty and says so; the profile drinks more, and is reminded to.
@@ -315,8 +316,8 @@ class ProfilesTest {
         // Deleting stands in the card's menu, and asks first.
         screen.putKeyboardAway()
         screen.onNodeWithContentDescription(text(R.string.plans_action_for, text(R.string.profiles_options), "Ala")).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isPopup())).performClick()
-        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.profile_wizard_title))
         assertEquals(0, Instance.profiles(account).size)
     }

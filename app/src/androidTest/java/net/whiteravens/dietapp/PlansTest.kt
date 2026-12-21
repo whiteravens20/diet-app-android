@@ -85,6 +85,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import net.whiteravens.dietapp.testing.pressTheBackArrow
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 @RunWith(AndroidJUnit4::class)
 class PlansTest {
@@ -170,16 +171,16 @@ class PlansTest {
         screen.waitForText(text(R.string.plans_ways_take), timeoutMillis = 60_000)
         screen.waitForIdle()
         assertTrue(screen.onAllNodes(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty())
-        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_ways_take)).fetchSemanticsNodes().isEmpty() }
 
         // How a day is changed, from the day's options: and from that window, the day's other ways.
         screen.dayChange(text(R.string.plans_day_help_link))
         screen.waitForText(text(R.string.plans_day_help_title))
         screen.keepScreenshot("plans-how-to-change-a-day")
-        screen.onNode(hasText(text(R.string.plans_other_ways)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.plans_other_ways)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.plans_ways_take), timeoutMillis = 60_000)
-        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_ways_take)).fetchSemanticsNodes().isEmpty() }
 
         // The first meal of the first day is swapped from the ways to change it, named by the meal:
@@ -482,7 +483,7 @@ class PlansTest {
         screen.onAllNodesWithText(shown(title))[0].performScrollTo().performClick()
         // Split once it is cooked, it asks for the empty pot to be weighed first.
         screen.onNode(hasText(text(R.string.split_empty_pot_hint)) and hasAnyAncestor(isDialog())).assertExists()
-        screen.onNode(hasText(text(R.string.split_open)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.split_open)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.split_plan_intro_parts))
         screen.onNode(hasText(text(R.string.split_on_scale)) and hasSetTextAction()).performTextInput("2660")
         screen.awaitTheKeyboard()
@@ -549,7 +550,7 @@ class PlansTest {
         screen.onNode(hasText(text(R.string.plans_swap)) and inTheMenu).performClick()
         screen.waitForText(text(R.string.plans_offer_for_all, "Ewa"))
         screen.keepScreenshot("plans-a-shared-swap")
-        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_offer_title)).fetchSemanticsNodes().isEmpty() }
 
         // Taking it off its day asks whether off both days or off this one alone.
@@ -557,7 +558,7 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_remove)).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_remove_for_all))
         screen.keepScreenshot("plans-a-shared-removal")
-        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_remove_for_all)).fetchSemanticsNodes().isEmpty() }
 
         // One press among its changes marks it eaten in both plans.
@@ -575,7 +576,7 @@ class PlansTest {
         screen.waitForText(pot, substring = true)
         screen.onNode(hasText(pot, substring = true) and inAWindow).performScrollTo()
         screen.keepScreenshot("plans-a-pot")
-        screen.onNode(hasText(text(R.string.split_open)) and inAWindow).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.split_open)) and inAWindow).pressInSight()
         screen.waitForText(text(R.string.split_all_eaten))
         // Looked for in the split's window alone: the meal's window under it names the other person too.
         val splitWindow = isDialog() and hasAnyDescendant(hasText(text(R.string.split_all_eaten)))
@@ -588,7 +589,7 @@ class PlansTest {
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.split_all_eaten)).fetchSemanticsNodes().isEmpty() }
 
         // Its recipe is saved for either person from one row, the two buttons together.
-        screen.onNode(hasText(text(R.string.plans_open_recipe)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.plans_open_recipe)) and inAWindow).pressInSight()
         screen.scrollToText(text(R.string.recipe_save_to_favorites))
         screen.keepScreenshot("recipes-saved-for-two")
         screen.scrollTo(back)
@@ -601,7 +602,7 @@ class PlansTest {
         // Both choices in view, the window scrolled to the last of them.
         screen.onNode(hasText(text(R.string.plans_reroll_for_me_hint)) and hasAnyAncestor(isDialog())).performScrollTo()
         screen.keepScreenshot("plans-make-again-for-whom")
-        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and inAWindow).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_reroll_title)).fetchSemanticsNodes().isEmpty() }
 
         // The list says of the plan with whom it is made.
@@ -656,7 +657,7 @@ class PlansTest {
         screen.onAllNodes(day)[0].performClick()
         screen.onNode(hasText(text(R.string.plans_day_cook_apart)) and hasAnyAncestor(isPopup())).assertExists()
         screen.keepScreenshot("plans-a-day-cooked-apart-from-its-menu")
-        screen.onNode(hasText(text(R.string.plans_day_cook_apart)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_day_cook_apart)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.cooksApart(account, planId, shared.mealId) }
         // The whole plan stays in one pot.
         screen.waitUntil(20_000) { screen.onAllNodes(whole and isOff() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -791,10 +792,10 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.favorite_sets_apply)).performClick()
         // The profile's sets are read once the window is open.
         screen.waitForText(text(R.string.favorite_sets_apply_pick_set))
-        screen.onNode(hasText(text(R.string.favorite_sets_apply_pick_set)) and hasAnyAncestor(isDialog())).performClick()
-        screen.onNode(hasText("Weekday") and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.favorite_sets_apply_pick_set)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText("Weekday") and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.keepScreenshot("plans-a-favourite-set-to-put-on")
-        screen.onNode(hasText(text(R.string.favorite_sets_apply_confirm)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.favorite_sets_apply_confirm)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.recipesFor(account, planId, "breakfast") == listOf(recipeId, recipeId) }
         screen.waitUntil(20_000) { screen.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
     }
@@ -871,14 +872,14 @@ class PlansTest {
         screen.onNodeWithText("${text(R.string.plans_substitute_ingr)} ⇄").performClick()
         screen.waitForText(text(R.string.substitute_step_pick))
         // Looked for in the window alone: a meal behind it may be called as an ingredient is.
-        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.substitute_step_replace, line))
         // A field is a frame 48 dp high at the usual size of text, and grows with a larger one: the search, which has no
         // label and nothing under it, is that frame alone.
         val search = screen.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
         if (screen.density.fontScale == 1f) search.assertHeightIsEqualTo(48.dp) else search.assertHeightIsAtLeast(48.dp)
         screen.keepScreenshot("plans-an-ingredient-to-substitute")
-        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.substitute_step_pick)).fetchSemanticsNodes().isEmpty() }
 
         // The plan as a table or on paper is the web application's: the menu opens the plan's page there, in the browser.
@@ -895,7 +896,7 @@ class PlansTest {
         screen.onNode(options).performClick()
         screen.onNodeWithText(text(R.string.common_delete)).performClick()
         screen.waitForText(text(R.string.plans_delete_confirm))
-        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.planIds(account, profileId).isEmpty() }
         screen.scrollToText(text(R.string.plans_calendar_title))
     }
@@ -917,19 +918,19 @@ class PlansTest {
         // Today's settings: another number of meals, and what that does said before it is saved.
         screen.dayChange(text(R.string.plans_day_settings))
         screen.waitForText(text(R.string.plans_settings_unchanged))
-        screen.onNode(hasText(text(R.string.plans_settings_meal_count)) and hasAnyAncestor(isDialog())).performClick()
-        screen.onNode(hasText(plural(R.plurals.plans_settings_meal_count_option, wanted, wanted)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_settings_meal_count)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText(plural(R.plurals.plans_settings_meal_count_option, wanted, wanted)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_settings_other_days))
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_settings_unchanged)).fetchSemanticsNodes().isEmpty() }
         screen.keepScreenshot("plans-the-settings-of-a-day")
-        screen.onNode(hasText(text(R.string.plans_settings_save)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.plans_settings_save)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(60_000) { Instance.firstDay(account, planId).let { (set, meals) -> set == wanted && meals.size == wanted } }
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_settings_title)).fetchSemanticsNodes().isEmpty() }
 
         // Opened again, the window starts from the day as it is now.
         screen.dayChange(text(R.string.plans_day_settings))
         screen.waitForText(text(R.string.plans_settings_unchanged))
-        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_settings_title)).fetchSemanticsNodes().isEmpty() }
 
         // A meal is taken off its day once that is confirmed, with what it does said first.
@@ -941,7 +942,7 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_remove)).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_remove_note))
         screen.keepScreenshot("plans-a-meal-taken-off-its-day")
-        screen.onNode(hasText(text(R.string.plans_remove_confirm)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.plans_remove_confirm)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.firstDay(account, planId).second.size == wanted - 1 }
 
         // The card of the meal taken off, not the one of the settings before it, takes the change back whole: the meal
@@ -1055,14 +1056,14 @@ class PlansTest {
         val optional = hasStateDescription(text(R.string.common_optional))
         screen.onNode(hasText(text(R.string.plans_settings_own_target)) and hasSetTextAction() and hasAnyAncestor(isDialog())).assert(optional)
         screen.onNode(hasText(text(R.string.plans_settings_cook_time)) and hasSetTextAction() and hasAnyAncestor(isDialog())).assert(optional)
-        screen.onNode(hasText(text(R.string.plans_settings_kind)) and hasAnyAncestor(isDialog())).performClick()
-        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_settings_kind)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         val saveDay = hasText(text(R.string.plans_settings_save_day)) and hasAnyAncestor(isDialog())
         screen.waitUntil(20_000) { screen.onAllNodes(saveDay).fetchSemanticsNodes().isNotEmpty() }
         screen.onNode(hasText(text(R.string.plans_list_out_of_date_days)) and hasAnyAncestor(isDialog())).performScrollTo()
         screen.keepScreenshot("plans-a-day-and-its-week")
         // The rest of what it does to the week stands under its one line: the pace, and what evening the week out does.
-        screen.onNode(hasText(text(R.string.plans_settings_week_more)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.plans_settings_week_more)) and hasAnyAncestor(isDialog())).pressInSight()
         val evenNote = plural(R.plurals.plans_settings_week_even_note, 2, "\u0000", 2, "\u0000").substringBefore("\u0000")
         screen.onNode(hasText(evenNote, substring = true) and hasAnyAncestor(isDialog())).performScrollTo()
         screen.keepScreenshot("plans-a-day-and-its-week-more")
@@ -1100,7 +1101,7 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_remove)).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_settings_list_out_of_date))
         screen.keepScreenshot("plans-a-meal-taken-off-a-listed-day")
-        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_cancel)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_settings_list_out_of_date)).fetchSemanticsNodes().isEmpty() }
     }
 
@@ -1133,16 +1134,16 @@ class PlansTest {
         screen.onNodeWithText("${text(R.string.plans_substitute_ingr)} ⇄").performClick()
         screen.waitForText(text(R.string.substitute_step_pick))
         // The window scrolls: what is tapped is scrolled into view first, or the tap lands beside it.
-        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.substitute_catalogue_suggests))
-        screen.onAllNodes(hasText(substitute) and hasClickAction() and hasAnyAncestor(isDialog()))[0].performScrollTo().performClick()
+        screen.onAllNodes(hasText(substitute) and hasClickAction() and hasAnyAncestor(isDialog()))[0].pressInSight()
         val accept = hasText(text(R.string.substitute_accept_change)) and hasAnyAncestor(isDialog())
         val apply = hasText(text(R.string.substitute_apply)) and isEnabled()
         screen.waitUntil(20_000) { screen.onAllNodes(accept).fetchSemanticsNodes().isNotEmpty() || screen.onAllNodes(apply).fetchSemanticsNodes().isNotEmpty() }
         if (screen.onAllNodes(accept).fetchSemanticsNodes().isNotEmpty()) screen.onNode(accept).performScrollTo().performClick()
         screen.waitForEnabled(text(R.string.substitute_apply))
         val before = Instance.planRevision(account, planId)
-        screen.onNode(hasText(text(R.string.substitute_apply)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.substitute_apply)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.planRevision(account, planId) > before }
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.substitute_step_pick)).fetchSemanticsNodes().isEmpty() }
 
@@ -1152,7 +1153,7 @@ class PlansTest {
         screen.onNode(hasText(text(R.string.own_recipe_field_title)) and hasSetTextAction()).performTextReplacement("Moja poprawiona miska")
         screen.putKeyboardAway()
         screen.keepScreenshot("plans-the-words-of-a-swap-corrected")
-        screen.onNode(hasText(text(R.string.common_save)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_save)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.mealTitle(account, planId, mealId) == "Moja poprawiona miska" }
         screen.scrollToText("Moja poprawiona miska")
         putAwayRebalance()
@@ -1166,7 +1167,7 @@ class PlansTest {
         screen.waitForText(text(R.string.substitute_step_pick))
         screen.waitForIdle()
         assertTrue(screen.onAllNodes(hasText(text(R.string.substitute_step_pick)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty())
-        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).pressInSight()
     }
 
     @Test
@@ -1237,7 +1238,7 @@ class PlansTest {
         screen.waitForText(note, substring = true)
         screen.onNode(hasText(note, substring = true) and inAWindow).performScrollTo()
         screen.keepScreenshot("plans-a-topping-in-the-meal")
-        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).pressInSight()
 
         // Eaten, the diary has it with its meal: the tabs are reached from the list of plans.
         Instance.markEaten(account, planId, topped.mealId)
@@ -1281,7 +1282,7 @@ class PlansTest {
         screen.waitForText(note, substring = true)
         screen.onNode(hasText(note, substring = true) and inAWindow).performScrollTo()
         screen.keepScreenshot("plans-a-side-in-the-meal")
-        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).pressInSight()
     }
 
     @Test
@@ -1310,7 +1311,7 @@ class PlansTest {
         screen.onNode(hasText(text(R.string.split_part_risk)) and inAWindow).performScrollTo()
 
         // Split by one part weighed alone: each plate gets of it what the plan gives it.
-        screen.onNode(hasText(text(R.string.split_open)) and inAWindow).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.split_open)) and inAWindow).pressInSight()
         screen.waitForText(text(R.string.split_plan_intro_parts))
         val splitWindow = isDialog() and hasAnyDescendant(hasText(text(R.string.split_plan_intro_parts)))
         val inSplit = hasAnyAncestor(splitWindow)
@@ -1335,13 +1336,13 @@ class PlansTest {
         screen.keepScreenshot("plans-a-part-split-by-the-plates")
         screen.onNode(hasText(text(R.string.common_close)) and inSplit).performClick()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.split_plan_intro_parts)).fetchSemanticsNodes().isEmpty() }
-        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and inAWindow).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_plates_title)).fetchSemanticsNodes().isEmpty() }
 
         // Cooked apart, from among its changes: its window says Ewa's portion and both plates of every line, with no pot to split.
         val change = hasContentDescription(text(R.string.plans_action_for, text(R.string.plans_change_meal), plated.title))
         screen.onAllNodes(change)[0].performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.plans_cook_apart)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_cook_apart)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.cooksApart(account, planId, plated.mealId) }
         screen.onAllNodesWithText(shown(plated.title))[0].performScrollTo().performClick()
         screen.waitUntil(10_000) { screen.onAllNodes(hasText("Ewa: ", substring = true) and inAWindow).fetchSemanticsNodes().isNotEmpty() }
@@ -1380,10 +1381,10 @@ class PlansTest {
         screen.onAllNodes(change)[0].performClick()
         screen.onNodeWithText(text(R.string.plans_leftover_action)).performClick()
         screen.waitForText(text(R.string.plans_leftover_eaten_legend))
-        screen.onNode(hasText(text(R.string.plans_leftover_part)) and inAWindow).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.plans_leftover_half)) and inAWindow).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.plans_leftover_part)) and inAWindow).pressInSight()
+        screen.onNode(hasText(text(R.string.plans_leftover_half)) and inAWindow).pressInSight()
         val place = text(R.string.plans_leftover_place, text(R.string.meal_lunch), lunch, "\u0000").substringBefore("\u0000")
-        screen.onNode(hasText(shown(place), substring = true) and inAWindow).performScrollTo().performClick()
+        screen.onNode(hasText(shown(place), substring = true) and inAWindow).pressInSight()
         screen.keepScreenshot("plans-a-leftover-window")
         screen.onNode(hasText(text(R.string.plans_leftover_submit)) and hasClickAction()).performClick()
         screen.waitForTheApi(20_000) { Instance.isLeftover(account, planId, 1, "lunch") && Instance.mealEaten(account, planId, dinnerId) }
@@ -1400,7 +1401,7 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_leftover_undo)).performClick()
         screen.waitForText(text(R.string.plans_leftover_undo_title))
         screen.keepScreenshot("plans-a-leftover-undo")
-        screen.onNode(hasText(text(R.string.plans_leftover_undo)) and inAWindow).performClick()
+        screen.onNode(hasText(text(R.string.plans_leftover_undo)) and inAWindow).pressInSight()
         screen.waitForTheApi(20_000) { !Instance.isLeftover(account, planId, 1, "lunch") && !Instance.mealEaten(account, planId, dinnerId) }
     }
 
@@ -1443,7 +1444,7 @@ class PlansTest {
         screen.scrollToText(text(R.string.plans_add_custom_meal))
         screen.onNodeWithText(text(R.string.plans_add_custom_meal)).performClick()
         screen.waitForText(text(R.string.plans_custom_modal_title))
-        screen.onNode(hasText(text(R.string.diary_kind_recipe)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.diary_kind_recipe)) and hasClickAction() and hasAnyAncestor(isDialog())).pressInSight()
         screen.onNode(hasText(text(R.string.diary_search_recipe)) and hasSetTextAction()).performTextInput(recipe)
         val found = hasText(shown(recipe)) and hasClickAction() and !hasSetTextAction() and hasAnyAncestor(isDialog())
         screen.waitUntil(20_000) { screen.onAllNodes(found).fetchSemanticsNodes().isNotEmpty() }

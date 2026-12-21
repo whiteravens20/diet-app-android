@@ -44,6 +44,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 import net.whiteravens.dietapp.testing.pressTheBackArrow
+import net.whiteravens.dietapp.testing.pressInSight
 
 @RunWith(AndroidJUnit4::class)
 class AiTest {
@@ -51,7 +52,7 @@ class AiTest {
     val screen = createAndroidComposeRule<MainActivity>()
 
     /** Picks [option] in the list a field of choices opened. */
-    private fun pick(option: String) = screen.onNode(hasText(option) and hasAnyAncestor(isPopup())).performClick()
+    private fun pick(option: String) = screen.onNode(hasText(option) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
 
     /**
      * Waits for [shown] on the account's screen and scrolls it into view. That screen is a column the
@@ -127,7 +128,7 @@ class AiTest {
 
         // Its removal, once confirmed, leaves the other.
         screen.onNodeWithContentDescription(text(R.string.account_ai_remove_named, "OpenAI")).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.account_ai_remove)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.account_ai_remove)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi { Instance.aiProviders(account).map { it.getString("provider") } == listOf("ollama") }
         screen.waitUntil(20_000) { screen.onAllNodesWithText("OpenAI${HELD_DOT}gpt-4o-mini").fetchSemanticsNodes().isEmpty() }
     }
@@ -205,7 +206,7 @@ class AiTest {
 
         // Its last provider removed, the API gives the account the instance's provider, and the screen says so.
         screen.onNodeWithContentDescription(text(R.string.account_ai_remove_named, "Ollama")).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.account_ai_remove)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.account_ai_remove)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi { Instance.aiMode(account) == "admin" }
         show(plural(R.plurals.account_ai_allowance_used, limit, 0, limit))
 

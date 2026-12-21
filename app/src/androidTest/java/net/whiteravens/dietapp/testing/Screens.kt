@@ -33,6 +33,7 @@ import androidx.compose.ui.test.isRoot as isComposeRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -156,6 +157,17 @@ private const val NO_SCREEN = "No compose hierarchies found"
 /** Whether no screen of the application can be read at this moment. */
 private fun ComposeTestRule.noScreenNow(): Boolean =
     onAllNodes(isComposeRoot()).fetchSemanticsNodes(atLeastOneRootRequired = false).isEmpty()
+
+/**
+ * Presses the node as a person does: scrolled into sight first where something that scrolls holds it, as a window's
+ * content does, which a large font may push below its edge; one that stands where nothing scrolls, as the buttons of an
+ * alert do, is pressed as it is.
+ */
+fun SemanticsNodeInteraction.pressInSight(): SemanticsNodeInteraction {
+    val node = fetchSemanticsNode()
+    if (generateSequence(node.parent) { it.parent }.any { SemanticsActions.ScrollBy in it.config }) performScrollTo()
+    return performClick()
+}
 
 /**
  * Scrolls the screen's list until it shows what [sought] matches, once the list has it, as a person
@@ -312,7 +324,7 @@ fun ComposeTestRule.dayChange(item: String) {
     val options = hasContentDescription("${text(R.string.plans_day_options)}: ", substring = true) and hasClickAction()
     scrollTo(options)
     onNode(options).performClick()
-    onNode(hasText(item) and hasAnyAncestor(isPopup())).performClick()
+    onNode(hasText(item) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
 }
 
 /**

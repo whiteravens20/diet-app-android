@@ -200,7 +200,7 @@ class RecipesTest {
         screen.onAllNodes(weighs).assertCountEquals(0)
         // In pieces, the line says what they weigh: two eggs of 55 g.
         screen.onNodeWithContentDescription(text(R.string.own_recipe_unit_of, egg)).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.unit_name_piece)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.unit_name_piece)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(weighs).fetchSemanticsNodes().isNotEmpty() }
         screen.onNode(weighs).performScrollTo()
         screen.keepScreenshot("recipes-a-line-in-pieces-weighs")

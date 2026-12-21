@@ -27,6 +27,7 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.testing.waitForTheShell
+import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.common.formatDate
 import org.junit.After
 import org.junit.Rule
@@ -82,7 +83,7 @@ class StartWithoutANetworkTest {
             screen.onNode(hasText(text(R.string.diary_meal_name)) and hasSetTextAction()).performScrollTo().performTextInput("Road snack")
             screen.onNode(hasText(text(R.string.diary_calories)) and hasSetTextAction()).performScrollTo().performTextInput("150")
             screen.putKeyboardAway()
-            screen.onNode(hasText(text(R.string.diary_submit)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+            screen.onNode(hasText(text(R.string.diary_submit)) and hasClickAction() and hasAnyAncestor(isDialog())).pressInSight()
             screen.scrollToText("Road snack")
             screen.waitForText(text(R.string.change_waiting))
             // The day's sum is the list's first item, which the scroll to the entry may have taken out of it.

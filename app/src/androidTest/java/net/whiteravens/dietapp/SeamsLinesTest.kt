@@ -327,9 +327,12 @@ class SeamsLinesTest {
                 if (language == "en") Triple("Cook the shared dishes apart", "Cook this day in one pot", "Day settings…")
                 else Triple("Wspólne dania gotuj osobno", "Gotuj ten dzień w jednym garnku", "Ustawienia dnia…")
             assertTrue(lines.toString(), box in lines)
-            // The day's way stands on one line, as high as the others of its menu.
-            val height = { label: String -> compose.onNode(hasText(shown(label)) and hasClickAction()).fetchSemanticsNode().boundsInRoot.height }
-            assertEquals(height(settings), height(together), 0.5f)
+            // The day's way stands on one line, as high as the others of its menu, at the usual size of text: a larger
+            // one wraps its words, as any line of a menu.
+            if (compose.density.fontScale == 1f) {
+                val height = { label: String -> compose.onNode(hasText(shown(label)) and hasClickAction()).fetchSemanticsNode().boundsInRoot.height }
+                assertEquals(height(settings), height(together), 0.5f)
+            }
         }
     }
 

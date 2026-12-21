@@ -34,6 +34,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * The kinds of the days of a profile's week, as an account holder meets them: chosen day by day in the profile's form
@@ -78,10 +79,10 @@ class WeekKindsTest {
         // Where the instance names the week, each day has its list under the goal, a usual day to begin with.
         screen.openProfileSection(R.string.profile_section_goal)
         press(weekday(DayOfWeek.MONDAY))
-        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_day_kind_training)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONArray("weekKinds")?.optString(0) == "training" }
         press(weekday(DayOfWeek.SUNDAY))
-        screen.onNode(hasText(text(R.string.plans_day_kind_rest)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.plans_day_kind_rest)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).optJSONArray("weekKinds")?.optString(6) == "rest" }
         screen.onNodeWithText(text(R.string.profile_week_hint)).performScrollTo()
         screen.keepScreenshot("week-profile")
@@ -110,9 +111,9 @@ class WeekKindsTest {
 
         screen.onNode(open).performScrollTo().performClick()
         screen.waitForText(text(R.string.diary_day_setting_note))
-        screen.onNode(hasText(text(R.string.plans_day_kind_rest)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.plans_day_kind_rest)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.keepScreenshot("week-diary-window")
-        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForTheApi(20_000) { Instance.diaryDay(account, profileId, today).optJSONObject("setting")?.optString("dayType") == "rest" }
         screen.scrollToText(text(R.string.plans_settings_line_rest))
         screen.keepScreenshot("week-diary-rest")

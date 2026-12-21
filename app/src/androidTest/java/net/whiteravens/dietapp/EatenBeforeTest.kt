@@ -30,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * What the diary's add window offers before anything is chosen, as an account holder meets it: what was eaten often at
@@ -65,8 +66,8 @@ class EatenBeforeTest {
         screen.scrollTo(add)
         screen.onNode(add).performScrollTo().performClick()
         // The window opens at the meal of the hour: breakfast is chosen in it, and its list read.
-        screen.onNode(hasText(text(R.string.diary_meal_label)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
-        screen.onNode(hasText(text(R.string.meal_breakfast)) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.diary_meal_label)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText(text(R.string.meal_breakfast)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.waitForText(text(R.string.diary_recent_often))
         screen.waitForText(text(R.string.diary_recent_lately))
         screen.waitForText("Coffee with milk")
@@ -74,11 +75,11 @@ class EatenBeforeTest {
         screen.keepScreenshot("diary-recent-window")
 
         // A press takes the coffee in, as it was written; nothing is written until the window's button.
-        screen.onNode(inTheWindow("Coffee with milk")).performClick()
+        screen.onNode(inTheWindow("Coffee with milk")).pressInSight()
         screen.onNode(hasText(text(R.string.diary_meal_name)) and hasSetTextAction()).assert(hasText("Coffee with milk"))
         screen.keepScreenshot("diary-recent-filled")
         assertEquals(emptyList<String>(), Instance.diaryEntries(account, profileId, today))
-        screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_submit))).pressInSight()
         screen.waitForTheApi(20_000) { Instance.diaryEntries(account, profileId, today).contains("Coffee with milk") }
     }
 

@@ -53,6 +53,7 @@ import java.time.LocalDate
 import java.util.Locale
 import net.whiteravens.dietapp.testing.savedStateHolds
 import net.whiteravens.dietapp.testing.waitForScreen
+import net.whiteravens.dietapp.testing.pressInSight
 import org.junit.Assert.assertTrue
 
 /**
@@ -84,8 +85,8 @@ class DiaryTest {
     /** The day's button to add to it, reached first: the day's water card stands above it. */
     /** The unit of an amount in the window, chosen as it is called there. */
     private fun chooseUnit(name: String) {
-        screen.onNode(hasText(text(R.string.diary_unit)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
-        screen.onNode(hasText(name) and hasAnyAncestor(isPopup())).performClick()
+        screen.onNode(hasText(text(R.string.diary_unit)) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasText(name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
     }
 
     private fun pressAdd() {
@@ -101,7 +102,7 @@ class DiaryTest {
 
     /** A meal of one's own written in the open window, by its calories alone. The first of its name is the kind's own chip. */
     private fun writeMeal(name: String, calories: String) {
-        screen.onAllNodes(inTheWindow(text(R.string.diary_kind_meal)))[0].performClick()
+        screen.onAllNodes(inTheWindow(text(R.string.diary_kind_meal)))[0].pressInSight()
         screen.onNode(hasText(text(R.string.diary_meal_name)) and hasSetTextAction()).performScrollTo().performTextInput(name)
         screen.onNode(hasText(text(R.string.diary_calories)) and hasSetTextAction()).performScrollTo().performTextInput(calories)
         screen.putKeyboardAway()
@@ -109,7 +110,7 @@ class DiaryTest {
 
     /** The open window's button that writes what it holds; the window goes. */
     private fun submit() {
-        screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_submit))).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodes(inTheWindow(text(R.string.diary_submit))).fetchSemanticsNodes().isEmpty() }
     }
 
@@ -216,15 +217,15 @@ class DiaryTest {
         // Nothing is picked: a recipe cannot be written yet, and the window says what it waits for.
         screen.waitForText(text(R.string.diary_pick_recipe_first))
 
-        screen.onNode(inTheWindow(text(R.string.diary_kind_meal))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_kind_meal))).pressInSight()
         screen.onNode(hasText(text(R.string.diary_calories)) and hasSetTextAction()).performScrollTo().performTextInput("99999")
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.diary_submit))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_submit))).pressInSight()
 
         screen.waitForText(text(R.string.refusal_empty))
         screen.waitForText(text(R.string.refusal_at_most, number(5000)))
         screen.keepScreenshot("diary-the-window-refusing")
-        screen.onNode(inTheWindow(text(R.string.common_cancel))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_cancel))).pressInSight()
         // The day's last meal of the profile, below the rest of the day: reached, not waited for.
         screen.scrollTo(hasContentDescription(text(R.string.diary_add_to, text(R.string.meal_dinner))))
     }
@@ -256,7 +257,7 @@ class DiaryTest {
         // An ingredient found by its name, in pieces: the window says what the typed pieces weigh; in grams nothing more,
         // and in pieces again the weight is back.
         pressAdd()
-        screen.onNode(inTheWindow(text(R.string.diary_kind_ingredient))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_kind_ingredient))).pressInSight()
         screen.onNode(hasText(text(R.string.diary_search_ingredient)) and hasSetTextAction()).performTextInput(ingredient)
         val foundIngredient = hasText(shown(ingredient)) and hasClickAction() and !hasSetTextAction()
         screen.waitUntil(20_000) { screen.onAllNodes(foundIngredient).fetchSemanticsNodes().isNotEmpty() }
@@ -288,7 +289,7 @@ class DiaryTest {
         screen.onNode(hasText("3") and hasSetTextAction()).performTextReplacement("4")
         screen.putKeyboardAway()
         waitFor(220, shown = true)
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
         screen.waitForText(heldTogether(plural(R.plurals.amount_piece, 4, "4")), substring = true)
         screen.keepScreenshot("diary-a-day-with-entries")
 
@@ -321,7 +322,7 @@ class DiaryTest {
         screen.waitUntil(20_000) { screen.onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
         screen.onNode(hasText(text(R.string.plans_spread)) and hasAnyAncestor(isDialog())).assertExists()
         screen.keepScreenshot("plans-a-day-over-its-target-asks")
-        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
+        screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitUntil(20_000) { screen.onAllNodes(question).fetchSemanticsNodes().isEmpty() }
 
         // The entry itself stands in the plan's day, under the dinner, marked as the diary's.
@@ -379,7 +380,7 @@ class DiaryTest {
         screen.onNode(calories).performScrollTo().performTextReplacement("450")
         screen.onNode(protein).performScrollTo().performTextReplacement("20")
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
 
         // The protein given is kept; fat and carbohydrate are estimated from what it leaves of the energy.
         screen.waitForTheApi {
@@ -424,7 +425,7 @@ class DiaryTest {
         pressAdd()
 
         // A search needs a connection, and says what can be written without one.
-        screen.onNode(inTheWindow(text(R.string.diary_kind_recipe))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_kind_recipe))).pressInSight()
         screen.onNode(hasText(text(R.string.diary_search_recipe)) and hasSetTextAction()).performTextInput("oats")
         screen.waitForText(text(R.string.diary_search_offline))
         screen.putKeyboardAway()
@@ -478,7 +479,7 @@ class DiaryTest {
 
     /** The kind of product chosen in the open window, and what is typed into its field. */
     private fun typeForAProduct(words: String) {
-        screen.onNode(inTheWindow(text(R.string.diary_kind_product))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_kind_product))).pressInSight()
         typeAgainForAProduct(words)
     }
 
@@ -497,7 +498,7 @@ class DiaryTest {
         screen.waitForText(text(R.string.diary_search_recipe))
         typeForAProduct("piwo jasne")
         screen.waitForText(text(R.string.diary_product_nothing_here))
-        screen.onNode(inTheWindow(text(R.string.diary_product_add_own))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_add_own))).pressInSight()
 
         // The instance takes a product's alcohol: the form asks for it, in % vol.
         screen.waitForText(text(R.string.products_add_title))
@@ -506,7 +507,7 @@ class DiaryTest {
         screen.onNode(hasText(text(R.string.products_alcohol)) and hasSetTextAction()).performScrollTo().performTextReplacement("5")
         screen.putKeyboardAway()
         screen.keepScreenshot("alcohol-the-form")
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
 
         // Picked at once: its label in the window says its alcohol.
         screen.waitForText(text(R.string.diary_product_source_own))
@@ -546,12 +547,12 @@ class DiaryTest {
         screen.waitForText(text(R.string.diary_search_recipe))
         typeForAProduct("chleb babci")
         screen.waitForText(text(R.string.diary_product_nothing_here))
-        screen.onNode(inTheWindow(text(R.string.diary_product_add_own))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_add_own))).pressInSight()
 
         // What cannot be right is said of its field before anything is sent.
         screen.waitForText(text(R.string.products_add_title))
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
         screen.waitForText(text(R.string.products_err_name))
         screen.waitForText(text(R.string.products_err_calories))
         screen.keepScreenshot("products-the-form-says-what-is-wrong")
@@ -559,7 +560,7 @@ class DiaryTest {
         screen.onNode(hasText(text(R.string.products_name)) and hasSetTextAction()).performScrollTo().performTextReplacement("Chleb babci")
         screen.onNode(hasText(text(R.string.products_calories)) and hasSetTextAction()).performScrollTo().performTextReplacement("245")
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
 
         // Picked at once, as what the entry is made of, and said to be one's own.
         screen.waitForText(text(R.string.diary_product_source_own))
@@ -592,7 +593,7 @@ class DiaryTest {
         typeForAProduct("mleko probne")
         screen.waitForText("Mleko próbne 3,2%, Próbna Marka")
         screen.keepScreenshot("diary-a-product-found")
-        screen.onNode(inTheWindow("Mleko próbne 3,2%, Próbna Marka")).performScrollTo().performClick()
+        screen.onNode(inTheWindow("Mleko próbne 3,2%, Próbna Marka")).pressInSight()
 
         // What its label says, with what it does not say said to be so, and where it comes from.
         screen.waitForText(text(R.string.diary_label_energy))
@@ -613,7 +614,7 @@ class DiaryTest {
         screen.onNodeWithContentDescription(text(R.string.diary_edit_label, "Mleko próbne 3,2%, Próbna Marka")).performClick()
         screen.onNode(hasText("${text(R.string.diary_quantity)} (ml)") and hasSetTextAction()).performTextReplacement("500")
         screen.awaitTheKeyboard()
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
         screen.waitForText(heldTogether(text(R.string.diary_meal_kcal, "300")), substring = true)
     }
 
@@ -629,7 +630,7 @@ class DiaryTest {
         screen.waitForText(text(R.string.diary_search_recipe))
         typeForAProduct("mleko probne")
         screen.waitForText(milk)
-        screen.onNode(inTheWindow(milk)).performScrollTo().performClick()
+        screen.onNode(inTheWindow(milk)).pressInSight()
         screen.waitForText(text(R.string.diary_product_correct_hint))
         screen.putKeyboardAway()
         submit()
@@ -638,7 +639,7 @@ class DiaryTest {
         // The entry's window offers the correction; the form starts from what the base says.
         screen.scrollTo(hasContentDescription(text(R.string.diary_edit_label, milk)))
         screen.onNodeWithContentDescription(text(R.string.diary_edit_label, milk)).performScrollTo().performClick()
-        screen.onNode(inTheWindow(text(R.string.diary_entry_correct))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_entry_correct))).pressInSight()
         // The entry's button is worded as the form's title: the form is open once its intro shows.
         screen.waitForText(text(R.string.products_correct_intro))
         screen.keepScreenshot("diary-a-product-corrected")
@@ -670,30 +671,30 @@ class DiaryTest {
         // A slip of the finger is said at once, and asks nobody.
         typeForAProduct("5900512320358")
         screen.awaitTheKeyboard()
-        screen.onNode(inTheWindow(text(R.string.diary_product_check))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_check))).pressInSight()
         screen.waitForText(text(R.string.diary_product_code_bad))
         screen.keepScreenshot("diary-a-code-mistyped")
 
         // Open Food Facts cannot be reached from the instance of these tests: that is said, with the way on.
         typeAgainForAProduct("5901112223330")
-        screen.onNode(inTheWindow(text(R.string.diary_product_check))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_check))).pressInSight()
         screen.waitForText(text(R.string.diary_product_as_own))
         screen.keepScreenshot("diary-a-code-that-cannot-be-asked-about")
 
         // A product of the instance's own table, whose figures do not add up: it can be written, with a word.
         typeAgainForAProduct("5901234123457")
-        screen.onNode(inTheWindow(text(R.string.diary_product_check))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_check))).pressInSight()
         screen.waitForText("Baton próbny")
         screen.waitForText(text(R.string.diary_product_doubtful))
         screen.putKeyboardAway()
         screen.keepScreenshot("diary-a-product-that-does-not-add-up")
 
         // One without figures cannot, and becomes a meal of its name.
-        screen.onNode(inTheWindow(text(R.string.diary_change_pick))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_change_pick))).pressInSight()
         typeAgainForAProduct("4001724819806")
-        screen.onNode(inTheWindow(text(R.string.diary_product_check))).performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_check))).pressInSight()
         screen.waitForText(text(R.string.diary_product_no_figures))
-        screen.onNode(inTheWindow(text(R.string.diary_product_as_own))).performScrollTo().performClick()
+        screen.onNode(inTheWindow(text(R.string.diary_product_as_own))).pressInSight()
         screen.onNode(hasText(text(R.string.diary_meal_name)) and hasSetTextAction()).performScrollTo()
         screen.waitForText("Bez etykiety próbny")
     }

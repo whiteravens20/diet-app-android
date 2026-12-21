@@ -154,8 +154,19 @@ class AntiAbuseCheckTest {
             drawn = runCatching { measureTheCheck() }.getOrNull()?.takeIf { it.optDouble("checkHeight") >= 60.0 }
             drawn != null
         }
-        val page = checkNotNull(drawn)
-        // Nothing of the page is wider than its view, or taller.
+        var page = checkNotNull(drawn)
+        // Nothing of the page is wider than its view, or taller: the view takes the widget's height once the widget is
+        // drawn, which a large font makes higher, within a moment.
+        val fits = { measured: JSONObject ->
+            measured.getDouble("scrollWidth") <= measured.getDouble("innerWidth") &&
+                measured.getDouble("scrollHeight") <= measured.getDouble("innerHeight")
+        }
+        runCatching {
+            screen.waitUntil(10_000) {
+                page = runCatching { measureTheCheck() }.getOrNull() ?: page
+                fits(page)
+            }
+        }
         assertTrue(page.toString(), page.getDouble("scrollWidth") <= page.getDouble("innerWidth"))
         assertTrue(page.toString(), page.getDouble("scrollHeight") <= page.getDouble("innerHeight"))
         screen.keepScreenshot("sign-up-the-check-drawn")

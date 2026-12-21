@@ -28,6 +28,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForScreen
 import net.whiteravens.dietapp.testing.waitForText
+import net.whiteravens.dietapp.testing.pressInSight
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -65,7 +66,7 @@ class ProductsTest {
 
     private fun save() {
         screen.putKeyboardAway()
-        screen.onNode(inTheWindow(text(R.string.common_save))).performClick()
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
     }
 
     @Test
@@ -84,8 +85,11 @@ class ProductsTest {
         assertTrue("the source ($source) stands under the list ($list)", source.top >= list.bottom)
         screen.keepScreenshot("products-none-yet")
 
-        screen.onNode(hasText(text(R.string.products_add)) and hasClickAction()).performClick()
-        screen.waitForText(text(R.string.products_add_title))
+        screen.onNode(hasText(text(R.string.products_add)) and hasClickAction()).performScrollTo().performClick()
+        // The window's title says what the button does: looked for in the window, not on the screen under it.
+        screen.waitUntil(20_000) {
+            screen.onAllNodes(hasText(text(R.string.products_add_title)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
         type(R.string.products_name, "Chleb babci")
         type(R.string.products_calories, "245")
         screen.keepScreenshot("products-the-form")
