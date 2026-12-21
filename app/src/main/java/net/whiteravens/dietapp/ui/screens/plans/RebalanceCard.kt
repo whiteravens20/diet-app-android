@@ -3,7 +3,11 @@
 package net.whiteravens.dietapp.ui.screens.plans
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -121,50 +125,70 @@ internal fun RebalanceCard(
         // Over the screen by its shadow, so with no edge of its own.
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 6.dp,
-        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().atMostTwoThirdsOfTheHeight().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         CompositionLocalProvider(LocalOnCard provides true) {
-            // The edge in the app's colour, and its light shade behind the words.
-            val edge = MaterialTheme.colorScheme.primary
-            Column(
-                Modifier
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
-                    .drawBehind { drawRect(edge, size = Size(4.dp.toPx(), size.height)) }
-                    .padding(start = 20.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                said?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                // Why the engine's plain replacement stands where a model was asked to reword the text.
-                notice?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
-                if (rebalance != null || swap || (changeUndo != null && cause == null)) {
-                    ChangeSaid(rebalance, swap, day, spreadable)
-                } else if (cause != null) {
-                    CauseSaid(cause, day)
-                }
-                effects?.let { Effects(it, onOpenList, onShowDay) }
-                if (same.isNotEmpty()) Text(stringResource(R.string.plans_same_again_line, sameWords(same)), style = MaterialTheme.typography.bodyMedium)
-                // A recipe a substitution made without a model holds the catalogue's name as it is.
-                if (reword != null) Hint(stringResource(R.string.plans_reword_note))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    if (changeUndo != null) {
-                        OutlinedButton(onClick = { haptics.confirmed(); onUndoChange() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
-                    } else if (swap) {
-                        OutlinedButton(onClick = { haptics.confirmed(); onUndoSwap() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
-                    } else if (rebalance != null) {
-                        OutlinedButton(onClick = { haptics.confirmed(); onUndo() }, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
+            // Over a screen the card has a height to keep to, and what the change said scrolls in it; in a list that
+            // scrolls itself it has none, and stands whole.
+            BoxWithConstraints {
+                val scrolls = constraints.hasBoundedHeight
+                val scroll = rememberScrollState()
+                // The edge in the app's colour, and its light shade behind the words.
+                val edge = MaterialTheme.colorScheme.primary
+                Column(
+                    Modifier
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
+                        .drawBehind { drawRect(edge, size = Size(4.dp.toPx(), size.height)) }
+                        .padding(start = 20.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    // What the change said: where a large font makes the card taller than two thirds of the room, it scrolls under
+                    // the card's buttons, which stay in sight.
+                    Column(
+                        if (scrolls) Modifier.weight(1f, fill = false).verticalScroll(scroll) else Modifier,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        said?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        // Why the engine's plain replacement stands where a model was asked to reword the text.
+                        notice?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
+                        if (rebalance != null || swap || (changeUndo != null && cause == null)) {
+                            ChangeSaid(rebalance, swap, day, spreadable)
+                        } else if (cause != null) {
+                            CauseSaid(cause, day)
+                        }
+                        effects?.let { Effects(it, onOpenList, onShowDay) }
+                        if (same.isNotEmpty()) Text(stringResource(R.string.plans_same_again_line, sameWords(same)), style = MaterialTheme.typography.bodyMedium)
+                        // A recipe a substitution made without a model holds the catalogue's name as it is.
+                        if (reword != null) Hint(stringResource(R.string.plans_reword_note))
                     }
-                    if (reword != null) {
-                        OutlinedButton(onClick = { onReword(reword) }, enabled = !busy) { Text(stringResource(R.string.plans_reword_button)) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        if (changeUndo != null) {
+                            OutlinedButton(onClick = { haptics.confirmed(); onUndoChange() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_change)) }
+                        } else if (swap) {
+                            OutlinedButton(onClick = { haptics.confirmed(); onUndoSwap() }, enabled = !busy) { Text(stringResource(R.string.plans_undo_swap)) }
+                        } else if (rebalance != null) {
+                            OutlinedButton(onClick = { haptics.confirmed(); onUndo() }, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_undo)) }
+                        }
+                        if (reword != null) {
+                            OutlinedButton(onClick = { onReword(reword) }, enabled = !busy) { Text(stringResource(R.string.plans_reword_button)) }
+                        }
+                        if (spreadable) {
+                            OutlinedButton(onClick = onRest, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_rest)) }
+                        }
+                        onHistory?.let { TextButton(onClick = it) { Text(stringResource(R.string.plans_history_link)) } }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.plans_rebalance_dismiss)) }
                     }
-                    if (spreadable) {
-                        OutlinedButton(onClick = onRest, enabled = !busy) { Text(stringResource(R.string.plans_rebalance_rest)) }
-                    }
-                    onHistory?.let { TextButton(onClick = it) { Text(stringResource(R.string.plans_history_link)) } }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.plans_rebalance_dismiss)) }
                 }
             }
         }
     }
+}
+
+/** At most two thirds of the height the card is given: what it stands over stays in sight, a large font or not. */
+private fun Modifier.atMostTwoThirdsOfTheHeight(): Modifier = layout { measurable, constraints ->
+    val most = if (constraints.hasBoundedHeight) constraints.maxHeight * 2 / 3 else constraints.maxHeight
+    val placeable = measurable.measure(constraints.copy(minHeight = minOf(constraints.minHeight, most), maxHeight = most))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /**
