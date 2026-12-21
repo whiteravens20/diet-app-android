@@ -139,7 +139,7 @@ class PlansTest {
         // The plan begins today: its day is marked so, and one press goes back to it from another day.
         val today = hasText(formatDayDate(LocalDate.now().toString())) and hasText(text(R.string.plans_today))
         screen.waitUntil(20_000) { screen.onAllNodes(today and isSelected()).fetchSemanticsNodes().isNotEmpty() }
-        screen.onNodeWithText(formatDayDate(LocalDate.now().plusDays(1).toString())).performScrollTo().performClick()
+        chooseDay(LocalDate.now().plusDays(1))
         screen.waitUntil(20_000) { screen.onAllNodes(today and isSelected()).fetchSemanticsNodes().isEmpty() }
         screen.dayChange(text(R.string.plans_go_to_today))
         screen.waitUntil(20_000) { screen.onAllNodes(today and isSelected()).fetchSemanticsNodes().isNotEmpty() }
@@ -422,7 +422,8 @@ class PlansTest {
         screen.onAllNodesWithContentDescription(change)[0].performScrollTo().performClick()
         screen.onNodeWithText(text(R.string.plans_swap)).performClick()
         screen.waitForEnabled(text(R.string.plans_offer_take))
-        screen.onNode(hasText(text(R.string.plans_cooking_only)) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        // Under the offer's figures, which a large font may push below the window's edge: scrolled to, as one scrolls to it.
+        screen.onNode(hasText(text(R.string.plans_cooking_only)) and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("plans-an-offer-that-changes-both-days")
         screen.onNodeWithText(text(R.string.plans_offer_take)).performClick()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.plans_offer_title)).fetchSemanticsNodes().isEmpty() }
@@ -432,7 +433,7 @@ class PlansTest {
         val dish = (Instance.dayRecipes(account, planId, 0) - before.toSet()).single()
         assertTrue(dish in Instance.dayRecipes(account, planId, 1))
         putAwayRebalance()
-        screen.onNodeWithText(formatDayDate(LocalDate.now().plusDays(1).toString())).performScrollTo().performClick()
+        chooseDay(LocalDate.now().plusDays(1))
         val fromToday = InstrumentationRegistry.getInstrumentation().targetContext.resources
             .getStringArray(R.array.plans_cooking_day_from)[LocalDate.now().dayOfWeek.value - 1]
             .replaceFirstChar { it.titlecase(Locale.getDefault()) }
@@ -813,8 +814,9 @@ class PlansTest {
 
         // The first meal is eaten: the box beside it, named by the meal, says so to the API.
         val eaten = text(R.string.plans_action_for, text(R.string.plans_mark_eaten), title)
-        screen.waitUntil(20_000) { screen.onAllNodesWithContentDescription(eaten).fetchSemanticsNodes().isNotEmpty() }
-        // The meals are below the plan's facts and its day: on a small screen the box may be at its edge.
+        // The meals are below the plan's facts and its day: on a small screen, or at a large font, the list has drawn none
+        // of them yet, and is scrolled to the box.
+        screen.scrollTo(hasContentDescription(eaten))
         screen.onAllNodesWithContentDescription(eaten)[0].performScrollTo().performClick()
         screen.waitForTheApi(20_000) { Instance.firstMealEaten(account, planId) }
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(eaten) and isOn()).fetchSemanticsNodes().isNotEmpty() }
@@ -871,8 +873,10 @@ class PlansTest {
         // Looked for in the window alone: a meal behind it may be called as an ingredient is.
         screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).performClick()
         screen.waitForText(text(R.string.substitute_step_replace, line))
-        // A field is a frame 48 dp high: the search, which has no label and nothing under it, is that frame alone.
-        screen.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).assertHeightIsEqualTo(48.dp)
+        // A field is a frame 48 dp high at the usual size of text, and grows with a larger one: the search, which has no
+        // label and nothing under it, is that frame alone.
+        val search = screen.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        if (screen.density.fontScale == 1f) search.assertHeightIsEqualTo(48.dp) else search.assertHeightIsAtLeast(48.dp)
         screen.keepScreenshot("plans-an-ingredient-to-substitute")
         screen.onNode(hasText(text(R.string.common_close)) and hasAnyAncestor(isDialog())).performClick()
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.substitute_step_pick)).fetchSemanticsNodes().isEmpty() }
@@ -1403,6 +1407,16 @@ class PlansTest {
     private fun putAwayRebalance() {
         val dismiss = text(R.string.plans_rebalance_dismiss)
         if (screen.onAllNodesWithText(dismiss).fetchSemanticsNodes().isNotEmpty()) runCatching { screen.onNodeWithText(dismiss).performClick() }
+    }
+
+    /**
+     * Chooses the day of [date] by its chip over the day open. The chips are the list's first item, which the list no
+     * longer holds once it is scrolled far below them, as a large font scrolls it to a meal: scrolled back to first.
+     */
+    private fun chooseDay(date: LocalDate) {
+        val chip = hasText(formatDayDate(date.toString()))
+        screen.scrollTo(chip)
+        screen.onNode(chip).performScrollTo().performClick()
     }
 
     /** The cell of [date] in the calendar: what it says begins with the day's name. */
