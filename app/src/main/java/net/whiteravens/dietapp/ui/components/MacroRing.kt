@@ -22,7 +22,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.domain.Nutrition
@@ -30,6 +32,7 @@ import net.whiteravens.dietapp.domain.energyOf
 import net.whiteravens.dietapp.domain.energyPercents
 import net.whiteravens.dietapp.ui.theme.ChartAmber
 import androidx.compose.foundation.Canvas
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** Web macro-chart colours: protein → primary, fat → accent, carbs → amber. */
@@ -40,9 +43,13 @@ fun macroColors(): List<Color> = listOf(
     ChartAmber,
 )
 
+/** The room left between the ring's band and the words inside it. */
+private val WORDS_CLEAR = 6.dp
+
 /**
  * Donut of the protein / fat / carb split of the energy, as a profile's split is set, with the
- * calorie total in the middle: the Compose take on the web dashboard's ring.
+ * calorie total in the middle: the Compose take on the web dashboard's ring. It is [size] across, or more where the
+ * words inside it need more at the phone's size of text: they stand whole within the hole, clear of the band.
  */
 @Composable
 fun MacroRing(
@@ -56,30 +63,43 @@ fun MacroRing(
     val values = energyOf(listOf(nutrition.protein, nutrition.fat, nutrition.carbs))
     val total = values.sum().takeIf { it > 0 } ?: 1.0
     val track = fillApart()
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size)) {
-            val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Butt)
-            val inset = strokeWidth.toPx() / 2
-            val arcSize = Size(this.size.width - stroke.width, this.size.height - stroke.width)
-            val topLeft = Offset(inset, inset)
-            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = stroke)
-            var start = -90f
-            values.forEachIndexed { i, v ->
-                val sweep = (v / total * 360f).toFloat()
-                if (sweep > 0f) {
-                    drawArc(colors[i], start, sweep, false, topLeft, arcSize, style = stroke)
-                    start += sweep
+    Layout(
+        modifier = modifier,
+        content = {
+            Canvas(Modifier) {
+                val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Butt)
+                val inset = strokeWidth.toPx() / 2
+                val arcSize = Size(this.size.width - stroke.width, this.size.height - stroke.width)
+                val topLeft = Offset(inset, inset)
+                drawArc(track, 0f, 360f, false, topLeft, arcSize, style = stroke)
+                var start = -90f
+                values.forEachIndexed { i, v ->
+                    val sweep = (v / total * 360f).toFloat()
+                    if (sweep > 0f) {
+                        drawArc(colors[i], start, sweep, false, topLeft, arcSize, style = stroke)
+                        start += sweep
+                    }
                 }
             }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${nutrition.calories.roundToInt()}", style = MaterialTheme.typography.titleLarge)
-            Text(
-                centerLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${nutrition.calories.roundToInt()}", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    centerLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
+    ) { (ring, words), constraints ->
+        val inside = words.measure(Constraints())
+        // The words' corners on a circle within the band: the hole is as wide as their block's diagonal, and more.
+        val needed = hypot(inside.width.toFloat(), inside.height.toFloat()) + 2 * (strokeWidth + WORDS_CLEAR).toPx()
+        val across = maxOf(size.roundToPx(), needed.roundToInt()).coerceAtMost(constraints.maxWidth)
+        val drawn = ring.measure(Constraints.fixed(across, across))
+        layout(across, across) {
+            drawn.place(0, 0)
+            inside.place((across - inside.width) / 2, (across - inside.height) / 2)
         }
     }
 }
