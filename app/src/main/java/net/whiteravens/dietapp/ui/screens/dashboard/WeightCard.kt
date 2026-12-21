@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,7 +40,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
-import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.TakeBackLast
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
@@ -123,15 +121,12 @@ internal fun WeightCard(
                     Text(stringResource(if (log.logging) R.string.weight_logging else R.string.weight_log))
                 }
                 if (latest != null) {
-                    TextButton(onClick = { confirming = true }, enabled = !log.removing) {
-                        Icon(AppIcons.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(stringResource(R.string.weight_remove_latest), modifier = Modifier.padding(start = 4.dp))
-                        Text(
-                            "(${stringResource(R.string.weight_remove_latest_label, latestWeight, latestDate)})",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
+                    TakeBackLast(
+                        label = stringResource(R.string.weight_remove_latest),
+                        which = stringResource(R.string.weight_remove_latest_label, latestWeight, latestDate),
+                        onClick = { confirming = true },
+                        enabled = !log.removing,
+                    )
                     if (waiting) WaitingMark()
                 }
             }

@@ -43,6 +43,7 @@ import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.startSignedIn
+import net.whiteravens.dietapp.testing.takingBack
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
@@ -297,11 +298,11 @@ class DashboardTest {
         screen.keepScreenshot("dashboard-a-weight-logged")
 
         // The last entry taken back once it is confirmed; the one before it stays, and is the one offered next.
-        screen.onNodeWithText(text(R.string.weight_remove_latest)).performScrollTo().performClick()
+        screen.onNode(takingBack(text(R.string.weight_remove_latest))).performScrollTo().performClick()
         screen.onNode(hasText(text(R.string.common_delete)) and hasAnyAncestor(isDialog())).performClick()
         screen.waitForTheApi(20_000) { Instance.weights(account, profileId) == listOf(80.6) }
         val before = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(80.6)
-        screen.waitForText("(${text(R.string.weight_remove_latest_label, heldTogether("$before kg"), formatDate(threeDaysAgo.toString()))})")
+        screen.waitForText("(${text(R.string.weight_remove_latest_label, heldTogether("$before kg"), formatDate(threeDaysAgo.toString()))})", substring = true)
         // One weight again: the line of words in the chart's place.
         screen.scrollToText(text(R.string.weight_empty))
     }
@@ -334,11 +335,11 @@ class DashboardTest {
         screen.onNode(hasText(text(R.string.water_add)) and hasClickAction()).performScrollTo().performClick()
         screen.waitForTheApi { Instance.water(account, profileId, today) == 370 }
         screen.scrollTo(drunk(370))
-        screen.onNodeWithText(text(R.string.water_remove_last)).performScrollTo()
+        screen.onNode(takingBack(text(R.string.water_remove_last))).performScrollTo()
         screen.keepScreenshot("dashboard-water")
 
         // The last entry taken back: the 120 ml, and the 250 ml are left.
-        screen.onNodeWithText(text(R.string.water_remove_last)).performScrollTo().performClick()
+        screen.onNode(takingBack(text(R.string.water_remove_last))).performScrollTo().performClick()
         screen.waitForTheApi { Instance.water(account, profileId, today) == 250 }
         screen.scrollTo(drunk(250))
 
@@ -459,7 +460,7 @@ class DashboardTest {
         val today = formatDate(LocalDate.now().toString())
         val kg = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(81.5)
         val latest = "(${text(R.string.weight_remove_latest_label, heldTogether("$kg kg"), today)})"
-        screen.waitForText(latest)
+        screen.waitForText(latest, substring = true)
         screen.waitForText(text(R.string.change_waiting))
         screen.onNodeWithText(text(R.string.change_waiting)).performScrollTo()
         screen.keepScreenshot("dashboard-a-weight-logged-offline")
@@ -471,7 +472,7 @@ class DashboardTest {
         screen.airplaneMode(false)
         screen.waitForTheApi(90_000) { Instance.weights(account, profileId) == listOf(81.5, 80.6) }
         screen.waitUntil(30_000) { screen.onAllNodes(waiting).fetchSemanticsNodes().isEmpty() }
-        screen.scrollTo(hasText(latest))
+        screen.scrollTo(hasText(latest, substring = true))
         screen.waitUntil(30_000) { screen.onAllNodesWithText(text(R.string.change_waiting)).fetchSemanticsNodes().isEmpty() }
         screen.scrollTo(hasContentDescription(today, substring = true))
         screen.keepScreenshot("dashboard-a-weight-logged-offline-sent")

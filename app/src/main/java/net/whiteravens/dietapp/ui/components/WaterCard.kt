@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -156,15 +154,12 @@ internal fun WaterCardContent(
             state.last?.let { last ->
                 val at = last.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
                 FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { haptics.confirmed(); onRemoveLast() }, enabled = !state.busy) {
-                        Icon(AppIcons.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(stringResource(R.string.water_remove_last), modifier = Modifier.padding(start = 4.dp))
-                        Text(
-                            "(${stringResource(R.string.water_remove_last_label, millilitres(last.ml), at)})",
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
+                    TakeBackLast(
+                        label = stringResource(R.string.water_remove_last),
+                        which = stringResource(R.string.water_remove_last_label, millilitres(last.ml), at),
+                        onClick = { haptics.confirmed(); onRemoveLast() },
+                        enabled = !state.busy,
+                    )
                     if (state.lastWaits) WaitingMark()
                 }
             }

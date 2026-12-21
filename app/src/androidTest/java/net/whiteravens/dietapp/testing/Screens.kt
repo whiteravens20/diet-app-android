@@ -324,6 +324,16 @@ fun ComposeTestRule.assertInOneRow(vararg fields: SemanticsMatcher) {
     assertTrue("the fields stand in one row, one height: $bounds", inRow)
 }
 
+/**
+ * A button that takes back the last entry of a card ([net.whiteravens.dietapp.ui.components.TakeBackLast]), saying
+ * [label] and the entry in brackets as one run of words: one text, which a narrow card wraps as a line of text. Two
+ * texts side by side would each keep a column of their own.
+ */
+fun takingBack(label: String): SemanticsMatcher = SemanticsMatcher("takes back the last entry in one run of words") { node ->
+    val texts = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { asRead(it.text) }
+    texts.size == 1 && texts[0].startsWith(asRead(label) + " (") && texts[0].endsWith(")")
+}
+
 /** Opens the fold of the dashboard under which the seven days, the split a day aims at and the favourite sets stand. */
 fun ComposeTestRule.openTheDashboardsMore() {
     // As the screen shows it, a word of one letter held to the next; the bottom bar's "Więcej" has nothing to expand.
