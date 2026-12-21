@@ -382,8 +382,10 @@ class PlansTest {
         // only once.
         val keep = hasContentDescription(text(R.string.plans_freeze_keep_for, rest.name, "\u0000").substringBefore("\u0000"), substring = true)
         screen.onNode(keep).performScrollTo().performClick()
-        screen.waitForTheApi { Instance.frozenStock(account, profileId)[rest.ingredientId]?.first == rest.left.toDouble() }
-        assertEquals(day.plusDays(30).toString(), Instance.frozenStock(account, profileId)[rest.ingredientId]?.second)
+        // In packages none bigger than the plan's portion of it, which a rest bigger than the portion fills more than one of.
+        val packages = { Instance.frozenPackages(account, profileId)[rest.ingredientId].orEmpty() }
+        screen.waitForTheApi { kotlin.math.abs(packages().sumOf { it.first } - rest.left) < 0.5 }
+        assertEquals(setOf(day.plusDays(30).toString()), packages().map { it.second }.toSet())
         screen.waitForText(text(R.string.plans_freeze_in_pantry))
         assertTrue(screen.onAllNodes(keep).fetchSemanticsNodes().isEmpty())
         screen.keepScreenshot("plans-freeze-given-to-the-pantry")

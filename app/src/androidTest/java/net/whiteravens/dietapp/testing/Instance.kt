@@ -933,15 +933,6 @@ object Instance {
         }
     }
 
-    /** What a profile's pantry holds frozen, by the ingredient of each frozen row: its quantity and its day. */
-    fun frozenStock(account: Account, profileId: String): Map<String, Pair<Double, String?>> {
-        val rows = JSONArray(send("GET", "inventory?profileId=$profileId", null, account.accessToken, 200, null))
-        return (0 until rows.length()).map(rows::getJSONObject).filter { it.optBoolean("frozen") }.associate { row ->
-            row.getJSONObject("ingredient").getString("id") to
-                (row.getDouble("quantity") to if (row.isNull("bestBefore")) null else row.getString("bestBefore"))
-        }
-    }
-
     /** The packages of a profile's freezer, by their ingredient: each one's quantity in its row's unit, and its day or null. */
     fun frozenPackages(account: Account, profileId: String): Map<String, List<Pair<Double, String?>>> {
         val rows = JSONArray(send("GET", "inventory?profileId=$profileId", null, account.accessToken, 200, null))
