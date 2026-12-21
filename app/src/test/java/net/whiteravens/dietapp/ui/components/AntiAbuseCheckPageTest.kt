@@ -28,4 +28,23 @@ class AntiAbuseCheckPageTest {
         assertTrue(quoted, quoted.contains("""sitekey: "a\"b","""))
         assertTrue(quoted, quoted.contains("""size: "flexible","""))
     }
+
+    @Test
+    fun `the check's view is as high as the widget is drawn, its room below kept, within its bounds`() {
+        // Drawn 65 high at the usual font, as Cloudflare draws it: the view's height as before.
+        assertEquals(72.dp, checkHeight(CheckSize.FLEXIBLE, 65.dp))
+        // A larger font makes the widget's words, and the widget, higher: 73 at font 2.0 on a phone.
+        assertEquals(80.dp, checkHeight(CheckSize.FLEXIBLE, 73.dp))
+        assertEquals(148.dp, checkHeight(CheckSize.COMPACT, 140.dp))
+        // Never lower than the size keeps, and never higher than the highest, whatever the page says.
+        assertEquals(72.dp, checkHeight(CheckSize.FLEXIBLE, 10.dp))
+        assertEquals(CHECK_HIGHEST, checkHeight(CheckSize.FLEXIBLE, 5_000.dp))
+    }
+
+    @Test
+    fun `the page says how high the widget is drawn whenever that changes`() {
+        val page = checkPage("1x00000000000000000000AA", CheckSize.FLEXIBLE)
+        assertTrue(page, page.contains("new ResizeObserver("))
+        assertTrue(page, page.contains("://height#"))
+    }
 }

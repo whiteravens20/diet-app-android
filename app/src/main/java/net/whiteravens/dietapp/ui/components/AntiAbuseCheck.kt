@@ -15,10 +15,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
@@ -53,11 +57,15 @@ fun AntiAbuseCheckDialog(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val size = checkSizeFor(maxWidth)
                 key(size) {
+                    // As high as the widget is drawn: a larger font makes its words larger, and the widget higher.
+                    var height by remember { mutableStateOf(size.height) }
                     AndroidView(
-                        modifier = Modifier.fillMaxWidth().height(size.height),
+                        modifier = Modifier.fillMaxWidth().height(height),
                         factory = { context ->
                             val view = WebView(context)
-                            showCheck(view, checkPage(siteKey, size), origin(serverUrl), { token(it) }, { failed() })
+                            showCheck(view, checkPage(siteKey, size), origin(serverUrl), { token(it) }, { failed() }) { drawn ->
+                                height = checkHeight(size, drawn)
+                            }
                             view
                         },
                     )
@@ -73,13 +81,23 @@ fun AntiAbuseCheckDialog(
  * The sizes of Cloudflare's widget, a CSS pixel of the check's page being a dp: as wide as its
  * place, 300 at least, and 65 high; or the compact one, 150 by 140, for a narrower place.
  */
-internal enum class CheckSize(val turnstile: String, val height: Dp) {
-    FLEXIBLE("flexible", 72.dp),
-    COMPACT("compact", 148.dp),
+internal enum class CheckSize(val turnstile: String, val height: Dp, val below: Dp) {
+    FLEXIBLE("flexible", 72.dp, 7.dp),
+    COMPACT("compact", 148.dp, 8.dp),
 }
 
 /** The widget that fits a place [width] wide. */
 internal fun checkSizeFor(width: Dp): CheckSize = if (width >= 300.dp) CheckSize.FLEXIBLE else CheckSize.COMPACT
+
+/**
+ * The height of the check's view for a widget of [size] drawn [drawn] high: the widget with the room the size keeps
+ * below it, never lower than the size, and never higher than [CHECK_HIGHEST], whatever a page might say.
+ */
+internal fun checkHeight(size: CheckSize, drawn: Dp): Dp =
+    (drawn + size.below).coerceIn(size.height, maxOf(size.height, CHECK_HIGHEST))
+
+/** The highest the check's view grows, a widget's words at the largest font. */
+internal val CHECK_HIGHEST = 320.dp
 
 /** The page that runs the check with [siteKey], its widget of [size]. */
 internal fun checkPage(siteKey: String, size: CheckSize): String {
@@ -96,6 +114,10 @@ internal fun checkPage(siteKey: String, size: CheckSize): String {
               callback: function (token) { location.href = '$ANSWER_SCHEME://solved#' + encodeURIComponent(token); },
               'error-callback': function () { location.href = '$ANSWER_SCHEME://failed'; }
             });
+            var check = document.getElementById('check');
+            new ResizeObserver(function () {
+              location.href = '$ANSWER_SCHEME://height#' + Math.ceil(check.getBoundingClientRect().height);
+            }).observe(check);
           }
         </script>
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=shown" async defer></script>
@@ -117,6 +139,7 @@ private fun showCheck(
     origin: String,
     onToken: (String) -> Unit,
     onFailed: () -> Unit,
+    onDrawn: (Dp) -> Unit,
 ) {
     // The check runs Cloudflare's script, which reaches no file and no content of the phone.
     val settings = view.settings
@@ -124,6 +147,10 @@ private fun showCheck(
     settings.domStorageEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
+    // Cloudflare's widget is drawn at the sizes it is made for: a larger font of the phone, which a WebView applies to
+    // every frame, makes its words overflow a frame of a fixed height and covers its box. The window's own words still
+    // follow the phone's font.
+    settings.textZoom = 100
     // Its answer comes back as a navigation to an address of the app's own scheme, which goes
     // nowhere, so no object of the app is open to the page's scripts. Any other navigation, a link
     // the check might show, is not followed.
@@ -133,6 +160,8 @@ private fun showCheck(
             when (answer?.host) {
                 "solved" -> answer?.fragment?.takeIf { it.isNotEmpty() }?.let(onToken) ?: onFailed()
                 "failed" -> onFailed()
+                // How high the widget is drawn, in the page's pixels, which are dp.
+                "height" -> answer?.fragment?.toIntOrNull()?.takeIf { it > 0 }?.let { onDrawn(it.dp) }
             }
             return true
         }
