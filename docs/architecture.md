@@ -38,7 +38,13 @@ produces — it never computes nutrition itself. The backend is the single sourc
   A screen has one filled button, the one its work starts with (a window's, the one that
   confirms); the buttons beside it or repeated down a list are tonal, outlined or text, and
   the water's quick amounts are one joined group of tonal buttons, each on its own at a large
-  font. What cannot be undone stands in a menu or behind a window that asks first.
+  font. What cannot be undone stands in a menu or behind a window that asks first. At a large
+  font a button that names an entry in brackets says it in one run of words, which wraps as a
+  line of text (`ui/components/TakeBackLast.kt`), a ring with words inside grows until they stand
+  clear of its band (`ui/components/MacroRing.kt`), a menu opens at its first item each time,
+  however far it was scrolled before (`ui/components/MenuScroll.kt`), and a row of short fields
+  stands one under another where they do not fit beside each other (`ui/components/SideBySide.kt`),
+  which the journeys hold it to at any size of text.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
