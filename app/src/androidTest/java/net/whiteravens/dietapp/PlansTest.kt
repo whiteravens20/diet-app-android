@@ -48,7 +48,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.asRead
 import net.whiteravens.dietapp.testing.Instance
-import net.whiteravens.dietapp.testing.assertInOneRow
+import net.whiteravens.dietapp.testing.assertLaidOutAs
+import net.whiteravens.dietapp.ui.screens.plans.DATE_AND_LENGTH
+import net.whiteravens.dietapp.ui.screens.plans.MACROS_SIDE_BY_SIDE
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
 import net.whiteravens.dietapp.testing.dayChange
 import net.whiteravens.dietapp.testing.keepScreenshot
@@ -100,9 +102,9 @@ class PlansTest {
         screen.onNode(hasText(text(R.string.plans_generate)) and hasClickAction()).performClick()
 
         // The new plan's form: three days, cooked ahead, four meals a day instead of the profile's own. When it begins
-        // and for how long stand side by side.
+        // and for how long stand side by side, or one under the other at a size of text they do not fit beside.
         screen.waitForText(text(R.string.plans_start_date))
-        screen.assertInOneRow(hasText(text(R.string.plans_start_date)), hasText(text(R.string.plans_duration_days)))
+        screen.assertLaidOutAs(DATE_AND_LENGTH, hasText(text(R.string.plans_start_date)), hasText(text(R.string.plans_duration_days)))
         screen.onNodeWithText(text(R.string.plans_duration_days)).performTextReplacement("3")
         screen.putKeyboardAway()
         screen.onNodeWithText(text(R.string.plans_meal_prep)).performScrollTo().performClick()
@@ -830,8 +832,11 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_custom_protein)).performScrollTo().performTextInput("12")
         screen.onNodeWithText(text(R.string.plans_custom_fat)).performScrollTo().performTextInput("8")
         screen.onNodeWithText(text(R.string.plans_custom_carbs)).performScrollTo().performTextInput("40")
-        // The three macronutrients stand side by side.
-        screen.assertInOneRow(*listOf(R.string.plans_custom_protein, R.string.plans_custom_fat, R.string.plans_custom_carbs).map { hasText(text(it)) }.toTypedArray())
+        // The three macronutrients stand side by side, or one under another at a size of text they do not fit beside.
+        screen.assertLaidOutAs(
+            MACROS_SIDE_BY_SIDE,
+            *listOf(R.string.plans_custom_protein, R.string.plans_custom_fat, R.string.plans_custom_carbs).map { hasText(text(it)) }.toTypedArray(),
+        )
         screen.onNodeWithText(text(R.string.plans_custom_servings)).performScrollTo().performTextReplacement("2")
         screen.waitForText(text(R.string.plans_custom_total, "600", "24", "16", "80"))
         screen.keepScreenshot("plans-a-meal-of-ones-own")

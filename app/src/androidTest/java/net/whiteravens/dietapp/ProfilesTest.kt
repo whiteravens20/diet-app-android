@@ -27,7 +27,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
-import net.whiteravens.dietapp.testing.assertInOneRow
+import net.whiteravens.dietapp.testing.assertLaidOutAs
+import net.whiteravens.dietapp.ui.screens.profiles.BODY_FIGURES
 import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.keepScreenshot
@@ -155,8 +156,9 @@ class ProfilesTest {
         type(text(R.string.profile_weight, unit.code), weight)
         screen.onNode(hasText(text(R.string.profile_weight, unit.code)) and hasSetTextAction())
             .assert(!hasStateDescription(text(R.string.common_optional)))
-        // Age, height and weight stand side by side.
-        screen.assertInOneRow(
+        // Age, height and weight stand side by side, or one under another at a size of text they do not fit beside.
+        screen.assertLaidOutAs(
+            BODY_FIGURES,
             *listOf(text(R.string.profile_age), text(R.string.profile_height_cm), text(R.string.profile_weight, unit.code))
                 .map { hasText(it) and hasSetTextAction() }.toTypedArray(),
         )

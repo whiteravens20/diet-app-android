@@ -65,6 +65,7 @@ import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import net.whiteravens.dietapp.ui.components.FieldRow
 
 /**
  * A text of the app's, in the language the device runs in, with [args] put in. Without arguments it is read as the
@@ -322,6 +323,23 @@ fun ComposeTestRule.assertInOneRow(vararg fields: SemanticsMatcher) {
     val bounds = fields.map { onNode(it).fetchSemanticsNode().boundsInRoot }
     val inRow = bounds.zipWithNext().all { (one, next) -> abs(one.top - next.top) < 1f && abs(one.height - next.height) < 1f && one.right <= next.left }
     assertTrue("the fields stand in one row, one height: $bounds", inRow)
+}
+
+/**
+ * Asserts that [fields], a row of short fields [row] lays out (`SideBySide`), stand as it lays them out at the phone's
+ * size of text: side by side in one row ([assertInOneRow]) where the row's need at that size fits the width they share,
+ * and one under another, each the whole of that width, where it does not.
+ */
+internal fun ComposeTestRule.assertLaidOutAs(row: FieldRow, vararg fields: SemanticsMatcher) {
+    val bounds = fields.map { onNode(it).fetchSemanticsNode().boundsInRoot }
+    val shared = bounds.maxOf { it.right } - bounds.minOf { it.left }
+    val needs = with(density) { row.need.toPx() } * density.fontScale
+    if (shared >= needs) {
+        assertInOneRow(*fields)
+    } else {
+        val stacked = bounds.zipWithNext().all { (one, next) -> one.bottom <= next.top && abs(one.left - next.left) < 1f && abs(one.width - next.width) < 1f }
+        assertTrue("the fields stand one under another, each the whole width, as the row needs $needs px of $shared: $bounds", stacked)
+    }
 }
 
 /**
