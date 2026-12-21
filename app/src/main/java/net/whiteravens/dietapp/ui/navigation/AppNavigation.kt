@@ -67,6 +67,7 @@ import net.whiteravens.dietapp.data.config.webAppAddress
 import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.ServerVersion
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ChangesViewModel
 import net.whiteravens.dietapp.ui.components.ConfirmEmailNotice
@@ -189,7 +190,7 @@ class RootViewModel @Inject constructor(
         .map { it as Boolean? }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val serverVersion: StateFlow<ServerVersion> = server.version
+    val serverVersion: StateFlow<ServerVersion> = server.version.asScreenState(viewModelScope)
 
     /** Where the server's web application is, which the app opens for what it leaves to it; null before a server is chosen. */
     val webApp: StateFlow<String?> = serverConfig.baseUrl

@@ -17,6 +17,7 @@ import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.SignInResult
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import javax.inject.Inject
 
@@ -92,7 +93,7 @@ class AuthViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The site key of the anti-abuse check the server asks for, or null. */
-    val checkSiteKey: StateFlow<String?> = instance.checkSiteKey
+    val checkSiteKey: StateFlow<String?> = instance.checkSiteKey.asScreenState(viewModelScope)
 
     /** Whether the server sends mail; null until it has said. A new password is asked for by mail. */
     val mailsSent: StateFlow<Boolean?> = instance.rules

@@ -23,6 +23,7 @@ import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfilePreferences
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.ReadingAnew
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
 import java.util.Locale
@@ -124,7 +125,7 @@ class ProfilesViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** How many profiles the instance allows an account, and what its catalogue holds; null until it has said. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     private val searching = mutableMapOf<Pair<String, IngredientList>, Job>()
     private val again = ReadingAnew()

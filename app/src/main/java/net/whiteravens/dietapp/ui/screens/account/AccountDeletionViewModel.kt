@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.account
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,7 +50,7 @@ class AccountDeletionViewModel @Inject constructor(
         if (_state.value.deleting || !confirms(typed, address) || password.isEmpty() || code?.isEmpty() == true) return
         val asked = _state.value.codeAsked
         _state.value = UiState(deleting = true, codeAsked = asked)
-        application.launch {
+        application.launch(Dispatchers.Main.immediate) {
             attempt { users.deleteAccount(password, code) }
                 .onSuccess { auth.leave() }
                 .onFailure { e ->

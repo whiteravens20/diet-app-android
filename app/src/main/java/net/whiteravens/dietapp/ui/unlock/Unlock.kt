@@ -114,7 +114,7 @@ class Unlock @Inject constructor(
 
     /** Signs out from the locked screen: the changes waiting go first where they can, as at any sign-out. */
     fun leave() {
-        application.launch {
+        application.launch(Dispatchers.Main.immediate) {
             runCatching { changes.drain(sender::send) }
             auth.signOut()
         }
@@ -135,7 +135,7 @@ class Unlock @Inject constructor(
             return done(false)
         }
         val shown = ask(Asking.TurnOn) { result ->
-            application.launch {
+            application.launch(Dispatchers.Main.immediate) {
                 if (result is AuthenticationResult.Success) {
                     store.turnOn()
                     done(true)
@@ -154,7 +154,7 @@ class Unlock @Inject constructor(
     /** Turns it off after a prompt that passed, its key with it; cancelled, it stays on. [done] says whether it is off. */
     fun turnOff(done: (Boolean) -> Unit) {
         val shown = ask(Asking.TurnOff) { result ->
-            application.launch {
+            application.launch(Dispatchers.Main.immediate) {
                 if (result is AuthenticationResult.Success) {
                     store.forget()
                     device.deleteKey()

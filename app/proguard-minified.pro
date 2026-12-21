@@ -79,6 +79,7 @@
 -keep class net.whiteravens.dietapp.ui.theme.ThemeKt { *** DietAppTheme(...); }
 -keep class net.whiteravens.dietapp.ui.components.NameAndTrailKt { *** NameAndTrail*(...); }
 -keep class net.whiteravens.dietapp.ui.components.TextKt { *** Text*(...); }
+-keep class net.whiteravens.dietapp.ui.common.ScreenStateKt { *** asScreenState(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.WideWindowKt { *** isWide*(...); *** getWIDE_FROM*(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.Tab { *; }

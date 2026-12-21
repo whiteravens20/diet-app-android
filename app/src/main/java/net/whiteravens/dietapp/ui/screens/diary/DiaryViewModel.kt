@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,7 @@ import net.whiteravens.dietapp.ui.common.PantryQuestion
 import net.whiteravens.dietapp.ui.common.PantryQuestions
 import net.whiteravens.dietapp.ui.common.PantryWindow
 import net.whiteravens.dietapp.ui.common.ReadingAnew
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.navigation.DiaryRoute
 import java.io.IOException
@@ -236,7 +238,7 @@ class DiaryViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** What the instance allows: a day of the diary takes a setting of its own only where it names the week. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     private var reading: Job? = null
 
@@ -644,7 +646,7 @@ class DiaryViewModel @Inject constructor(
     override fun onCleared() {
         // A removal still waiting is not taken back by leaving the screen: it is sent from the application's scope.
         val removal = later.take() ?: return
-        application.launch { runCatching { diary.remove(removal.profileId, removal.entry.id) } }
+        application.launch(Dispatchers.Main.immediate) { runCatching { diary.remove(removal.profileId, removal.entry.id) } }
     }
 
     /**

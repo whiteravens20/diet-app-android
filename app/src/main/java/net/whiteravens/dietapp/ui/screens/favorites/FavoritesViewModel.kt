@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -249,7 +250,7 @@ class FavoritesViewModel @Inject constructor(
     override fun onCleared() {
         // A removal still waiting is not taken back by leaving the screen: it is sent from the application's scope.
         val removal = later.take() ?: return
-        application.launch { runCatching { favorites.unmark(removal.profileId, removal.item.recipeId) } }
+        application.launch(Dispatchers.Main.immediate) { runCatching { favorites.unmark(removal.profileId, removal.item.recipeId) } }
     }
 
     /** Takes the mark off the recipe of [removal]; the list is read again either way, as a mark taken off elsewhere is gone too. */

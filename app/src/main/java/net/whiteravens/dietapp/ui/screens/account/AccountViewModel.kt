@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -234,7 +235,7 @@ class AccountViewModel @Inject constructor(
         _state.update { it.copy(signingOut = true, leaving = null) }
         when (then) {
             Leaving.SignOut -> viewModelScope.launch { auth.signOut() }
-            is Leaving.ToServer -> application.launch {
+            is Leaving.ToServer -> application.launch(Dispatchers.Main.immediate) {
                 auth.signOut()
                 server.save(then.url)
             }

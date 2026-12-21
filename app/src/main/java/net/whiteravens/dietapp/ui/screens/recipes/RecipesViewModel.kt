@@ -30,6 +30,7 @@ import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.RecipeFilter
 import net.whiteravens.dietapp.domain.RecipePage
 import net.whiteravens.dietapp.ui.common.ReadingAnew
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
 import javax.inject.Inject
@@ -49,7 +50,7 @@ class RecipesViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What the instance names: the cuisines a recipe may be of among them. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     enum class Tab { LIBRARY, MINE }
 

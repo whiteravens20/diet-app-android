@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ import net.whiteravens.dietapp.domain.PantryPortion
 import net.whiteravens.dietapp.ui.common.GONE_WITHIN_MILLIS
 import net.whiteravens.dietapp.ui.common.LaterRemoval
 import net.whiteravens.dietapp.ui.common.ReadingAnew
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel
 import java.io.IOException
@@ -68,7 +70,7 @@ class PantryViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What the instance names: whether its pantry may be cleared at once among it. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     /** What could not be done: something put in, a row changed, a row taken out, a row put into the freezer. */
     enum class Failure { ADD, CHANGE, REMOVE, FREEZE }
@@ -557,7 +559,7 @@ class PantryViewModel @Inject constructor(
     override fun onCleared() {
         // A removal still waiting is not taken back by leaving the screen: it is sent from the application's scope.
         val removal = later.take() ?: return
-        application.launch { runCatching { pantry.remove(removal.profileId, removal.row.id) } }
+        application.launch(Dispatchers.Main.immediate) { runCatching { pantry.remove(removal.profileId, removal.row.id) } }
     }
 
     /**

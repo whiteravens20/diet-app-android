@@ -19,6 +19,7 @@ import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MealPlan
 import net.whiteravens.dietapp.domain.Reroll
 import net.whiteravens.dietapp.domain.RerollPreview
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import javax.inject.Inject
 
@@ -54,7 +55,7 @@ class RerollViewModel @Inject constructor(
     )
 
     /** What the instance says, its figures of a plan that wastes less among them. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()

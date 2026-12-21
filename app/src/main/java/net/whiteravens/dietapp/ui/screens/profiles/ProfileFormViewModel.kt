@@ -31,6 +31,7 @@ import net.whiteravens.dietapp.domain.PlanLimits
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfileFigures
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
 import java.util.Locale
@@ -145,7 +146,7 @@ class ProfileFormViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** What the instance's catalogue holds, for the marks on the diets; null until it has said. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     init {
         load()

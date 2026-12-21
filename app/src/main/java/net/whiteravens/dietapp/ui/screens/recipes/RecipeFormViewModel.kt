@@ -24,6 +24,7 @@ import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LineIngredient
 import net.whiteravens.dietapp.domain.RecipePreview
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.navigation.RecipeFormRoute
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel
@@ -48,7 +49,7 @@ class RecipeFormViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What the instance names: the cuisines a recipe may be of among them. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     data class UiState(
         /** The recipe edited, by its id; null for a new one. */

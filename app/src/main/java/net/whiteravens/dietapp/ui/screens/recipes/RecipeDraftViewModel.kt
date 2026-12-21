@@ -19,6 +19,7 @@ import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.RecipeDraftAsk
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import javax.inject.Inject
 
@@ -41,7 +42,7 @@ class RecipeDraftViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What the instance names: the cuisines a recipe may be of among them. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     data class UiState(
         val profiles: List<ProfileDetails> = emptyList(),

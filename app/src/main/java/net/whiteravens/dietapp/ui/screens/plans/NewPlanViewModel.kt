@@ -31,6 +31,7 @@ import net.whiteravens.dietapp.domain.perKgSplit
 import net.whiteravens.dietapp.domain.PlanAsk
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.RelaxationNeeded
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.profiles.OwnFault
 import net.whiteravens.dietapp.ui.screens.profiles.OwnTargetsTyped
@@ -140,7 +141,7 @@ class NewPlanViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** What the instance's catalogue holds and the most a recipe repeats where it sets one; null until it has said. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     private var askingOverlap: Job? = null
 

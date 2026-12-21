@@ -15,15 +15,16 @@ import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.ServerVersion
 import net.whiteravens.dietapp.ui.common.ReadingAnew
 import javax.inject.Inject
+import net.whiteravens.dietapp.ui.common.asScreenState
 
 /** What the instance publishes of itself, read anew when the screen opens, when it is shown again and when it is pulled down. */
 @HiltViewModel
 class AboutViewModel @Inject constructor(private val server: ServerRepository) : ViewModel() {
     /** Its limits, how to reach its operator and where its users find help; null until it has said. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
     /** The version of the API the server runs, as far as it has said. */
-    val version: StateFlow<ServerVersion> = server.version
+    val version: StateFlow<ServerVersion> = server.version.asScreenState(viewModelScope)
 
     private val _pulled = MutableStateFlow(false)
 

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import net.whiteravens.dietapp.data.update.Updates
 import net.whiteravens.dietapp.data.update.VersionFile
 import net.whiteravens.dietapp.di.ApplicationScope
 import javax.inject.Inject
+import net.whiteravens.dietapp.ui.common.asScreenState
 
 /** A newer build of the application: whether one is out, getting it, and asking for it. */
 @HiltViewModel
@@ -39,7 +41,7 @@ class UpdateViewModel @Inject constructor(
 
     val on: StateFlow<Boolean> = updates.on.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-    val step: StateFlow<UpdateStep> = installer.step
+    val step: StateFlow<UpdateStep> = installer.step.asScreenState(viewModelScope)
 
     private val _asking = MutableStateFlow(false)
     val asking: StateFlow<Boolean> = _asking.asStateFlow()
@@ -55,7 +57,7 @@ class UpdateViewModel @Inject constructor(
      * got on after the screen is left, and what comes of it shows wherever its card is.
      */
     fun get() {
-        application.launch { updates.toGet()?.let { installer.get(it) } }
+        application.launch(Dispatchers.Main.immediate) { updates.toGet()?.let { installer.get(it) } }
     }
 
     /** Hides the card of [version] for a day, and drops what was downloaded of it. */

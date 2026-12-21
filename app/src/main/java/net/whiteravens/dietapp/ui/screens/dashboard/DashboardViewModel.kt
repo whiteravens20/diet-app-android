@@ -34,6 +34,7 @@ import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.WeightEntry
 import net.whiteravens.dietapp.domain.WeightPoint
 import net.whiteravens.dietapp.ui.common.ReadingAnew
+import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.diary.isOfADiary
 import net.whiteravens.dietapp.ui.screens.diary.waitingOverDay
@@ -64,7 +65,7 @@ class DashboardViewModel @Inject constructor(
     server: ServerRepository,
 ) : ViewModel() {
     /** What the instance says of itself; null until it was read. Whether it offers products says whether the camera is offered. */
-    val rules: StateFlow<InstanceRules?> = server.rules
+    val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
 
     /**
