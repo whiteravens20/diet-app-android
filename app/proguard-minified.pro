@@ -60,6 +60,7 @@
 -keep class net.whiteravens.dietapp.ui.screens.recipes.RecipeFormScreenKt { *** getSERVINGS_AND_TIMES(); *** getDIFFICULTY_AND_CUISINE(); }
 -keep class net.whiteravens.dietapp.ui.components.SideBySideKt { *** SideBySide(...); }
 -keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); }
+-keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
 -keep class net.whiteravens.dietapp.ui.components.FieldRow { *; }
 -keep class net.whiteravens.dietapp.ui.components.DateFieldKt { *** DateField(...); }
 -keep class net.whiteravens.dietapp.domain.OwnRecipeKt { *** getDIFFICULTIES(); }

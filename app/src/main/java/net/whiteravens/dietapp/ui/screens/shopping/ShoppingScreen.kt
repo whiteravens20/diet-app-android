@@ -73,6 +73,7 @@ import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.unitName
+import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -588,7 +589,7 @@ internal fun ListActions(onShare: () -> Unit, onTableAndPrint: () -> Unit, onDel
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.shopping_list_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()

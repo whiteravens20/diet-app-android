@@ -97,6 +97,7 @@ import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.domain.ThawParcel
+import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
@@ -1043,7 +1044,7 @@ private fun PlanActions(onTableAndPrint: () -> Unit, onApplySet: (() -> Unit)?, 
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.plans_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()
@@ -1516,7 +1517,7 @@ private fun DayChanges(
 /** The ways to change a day, each by what it is called, in the menu its options open: a pick closes the menu first. */
 @Composable
 internal fun DayChangesMenu(ways: List<Pair<Int, () -> Unit>>, expanded: Boolean, onDismiss: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, scrollState = menuScroll(expanded)) {
         ways.forEach { (label, action) ->
             DropdownMenuItem(
                 text = { Text(stringResource(label)) },
@@ -2110,7 +2111,7 @@ private fun MealChanges(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()

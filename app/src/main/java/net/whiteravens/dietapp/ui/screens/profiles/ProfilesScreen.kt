@@ -61,6 +61,7 @@ import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.weightLabel
+import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppScreen
@@ -204,7 +205,7 @@ private fun ProfileCard(profile: ProfileDetails, unit: WeightUnit, deleting: Boo
                 IconButton(onClick = { menu = true }, enabled = !deleting) {
                     Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.profiles_options), figures.name))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, scrollState = menuScroll(menu)) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
                         onClick = {

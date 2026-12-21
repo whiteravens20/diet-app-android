@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.domain.OwnProductState
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.unitName
+import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
@@ -218,7 +219,7 @@ private fun OwnProductCard(own: OwnProduct, asking: ProductsViewModel.Ask?, busy
                             contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.products_options), product.name),
                         )
                     }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, scrollState = menuScroll(menu)) {
                         if (own.state == OwnProductState.SENT) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.products_withdraw)) },

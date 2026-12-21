@@ -28,6 +28,7 @@ import androidx.core.graphics.drawable.toBitmap
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.RecipeSource
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.Text
@@ -231,7 +232,7 @@ fun RecipeShareMenu(recipe: SharedRecipe) {
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.Share, contentDescription = chooser)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.recipe_share_text)) },
                 leadingIcon = { Icon(AppIcons.Share, contentDescription = null) },
