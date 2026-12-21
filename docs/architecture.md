@@ -8,7 +8,11 @@ produces — it never computes nutrition itself. The backend is the single sourc
 ## Layers
 
 - `ui/` holds the Jetpack Compose screens, the Material 3 theme and the shared components.
-  Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`. The tabs stand in
+  Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`, written on the main
+  thread: a state of the app's data reaches the screen through its view model
+  (`ui/common/ScreenState.kt`), and a screen's work that outlives it runs in the application's
+  scope on the main thread as well, since a composition woken on another thread lays out there,
+  which Compose does not allow. The tabs stand in
   a bar at the bottom of the window, or in a rail at its start where the window is wide: 840 dp
   across and 480 dp high at least, as a tablet held sideways (`ui/navigation/WideWindow.kt`); a
   phone held sideways keeps the bar. In a wide window the account's settings, shopping, recipes
@@ -44,7 +48,12 @@ produces — it never computes nutrition itself. The backend is the single sourc
   clear of its band (`ui/components/MacroRing.kt`), a menu opens at its first item each time,
   however far it was scrolled before (`ui/components/MenuScroll.kt`), and a row of short fields
   stands one under another where they do not fit beside each other (`ui/components/SideBySide.kt`),
-  which the journeys hold it to at any size of text.
+  which the journeys hold it to at any size of text. A card over a screen takes two thirds of it
+  at most, its words scrolling under its buttons (`ui/screens/plans/RebalanceCard.kt`); the check of
+  Cloudflare draws its widget at the size the widget is made for, its window as high as the widget
+  is drawn (`ui/components/AntiAbuseCheck.kt`); a text held
+  together and let go where a line broke it stays let go on a narrower line, and is held again on
+  a wider one alone (`ui/components/Text.kt`).
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
