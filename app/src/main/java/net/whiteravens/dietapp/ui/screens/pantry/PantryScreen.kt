@@ -228,6 +228,7 @@ fun PantryScreen(
                                         icon = AppIcons.Inventory,
                                         title = stringResource(R.string.pantry_empty_title),
                                         description = stringResource(R.string.pantry_empty_body),
+                                        photo = R.drawable.empty_pantry,
                                     )
                                 }
 

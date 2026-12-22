@@ -331,5 +331,6 @@ class PantryTest {
         screen.waitForTheApi { Instance.pantry(account, profileId).isEmpty() }
         screen.waitForText(text(R.string.pantry_empty_title))
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_clear)) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+        screen.keepScreenshot("pantry-empty")
     }
 }

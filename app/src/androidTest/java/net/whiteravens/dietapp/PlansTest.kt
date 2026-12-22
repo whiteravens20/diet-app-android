@@ -100,7 +100,10 @@ class PlansTest {
 
         screen.openTab(text(R.string.tab_meal_plans))
         screen.waitForEnabled(text(R.string.plans_generate))
-        screen.onNode(hasText(text(R.string.plans_generate)) and hasClickAction()).performClick()
+        // A profile without plans yet: the photograph of the web's page without them, in place of the icon.
+        screen.scrollToText(text(R.string.plans_empty))
+        screen.keepScreenshot("plans-none-yet")
+        screen.onNode(hasText(text(R.string.plans_generate)) and hasClickAction()).performScrollTo().performClick()
 
         // The new plan's form: three days, cooked ahead, four meals a day instead of the profile's own. When it begins
         // and for how long stand side by side, or one under the other at a size of text they do not fit beside.

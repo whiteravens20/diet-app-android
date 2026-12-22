@@ -80,6 +80,7 @@ fun MealPlansScreen(
                         icon = AppIcons.DateRange,
                         title = stringResource(R.string.plans_no_profile),
                         description = stringResource(R.string.plans_no_profile_body),
+                        photo = R.drawable.empty_plans,
                         cta = {
                             Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
                                 Text(stringResource(R.string.plans_no_profile_cta))
@@ -149,6 +150,7 @@ fun MealPlansScreen(
                                 icon = AppIcons.DateRange,
                                 title = stringResource(R.string.plans_empty),
                                 description = stringResource(R.string.plans_empty_body),
+                                photo = R.drawable.empty_plans,
                             )
                         }
                     }

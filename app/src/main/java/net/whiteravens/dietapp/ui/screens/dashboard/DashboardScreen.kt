@@ -151,6 +151,7 @@ fun DashboardScreen(
                         icon = AppIcons.Person,
                         title = stringResource(R.string.dashboard_welcome),
                         description = stringResource(R.string.dashboard_no_profiles),
+                        photo = R.drawable.empty_home,
                         cta = {
                             Button(onClick = onCreateProfile, shape = MaterialTheme.shapes.medium) {
                                 Text(stringResource(R.string.dashboard_create_first_profile_cta))
