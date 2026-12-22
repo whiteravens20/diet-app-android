@@ -347,6 +347,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: .github/scripts/keep-part-results.sh "$PART"
 
+      # Those of a configuration that names one class; the three parts of the others are counted together, below.
+      - name: Check that every journey ran
+        if: matrix.config.only
+        run: .github/scripts/journeys-ran.sh
+
       - name: Keep what diet-app logged
         if: always()
         working-directory: ${{ runner.temp }}/diet-app
