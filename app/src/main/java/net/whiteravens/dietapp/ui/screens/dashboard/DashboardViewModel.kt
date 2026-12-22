@@ -39,12 +39,12 @@ import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.diary.isOfADiary
 import net.whiteravens.dietapp.ui.screens.diary.waitingOverDay
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -62,6 +62,7 @@ class DashboardViewModel @Inject constructor(
     private val notifications: NotificationRepository,
     private val queue: ChangeQueue,
     private val diary: DiaryRepository,
+    private val units: WeightUnits,
     server: ServerRepository,
 ) : ViewModel() {
     /** What the instance says of itself; null until it was read. Whether it offers products says whether the camera is offered. */
@@ -119,7 +120,7 @@ class DashboardViewModel @Inject constructor(
         val profiles: List<ProfileStats> = emptyList(),
         val error: Throwable? = null,
         /** The unit weights are shown and typed in: the account's, and until it has chosen one, that of where the phone is. */
-        val unit: WeightUnit = WeightUnit.of(null, Locale.getDefault()),
+        val unit: WeightUnit,
         /** Each profile's weight log, by the profile's id; one that is not here is empty. */
         val weightLogs: Map<String, WeightLog> = emptyMap(),
         /** How many of the account's notifications are not read yet, as they were last read. */
@@ -158,7 +159,7 @@ class DashboardViewModel @Inject constructor(
         val waitingEntries: Set<String> get() = waitingWeights.mapNotNullTo(mutableSetOf()) { (it.change as? QueuedChange.WeightLogged)?.key }
     }
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(unit = units.of(null)))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val again = ReadingAnew()
@@ -453,7 +454,7 @@ class DashboardViewModel @Inject constructor(
             val before = _state.value.profiles
             val account = async { attempt { users.me() }.getOrNull() }
             // Weights are shown in the account's unit; while it cannot be read, in the one shown before.
-            val unit = async { account.await()?.let { WeightUnit.of(it.weightUnit, Locale.getDefault()) } }
+            val unit = async { account.await()?.let { units.of(it.weightUnit) } }
             val unread = async { attempt { notifications.unread().size }.getOrNull() }
             val since = Instant.now().minus(WEIGHT_DAYS)
             attempt {

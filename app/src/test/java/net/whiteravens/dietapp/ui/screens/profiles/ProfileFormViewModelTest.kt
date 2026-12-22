@@ -55,6 +55,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.time.LocalDate
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileFormViewModelTest {
@@ -82,8 +83,11 @@ class ProfileFormViewModelTest {
         coEvery { it.refresh() } just runs
     }
 
+    /** The phone is in Poland: an account that names no unit has kilograms. */
+    private val units = WeightUnits { Locale.forLanguageTag("pl-PL") }
+
     private fun model(profileId: String? = null) =
-        ProfileFormViewModel(SavedStateHandle(if (profileId == null) emptyMap() else mapOf(ProfileFormViewModel.PROFILE_ID to profileId)), profiles, users, server)
+        ProfileFormViewModel(SavedStateHandle(if (profileId == null) emptyMap() else mapOf(ProfileFormViewModel.PROFILE_ID to profileId)), profiles, users, units, server)
 
     private fun ProfileFormViewModel.type() = edit { it.copy(name = "Ala", age = "30", height = "168", weight = "64.5") }
 

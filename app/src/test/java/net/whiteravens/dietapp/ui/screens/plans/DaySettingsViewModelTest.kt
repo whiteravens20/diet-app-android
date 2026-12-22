@@ -34,6 +34,7 @@ import net.whiteravens.dietapp.domain.RelaxationNeeded
 import net.whiteravens.dietapp.testing.fixture
 import net.whiteravens.dietapp.testing.refusal
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +44,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.util.Locale
 
 /** The settings of a day of a running plan, as the web's window changes them: what a change does is the API's answer, and nothing changes until it is saved. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,8 +104,8 @@ class DaySettingsViewModelTest {
     /** The account cannot be read, unless a test says otherwise: the unit is that of where the phone is. */
     private val users = mockk<UserRepository>().also { coEvery { it.me() } throws IOException("no network") }
 
-    private fun opened(settings: DaySettings = asItIs, week: PlanWeek? = null) =
-        DaySettingsViewModel(plans, users).also { it.open("plan", day(settings), week) }
+    private fun opened(settings: DaySettings = asItIs, week: PlanWeek? = null, region: String = "pl-PL") =
+        DaySettingsViewModel(plans, users, WeightUnits { Locale.forLanguageTag(region) }).also { it.open("plan", day(settings), week) }
 
     /** The week of the day, as a training day changed alone leaves it: off the plan's target, which evening it out brings back. */
     private val uneven = DaySettingsWeek(
@@ -215,6 +217,18 @@ class DaySettingsViewModelTest {
         runCurrent()
 
         assertEquals(WeightUnit.LB, model.state.value.unit)
+    }
+
+    @Test
+    fun `the pace of the week is said in the unit of where the phone is while the account names none or cannot be read`() = runTest(main) {
+        val unread = opened(region = "en-US")
+        runCurrent()
+        assertEquals(WeightUnit.LB, unread.state.value.unit)
+
+        coEvery { users.me() } returns AppModule.json().decodeFromString<SessionUserDto>(fixture("users-me")).toDomain().copy(weightUnit = null)
+        val unnamed = opened(region = "pl-PL")
+        runCurrent()
+        assertEquals(WeightUnit.KG, unnamed.state.value.unit)
     }
 
     @Test

@@ -16,8 +16,8 @@ import net.whiteravens.dietapp.domain.WEEK_DAYS
 import net.whiteravens.dietapp.domain.WeekSummary
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
 import java.time.LocalDate
-import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -29,6 +29,7 @@ import javax.inject.Inject
 class WeekSummaryViewModel @Inject constructor(
     private val diary: DiaryRepository,
     private val users: UserRepository,
+    private val units: WeightUnits,
 ) : ViewModel() {
 
     data class UiState(
@@ -39,22 +40,22 @@ class WeekSummaryViewModel @Inject constructor(
         val loading: Boolean = true,
         /** Why the week could not be read, where none is shown. */
         val error: Throwable? = null,
-        val unit: WeightUnit = WeightUnit.of(null, Locale.getDefault()),
+        val unit: WeightUnit,
     ) {
         /** The week shown is the last one: nothing comes after it. */
         val last: Boolean get() = to >= yesterday()
     }
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(unit = units.of(null)))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** The card of [profileId]: its last week, and the account's unit of weight. */
     fun open(profileId: String) {
         if (_state.value.profileId == profileId) return
-        _state.value = UiState(profileId = profileId)
+        _state.value = UiState(profileId = profileId, unit = _state.value.unit)
         read()
         viewModelScope.launch {
-            attempt { users.me() }.getOrNull()?.let { me -> _state.update { it.copy(unit = WeightUnit.of(me.weightUnit, Locale.getDefault())) } }
+            attempt { users.me() }.getOrNull()?.let { me -> _state.update { it.copy(unit = units.of(me.weightUnit)) } }
         }
     }
 

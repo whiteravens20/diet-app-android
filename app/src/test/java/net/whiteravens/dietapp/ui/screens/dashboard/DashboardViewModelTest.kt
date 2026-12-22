@@ -49,6 +49,7 @@ import net.whiteravens.dietapp.testing.refusal
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightLog
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +64,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
@@ -106,6 +108,9 @@ class DashboardViewModelTest {
     /** What AI an account has: asked of the API only where the account uses AI, so a test that asks for it says what it is. */
     private val server = mockk<ServerRepository>().also { every { it.rules } returns MutableStateFlow(null) }
 
+    /** The phone is in Poland: an account that names no unit has kilograms. */
+    private val units = WeightUnits { Locale.forLanguageTag("pl-PL") }
+
     private val offline: suspend () -> Nothing = { throw IOException("no network") }
 
     @After
@@ -121,7 +126,7 @@ class DashboardViewModelTest {
         coEvery { users.calorieTarget(held.id) } throws refusal
         coEvery { users.calorieTarget(whole.id) } returns target
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertNull(state.error)
         assertEquals(listOf(held, whole), state.profiles.map { it.profile })
@@ -138,7 +143,7 @@ class DashboardViewModelTest {
         val (ala, olek) = listOf(Profile("a", "Ala", "balanced", 4, 70.0, null), Profile("b", "Olek", "vegan", 3, 70.0, null))
         coEvery { users.profiles() } returns listOf(ala, olek)
         coEvery { users.calorieTarget(any()) } returns target
-        val viewModel = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val viewModel = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         assertEquals(ala, viewModel.state.value.active?.profile)
         viewModel.pickProfile(olek.id)
@@ -153,7 +158,7 @@ class DashboardViewModelTest {
         val target = json.decodeFromString<CalorieCalculationDto>(fixture("profile-calories")).toDomain()
         val made = Profile("a", "Ala", "balanced", 4, 70.0, null)
         coEvery { users.profiles() } returns emptyList()
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
         assertEquals(emptyList<DashboardViewModel.ProfileStats>(), model.state.value.profiles)
 
         coEvery { users.profiles() } returns listOf(made)
@@ -176,7 +181,7 @@ class DashboardViewModelTest {
     fun `coming back to the front right after the last read reads nothing, while a pull reads at once and ends with the answer`() {
         val users = mockk<UserRepository>()
         coEvery { users.profiles() } returns emptyList()
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.shownAgain(cameToTheFront = true)
         coVerify(exactly = 1) { users.profiles() }
@@ -204,7 +209,7 @@ class DashboardViewModelTest {
         coEvery { plans.overview(planned.id) } returns overview
         coEvery { plans.overview(unread.id) } throws refusal
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertEquals(overview, state.profiles[0].overview)
         assertNull(state.profiles[0].overviewError)
@@ -239,7 +244,7 @@ class DashboardViewModelTest {
         coEvery { weights.entries(ala.id, capture(since)) } returns listOf(logged, earlier)
         coEvery { weights.days(ala.id, capture(daysSince), capture(zone)) } returns listOf(earlierDay, loggedDay)
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertEquals(WeightUnit.LB, state.unit)
         assertEquals(listOf(logged, earlier), state.profiles.single().weights)
@@ -251,7 +256,7 @@ class DashboardViewModelTest {
 
         val refusal = ApiException(429, "RATE_LIMITED", "Too many requests.", retryAfterSeconds = 30)
         coEvery { weights.entries(ala.id, any()) } throws refusal
-        val unread = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value.profiles.single()
+        val unread = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value.profiles.single()
 
         assertNull(unread.weights)
         assertNull(unread.days)
@@ -260,7 +265,7 @@ class DashboardViewModelTest {
 
         coEvery { weights.entries(ala.id, any()) } returns listOf(logged, earlier)
         coEvery { weights.days(ala.id, any(), any()) } throws refusal
-        val noDays = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value.profiles.single()
+        val noDays = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value.profiles.single()
 
         assertNull(noDays.weights)
         assertNull(noDays.days)
@@ -277,7 +282,7 @@ class DashboardViewModelTest {
         coEvery { weights.log(ala.id, 81.65) } returns Submitted.Sent(today)
         // A thousand pounds is more than the 400 kg the API takes.
         coEvery { weights.log(ala.id, 453.59) } throws refusal("weight-refused")
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.typeWeight(ala.id, "eighty")
         model.logWeight(ala.id)
@@ -320,7 +325,7 @@ class DashboardViewModelTest {
     fun `a weight logged has the profile, its calorie target and today's target read again, as the newest weight is the profile's`() {
         val users = users().also { coEvery { it.me() } returns account("kg") }
         coEvery { weights.log(ala.id, 80.2) } returns Submitted.Sent(logged.copy(kg = 80.2))
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
         val (profile, target, today) = lighter(users, 80.2)
 
         model.typeWeight(ala.id, "80.2")
@@ -337,7 +342,7 @@ class DashboardViewModelTest {
         coEvery { weights.entries(ala.id, any()) } returns listOf(logged, earlier)
         coEvery { weights.delete(ala.id, logged.id) } returns Submitted.Sent(Unit)
         val users = users()
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
         val (profile, target, today) = lighter(users, earlier.kg)
 
         model.removeLatestWeight(ala.id)
@@ -353,7 +358,7 @@ class DashboardViewModelTest {
         val users = users().also { coEvery { it.me() } returns account("kg") }
         val taken = QueuedChange.WeightLogged(ala.id, 80.2, "2026-10-17T07:00:00Z", "key")
         coEvery { weights.log(ala.id, 80.2) } coAnswers { queue.submit(taken, offline) }
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
         val shown = model.state.value.profiles.single()
         val (profile, target, today) = lighter(users, 80.2)
 
@@ -376,7 +381,7 @@ class DashboardViewModelTest {
         val users = users().also { coEvery { it.me() } returns account("kg") }
         val refusal = ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
         coEvery { weights.log(ala.id, 80.2) } throws refusal
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.typeWeight(ala.id, "80.2")
         model.logWeight(ala.id)
@@ -393,7 +398,7 @@ class DashboardViewModelTest {
         coEvery { weights.delete(ala.id, logged.id) } returns Submitted.Sent(Unit)
         val gone = ApiException(404, "WEIGHT_ENTRY_NOT_FOUND", "Weight entry not found.")
         coEvery { weights.delete(ala.id, earlier.id) } throws gone
-        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server)
 
         model.removeLatestWeight(ala.id)
 
@@ -416,7 +421,7 @@ class DashboardViewModelTest {
         coEvery { weights.days(ala.id, any(), any()) } returns listOf(earlierDay)
         val taken = QueuedChange.WeightLogged(ala.id, 80.2, "2026-10-17T07:00:00Z", "key")
         coEvery { weights.log(ala.id, 80.2) } coAnswers { queue.submit(taken, offline) }
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.typeWeight(ala.id, "80.2")
         model.logWeight(ala.id)
@@ -447,7 +452,7 @@ class DashboardViewModelTest {
         coEvery { weights.days(ala.id, any(), any()) } returns listOf(earlierDay, loggedDay)
         coEvery { weights.log(ala.id, 80.2) } coAnswers { queue.submit(QueuedChange.WeightLogged(ala.id, 80.2, "2026-10-17T07:00:00Z", "key"), offline) }
         coEvery { weights.delete(ala.id, logged.id) } coAnswers { queue.submit(QueuedChange.WeightDeleted(ala.id, logged.id), offline) }
-        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server)
         model.typeWeight(ala.id, "80.2")
         model.logWeight(ala.id)
 
@@ -474,7 +479,7 @@ class DashboardViewModelTest {
         val todayDay = WeightPoint(LocalDate.parse("2026-10-16"), 80.2, 80.4)
         coEvery { weights.days(ala.id, any(), any()) } returns listOf(earlierDay) andThenThrows refusal andThen listOf(earlierDay, todayDay)
         coEvery { weights.log(ala.id, 80.2) } returns Submitted.Sent(today)
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.typeWeight(ala.id, "80.2")
         model.logWeight(ala.id)
@@ -502,7 +507,7 @@ class DashboardViewModelTest {
         val afterTheRemoval = CompletableDeferred<List<WeightPoint>>()
         val answers = ArrayDeque(listOf(CompletableDeferred(listOf(earlierDay)), afterTheLog, afterTheRemoval))
         coEvery { weights.days(ala.id, any(), any()) } coAnswers { answers.removeFirst().await() }
-        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
 
         model.typeWeight(ala.id, "80.2")
         model.logWeight(ala.id)
@@ -517,7 +522,7 @@ class DashboardViewModelTest {
     @Test
     fun `the bell counts a notification read on the phone as read, while its reading waits and once it is sent`() {
         coEvery { notifications.unread() } returns json.decodeFromString<List<NotificationDto>>(fixture("notifications-unread")).map { it.toDomain() }
-        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server)
         assertEquals(3, model.state.value.shownUnread)
 
         runBlocking { queue.submit(QueuedChange.NotificationRead("read-on-the-phone"), offline) }
@@ -530,7 +535,7 @@ class DashboardViewModelTest {
     @Test
     fun `the bell counts the notifications not read yet, read again on coming back, and keeps its count while they cannot be read`() {
         coEvery { notifications.unread() } returns json.decodeFromString<List<NotificationDto>>(fixture("notifications-unread")).map { it.toDomain() }
-        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, server)
+        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server)
         assertEquals(3, model.state.value.unread)
 
         coEvery { notifications.unread() } throws IOException("unreachable")
@@ -552,7 +557,7 @@ class DashboardViewModelTest {
         coEvery { diary.day("a", LocalDate.now()) } returns day("a", LocalDate.now(), eaten = 640.0)
         coEvery { diary.day("b", LocalDate.now()) } throws refusal
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertEquals(640.0, state.profiles[0].today?.eaten?.calories)
         assertNull(state.profiles[0].todayError)
@@ -569,7 +574,7 @@ class DashboardViewModelTest {
         coEvery { diary.day(any(), any()) } throws IOException("no network")
         coEvery { diary.keptDay("a", LocalDate.now()) } returns day("a", LocalDate.now(), eaten = 320.0)
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertEquals(320.0, state.profiles[0].today?.eaten?.calories)
         assertNull(state.profiles[1].today)
@@ -586,7 +591,7 @@ class DashboardViewModelTest {
         coEvery { notifications.unread() } throws IOException("no network")
         coEvery { diary.keptDay("a", LocalDate.now()) } returns day("a", LocalDate.now(), eaten = 320.0)
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertNull(state.error)
         assertTrue(state.offline)
@@ -605,7 +610,7 @@ class DashboardViewModelTest {
         coEvery { users.keptProfiles() } returns null
         coEvery { notifications.unread() } throws failure
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertTrue(state.error is IOException)
         assertEquals(emptyList<DashboardViewModel.ProfileStats>(), state.profiles)
@@ -619,7 +624,7 @@ class DashboardViewModelTest {
         coEvery { users.me() } throws refusal
         coEvery { notifications.unread() } throws refusal
 
-        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, server).state.value
+        val state = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server).state.value
 
         assertSame(refusal, state.error)
         coVerify(exactly = 0) { users.keptProfiles() }
@@ -633,7 +638,7 @@ class DashboardViewModelTest {
         val waiting = changeQueue(changes)
         coEvery { users.profiles() } returns listOf(ala)
         coEvery { users.calorieTarget(any()) } throws IOException("no network")
-        val model = DashboardViewModel(users, plans, weights, notifications, waiting, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, waiting, diary, units, server)
         val added = QueuedChange.DiaryAdded("a", LocalDate.now().toString(), "lunch", "Soup", calories = 300.0, servings = 1.0, key = "k")
 
         runBlocking { waiting.submit(added) { throw IOException("no network") } }
@@ -656,7 +661,7 @@ class DashboardViewModelTest {
         val waiting = changeQueue()
         coEvery { users.profiles() } returns listOf(ala)
         coEvery { users.calorieTarget(any()) } throws IOException("no network")
-        val model = DashboardViewModel(users, plans, weights, notifications, waiting, diary, server)
+        val model = DashboardViewModel(users, plans, weights, notifications, waiting, diary, units, server)
 
         runBlocking {
             waiting.submit(QueuedChange.DiaryAdded("a", LocalDate.now().minusDays(1).toString(), "lunch", "Yesterday's", calories = 1.0, key = "y")) { throw IOException("no network") }

@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.domain.ProfilePreferences
 import net.whiteravens.dietapp.domain.LabelLimit
 import net.whiteravens.dietapp.domain.LabelLimits
 import net.whiteravens.dietapp.testing.refusal
+import net.whiteravens.dietapp.testing.speaking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -671,6 +672,13 @@ class ProfileFormTest {
         assertEquals(WeightUnit.LB, WeightUnit.of(null, Locale.US))
         assertEquals(WeightUnit.KG, WeightUnit.of(null, Locale.forLanguageTag("pl-PL")))
         assertEquals(WeightUnit.KG, WeightUnit.of(null, Locale.ENGLISH))
+    }
+
+    @Test
+    fun `where the phone is does not change with the language chosen for the application`() {
+        assertEquals(WeightUnit.KG, speaking("en-US") { WeightUnits { Locale.forLanguageTag("pl-PL") }.of(null) })
+        assertEquals(WeightUnit.LB, speaking("pl-PL") { WeightUnits { Locale.US }.of(null) })
+        assertEquals(WeightUnit.LB, WeightUnits { Locale.forLanguageTag("pl-PL") }.of("lb"))
     }
 
     @Test

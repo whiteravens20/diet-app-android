@@ -34,7 +34,6 @@ import net.whiteravens.dietapp.domain.ProfileFigures
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
-import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -50,13 +49,14 @@ class ProfileFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val profiles: ProfileRepository,
     private val users: UserRepository,
+    private val units: WeightUnits,
     server: ServerRepository,
 ) : ViewModel() {
 
     data class UiState(
         val loading: Boolean = true,
         val form: ProfileForm = ProfileForm(),
-        val unit: WeightUnit = WeightUnit.of(null, Locale.getDefault()),
+        val unit: WeightUnit,
         /** The answer last given, and the question it answers. */
         val answer: CaloriePreview? = null,
         val answered: CalorieQuestion? = null,
@@ -142,7 +142,7 @@ class ProfileFormViewModel @Inject constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CalorieQuestion, CaloriePreview>) = size > ANSWERS_KEPT
     }
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(unit = units.of(null)))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** What the instance's catalogue holds, for the marks on the diets; null until it has said. */
@@ -159,7 +159,7 @@ class ProfileFormViewModel @Inject constructor(
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             // Weights are shown and typed in the account's unit, and until it has chosen one, in that of where the phone is.
-            val unit = attempt { users.me() }.getOrNull()?.let { WeightUnit.of(it.weightUnit, Locale.getDefault()) }
+            val unit = attempt { users.me() }.getOrNull()?.let { units.of(it.weightUnit) }
                 ?: _state.value.unit
             val id = profileId
             if (id == null) {

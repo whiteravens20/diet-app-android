@@ -40,6 +40,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfilesViewModelTest {
@@ -67,7 +68,7 @@ class ProfilesViewModelTest {
         coEvery { it.refresh() } just runs
     }
 
-    private fun loaded(): ProfilesViewModel = ProfilesViewModel(profiles, users, server)
+    private fun loaded(): ProfilesViewModel = ProfilesViewModel(profiles, users, WeightUnits { Locale.forLanguageTag("pl-PL") }, server)
 
     @Test
     fun `the profiles are read with the names of the ingredients they keep, in the account's unit`() = runTest(main) {

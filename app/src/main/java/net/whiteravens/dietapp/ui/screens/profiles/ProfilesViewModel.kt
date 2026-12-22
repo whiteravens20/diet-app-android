@@ -26,7 +26,6 @@ import net.whiteravens.dietapp.ui.common.ReadingAnew
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import java.io.IOException
-import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -38,6 +37,7 @@ import javax.inject.Inject
 class ProfilesViewModel @Inject constructor(
     private val profiles: ProfileRepository,
     private val users: UserRepository,
+    private val units: WeightUnits,
     private val server: ServerRepository,
 ) : ViewModel() {
 
@@ -76,7 +76,7 @@ class ProfilesViewModel @Inject constructor(
         val searches: Map<Pair<String, IngredientList>, Search> = emptyMap(),
         /** The profile the first profile's steps have just made: the screen says what comes next. */
         val made: Profile? = null,
-        val unit: WeightUnit = WeightUnit.of(null, Locale.getDefault()),
+        val unit: WeightUnit,
         /** A read asked for by pulling the screen down is under way. */
         val pulled: Boolean = false,
         /** When what is shown was read, in the phone's milliseconds; null before the first answer. */
@@ -121,7 +121,7 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(unit = units.of(null)))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     /** How many profiles the instance allows an account, and what its catalogue holds; null until it has said. */
@@ -140,7 +140,7 @@ class ProfilesViewModel @Inject constructor(
         viewModelScope.launch {
             if (server.rules.value == null) launch { server.refresh() }
             val before = _state.value.list
-            val unit = attempt { users.me() }.getOrNull()?.let { WeightUnit.of(it.weightUnit, Locale.getDefault()) }
+            val unit = attempt { users.me() }.getOrNull()?.let { units.of(it.weightUnit) }
             attempt { profiles.profiles() }
                 .onSuccess { list ->
                     // A preference changed or a profile deleted while this was read was answered after it: what is shown is newer.

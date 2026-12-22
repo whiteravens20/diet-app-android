@@ -24,7 +24,7 @@ import net.whiteravens.dietapp.domain.PlanWeek
 import net.whiteravens.dietapp.domain.RelaxationNeeded
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
-import java.util.Locale
+import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
 import javax.inject.Inject
 
 /**
@@ -38,6 +38,7 @@ import javax.inject.Inject
 class DaySettingsViewModel @Inject constructor(
     private val plans: MealPlanRepository,
     private val users: UserRepository,
+    private val units: WeightUnits,
 ) : ViewModel() {
 
     data class UiState(
@@ -50,7 +51,7 @@ class DaySettingsViewModel @Inject constructor(
         /** The last save asked for evens the week out too: letting the limits give way asks the same. */
         val evenWeek: Boolean = false,
         /** The unit the pace of the week is said in: the account's, and until it is read, that of where the phone is. */
-        val unit: WeightUnit = WeightUnit.of(null, Locale.getDefault()),
+        val unit: WeightUnit,
         /** The settings the window started from: what the kind goes back to when a skipped day is no longer skipped. */
         val start: DaySettings? = null,
         /** The kind as the window chooses it: `normal` | `training` | `rest` | `skip`. */
@@ -110,7 +111,7 @@ class DaySettingsViewModel @Inject constructor(
         val evenAlone: Boolean get() = current && preview?.unchanged == true && week?.uneven == true
     }
 
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(unit = units.of(null)))
     val state: StateFlow<UiState> = _state.asStateFlow()
     private var asking: Job? = null
 
@@ -122,6 +123,7 @@ class DaySettingsViewModel @Inject constructor(
             dayId = day.id,
             date = day.date,
             week = week,
+            unit = _state.value.unit,
             start = settings,
             kind = if (settings.skip) SKIP else settings.dayType,
             mealCount = settings.mealCount,
@@ -131,7 +133,7 @@ class DaySettingsViewModel @Inject constructor(
         )
         ask(pause = false)
         viewModelScope.launch {
-            val unit = attempt { users.me() }.getOrNull()?.let { WeightUnit.of(it.weightUnit, Locale.getDefault()) } ?: return@launch
+            val unit = attempt { users.me() }.getOrNull()?.let { units.of(it.weightUnit) } ?: return@launch
             _state.update { it.copy(unit = unit) }
         }
     }
