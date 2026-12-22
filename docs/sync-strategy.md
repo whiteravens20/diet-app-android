@@ -24,6 +24,9 @@ when one returns.
 - Each day of a diary read is mirrored as well (`CachedDiaryDay`), for fourteen days after it was
   read, and shown first when the day opens. A day neither read nor kept says so, and still takes
   what is written for it.
+- The recipes are not mirrored. One opened from its card, in the list or in the favourites, shows
+  what the list was read with until it is read by itself: also when the network is gone by then,
+  under a word that the server is out of reach.
 - So that the application opens without a network, what a screen needs of the account's profiles
   is kept beside them (`CachedProfile`: name, diet, number of meals, weights, whether it tracks
   water, none of the rest) each time they are read. Started without a network, the dashboard

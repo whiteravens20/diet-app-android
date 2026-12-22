@@ -23,9 +23,32 @@ produces — it never computes nutrition itself. The backend is the single sourc
   actions in one bar at the top (`ui/components/AppScreen.kt`); what a screen is for stands behind
   the bar's "Jak to działa" and opens under the title. The bar stays while the screen scrolls,
   except a recipe's and a plan's, whose long names would stand over them: theirs goes as the
-  screen is read on and comes back when it is scrolled back. Folds, the rows of a list, a deeper
-  screen and the day's bar move in short motions (`ui/theme/Motion.kt`), which the phone's own
-  setting for animations turns off; a tick, an eaten mark, water and an undo answer with a short
+  screen is read on and comes back when it is scrolled back. Where the web's empty page has a
+  photograph (the welcome without profiles, no plans yet, an empty pantry), the app's empty screen
+  has the same one in place of an icon; the photographs are the web's, from Wikimedia Commons, and
+  About links to the list of their authors and licences, which stands among them in the web's
+  repository (`ui/common/ProjectLinks.kt`). A recipe's screen
+  has the drawing of its kind of dish under its name, the web's window's, in the palette's colours
+  (`ui/components/DishDrawing.kt`). A recipe's card in the list and in the favourites, and a plan's
+  card in the list and on the dashboard, grow into the screen they open, which goes back into the
+  card, under the back gesture as far as the finger has gone, which Android tells from 14 on
+  (`ui/components/Growing.kt`). The card's ground grows whole into the screen's; what each of the
+  two holds is laid out once and drawn to the ground's width, the card's gone before the screen's
+  comes, and the name, with a recipe's words, goes from its place on the card to its place on the
+  screen, in the screen's lines except beside the card. The app draws this itself, over the
+  screens and from what they have drawn. Compose's own layout for shared elements measures all it
+  holds twice, which here is every screen, and a component that acts while it is measured then
+  acts on two sizes in turn; a test keeps such layouts out. All of it begins in the frame after
+  the one that lays the screen out, so a phone slow at that one frame still shows the whole of the
+  way. Nothing is laid out on the way itself: what each of the two has drawn is kept as a
+  picture and moved, and what the server answers meanwhile is shown once the screen is in its
+  place (`onceInPlace`). A screen turned back before it is open goes back the way it came. A
+  card is known by the screen it stands on, so a plan's cards on two tabs are two cards. The
+  screen has the card's name from its first moment, and a recipe's shows what its list was
+  read with until the recipe is read by itself, or where there is no network to read it.
+  Folds, the rows of a list, a deeper screen
+  and the day's bar move in short motions (`ui/theme/Motion.kt`), which the phone's own setting
+  for animations turns off; a tick, an eaten mark, water and an undo answer with a short
   touch (`ui/components/Touch.kt`), as the phone's setting for touch allows. Every text goes
   through the app's `Text` (`ui/components/Text.kt`): it holds a Polish word of one letter to the
   next, and a run of words that the app's texts hold together but that is longer than a whole
