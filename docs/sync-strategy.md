@@ -25,7 +25,8 @@ when one returns.
   the plan from its first frame. Once the card is in sight, in the list or on the dashboard, the
   plan's copy is read into memory (`data/local/PlansAtHand.kt`); where the phone has no copy, the
   plan is asked for, one plan at a time, and only while the card is in sight. The plan's screen
-  opens with what is at hand and the changes that wait to be sent, and reads the plan anew.
+  opens with what is at hand and the changes that wait to be sent, and reads the plan anew. Where a
+  change of the plan is answered in the meantime, the older answer does not take its place.
 - A screen whose reading anew fails for want of a network keeps what it read and says
   when: "Offline — as of 14:32", and how many changes made on the phone wait to be sent.
   Offline, the changes listed below are made as well; everything else waits for a network.

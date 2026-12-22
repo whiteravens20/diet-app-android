@@ -157,9 +157,11 @@ class MealPlanRepository @Inject constructor(
 
     /**
      * Fetch one plan from the API and mirror it. A plan the API says is not there is gone, or is not
-     * the account's: the copies of it and of its shopping lists go. Throws when offline.
+     * the account's: the copies of it and of its shopping lists go. A change of the plan answered while this was on its
+     * way is the newer of the two, and is what stays. Throws when offline.
      */
     suspend fun refreshPlan(id: String): MealPlan {
+        val had = atHand[id]
         val plan = try {
             apiCall(json) { api.mealPlan(id) }
         } catch (e: ApiException) {
@@ -169,7 +171,7 @@ class MealPlanRepository @Inject constructor(
             }
             throw e
         }
-        return keep(plan)
+        return atHand[id]?.takeIf { it !== had && it.revision > plan.revision } ?: keep(plan)
     }
 
     /**

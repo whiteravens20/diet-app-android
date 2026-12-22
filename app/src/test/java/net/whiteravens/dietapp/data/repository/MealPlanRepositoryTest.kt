@@ -75,6 +75,7 @@ import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
@@ -665,6 +666,41 @@ class MealPlanRepositoryTest {
 
         assertEquals(older.revision + 1, read?.revision)
         assertEquals(older.revision + 1, atHand[older.id]?.revision)
+    }
+
+    @Test
+    fun `a plan asked for before a change of it was answered does not come up in the change's place, and one asked for since does`() {
+        val older = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
+        val asked = CountDownLatch(1)
+        val changed = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.method != "GET") return answer("meal-plan-retargeted")
+                asked.countDown()
+                changed.await(10, TimeUnit.SECONDS)
+                return answer("meal-plan-target-moved")
+            }
+        }
+        val cache = Cache()
+        val atHand = PlansAtHand()
+        val plans = repository(cache, atHand = atHand)
+        val copies = { cache.plans.map { json.decodeFromString<MealPlanDto>(it.json).revision } }
+
+        val read = runBlocking {
+            val reading = async(Dispatchers.IO) { plans.refreshPlan(older.id) }
+            asked.await(10, TimeUnit.SECONDS)
+            plans.retarget(older.id, older.revision)
+            changed.countDown()
+            reading.await()
+        }
+        assertEquals(older.revision + 1, read.revision)
+        assertEquals(older.revision + 1, atHand[older.id]?.revision)
+        assertEquals(listOf(older.revision + 1), copies())
+
+        // What the server says to a new question is the plan, at whatever revision: its data may have been put back from a backup.
+        assertEquals(older.revision, runBlocking { plans.refreshPlan(older.id) }.revision)
+        assertEquals(older.revision, atHand[older.id]?.revision)
+        assertEquals(listOf(older.revision + 1, older.revision), copies())
     }
 
     @Test

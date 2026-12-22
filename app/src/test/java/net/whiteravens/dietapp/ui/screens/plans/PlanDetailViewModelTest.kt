@@ -333,6 +333,27 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `a meal eaten before the server first says what the plan is keeps its plan from the older answer`() {
+        val api = mockk<DietApiService>()
+        val answer = CompletableDeferred<Unit>()
+        coEvery { api.mealPlan(plan.id) } coAnswers {
+            answer.await()
+            plan
+        }
+        coEvery { api.setMealEaten(plan.id, meal.id, SetMealEatenRequest(true)) } returns swapped
+        val model = model(api, atHand = PlansAtHand().apply { take(plan.toDomain()) })
+
+        model.setEaten(meal.id, true)
+        val eaten = model.state.value.plan
+        assertEquals(swapped.plan.revision, eaten?.revision)
+        assertNotEquals(plan.revision, eaten?.revision)
+        answer.complete(Unit)
+
+        assertSame(eaten, model.state.value.plan)
+        assertFalse(model.state.value.loading)
+    }
+
+    @Test
     fun `pulled down, the plan is read again, and a meal eaten meanwhile keeps its plan from the older answer`() {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan

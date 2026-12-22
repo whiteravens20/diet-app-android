@@ -378,7 +378,7 @@ class PlanDetailViewModel @Inject constructor(
 
     /**
      * The plan as the phone has it, and then as the server does. One at hand is there at once, so that the screen has it whole
-     * as it sets off; the copy of one takes a while to read.
+     * as it sets off; the copy of one takes a while to read. A change of it answered before the server's plan is the newer.
      */
     fun load() {
         again.begun()
@@ -389,7 +389,10 @@ class PlanDetailViewModel @Inject constructor(
             if (cached != null) _state.update { it.copy(loading = false, plan = cached, selectedDay = dayOf(cached), readAt = cached.syncedAt) }
             attempt { plans.refreshPlan(planId) }
                 .onSuccess { fresh ->
-                    _state.update { it.copy(loading = false, plan = fresh, selectedDay = if (it.plan == null) dayOf(fresh) else it.selectedDay, readAt = System.currentTimeMillis()) }
+                    _state.update {
+                        val plan = if (it.plan === cached) fresh else it.plan
+                        it.copy(loading = false, plan = plan, selectedDay = if (cached == null) dayOf(fresh) else it.selectedDay, readAt = System.currentTimeMillis())
+                    }
                     readSwapChoices(fresh.profileId)
                     if (fresh.joint != null) readProfileName(fresh.profileId)
                 }
