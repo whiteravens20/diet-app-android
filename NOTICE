@@ -39,5 +39,8 @@ The attribution must be preserved in two places:
 Material from third parties
 ---------------------------
 
-Material that White Ravens did not write, such as the Gradle wrapper, keeps its
-own licence and is not covered by the term above.
+Material that White Ravens did not write, such as the Gradle wrapper and the
+photographs app/src/main/res/drawable-nodpi/empty_*.webp, keeps its own licence
+and is not covered by the term above. The web application shows the same
+photographs, and the list of their authors and licences is in its repository:
+<https://github.com/whiteravens20/diet-app/blob/HEAD/apps/web/public/imagery/CREDITS.md>.
