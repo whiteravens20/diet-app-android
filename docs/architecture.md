@@ -10,9 +10,9 @@ produces — it never computes nutrition itself. The backend is the single sourc
 - `ui/` holds the Jetpack Compose screens, the Material 3 theme and the shared components.
   Each screen has a Hilt ViewModel that exposes its state as a `StateFlow`, written on the main
   thread: a state of the app's data reaches the screen through its view model
-  (`ui/common/ScreenState.kt`), and a screen's work that outlives it runs in the application's
-  scope on the main thread as well, since a composition woken on another thread lays out there,
-  which Compose does not allow. The tabs stand in
+  (`ui/common/ScreenState.kt`), the colour scheme through the activity in the same way, and a
+  screen's work that outlives it runs in the application's scope on the main thread as well, since
+  a composition woken on another thread lays out there, which Compose does not allow. The tabs stand in
   a bar at the bottom of the window, or in a rail at its start where the window is wide: 840 dp
   across and 480 dp high at least, as a tablet held sideways (`ui/navigation/WideWindow.kt`); a
   phone held sideways keeps the bar. The tabs fade out as another screen opens over one of theirs

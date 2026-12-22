@@ -19,7 +19,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.notify.PhoneNotificationsSwitch
@@ -85,10 +88,13 @@ class MainActivity : ComponentActivity() {
         // While the unlock is on, the recents show nothing of the application: from Android 13 without refusing
         // screenshots, below by a secure window, which refuses them (his answer).
         lifecycleScope.launch { unlock.on.collect(::hiddenFromTheRecents) }
+        // The colour scheme, taken over on the main thread, as the screens take the state of the app's data: its store says
+        // a new one on a thread of its own.
+        val palette: StateFlow<Palette?> = appearance.palette.stateIn(lifecycleScope, SharingStarted.Eagerly, null)
         setContent {
             // Drawn once the colour scheme is read, so that no frame shows another scheme first.
-            val palette by appearance.palette.collectAsStateWithLifecycle<Palette?>(initialValue = null)
-            palette?.let { scheme ->
+            val read by palette.collectAsStateWithLifecycle()
+            read?.let { scheme ->
                 DietAppTheme(palette = scheme) {
                     Surface(Modifier.fillMaxSize()) {
                         // Nothing of the account is composed until the gate opens: its screens and what they read wait.
