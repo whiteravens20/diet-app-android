@@ -11,6 +11,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -221,15 +223,19 @@ class GrowingTest {
         val aTab = boundsOf(tab(text(R.string.nav_shopping)))
         val (listWas, tabWas) = phone().let { coloursIn(it, listTitle) to coloursIn(it, aTab) }
 
-        // A second tap on the list, on the card above, which the one that grows has not covered yet, opens nothing more.
+        // Nothing else opens while the card grows: not the card above, pressed by a screen reader, nor what a finger finds
+        // around the one that grows, a button of the list and a tab.
+        val screens = listOf(opening, above, text(R.string.own_recipe_new_title), text(R.string.nav_shopping))
         screen.mainClock.autoAdvance = false
         screen.onAllNodes(theCard(opening))[0].performClick()
         repeat(2) { screen.mainClock.advanceTimeByFrame() }
-        screen.onAllNodes(theCard(above))[0].performClick()
+        screen.onAllNodes(theCard(above))[0].performSemanticsAction(SemanticsActions.OnClick)
+        screen.onNodeWithText(text(R.string.recipes_write)).performClick()
+        screen.openTab(text(R.string.nav_shopping))
         screen.mainClock.autoAdvance = true
-        screen.waitUntil(20_000) { screen.screenIsUp(opening) || screen.screenIsUp(above) }
+        screen.waitUntil(20_000) { screens.any { screen.screenIsUp(it) } }
         screen.waitForIdle()
-        assertTrue("The recipe of the card pressed first alone is open", screen.screenIsUp(opening) && !screen.screenIsUp(above))
+        assertEquals("The recipe of the card pressed first alone is open", listOf(opening), screens.filter { screen.screenIsUp(it) })
         screen.onNode(tab(text(R.string.nav_shopping))).assertDoesNotExist()
         val (inTheBar, wayBack) = still(title(opening), arrow).map { checkNotNull(it) }
         val titled = boundsOf(title(opening))

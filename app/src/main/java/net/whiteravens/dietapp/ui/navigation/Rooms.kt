@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -102,7 +104,16 @@ internal fun InItsRoom(tab: Int?, shown: ScreenShown, screen: @Composable () -> 
         rooms.inSight.add(shown, tab)
         onDispose { rooms.inSight.remove(shown, tab) }
     }
-    Box(Modifier.windowInsetsPadding(if (tab != null) rooms.ofTheTabs else rooms.others).imePadding(), propagateMinConstraints = true) { screen() }
+    // One that goes back into its card is in reach where it is seen, and what it uncovers beside it: the list, and the tabs.
+    val reach = if (shown.stays || shown.grown != null) Modifier else OutOfReach
+    Box(Modifier.windowInsetsPadding(if (tab != null) rooms.ofTheTabs else rooms.others).imePadding().then(reach), propagateMinConstraints = true) { screen() }
+}
+
+/** For a screen another one opens over, and for one that is closed: what is still in sight of it answers no finger. */
+private val OutOfReach = Modifier.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+    }
 }
 
 /**

@@ -196,9 +196,9 @@ private fun grew(entry: NavBackStackEntry): Boolean = when {
 }
 
 /**
- * Has the screen of [entry] [open] another, once: while a card grows, the list it is on stays in sight around it, and in
- * reach, and a second tap there would open a second screen. The other grows out of its [card] where the screen of [entry]
- * is at rest, and comes from the side where one is still on its way back over it.
+ * Has the screen of [entry] [open] another while it is the one open itself: of two cards pressed at once, the second opens
+ * nothing. The other grows out of its [card] where the screen of [entry] is at rest, and comes from the side where one is
+ * still on its way back over it.
  */
 private inline fun NavHostController.openFrom(entry: NavBackStackEntry, card: GrowingCard?, open: NavHostController.(GrowingCard?) -> Unit) {
     if (currentBackStackEntry == entry) open(card?.takeIf { entry.lifecycle.currentState == Lifecycle.State.RESUMED })
@@ -728,15 +728,17 @@ private fun MainScaffold(
  * The tabs, while a screen one of them opens is [inSight]: that one is chosen, the one [selected] where its screen is open.
  * They are seen as far as no other screen is there, under the back gesture at the finger's pace. They stand under the
  * screens: what comes over their screen comes over them too, and a screen that goes back into its card, or is held by the
- * finger, uncovers them on its way. Over one that goes to the side they stand, to be pressed at once.
+ * finger, uncovers them on its way. Over one that goes to the side they stand, to be pressed at once. Going themselves, as
+ * another screen opens, they open nothing.
  */
 @Composable
 private fun Tabs(selected: Int?, inSight: ScreensInSight, wide: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
     val chosen = selected ?: inSight.tab ?: return
     val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label), it.chosenIcon) }
     val over = selected != null && inSight.isOneFromTheSide
+    val pick = { index: Int -> if (selected != null) onPick(index) }
     Box(modifier.zIndex(if (over) 1f else -1f).graphicsLayer { alpha = inSight.shareOfTheTabs }) {
-        if (wide) TabRail(tabs, chosen, onPick) else TabBar(tabs, chosen, onPick)
+        if (wide) TabRail(tabs, chosen, pick) else TabBar(tabs, chosen, pick)
     }
 }
 
