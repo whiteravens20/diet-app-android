@@ -53,7 +53,10 @@ produces — it never computes nutrition itself. The backend is the single sourc
   it is open goes back the way it came. A
   card is known by the screen it stands on, so a plan's cards on two tabs are two cards. The
   screen has the card's name from its first moment, and a recipe's shows what its list was
-  read with until the recipe is read by itself, or where there is no network to read it.
+  read with until the recipe is read by itself, or where there is no network to read it. What
+  the profiles say of the recipe (their marks, whose ingredients are marked, the marks at each)
+  is laid out by the names the list has, unseen under a placeholder, until it is read: what is
+  around it stays where it is when it comes.
   Folds, the rows of a list, a deeper screen
   and the day's bar move in short motions (`ui/theme/Motion.kt`), which the phone's own setting
   for animations turns off; a tick, an eaten mark, water and an undo answer with a short

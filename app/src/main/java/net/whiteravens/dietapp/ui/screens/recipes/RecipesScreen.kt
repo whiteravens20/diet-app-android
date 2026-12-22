@@ -83,7 +83,7 @@ import net.whiteravens.dietapp.ui.components.screenPadding
 @Composable
 fun RecipesScreen(
     /** Opens a recipe: one of the list as the list has it, out of its card; a drafted one by its id alone. */
-    onOpenRecipe: (id: String, listed: Recipe?, card: GrowingCard?) -> Unit,
+    onOpenRecipe: (id: String, listed: Listed?, card: GrowingCard?) -> Unit,
     onTurnAiOn: () -> Unit,
     onWrite: () -> Unit,
     /** Beside a recipe open in a wide window, the list marks it: the id of the one open, none until one is. */
@@ -242,7 +242,7 @@ fun RecipesScreen(
                         items(state.items, key = { it.id }) { recipe -> RowMotion {
                                 RecipeCard(
                                     recipe,
-                                    onOpen = { card -> onOpenRecipe(recipe.id, recipe, card) },
+                                    onOpen = { card -> onOpenRecipe(recipe.id, Listed(recipe, state.profiles?.map { it.name }), card) },
                                     mine = mine,
                                     busy = state.changing != null,
                                     onSubmit = { submitting = recipe.id },

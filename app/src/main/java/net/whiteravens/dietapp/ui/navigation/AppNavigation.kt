@@ -82,7 +82,6 @@ import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.config.webAppAddress
 import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
-import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.ServerVersion
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.components.AppIcons
@@ -126,6 +125,7 @@ import net.whiteravens.dietapp.ui.screens.plans.PlanDetailScreen
 import net.whiteravens.dietapp.ui.screens.profiles.ProfileFormScreen
 import net.whiteravens.dietapp.ui.screens.profiles.ProfileSection
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesScreen
+import net.whiteravens.dietapp.ui.screens.recipes.Listed
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeBesideTheList
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailScreen
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeFormScreen
@@ -368,10 +368,10 @@ private fun MainScaffold(
         onPauseOrDispose {}
     }
     val navController = rememberNavController()
-    // The recipe a list has just opened, as the list was read with it: the recipe's screen shows it from its first moment.
-    var opened by remember { mutableStateOf<Recipe?>(null) }
+    // What a list has just opened, as the list has it: the recipe's screen shows it from its first moment.
+    var opened by remember { mutableStateOf<Listed?>(null) }
     // From a list or a card of [entry]'s screen, out of the [card] where there is one.
-    val openRecipe = { entry: NavBackStackEntry, id: String, listed: Recipe?, card: GrowingCard? ->
+    val openRecipe = { entry: NavBackStackEntry, id: String, listed: Listed?, card: GrowingCard? ->
         navController.openFrom(entry, card) { from ->
             opened = listed
             navigate(RecipeDetailRoute(id, card = from?.key, name = from?.name))
@@ -609,7 +609,7 @@ private fun MainScaffold(
                             portion = route.portion?.toDoubleOrNull(),
                             whole = route.whole,
                             from = grownCard(route.card, route.name),
-                            listed = opened?.takeIf { it.id == route.recipeId },
+                            listed = opened?.takeIf { it.recipe.id == route.recipeId },
                             onBack = { navController.popBackStack() },
                             onEdit = { navController.navigate(RecipeFormRoute(it)) },
                         )

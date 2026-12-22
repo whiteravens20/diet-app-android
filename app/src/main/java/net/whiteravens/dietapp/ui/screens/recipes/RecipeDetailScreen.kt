@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp.ui.screens.recipes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -57,7 +60,6 @@ import net.whiteravens.dietapp.ui.components.onceInPlace
 import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.screens.plans.sameServings
 import net.whiteravens.dietapp.ui.screens.plans.servingsWord
-import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.RecipeIngredient
 import net.whiteravens.dietapp.domain.RecipeSource
@@ -85,11 +87,19 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.screens.favorites.sentimentLabel
+import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailViewModel.ProfileMark
 import net.whiteravens.dietapp.ui.components.DOT
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.screenPadding
 import java.io.IOException
+
+/**
+ * What a list hands to the screen of a recipe it opens, to be shown from its first moment: the [recipe] as the list has it,
+ * and the names of the account's [profiles], null where the list does not know them, by which what they say of the recipe
+ * has its place before it is read.
+ */
+class Listed(val recipe: Recipe, val profiles: List<String>?)
 
 /**
  * Full recipe: the drawing of its kind of dish, meta chips, how each profile marked it, per-serving
@@ -108,14 +118,14 @@ fun RecipeDetailScreen(
     onEdit: (String) -> Unit,
     inAPane: Boolean = false,
     from: GrowingCard? = null,
-    listed: Recipe? = null,
+    listed: Listed? = null,
     viewModel: RecipeDetailViewModel = hiltViewModel(),
 ) {
     val read by viewModel.state.collectAsStateWithLifecycle()
     val state by onceInPlace(from, read)
     // Read again on being shown again: the recipe or its marks may have been changed elsewhere.
     WhenShownAgain(viewModel::shownAgain)
-    val recipe = state.recipe ?: listed?.takeIf { state.error == null || state.error is IOException }
+    val recipe = state.recipe ?: listed?.recipe?.takeIf { state.error == null || state.error is IOException }
     var deleting by rememberSaveable { mutableStateOf(false) }
     if (deleting) {
         Confirm(stringResource(R.string.recipes_delete_confirm), stringResource(R.string.common_delete), onYes = viewModel::delete, onDone = { deleting = false })
@@ -192,27 +202,45 @@ fun RecipeDetailScreen(
 
                 item(key = "recipe") {
                     val prefs = state.prefsProfile
+                    // What the profiles say of the recipe takes its place by their names until it is read.
+                    val named = if (state.marksRead) null else listed?.profiles
+                    val profiles = if (prefs != null) state.profiles.map { it.figures.name } else named.orEmpty()
                     RecipeBody(
                         recipe,
                         from = from,
                         marks = {
-                            if (state.marksRead) {
-                                Marks(state.shownMarks, state.waitingProfiles, marking = state.marking, failed = state.markFailed, onToggle = viewModel::toggleMark)
+                            if (state.marksRead || named != null) {
+                                Marks(
+                                    named?.map { ProfileMark(it, it, sentiment = null) } ?: state.shownMarks,
+                                    state.waitingProfiles,
+                                    read = named == null,
+                                    marking = state.marking != null,
+                                    failed = state.markFailed,
+                                    onToggle = viewModel::toggleMark,
+                                )
                             } else {
-                                // As high as a row of the profiles, so that what is under it stays where it is when they come.
+                                // How many there are is not known: as high as one row of them.
                                 Skeleton(Modifier.padding(vertical = 8.dp).fillMaxWidth(0.6f).height(32.dp))
                             }
                         },
                         prefsFor = {
-                            if (prefs != null) PrefsFor(state.profiles, prefs.id, state.savingPrefs, state.prefsFailed, onPick = viewModel::pickPrefsProfile)
+                            PrefsFor(
+                                profiles,
+                                chosen = state.profiles.indexOfFirst { it.id == prefs?.id },
+                                read = prefs != null,
+                                saving = state.savingPrefs,
+                                failed = state.prefsFailed,
+                                onPick = { viewModel.pickPrefsProfile(state.profiles[it].id) },
+                            )
                         },
-                        lineMarks = if (prefs == null) {
+                        lineMarks = if (profiles.isEmpty()) {
                             null
                         } else {
                             { line ->
                                 LineMarks(
-                                    favourite = line.ingredientId in prefs.preferences.favoriteIngredientIds,
-                                    avoided = line.ingredientId in prefs.preferences.excludedIngredientIds,
+                                    favourite = prefs != null && line.ingredientId in prefs.preferences.favoriteIngredientIds,
+                                    avoided = prefs != null && line.ingredientId in prefs.preferences.excludedIngredientIds,
+                                    read = prefs != null,
                                     saving = state.savingPrefs,
                                     onToggle = { avoid -> viewModel.toggleIngredient(line.ingredientId, avoid) },
                                 )
@@ -226,25 +254,38 @@ fun RecipeDetailScreen(
 }
 
 /**
- * The profile whose favourite and avoided ingredients the lines show, to choose among where there
- * are two or more, and why a change of them was refused.
+ * For what the profiles say of the recipe: seen, and said to a reader of the screen, once it is [read]. Until then it takes
+ * the place it will have, so that what is around it stays where it is when it comes.
+ */
+private fun Modifier.onceRead(read: Boolean): Modifier = if (read) this else alpha(0f).clearAndSetSemantics {}
+
+/** A [row] of what the profiles say, with a skeleton in its place until it is [read]. */
+@Composable
+private fun RowOnceRead(read: Boolean, modifier: Modifier = Modifier, row: @Composable () -> Unit) {
+    Box(modifier) {
+        Box(Modifier.onceRead(read)) { row() }
+        if (!read) Skeleton(Modifier.matchParentSize().padding(vertical = 8.dp))
+    }
+}
+
+/**
+ * The profile whose favourite and avoided ingredients the lines show, the [chosen] of the [profiles] by their names, to
+ * choose among where there are two or more, and why a change of them was refused.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PrefsFor(profiles: List<ProfileDetails>, chosen: String, saving: Boolean, failed: Throwable?, onPick: (String) -> Unit) {
+private fun PrefsFor(profiles: List<String>, chosen: Int, read: Boolean, saving: Boolean, failed: Throwable?, onPick: (Int) -> Unit) {
     if (profiles.size > 1) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 4.dp),
-        ) {
-            Text(
-                stringResource(R.string.recipe_prefs_for),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            profiles.forEach { profile ->
-                FilterChip(selected = profile.id == chosen, onClick = { onPick(profile.id) }, enabled = !saving, label = { Text(profile.figures.name) })
+        RowOnceRead(read, Modifier.padding(bottom = 4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.recipe_prefs_for),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                profiles.forEachIndexed { index, name ->
+                    FilterChip(selected = index == chosen, onClick = { onPick(index) }, enabled = read && !saving, label = { Text(name) })
+                }
             }
         }
     }
@@ -253,16 +294,16 @@ private fun PrefsFor(profiles: List<ProfileDetails>, chosen: String, saving: Boo
 
 /** A line's ingredient marked as a favourite of the profile, or as one it avoids: each a toggle, as the web's two buttons are. */
 @Composable
-private fun LineMarks(favourite: Boolean, avoided: Boolean, saving: Boolean, onToggle: (avoid: Boolean) -> Unit) {
-    Row {
-        IconToggleButton(checked = favourite, onCheckedChange = { onToggle(false) }, enabled = !saving) {
+private fun LineMarks(favourite: Boolean, avoided: Boolean, read: Boolean, saving: Boolean, onToggle: (avoid: Boolean) -> Unit) {
+    Row(Modifier.onceRead(read)) {
+        IconToggleButton(checked = favourite, onCheckedChange = { onToggle(false) }, enabled = read && !saving) {
             Icon(
                 if (favourite) AppIcons.Star else AppIcons.StarOutline,
                 contentDescription = stringResource(R.string.recipe_mark_favorite),
                 tint = if (favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconToggleButton(checked = avoided, onCheckedChange = { onToggle(true) }, enabled = !saving) {
+        IconToggleButton(checked = avoided, onCheckedChange = { onToggle(true) }, enabled = read && !saving) {
             Icon(
                 AppIcons.Block,
                 contentDescription = stringResource(R.string.recipe_mark_avoid),
@@ -280,43 +321,46 @@ private fun LineMarks(favourite: Boolean, avoided: Boolean, saving: Boolean, onT
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Marks(
-    marks: List<RecipeDetailViewModel.ProfileMark>,
+    marks: List<ProfileMark>,
     waiting: Set<String>,
-    marking: String?,
+    read: Boolean,
+    marking: Boolean,
     failed: RecipeDetailViewModel.MarkFailed?,
     onToggle: (profileId: String) -> Unit,
 ) {
     if (marks.isEmpty()) return
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(R.string.recipe_save_to_favorites),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        // The profiles stay together: on a narrow screen they go under the words as one, as the ways to share do.
+    RowOnceRead(read) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            marks.forEach { mark ->
-                val sentiment = mark.sentiment
-                FilterChip(
-                    selected = sentiment != null,
-                    onClick = { onToggle(mark.profileId) },
-                    enabled = marking == null,
-                    label = { Text(if (sentiment == null || sentiment == "favorite") mark.name else "${mark.name}$DOT${sentimentLabel(sentiment)}") },
-                    leadingIcon = if (sentiment != null) {
-                        { Icon(AppIcons.Star, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                    } else {
-                        null
-                    },
-                )
-                if (mark.profileId in waiting) WaitingMark()
+            Text(
+                stringResource(R.string.recipe_save_to_favorites),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // The profiles stay together: on a narrow screen they go under the words as one, as the ways to share do.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                marks.forEach { mark ->
+                    val sentiment = mark.sentiment
+                    FilterChip(
+                        selected = sentiment != null,
+                        onClick = { onToggle(mark.profileId) },
+                        enabled = read && !marking,
+                        label = { Text(if (sentiment == null || sentiment == "favorite") mark.name else "${mark.name}$DOT${sentimentLabel(sentiment)}") },
+                        leadingIcon = if (sentiment != null) {
+                            { Icon(AppIcons.Star, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                        } else {
+                            null
+                        },
+                    )
+                    if (mark.profileId in waiting) WaitingMark()
+                }
             }
         }
     }

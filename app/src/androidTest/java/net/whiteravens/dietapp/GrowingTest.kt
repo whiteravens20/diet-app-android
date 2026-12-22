@@ -83,6 +83,15 @@ class GrowingTest {
     private val arrow = hasContentDescription(text(R.string.common_back))
     private val onACard = hasAnyAncestor(hasClickAction())
 
+    /** What stands at the other end of a recipe's bar from its way back: how far apart they are tells in what size the screen is seen. */
+    private val share = hasContentDescription(text(R.string.recipe_share_chooser))
+
+    /** The heading of a recipe's method, under all that its screen says of the account's profiles. */
+    private val theMethod = hasText(text(R.string.recipes_steps))
+
+    /** [words] a reader of the screen is told of: what is laid out unseen, to have its place before it is read, is in a test's tree as well. */
+    private fun said(words: String) = hasText(words) and SemanticsMatcher("is said") { node -> generateSequence(node.parent) { it.parent }.none { it.config.isClearingSemantics } }
+
     /** A name or words as a list's card holds them. */
     private fun ofTheCard(words: String) = hasText(shown(words)) and onACard
 
@@ -95,12 +104,15 @@ class GrowingTest {
     @Test
     fun aRecipesCardGrowsIntoTheRecipeWithItsNameAndItsWordsAndTheRecipeGoesBackIntoIt() {
         val account = Instance.newAccount()
-        Instance.newProfile(account, name = "Ala")
+        // Two of names so long that their marks take a row each on a phone.
+        for (name in listOf("Katarzyna who cooks for all of the house", "Krzysztof who comes home for the weekend")) Instance.newProfile(account, name = name)
         val name = Instance.recipes(account, 1, text(R.string.api_language)).single().second
         screen.startSignedIn(account)
         screen.openTab(text(R.string.nav_recipes))
         val card = theCard(name)
         screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        // By then the list has the account's profiles as well, which nothing on it says.
+        SystemClock.sleep(ANSWERED)
         // The card says the recipe's name first and what it is about second.
         val words = screen.onAllNodes(card)[0].fetchSemanticsNode().config[SemanticsProperties.Text][1].text
         val listTitle = title(text(R.string.nav_recipes))
@@ -120,8 +132,8 @@ class GrowingTest {
             onTheWay = phone()
             SystemClock.sleep(ANSWERED)
         }
-        val marks = hasText(text(R.string.recipe_save_to_favorites))
-        val there = motion(title(name), wordsOfTheScreen, arrow, listTitle, marks, look = look) { screen.onAllNodes(card)[0].performClick() }
+        val marks = said(text(R.string.recipe_save_to_favorites))
+        val there = motion(title(name), wordsOfTheScreen, arrow, listTitle, marks, theMethod, share, look = look) { screen.onAllNodes(card)[0].performClick() }
         val opened = still(title(name), wordsOfTheScreen, arrow)
 
         assertGoes("The name", there[0], from = before[0], to = opened[0])
@@ -138,6 +150,7 @@ class GrowingTest {
         // Read by itself, with the profiles' marks after it, the recipe has its name and words where they came to.
         screen.waitForText(text(R.string.recipe_save_to_favorites))
         assertEquals(opened, still(title(name), wordsOfTheScreen, arrow))
+        assertKeepsItsPlace("What is under all that the profiles say", there[5], there[2], there[6], still(theMethod, arrow, share))
 
         // What is seen outside the card's round corner in the last steps of the way, and from the end of it on.
         val nearly = mutableListOf<Int>()
@@ -161,6 +174,22 @@ class GrowingTest {
         assertEquals("A step before its place, the card has its corners round", ofTheList, nearly.toSet())
         assertEquals("Back in its place, the card has its corners round in every frame", ofTheList, corners.toSet())
         assertEquals(before, still(ofTheCard(name), ofTheCard(words), listTitle))
+    }
+
+    @Test
+    fun aRecipeOfAnAccountWithoutAProfileKeepsNoPlaceForWhatOneWouldSay() {
+        val account = Instance.newAccount()
+        val name = Instance.recipes(account, 1, text(R.string.api_language)).single().second
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.nav_recipes))
+        val card = theCard(name)
+        screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        // By then the list knows that the account has no profile, which nothing on it says.
+        SystemClock.sleep(ANSWERED)
+
+        val answered = inItsPlace(5) { SystemClock.sleep(ANSWERED) }
+        val there = motion(title(name), theMethod, arrow, share, look = answered) { screen.onAllNodes(card)[0].performClick() }
+        assertKeepsItsPlace("What is under where they would say it", there[1], there[2], there[3], still(theMethod, arrow, share))
     }
 
     @Test
@@ -536,9 +565,27 @@ class GrowingTest {
      * screen, told by its [name], is [inPlace]: laid out on the way, it would hold the next step of it up.
      */
     private fun assertWaits(what: String, read: List<Offset?>, name: List<Offset?>, inPlace: Offset?) {
-        val onTheWay = name.indexOfLast { it == null || (it - inPlace!!).getDistance() > IN_ITS_PLACE } + 1
+        val onTheWay = onTheWay(name, inPlace)
         assertTrue("$what waits for the end of the way: $onTheWay frames of it", onTheWay > STEPS && read.take(onTheWay).all { it == null })
     }
+
+    /**
+     * That [what] has its place on the screen from the first frame of the screen to the last: what the server says comes where a
+     * place was kept for it, and moves nothing. The screen goes all of it together, in one size at a time, which its bar tells
+     * by how far apart its [arrows] and [shares] are; [opened] has the three where they stand once it is open.
+     */
+    private fun assertKeepsItsPlace(what: String, places: List<Offset?>, arrows: List<Offset?>, shares: List<Offset?>, opened: List<Offset?>) {
+        val (place, arrow, share) = opened.map { it!! }
+        val moved = places.indices.mapNotNull { frame ->
+            val (here, beside, across) = listOf(places, arrows, shares).map { it[frame] ?: return@mapNotNull null }
+            val size = (across.x - beside.x) / (share.x - arrow.x)
+            (here.y - beside.y) / size - (place.y - arrow.y)
+        }
+        assertTrue("$what keeps its place: ${moved.map { it.toInt() }}", moved.size > STEPS && moved.all { abs(it) <= A_PIXEL })
+    }
+
+    /** For how many frames the screen, told by its [name], is on its way to where it is [inPlace]. */
+    private fun onTheWay(name: List<Offset?>, inPlace: Offset?): Int = name.indexOfLast { it == null || (it - inPlace!!).getDistance() > IN_ITS_PLACE } + 1
 
     /** What the phone shows now. */
     private fun phone(): Bitmap = checkNotNull(screen.picture()) { "The device gives a picture" }
@@ -598,6 +645,9 @@ class GrowingTest {
 
         /** How near its place a name is in it, in pixels: a step before the end of a way as long as half a phone it is further off. */
         const val IN_ITS_PLACE = 0.2f
+
+        /** How near its place on the screen something is in it, in pixels. */
+        const val A_PIXEL = 1f
 
         /** The pace at which a frame, of 16 ms, holds more than the 300 ms a change of screens takes. */
         const val LONG_FRAMES = 0.04f

@@ -51,7 +51,6 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.FavoriteFilter
 import net.whiteravens.dietapp.domain.MarkedRecipe
 import net.whiteravens.dietapp.domain.MEAL_TYPES
-import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatList
@@ -79,6 +78,7 @@ import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
+import net.whiteravens.dietapp.ui.screens.recipes.Listed
 
 /**
  * The recipes a profile marked, to look through and keep in order, as the web's page has them: each
@@ -89,7 +89,7 @@ import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
 @Composable
 fun FavoritesScreen(
     onBack: () -> Unit,
-    onOpenRecipe: (id: String, listed: Recipe?, card: GrowingCard?) -> Unit,
+    onOpenRecipe: (id: String, listed: Listed?, card: GrowingCard?) -> Unit,
     onRecipes: () -> Unit,
     onProfiles: () -> Unit,
     viewModel: FavoritesViewModel = hiltViewModel(),
@@ -217,7 +217,7 @@ fun FavoritesScreen(
                                             MarkRow(
                                                 item = state.shown(kept),
                                                 waiting = kept.recipeId in state.waitingRecipes,
-                                                onOpen = { card -> onOpenRecipe(kept.recipeId, kept.recipe, card) },
+                                                onOpen = { card -> onOpenRecipe(kept.recipeId, kept.recipe?.let { Listed(it, state.profiles.map { profile -> profile.name }) }, card) },
                                                 onChange = { changing = kept.recipeId },
                                             )
                                         }
