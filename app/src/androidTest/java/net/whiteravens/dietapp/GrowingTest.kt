@@ -351,16 +351,39 @@ class GrowingTest {
         screen.waitForIdle()
         assertTrue("One step back is the list", !screen.screenIsUp(above) && !screen.screenIsUp(opening))
 
-        // So can a card below, as soon as it is seen: nothing of the recipe is in the way of the finger there.
-        open(above)
-        screen.mainClock.autoAdvance = false
-        screen.pressTheBackArrow()
-        repeat(LEFT_AFTER) { screen.mainClock.advanceTimeByFrame() }
-        screen.onAllNodes(theCard(opening))[0].performClick()
-        screen.mainClock.autoAdvance = true
-        screen.waitForScreen(opening)
-        screen.waitForIdle()
-        assertTrue("The recipe tapped last alone is open", !screen.screenIsUp(above))
+        // So can a card below, as soon as the recipe has uncovered some of it. The finger is put right under the recipe's end, read
+        // off the picture: how tall the cards are, and so in which frame it is, goes by the language. It lies on the phone for
+        // longer than a frame, and lifted once the recipe has gone it opens the card too.
+        val card = boundsOf(theCard(opening))
+        val besideWas = coloursBeside(phone(), card)
+        val under = with(screen.density) { RIGHT_UNDER.roundToPx() }
+        val aPart = 1..besideWas.size - 2 * under
+        for (held in listOf(1, FRAMES)) {
+            open(above)
+            screen.mainClock.autoAdvance = false
+            screen.pressTheBackArrow()
+            frames = 0
+            var covered = 0
+            while (covered !in aPart && frames < FRAMES) {
+                screen.mainClock.advanceTimeByFrame()
+                frames++
+                covered = coloursBeside(phone(), card).zip(besideWas).indexOfLast { (now, was) -> apart(listOf(now), listOf(was)) > A_SHADE } + 1
+            }
+            val stood = "$frames frames after the way back was pressed, with $covered of the ${besideWas.size} pixels down the card at $card covered"
+            assertTrue("The recipe is over a part of the card below: $stood", covered in aPart)
+            val finger = Offset(card.center.x, card.top + covered + under) - cornerOf(theCard(opening))
+            screen.onAllNodes(theCard(opening))[0].performTouchInput { down(finger) }
+            repeat(held) { screen.mainClock.advanceTimeByFrame() }
+            screen.onAllNodes(theCard(opening))[0].performTouchInput { up() }
+            repeat(COMES_WITHIN) { screen.mainClock.advanceTimeByFrame() }
+            assertTrue("A finger put down $stood and lifted $held later opens the card", screen.screenIsUp(opening))
+            screen.mainClock.autoAdvance = true
+            screen.waitForIdle()
+            assertTrue("The recipe tapped last alone is open", screen.screenIsUp(opening) && !screen.screenIsUp(above))
+            screen.pressTheBackArrow()
+            screen.waitForScreen(text(R.string.nav_recipes))
+            screen.waitForIdle()
+        }
     }
 
     @Test
@@ -606,6 +629,12 @@ class GrowingTest {
         return (top.toInt()..bottom.toInt()).map { y -> picture.getPixel(x.toInt(), y) }
     }
 
+    /** The colours of [picture] beside the card at [bounds], from its top to its bottom: a screen has nothing but its ground there. */
+    private fun coloursBeside(picture: Bitmap, bounds: Rect): List<Int> {
+        val x = bounds.left - with(screen.density) { 2.dp.toPx() }
+        return (bounds.top.toInt()..bounds.bottom.toInt()).map { y -> picture.getPixel(x.toInt(), y) }
+    }
+
     /** The colours of [picture] under the room of the screens, where the system has its bar, down a line [x] from the side. */
     private fun coloursUnderTheScreens(picture: Bitmap, x: Float): List<Int> {
         val (window, bar) = windowAndNavigationBar()
@@ -683,6 +712,12 @@ class GrowingTest {
 
         /** In which frame of a recipe's way back the list is left, with the recipe over a third of what it uncovers. */
         const val LEFT_AFTER = 9
+
+        /** How near the end of what covers a card a finger is put on the card: no nearer than its round corners, at its side, are to its end. */
+        val RIGHT_UNDER = 8.dp
+
+        /** Within how many frames of a tap the screen it opens is there. */
+        const val COMES_WITHIN = 4
 
         /** How near what stands in the bar of a screen is to the corner of the ground it is on, however small that is. */
         val ON_THE_GROUND = 64.dp
