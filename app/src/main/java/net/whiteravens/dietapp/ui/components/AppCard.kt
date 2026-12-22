@@ -23,19 +23,20 @@ import androidx.compose.ui.unit.dp
  * by its tone alone, with no edge and no shadow (the web keeps its bordered cards; the app parts by tone, as Material
  * does). What the day has eaten is told by its colour on the bars and figures inside, not by a card's tint. Beside
  * what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked with an
- * edge in the primary colour; null elsewhere.
+ * edge in the primary colour; null elsewhere. A card that grows into the screen it opens says which it is ([grows]).
  */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     chosen: Boolean? = null,
+    grows: GrowingCard? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
     val color = if (chosen == true) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val border = if (chosen == true) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
-    val marked = if (chosen != null) modifier.semantics { selected = chosen } else modifier
+    val marked = (if (chosen != null) modifier.semantics { selected = chosen } else modifier).grows(grows, color)
     val inner: @Composable () -> Unit = {
         CompositionLocalProvider(LocalOnCard provides true) { Column(Modifier.fillMaxWidth().padding(12.dp), content = content) }
     }

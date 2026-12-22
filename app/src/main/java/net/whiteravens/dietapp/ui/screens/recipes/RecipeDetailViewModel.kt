@@ -63,6 +63,8 @@ class RecipeDetailViewModel @Inject constructor(
         val error: Throwable? = null,
         /** The profiles whose marks could be read, and how each has marked the recipe. */
         val marks: List<ProfileMark> = emptyList(),
+        /** The profiles and their marks were read, or could not be: until then the screen keeps their place. */
+        val marksRead: Boolean = false,
         /** The profile whose mark is on its way to the API. */
         val marking: String? = null,
         val markFailed: MarkFailed? = null,
@@ -261,7 +263,11 @@ class RecipeDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val before = _state.value.marks
             val kept = _state.value.profiles
-            val found = attempt { profiles.profiles() }.getOrNull() ?: return@launch
+            val found = attempt { profiles.profiles() }.getOrNull()
+            if (found == null) {
+                _state.update { it.copy(marksRead = true) }
+                return@launch
+            }
             // An ingredient favoured or avoided while this was read was answered after it: the profiles shown are newer.
             _state.update { if (it.profiles === kept) it.copy(profiles = found) else it }
             val marks = coroutineScope {
@@ -274,7 +280,7 @@ class RecipeDetailViewModel @Inject constructor(
                 }.awaitAll().filterNotNull()
             }
             // A mark put on or taken off while these were read was answered after them: the marks shown are newer.
-            _state.update { if (it.marks === before) it.copy(marks = marks) else it }
+            _state.update { it.copy(marks = if (it.marks === before) marks else it.marks, marksRead = true) }
         }
     }
 

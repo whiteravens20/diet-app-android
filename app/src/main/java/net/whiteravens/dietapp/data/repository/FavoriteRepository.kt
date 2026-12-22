@@ -69,5 +69,5 @@ class FavoriteRepository @Inject constructor(
     private fun FavoriteSetDto.toDomain() = FavoriteSet(id, label, slots)
 
     private fun MarkedRecipeDto.toDomain() =
-        MarkedRecipe(recipe.id, recipe.title, recipe.mealTypes, sentiment, recipe.dietTags, tags, recipe.nutritionPerServing.calories)
+        MarkedRecipe(recipe.id, recipe.title, recipe.mealTypes, sentiment, recipe.dietTags, tags, recipe.nutritionPerServing.calories, recipe.toDomain())
 }

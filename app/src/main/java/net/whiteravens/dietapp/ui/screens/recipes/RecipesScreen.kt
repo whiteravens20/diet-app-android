@@ -58,6 +58,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -68,6 +69,9 @@ import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
@@ -78,7 +82,8 @@ import net.whiteravens.dietapp.ui.components.screenPadding
  */
 @Composable
 fun RecipesScreen(
-    onOpenRecipe: (String) -> Unit,
+    /** Opens a recipe: one of the list as the list has it, out of its card; a drafted one by its id alone. */
+    onOpenRecipe: (id: String, listed: Recipe?, card: GrowingCard?) -> Unit,
     onTurnAiOn: () -> Unit,
     onWrite: () -> Unit,
     /** Beside a recipe open in a wide window, the list marks it: the id of the one open, none until one is. */
@@ -133,7 +138,7 @@ fun RecipesScreen(
             onDrafted = { id ->
                 drafting = false
                 viewModel.retry()
-                onOpenRecipe(id)
+                onOpenRecipe(id, null, null)
             },
             onDismiss = { drafting = false },
         )
@@ -237,7 +242,7 @@ fun RecipesScreen(
                         items(state.items, key = { it.id }) { recipe -> RowMotion {
                                 RecipeCard(
                                     recipe,
-                                    onClick = { onOpenRecipe(recipe.id) },
+                                    onOpen = { card -> onOpenRecipe(recipe.id, recipe, card) },
                                     mine = mine,
                                     busy = state.changing != null,
                                     onSubmit = { submitting = recipe.id },
@@ -276,23 +281,27 @@ fun RecipesScreen(
 @Composable
 private fun RecipeCard(
     recipe: Recipe,
-    onClick: () -> Unit,
+    onOpen: (GrowingCard?) -> Unit,
     mine: Boolean,
     busy: Boolean,
     onSubmit: () -> Unit,
     onDelete: () -> Unit,
     chosen: Boolean? = null,
 ) {
-    AppCard(onClick = onClick, chosen = chosen) {
-        Text(recipe.title, style = MaterialTheme.typography.titleMedium)
+    // The card grows into the recipe's screen, its name into the screen's title and its words into the screen's own.
+    val card = growingCard(recipe.id, recipe.title)
+    AppCard(onClick = { onOpen(card) }, chosen = chosen, grows = card) {
+        val name = MaterialTheme.typography.titleMedium
+        Text(recipe.title, style = name, modifier = Modifier.nameOf(card, name))
         if (recipe.description.isNotBlank()) {
+            val words = MaterialTheme.typography.bodySmall
             Text(
                 recipe.description,
-                style = MaterialTheme.typography.bodySmall,
+                style = words,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp).wordsOf(card, words),
             )
         }
         Text(

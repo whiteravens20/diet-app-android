@@ -61,6 +61,7 @@ import net.whiteravens.dietapp.ui.components.AppMark
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ExpenditureCard
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.KeepWeightCard
 import net.whiteravens.dietapp.ui.components.MacroLegend
 import net.whiteravens.dietapp.ui.components.MacroRing
@@ -95,7 +96,7 @@ import net.whiteravens.dietapp.ui.components.screenPadding
 @Composable
 fun DashboardScreen(
     onCreateProfile: () -> Unit,
-    onOpenPlan: (planId: String) -> Unit,
+    onOpenPlan: (planId: String, card: GrowingCard?) -> Unit,
     onNewPlan: (profileId: String) -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenDiary: (profileId: String, adding: Boolean) -> Unit,
@@ -260,7 +261,7 @@ fun DashboardScreen(
 private fun ProfileSummary(
     stats: DashboardViewModel.ProfileStats,
     today: @Composable () -> Unit,
-    onOpenPlan: (planId: String) -> Unit,
+    onOpenPlan: (planId: String, card: GrowingCard?) -> Unit,
     onNewPlan: () -> Unit,
     onTargetChanged: () -> Unit,
     /** The instance counts the profile's carbohydrate less its fibre (`InstanceRules.carbsLessFibre`): its target is named so. */

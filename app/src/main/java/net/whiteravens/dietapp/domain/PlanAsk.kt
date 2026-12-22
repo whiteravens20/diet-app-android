@@ -74,7 +74,8 @@ data class RelaxedMeal(val date: LocalDate, val slot: String, val gaveWay: List<
 
 /**
  * A recipe a profile marked: as a favourite (`favorite`), as eaten often (`often`) or to avoid
- * (`avoid`), under [tags] of the profile's own; a serving of it holds [calories] kcal.
+ * (`avoid`), under [tags] of the profile's own; a serving of it holds [calories] kcal. [recipe] is the
+ * whole of it, as the list is read with it.
  */
 data class MarkedRecipe(
     val recipeId: String,
@@ -84,6 +85,7 @@ data class MarkedRecipe(
     val dietTags: List<String>,
     val tags: List<String> = emptyList(),
     val calories: Double = 0.0,
+    val recipe: Recipe? = null,
 )
 
 /** The diets that are tags of recipes: a plan on one of them takes only recipes that carry it, a plan on any other takes all. */

@@ -50,8 +50,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.components.DishDrawing
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.dishOf
+import net.whiteravens.dietapp.ui.components.onceInPlace
+import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.screens.plans.sameServings
 import net.whiteravens.dietapp.ui.screens.plans.servingsWord
 import net.whiteravens.dietapp.domain.ProfileDetails
@@ -86,12 +89,15 @@ import net.whiteravens.dietapp.ui.components.DOT
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.screenPadding
+import java.io.IOException
 
 /**
  * Full recipe: the drawing of its kind of dish, meta chips, how each profile marked it, per-serving
  * nutrition, ingredients, steps; one of the account's own to [onEdit], or to delete, after which the
  * screen goes [onBack]. Beside the list of the recipes, in a wide window ([inAPane]), it has no way
- * back of its own.
+ * back of its own. Opened from the recipe's card, it grows out of the card ([from]) and shows the
+ * recipe the card's list was read with ([listed]) until it is read by itself, or where there is no
+ * network to read it.
  */
 @Composable
 fun RecipeDetailScreen(
@@ -101,12 +107,15 @@ fun RecipeDetailScreen(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     inAPane: Boolean = false,
+    from: GrowingCard? = null,
+    listed: Recipe? = null,
     viewModel: RecipeDetailViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val read by viewModel.state.collectAsStateWithLifecycle()
+    val state by onceInPlace(from, read)
     // Read again on being shown again: the recipe or its marks may have been changed elsewhere.
     WhenShownAgain(viewModel::shownAgain)
-    val recipe = state.recipe
+    val recipe = state.recipe ?: listed?.takeIf { state.error == null || state.error is IOException }
     var deleting by rememberSaveable { mutableStateOf(false) }
     if (deleting) {
         Confirm(stringResource(R.string.recipes_delete_confirm), stringResource(R.string.common_delete), onYes = viewModel::delete, onDone = { deleting = false })
@@ -119,6 +128,7 @@ fun RecipeDetailScreen(
         title = recipe?.title.orEmpty(),
         onBack = onBack.takeUnless { inAPane },
         pinned = false,
+        from = from,
         actions = {
             recipe?.let { RecipeShareMenu(toSend(it)) }
             if (recipe?.own == true) {
@@ -151,13 +161,14 @@ fun RecipeDetailScreen(
                     }
                 }
 
+                // Where the web's window has it: the drawing of the recipe's kind of dish under its name. Only the recipe
+                // read by itself names its kind: until then the drawing's field keeps its place.
+                if (state.error == null) item(key = "dish") { DishDrawing(state.recipe?.let { dishOf(it.form) }) }
+
                 if (recipe == null) {
                     if (state.loading) skeletonItems()
                     return@LazyColumn
                 }
-
-                // Where the web's window has it: the drawing of the recipe's kind of dish under its name.
-                item { DishDrawing(dishOf(recipe.form)) }
 
                 // The amounts below are those of the recipe as written: what the meal takes is another number.
                 if (portion != null) {
@@ -179,11 +190,19 @@ fun RecipeDetailScreen(
                     }
                 }
 
-                item {
+                item(key = "recipe") {
                     val prefs = state.prefsProfile
                     RecipeBody(
                         recipe,
-                        marks = { Marks(state.shownMarks, state.waitingProfiles, marking = state.marking, failed = state.markFailed, onToggle = viewModel::toggleMark) },
+                        from = from,
+                        marks = {
+                            if (state.marksRead) {
+                                Marks(state.shownMarks, state.waitingProfiles, marking = state.marking, failed = state.markFailed, onToggle = viewModel::toggleMark)
+                            } else {
+                                // As high as a row of the profiles, so that what is under it stays where it is when they come.
+                                Skeleton(Modifier.padding(vertical = 8.dp).fillMaxWidth(0.6f).height(32.dp))
+                            }
+                        },
                         prefsFor = {
                             if (prefs != null) PrefsFor(state.profiles, prefs.id, state.savingPrefs, state.prefsFailed, onPick = viewModel::pickPrefsProfile)
                         },
@@ -334,6 +353,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.skeletonItems() {
 @Composable
 private fun RecipeBody(
     recipe: Recipe,
+    /** The card the recipe was opened from, which the words about it come from. */
+    from: GrowingCard?,
     marks: @Composable () -> Unit,
     prefsFor: @Composable () -> Unit,
     lineMarks: (@Composable (RecipeIngredient) -> Unit)?,
@@ -341,11 +362,8 @@ private fun RecipeBody(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         recipe.byModel?.let { AiMark(modelPartText(it), spelledOut = true) }
         if (recipe.description.isNotBlank()) {
-            Text(
-                recipe.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            val style = MaterialTheme.typography.bodyMedium
+            Text(recipe.description, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wordsOf(from, style))
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

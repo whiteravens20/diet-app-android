@@ -294,7 +294,7 @@ private fun keyboardHeight(): Int {
 }
 
 /** The height of the window in front, and how much of it the system's navigation bar covers, in pixels. */
-private fun windowAndNavigationBar(): Pair<Int, Int> {
+fun windowAndNavigationBar(): Pair<Int, Int> {
     var window = 0
     var bar = 0
     Espresso.onView(isRoot()).check { root, _ ->
@@ -379,10 +379,7 @@ fun ComposeTestRule.openTheDashboardsMore() {
  * with a line in the log: it is a record of the run, not something the test checks.
  */
 fun ComposeTestRule.keepScreenshot(name: String) {
-    waitForIdle()
-    awaitCommittedFrames()
-    awaitDrawnFrames()
-    val picture = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+    val picture = picture()
     if (picture == null) {
         println("No screenshot for $name: the device gave none")
     } else {
@@ -393,6 +390,14 @@ fun ComposeTestRule.keepScreenshot(name: String) {
         }
     }
     assertNoLooseLetters(name)
+}
+
+/** The whole screen as the device shows it now, dialogs included; null where the device gives no picture of it. */
+fun ComposeTestRule.picture(): Bitmap? {
+    waitForIdle()
+    awaitCommittedFrames()
+    awaitDrawnFrames()
+    return InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
 }
 
 /** A Polish word of one letter with a plain space after it: a narrow screen may leave it alone at a line's end. */

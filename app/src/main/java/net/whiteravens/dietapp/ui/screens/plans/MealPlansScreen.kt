@@ -45,6 +45,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.OfflineBanner
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -54,12 +55,14 @@ import java.time.YearMonth
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.components.nameOf
 import net.whiteravens.dietapp.ui.components.screenPadding
 
 /** Plans per profile: profile chips, a new plan, the profile's plans as a calendar, and the offline-first list of them. */
 @Composable
 fun MealPlansScreen(
-    onOpenPlan: (planId: String, day: String?) -> Unit,
+    onOpenPlan: (planId: String, day: String?, card: GrowingCard?) -> Unit,
     onNewPlan: (profileId: String, startDate: String?) -> Unit,
     onCreateProfile: () -> Unit,
     onSplit: () -> Unit,
@@ -156,7 +159,7 @@ fun MealPlansScreen(
                     }
                     // The plan under way first, the rest in the list's order: today's plan is what the screen is opened for.
                     items(underWayFirst(state.plans, today), key = { it.id }) { plan -> RowMotion {
-                            PlanCard(plan, onClick = { onOpenPlan(plan.id, null) })
+                            PlanCard(plan, onOpen = { card -> onOpenPlan(plan.id, null, card) })
                         }
                     }
                     if (state.hasMore) {
@@ -177,7 +180,7 @@ fun MealPlansScreen(
                                 onLeaf = viewModel::leaf,
                                 onThisMonth = { viewModel.showMonth(YearMonth.from(today)) },
                                 onRetry = viewModel::retryCalendar,
-                                onOpen = { planId, date -> onOpenPlan(planId, date.toString()) },
+                                onOpen = { planId, date -> onOpenPlan(planId, date.toString(), null) },
                                 // A day without a plan is where the next one can begin: the form starts on it.
                                 onStart = { date -> onNewPlan(profileId, date.toString()) },
                             )
@@ -200,9 +203,12 @@ internal fun underWayFirst(plans: List<MealPlanSummary>, today: LocalDate): List
 
 /** A plan in the list: what it is, when it begins, what a day of it holds on average, with whom it is made, and a model's hand in it. */
 @Composable
-private fun PlanCard(plan: MealPlanSummary, onClick: () -> Unit) {
-    AppCard(onClick = onClick) {
-        Text(planSummary(plan.durationDays, plan.dietType), style = MaterialTheme.typography.titleMedium)
+private fun PlanCard(plan: MealPlanSummary, onOpen: (GrowingCard?) -> Unit) {
+    // The card grows into the plan's screen, its name into the screen's title.
+    val card = growingCard(plan.id, planSummary(plan.durationDays, plan.dietType))
+    AppCard(onClick = { onOpen(card) }, grows = card) {
+        val name = MaterialTheme.typography.titleMedium
+        Text(planSummary(plan.durationDays, plan.dietType), style = name, modifier = Modifier.nameOf(card, name))
         Text(
             planMeta(plan.startDate, plan.averageDailyNutrition.calories, plan.ingredientReuse),
             style = MaterialTheme.typography.bodySmall,

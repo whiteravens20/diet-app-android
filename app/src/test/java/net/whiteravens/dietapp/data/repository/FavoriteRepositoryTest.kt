@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.RecipeDto
 import net.whiteravens.dietapp.data.sync.Drained
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
@@ -96,7 +97,7 @@ class FavoriteRepositoryTest {
     }
 
     @Test
-    fun `a mark is read with its recipe's title, meals and energy, how it is marked and the profile's tags`() {
+    fun `a mark is read with its recipe's title, meals and energy, how it is marked, the profile's tags and the recipe whole`() {
         server.enqueue(marks("often", listOf("quick", "cheap")))
         val recipe = json.parseToJsonElement(fixture("recipe")).jsonObject
 
@@ -112,6 +113,7 @@ class FavoriteRepositoryTest {
                     dietTags = recipe.getValue("dietTags").jsonArray.map { it.jsonPrimitive.content },
                     tags = listOf("quick", "cheap"),
                     calories = 326.0,
+                    recipe = json.decodeFromString<RecipeDto>(fixture("recipe")).toDomain(),
                 ),
             ),
             marked,

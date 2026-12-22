@@ -101,6 +101,7 @@ import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.navigation.wideWindow
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeShareMenu
@@ -178,6 +179,7 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.aiOffText
 import net.whiteravens.dietapp.ui.components.inOneLine
 import net.whiteravens.dietapp.ui.components.modelPartText
+import net.whiteravens.dietapp.ui.components.onceInPlace
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.diary.entryLine
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
@@ -229,9 +231,12 @@ fun PlanDetailScreen(
     onOpenList: (EffectList) -> Unit,
     /** The shopping screen proposing the household list of both plans of a plan made together. */
     onOpenHouseholdList: (profileId: String, planId: String) -> Unit = { _, _ -> },
+    /** The plan's card the screen was opened from, which it grows out of. */
+    from: GrowingCard? = null,
     viewModel: PlanDetailViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val read by viewModel.state.collectAsStateWithLifecycle()
+    val state by onceInPlace(from, read)
     // The day whose history is open ("Historia dnia").
     var historyFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Read again on being shown again: the plan may have been changed elsewhere in the meantime.
@@ -888,6 +893,7 @@ fun PlanDetailScreen(
         title = plan?.let { planSummary(it.durationDays, it.dietType) }.orEmpty(),
         onBack = onBack,
         pinned = false,
+        from = from,
         actions = {
             if (plan != null) PlanActions(
                 onTableAndPrint = { web.open("meal-plans", "profile" to plan.profileId, "plan" to plan.id) },

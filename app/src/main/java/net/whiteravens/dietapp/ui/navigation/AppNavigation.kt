@@ -4,6 +4,8 @@ package net.whiteravens.dietapp.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -28,11 +30,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,10 +49,14 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.get
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +76,7 @@ import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.config.webAppAddress
 import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
+import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.ServerVersion
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.components.AppIcons
@@ -77,12 +88,17 @@ import net.whiteravens.dietapp.ui.components.ConfirmEmailViewModel
 import net.whiteravens.dietapp.ui.components.LocalBrowserCode
 import net.whiteravens.dietapp.ui.components.LocalNetworkDialog
 import net.whiteravens.dietapp.ui.components.LIST_PANE
+import net.whiteravens.dietapp.ui.components.GrowingCard
+import net.whiteravens.dietapp.ui.components.GrowingCards
+import net.whiteravens.dietapp.ui.components.LocalScreenShown
 import net.whiteravens.dietapp.ui.components.LocalWebApp
+import net.whiteravens.dietapp.ui.components.ScreenShown
 import net.whiteravens.dietapp.ui.components.OneColumn
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.TimeZoneViewModel
+import net.whiteravens.dietapp.ui.components.grownCard
 import net.whiteravens.dietapp.notify.DiaryAsked
 import net.whiteravens.dietapp.notify.WaterShortcuts
 import net.whiteravens.dietapp.ui.screens.about.AboutScreen
@@ -118,9 +134,11 @@ import net.whiteravens.dietapp.ui.theme.Motion
 
 @Serializable object DashboardRoute
 @Serializable object PlansRoute
-@Serializable data class PlanDetailRoute(val planId: String, val day: String? = null, val meal: String? = null)
+/** A plan's screen, at a [day] and a [meal] where a link names them, or grown out of a card: its key ([card]) and the plan's [name] on it. */
+@Serializable data class PlanDetailRoute(val planId: String, val day: String? = null, val meal: String? = null, val card: String? = null, val name: String? = null)
 @Serializable object RecipesRoute
-@Serializable data class RecipeDetailRoute(val recipeId: String, val portion: String? = null, val whole: Boolean = false)
+/** A recipe's screen, of a meal's [portion] where a plan opens it, or grown out of a card: its key ([card]) and the recipe's [name] on it. */
+@Serializable data class RecipeDetailRoute(val recipeId: String, val portion: String? = null, val whole: Boolean = false, val card: String? = null, val name: String? = null)
 @Serializable data class RecipeFormRoute(val recipeId: String? = null)
 /** The shopping lists; a link from the card after a change of a plan names the list it leads to, of a profile and a plan. */
 @Serializable data class ShoppingRoute(
@@ -156,10 +174,6 @@ private const val SHOW_WATER_OF = "showWaterOf"
 /** What a list's screen has open beside it in a wide window: the id, kept with the list. */
 private const val OPEN_BESIDE = "openBeside"
 
-/**
- * A destination of one column: in a wide window its screen stands in a column of `ONE_COLUMN` at most in the middle of
- * its room, as the web holds its pages of one column; elsewhere it has the whole width.
- */
 /** Whether [destination] is a tab's own screen: between two of them the screen fades rather than slides. */
 private fun isTab(destination: NavDestination) =
     topLevelDestinations.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
@@ -167,8 +181,37 @@ private fun isTab(destination: NavDestination) =
 /** Whether this change of screen goes from one tab to another. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = isTab(initialState.destination) && isTab(targetState.destination)
 
+/** Whether [entry] is a screen grown out of the card it was opened from. */
+private fun grew(entry: NavBackStackEntry): Boolean = when {
+    entry.destination.hasRoute(RecipeDetailRoute::class) -> entry.toRoute<RecipeDetailRoute>().card != null
+    entry.destination.hasRoute(PlanDetailRoute::class) -> entry.toRoute<PlanDetailRoute>().card != null
+    else -> false
+}
+
+/**
+ * Has the screen of [entry] [open] another, once: while a card grows, the list it is on stays in sight around it, and in
+ * reach, and a second tap there would open a second screen. The other grows out of its [card] where the screen of [entry]
+ * is at rest, and comes from the side where one is still on its way back over it.
+ */
+private inline fun NavHostController.openFrom(entry: NavBackStackEntry, card: GrowingCard?, open: NavHostController.(GrowingCard?) -> Unit) {
+    if (currentBackStackEntry == entry) open(card?.takeIf { entry.lifecycle.currentState == Lifecycle.State.RESUMED })
+}
+
+/** A destination whose screen knows which it is and its coming and going ([LocalScreenShown]), for its cards that grow. */
+private inline fun <reified T : Any> NavGraphBuilder.screen(noinline content: @Composable (NavBackStackEntry) -> Unit) {
+    val screens = provider[ComposeNavigator::class]
+    composable<T> { entry ->
+        val shown = remember(entry, this) { ScreenShown(entry.id, this, isLast = { screens.backStack.value.lastOrNull() == entry }) }
+        CompositionLocalProvider(LocalScreenShown provides shown) { content(entry) }
+    }
+}
+
+/**
+ * A destination of one column: in a wide window its screen stands in a column of `ONE_COLUMN` at most in the middle of
+ * its room, as the web holds its pages of one column; elsewhere it has the whole width.
+ */
 private inline fun <reified T : Any> NavGraphBuilder.oneColumn(noinline content: @Composable (NavBackStackEntry) -> Unit) {
-    composable<T> { entry -> OneColumn(wideWindow()) { content(entry) } }
+    screen<T> { entry -> OneColumn(wideWindow()) { content(entry) } }
 }
 
 /**
@@ -317,6 +360,18 @@ private fun MainScaffold(
         onPauseOrDispose {}
     }
     val navController = rememberNavController()
+    // The recipe a list has just opened, as the list was read with it: the recipe's screen shows it from its first moment.
+    var opened by remember { mutableStateOf<Recipe?>(null) }
+    // From a list or a card of [entry]'s screen, out of the [card] where there is one.
+    val openRecipe = { entry: NavBackStackEntry, id: String, listed: Recipe?, card: GrowingCard? ->
+        navController.openFrom(entry, card) { from ->
+            opened = listed
+            navigate(RecipeDetailRoute(id, card = from?.key, name = from?.name))
+        }
+    }
+    val openPlan = { entry: NavBackStackEntry, id: String, day: String?, card: GrowingCard? ->
+        navController.openFrom(entry, card) { from -> navigate(PlanDetailRoute(id, day, card = from?.key, name = from?.name)) }
+    }
     LaunchedEffect(openNotifications) {
         if (openNotifications) {
             navController.navigate(NotificationsRoute) { launchSingleTop = true }
@@ -392,26 +447,57 @@ private fun MainScaffold(
                 }
             },
         ) { padding ->
-            // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent.
-            CompositionLocalProvider(LocalWaitingChanges provides waiting) {
+            // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent. An open
+            // keyboard shortens every screen, so that what is being typed stays above it.
+            Screens(Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), waiting) {
                 NavHost(
                     navController = navController,
                     startDestination = DashboardRoute,
                     // A screen deeper in comes from the side, a twelfth of the width, and goes back to it; one tab's
-                    // screen fades into another's. Back, the gesture as well, plays it the other way.
-                    enterTransition = { if (betweenTabs()) fadeIn(Motion.screen()) else slideInHorizontally(Motion.screen()) { it / 12 } + fadeIn(Motion.screen()) },
-                    exitTransition = { if (betweenTabs()) fadeOut(Motion.screen()) else slideOutHorizontally(Motion.screen()) { -it / 12 } + fadeOut(Motion.screen()) },
-                    popEnterTransition = { if (betweenTabs()) fadeIn(Motion.screen()) else slideInHorizontally(Motion.screen()) { -it / 12 } + fadeIn(Motion.screen()) },
-                    popExitTransition = { if (betweenTabs()) fadeOut(Motion.screen()) else slideOutHorizontally(Motion.screen()) { it / 12 } + fadeOut(Motion.screen()) },
-                    // An open keyboard shortens every screen, so that what is being typed stays above it.
-                    modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding(),
+                    // screen fades into another's; a screen opened from a card grows out of it over the list, which stays
+                    // as it is until it is covered, and goes back into the card over it.
+                    enterTransition = {
+                        when {
+                            grew(targetState) || betweenTabs() -> fadeIn(Motion.screen())
+                            else -> slideInHorizontally(Motion.screen()) { it / 12 } + fadeIn(Motion.screen())
+                        }
+                    },
+                    exitTransition = {
+                        when {
+                            grew(targetState) -> ExitTransition.KeepUntilTransitionsFinished
+                            betweenTabs() -> fadeOut(Motion.screen())
+                            else -> slideOutHorizontally(Motion.screen()) { -it / 12 } + fadeOut(Motion.screen())
+                        }
+                    },
+                    popEnterTransition = {
+                        when {
+                            grew(initialState) -> EnterTransition.None
+                            betweenTabs() -> fadeIn(Motion.screen())
+                            else -> slideInHorizontally(Motion.screen()) { -it / 12 } + fadeIn(Motion.screen())
+                        }
+                    },
+                    popExitTransition = {
+                        when {
+                            grew(initialState) || betweenTabs() -> fadeOut(Motion.screen())
+                            else -> slideOutHorizontally(Motion.screen()) { it / 12 } + fadeOut(Motion.screen())
+                        }
+                    },
+                    // Under the back gesture a screen goes back a step at a time, as far as the finger has gone: one grown
+                    // out of a card into the card, any other as the library has it, smaller over the screen before it.
+                    predictivePopEnterTransition = { edge ->
+                        if (grew(initialState)) EnterTransition.None else DefaultNavTransitions.predictivePopEnterTransition(this, edge)
+                    },
+                    predictivePopExitTransition = { edge ->
+                        if (grew(initialState)) fadeOut(Motion.screen()) else DefaultNavTransitions.predictivePopExitTransition(this, edge)
+                    },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     oneColumn<DashboardRoute> { entry ->
                         val weightOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WEIGHT_OF, null).collectAsStateWithLifecycle()
                         val waterOf by entry.savedStateHandle.getStateFlow<String?>(SHOW_WATER_OF, null).collectAsStateWithLifecycle()
                         DashboardScreen(
                             onCreateProfile = { navController.navigate(ProfilesRoute) },
-                            onOpenPlan = { planId -> navController.navigate(PlanDetailRoute(planId)) },
+                            onOpenPlan = { planId, card -> openPlan(entry, planId, null, card) },
                             onNewPlan = { profileId -> navController.navigate(NewPlanRoute(profileId)) },
                             onOpenNotifications = { navController.navigate(NotificationsRoute) },
                             onOpenDiary = { profileId, adding -> navController.navigate(DiaryRoute(profileId, adding = adding)) },
@@ -423,9 +509,9 @@ private fun MainScaffold(
                             onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
                         )
                     }
-                    oneColumn<PlansRoute> {
+                    oneColumn<PlansRoute> { entry ->
                         MealPlansScreen(
-                            onOpenPlan = { planId, day -> navController.navigate(PlanDetailRoute(planId, day)) },
+                            onOpenPlan = { planId, day, card -> openPlan(entry, planId, day, card) },
                             onNewPlan = { profileId, startDate -> navController.navigate(NewPlanRoute(profileId, startDate)) },
                             onCreateProfile = { navController.navigate(ProfilesRoute) },
                             onSplit = { navController.navigate(SplitRoute) },
@@ -441,8 +527,10 @@ private fun MainScaffold(
                             },
                         )
                     }
-                    composable<PlanDetailRoute> {
+                    screen<PlanDetailRoute> { entry ->
+                        val route = entry.toRoute<PlanDetailRoute>()
                         PlanDetailScreen(
+                            from = grownCard(route.card, route.name),
                             onBack = { navController.popBackStack() },
                             onOpenRecipe = { recipe, portion, whole -> navController.navigate(RecipeDetailRoute(recipe, portion.toString(), whole)) },
                             onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
@@ -462,7 +550,7 @@ private fun MainScaffold(
                             onOpenList = { list -> navController.navigate(ShoppingRoute(list.profileId, list.planId, list.id)) },
                         )
                     }
-                    composable<RecipesRoute> { entry ->
+                    screen<RecipesRoute> { entry ->
                         val wide = wideWindow()
                         // In a wide window a recipe opens beside the list, which keeps which one it is.
                         val open by entry.savedStateHandle.getStateFlow<String?>(OPEN_BESIDE, null).collectAsStateWithLifecycle()
@@ -478,11 +566,11 @@ private fun MainScaffold(
                             startWidth = LIST_PANE,
                             start = {
                                 RecipesScreen(
-                                    onOpenRecipe = { id ->
+                                    onOpenRecipe = { id, listed, card ->
                                         if (wide) {
                                             entry.savedStateHandle[OPEN_BESIDE] = id
                                         } else {
-                                            navController.navigate(RecipeDetailRoute(id))
+                                            openRecipe(entry, id, listed, card)
                                         }
                                     },
                                     onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
@@ -518,6 +606,8 @@ private fun MainScaffold(
                         RecipeDetailScreen(
                             portion = route.portion?.toDoubleOrNull(),
                             whole = route.whole,
+                            from = grownCard(route.card, route.name),
+                            listed = opened?.takeIf { it.id == route.recipeId },
                             onBack = { navController.popBackStack() },
                             onEdit = { navController.navigate(RecipeFormRoute(it)) },
                         )
@@ -536,7 +626,7 @@ private fun MainScaffold(
                             onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
                         )
                     }
-                    composable<ShoppingRoute> {
+                    screen<ShoppingRoute> {
                         // In a wide window the pantry stands beside the list, which leaves out what the pantry has.
                         Panes(
                             start = {
@@ -553,7 +643,7 @@ private fun MainScaffold(
                         )
                     }
                     oneColumn<MoreRoute> { MoreScreen(onOpen = { navController.navigate(it) }) }
-                    composable<AccountRoute> { entry ->
+                    screen<AccountRoute> { entry ->
                         val asked = entry.toRoute<AccountRoute>().section
                         AccountScreen(onBack = { navController.popBackStack() }, asked = AccountSection.entries.firstOrNull { it.name == asked })
                     }
@@ -609,10 +699,10 @@ private fun MainScaffold(
                             asked = ProfileSection.entries.firstOrNull { it.name == asked },
                         )
                     }
-                    oneColumn<FavoritesRoute> {
+                    oneColumn<FavoritesRoute> { entry ->
                         FavoritesScreen(
                             onBack = { navController.popBackStack() },
-                            onOpenRecipe = { navController.navigate(RecipeDetailRoute(it)) },
+                            onOpenRecipe = { id, listed, card -> openRecipe(entry, id, listed, card) },
                             onRecipes = {
                                 navController.navigate(RecipesRoute) {
                                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -630,4 +720,10 @@ private fun MainScaffold(
             }
         }
     }
+}
+
+/** The screens, and the cards that grow into some of them, with how many changes wait to be sent, which a screen's bar for when it is offline says. */
+@Composable
+private fun Screens(modifier: Modifier, waiting: Int, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalWaitingChanges provides waiting) { GrowingCards(modifier, content) }
 }

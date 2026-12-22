@@ -6,8 +6,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isOn
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.plural
@@ -97,6 +100,27 @@ class OfflineTest {
         screen.waitForText(text(R.string.offline_plan_works))
         screen.scrollToText(shown(title))
         screen.keepScreenshot("offline-a-plan-from-the-copy")
+    }
+
+    @Test
+    fun aRecipeOfAListReadBeforeIsOpenedWithoutANetworkWithWhatTheListHolds() {
+        val account = Instance.newAccount()
+        val (title, ingredient) = Instance.aRecipe(account, text(R.string.api_language))
+        screen.signIn(account)
+        screen.openTab(text(R.string.nav_recipes))
+        screen.onNodeWithText(text(R.string.recipes_search_placeholder)).performTextInput(title)
+        val card = hasText(shown(title)) and hasClickAction() and !hasSetTextAction()
+        val list = screen.onNode(hasScrollToNodeAction())
+        screen.waitUntil(30_000) { runCatching { list.performScrollToNode(card) }.isSuccess }
+        screen.putKeyboardAway()
+
+        // The list is on the phone, the network is gone: the recipe opens as the list holds it, and says over it that
+        // the server is out of reach.
+        screen.airplaneMode(true)
+        screen.clickFirst(card)
+        screen.waitForText(text(R.string.error_network), timeoutMillis = 40_000)
+        screen.scrollToText(ingredient)
+        screen.keepScreenshot("offline-a-recipe-as-its-list-holds-it")
     }
 
     @Test

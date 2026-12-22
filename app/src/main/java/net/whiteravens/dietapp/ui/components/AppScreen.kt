@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +61,8 @@ import net.whiteravens.dietapp.ui.theme.Motion
  * the rest while it is read, and the way back and the actions are one move away. Either has the ground's colour while
  * the screen is at its top, and a container's with a hairline at its edge once something has scrolled up past it, so
  * that the edge shows in the light colours too, whose container is barely a shade off the ground.
+ *
+ * Opened from a card, the screen grows out of it ([from]) and has the card's name for its title until its own is read.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +73,7 @@ fun AppScreen(
     leading: (@Composable () -> Unit)? = null,
     pinned: Boolean = true,
     note: String? = null,
+    from: GrowingCard? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -88,7 +92,7 @@ fun AppScreen(
     val line by animateColorAsState(if (scrolled) edge else edge.copy(alpha = 0f), Motion.fold(), label = "edge")
     // The screens' scaffold keeps the system's bars off already: this one keeps none.
     Scaffold(
-        modifier = modifier.nestedScroll(behavior.nestedScrollConnection),
+        modifier = modifier.grows(from, MaterialTheme.colorScheme.background).nestedScroll(behavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -120,10 +124,21 @@ fun AppScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             leading?.invoke()
-                            if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                            val name = title.ifBlank { from?.name.orEmpty() }
+                            if (name.isNotBlank()) {
+                                val style = MaterialTheme.typography.titleLarge
+                                Text(name, style = style, modifier = Modifier.nameOf(from, style).semantics { heading() })
+                            }
                         }
                         if (note != null) NoteButton(open, Modifier.alignBy { it.measuredHeight / 2 }) { open = it }
-                        Row(Modifier.alignBy { it.measuredHeight / 2 }, verticalAlignment = Alignment.CenterVertically, content = actions)
+                        // A name on its way from its card has the width it will have: the room of the one button that
+                        // comes once the screen is read is kept from the first moment.
+                        Row(
+                            Modifier.widthIn(min = if (from != null) 48.dp else 0.dp).alignBy { it.measuredHeight / 2 },
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = actions,
+                        )
                     }
                     // Under the title, from where the title begins.
                     if (note != null) {

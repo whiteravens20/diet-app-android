@@ -62,7 +62,10 @@ import net.whiteravens.dietapp.ui.common.kindStanding
 import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.Folded
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.screens.plans.planSummary
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -75,8 +78,10 @@ import net.whiteravens.dietapp.ui.components.fillApart
  * is the API's. A profile with no plan is offered to make one ([onNewPlan]); a plan opens on [onOpen].
  */
 @Composable
-internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpen: (planId: String) -> Unit, onNewPlan: () -> Unit) {
-    AppCard {
+internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpen: (planId: String, card: GrowingCard?) -> Unit, onNewPlan: () -> Unit) {
+    // The plan's card grows into the plan's screen that "Otwórz plan" opens, under the plan's name there: the card has none.
+    val card = overview?.let { growingCard(it.planId, planSummary(it.durationDays, it.dietType)) }
+    AppCard(grows = card) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 failed != null -> {
@@ -88,7 +93,7 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
                     Text(stringResource(R.string.overview_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
                 }
-                else -> Overview(overview, onOpen = { onOpen(overview.planId) }, onNewPlan = onNewPlan)
+                else -> Overview(overview, onOpen = { onOpen(overview.planId, card) }, onNewPlan = onNewPlan)
             }
         }
     }

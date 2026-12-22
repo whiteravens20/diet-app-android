@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -120,6 +121,27 @@ class RecipeDetailViewModelTest {
             model.state.value.marks,
         )
         assertEquals("Soup", model.state.value.recipe?.title)
+    }
+
+    @Test
+    fun `the marks' place is kept until they are read, and given up where the profiles cannot be`() {
+        val answer = CompletableDeferred<List<MarkedRecipe>>()
+        val favorites = favorites()
+        coEvery { favorites.marked("bo", any()) } coAnswers { answer.await() }
+        val model = model(favorites)
+
+        assertFalse(model.state.value.marksRead)
+
+        answer.complete(listOf(marked("soup", "avoid")))
+
+        assertTrue(model.state.value.marksRead)
+        assertEquals(listOf(null, "avoid"), model.state.value.marks.map { it.sentiment })
+
+        coEvery { profiles.profiles() } throws IOException("no network")
+        val offline = model()
+
+        assertTrue(offline.state.value.marksRead)
+        assertEquals(emptyList<RecipeDetailViewModel.ProfileMark>(), offline.state.value.marks)
     }
 
     @Test

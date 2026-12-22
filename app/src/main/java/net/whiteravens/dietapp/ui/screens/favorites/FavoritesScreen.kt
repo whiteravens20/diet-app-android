@@ -51,6 +51,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.FavoriteFilter
 import net.whiteravens.dietapp.domain.MarkedRecipe
 import net.whiteravens.dietapp.domain.MEAL_TYPES
+import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatList
@@ -62,6 +63,7 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -70,6 +72,8 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
+import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.components.nameOf
 import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
@@ -85,7 +89,7 @@ import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
 @Composable
 fun FavoritesScreen(
     onBack: () -> Unit,
-    onOpenRecipe: (String) -> Unit,
+    onOpenRecipe: (id: String, listed: Recipe?, card: GrowingCard?) -> Unit,
     onRecipes: () -> Unit,
     onProfiles: () -> Unit,
     viewModel: FavoritesViewModel = hiltViewModel(),
@@ -213,7 +217,7 @@ fun FavoritesScreen(
                                             MarkRow(
                                                 item = state.shown(kept),
                                                 waiting = kept.recipeId in state.waitingRecipes,
-                                                onOpen = { onOpenRecipe(kept.recipeId) },
+                                                onOpen = { card -> onOpenRecipe(kept.recipeId, kept.recipe, card) },
                                                 onChange = { changing = kept.recipeId },
                                             )
                                         }
@@ -317,11 +321,14 @@ private fun FavoriteFiltersDialog(filter: FavoriteFilter, tags: List<String>, on
  * press on its name opens it, and the button beside it opens the window where its mark is changed.
  */
 @Composable
-private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: () -> Unit, onChange: () -> Unit) {
-    AppCard {
+private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: (GrowingCard?) -> Unit, onChange: () -> Unit) {
+    // The card grows into the recipe's screen, its name into the screen's title.
+    val card = growingCard(item.recipeId, item.title)
+    AppCard(grows = card) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpen), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f).clickable(role = Role.Button) { onOpen(card) }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val name = MaterialTheme.typography.titleMedium
+                Text(item.title, style = name, color = MaterialTheme.colorScheme.primary, modifier = Modifier.nameOf(card, name))
                 Text(
                     stringResource(R.string.favorites_facts, formatNumber(item.calories), formatList(item.mealTypes.map { mealTypeLabel(it) })),
                     style = MaterialTheme.typography.bodySmall,
