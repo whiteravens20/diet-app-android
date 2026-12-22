@@ -42,7 +42,8 @@ produces — it never computes nutrition itself. The backend is the single sourc
   the one that lays the screen out, so a phone slow at that one frame still shows the whole of the
   way. Nothing is laid out on the way itself: what each of the two has drawn is kept as a
   picture and moved, and what the server answers meanwhile is shown once the screen is in its
-  place (`onceInPlace`). A screen turned back before it is open goes back the way it came. A
+  place (`onceInPlace`). A finger finds the two where their ground is seen, and beside it the list
+  and the tabs. A screen turned back before it is open goes back the way it came. A
   card is known by the screen it stands on, so a plan's cards on two tabs are two cards. The
   screen has the card's name from its first moment, and a recipe's shows what its list was
   read with until the recipe is read by itself, or where there is no network to read it.

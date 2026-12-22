@@ -260,14 +260,14 @@ class GrowingTest {
         val listTitle = boundsOf(title(text(R.string.nav_recipes)))
         val listWas = coloursIn(phone(), listTitle)
         val belowIt = boundsOf(theCard(above)).bottom
-        val open = {
-            screen.waitUntil(20_000) { screen.onAllNodes(theCard(opening)).fetchSemanticsNodes().isNotEmpty() }
-            screen.onAllNodes(theCard(opening))[0].performClick()
-            screen.waitForScreen(opening)
+        val open = { name: String ->
+            screen.waitUntil(20_000) { screen.onAllNodes(theCard(name)).fetchSemanticsNodes().isNotEmpty() }
+            screen.onAllNodes(theCard(name))[0].performClick()
+            screen.waitForScreen(name)
             screen.waitForIdle()
         }
 
-        open()
+        open(opening)
         screen.mainClock.autoAdvance = false
         screen.pressTheBackArrow()
         repeat(LEFT_AFTER) { screen.mainClock.advanceTimeByFrame() }
@@ -282,7 +282,7 @@ class GrowingTest {
         // The card above can be tapped once the recipe has gone by it. Its own recipe comes from the side: grown while the
         // other is on its way, it would have its words a frame behind its ground.
         screen.openTab(text(R.string.nav_recipes))
-        open()
+        open(opening)
         screen.mainClock.autoAdvance = false
         screen.pressTheBackArrow()
         var frames = 0
@@ -299,6 +299,17 @@ class GrowingTest {
         screen.waitForScreen(text(R.string.nav_recipes))
         screen.waitForIdle()
         assertTrue("One step back is the list", !screen.screenIsUp(above) && !screen.screenIsUp(opening))
+
+        // So can a card below, as soon as it is seen: nothing of the recipe is in the way of the finger there.
+        open(above)
+        screen.mainClock.autoAdvance = false
+        screen.pressTheBackArrow()
+        repeat(LEFT_AFTER) { screen.mainClock.advanceTimeByFrame() }
+        screen.onAllNodes(theCard(opening))[0].performClick()
+        screen.mainClock.autoAdvance = true
+        screen.waitForScreen(opening)
+        screen.waitForIdle()
+        assertTrue("The recipe tapped last alone is open", !screen.screenIsUp(above))
     }
 
     @Test
@@ -566,8 +577,8 @@ class GrowingTest {
         /** In which frame after the tap a recipe is turned back, two thirds of its time gone. */
         const val TURNED_AFTER = 14
 
-        /** In which frame of a recipe's way back the list is left, with the recipe over a half of it. */
-        const val LEFT_AFTER = 6
+        /** In which frame of a recipe's way back the list is left, with the recipe over a third of what it uncovers. */
+        const val LEFT_AFTER = 9
 
         /** How near what stands in the bar of a screen is to the corner of the ground it is on, however small that is. */
         val ON_THE_GROUND = 64.dp

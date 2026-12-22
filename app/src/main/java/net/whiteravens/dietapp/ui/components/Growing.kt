@@ -42,10 +42,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsContext
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -61,6 +64,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import net.whiteravens.dietapp.ui.theme.Motion
 
 /**
@@ -272,6 +277,9 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
     /** Where [side] is seen, told from its own place. */
     fun inPlace(side: GrowingCard): Seen = onStage(side).within(Seen(Offset.Zero, 1f), boundsOf(side).topLeft)
 
+    /** What is seen of [side], which is what the ground holds of it, told from its own corner. */
+    fun inSightOf(side: GrowingCard): Rect = onStage(side).let { Rect((ground.topLeft - it.corner) / it.scale, ground.size / it.scale) }
+
     /** Where the text [which] says is seen, told from its place in [side], which is on its way itself. */
     fun inPlace(side: GrowingCard, which: (GrowingCard) -> Part): Seen = onStage(side, which).within(onStage(side), within(side, which(side)))
 
@@ -425,7 +433,7 @@ fun Modifier.grows(card: GrowingCard?, ground: Color): Modifier = if (card == nu
             .onPlaced { card.own.place = it }
             .layout { measurable, constraints ->
                 val whole = measurable.measure(constraints)
-                layout(whole.width, whole.height) { put(whole, card::way) { it.inPlace(card) } }
+                layout(whole.width, whole.height) { put(whole, card::way, inSight = { it.inSightOf(card) }) { it.inPlace(card) } }
             }
             .onPlaced { card.inside = it }
             .drawWithContent {
@@ -467,20 +475,31 @@ private fun Modifier.goes(card: GrowingCard?, style: TextStyle, which: (GrowingC
 
 /**
  * Puts [what] in its place or, on a [way], where it is [seen] by then, so that a finger and a reader of the screen find it
- * there. A step of the way moves it without laying anything out.
+ * there. Where no more than a part of it is [inSight], a finger beside that part finds what is seen there: a tab, or another
+ * card of the list. A step of the way moves it without laying anything out.
  */
-private fun Placeable.PlacementScope.put(what: Placeable, way: () -> Way?, seen: (Way) -> Seen) {
+private fun Placeable.PlacementScope.put(what: Placeable, way: () -> Way?, inSight: ((Way) -> Rect)? = null, seen: (Way) -> Seen) {
     if (way() == null) {
         what.place(0, 0)
     } else {
         what.placeWithLayer(0, 0) {
-            way()?.let(seen)?.let {
+            way()?.let { by ->
+                val it = seen(by)
                 transformOrigin = TransformOrigin(0f, 0f)
                 scaleX = it.scale
                 scaleY = it.scale
                 translationX = it.corner.x
                 translationY = it.corner.y
+                if (inSight != null) {
+                    clip = true
+                    shape = PartOf(inSight(by))
+                }
             }
         }
     }
+}
+
+/** A [part] of what has it for its shape. */
+private class PartOf(private val part: Rect) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = Outline.Rectangle(part)
 }
