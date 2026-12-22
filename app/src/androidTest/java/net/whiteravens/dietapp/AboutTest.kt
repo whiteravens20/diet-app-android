@@ -22,6 +22,7 @@ import net.whiteravens.dietapp.ui.common.ATTRIBUTION_URL
 import net.whiteravens.dietapp.ui.common.COPYRIGHT
 import net.whiteravens.dietapp.ui.common.HOME_URL
 import net.whiteravens.dietapp.ui.common.LICENCE_URL
+import net.whiteravens.dietapp.ui.common.PHOTO_CREDITS_URL
 import net.whiteravens.dietapp.ui.common.PRIVACY_POLICY_URL
 import net.whiteravens.dietapp.ui.common.SOURCE_URL
 import org.junit.Rule
@@ -77,6 +78,11 @@ class AboutTest {
         opensTheBrowserAt(SOURCE_URL) {
             screen.onNodeWithText(text(R.string.about_source)).performScrollTo().performClick()
         }
+        // Who took the photographs the application shows, and under what licence, is said on the list among them.
+        opensTheBrowserAt(PHOTO_CREDITS_URL) {
+            screen.onNodeWithText(text(R.string.about_photos)).performScrollTo().performClick()
+        }
+        screen.keepScreenshot("about-the-links")
         // The instance's terms are a page anyone may read: opened as it is, without signing the browser in.
         opensTheBrowserAt("${webApp}terms") {
             screen.onNodeWithText(text(R.string.about_terms)).performScrollTo().performClick()

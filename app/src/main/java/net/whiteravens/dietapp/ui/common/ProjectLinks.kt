@@ -35,3 +35,9 @@ const val HOME_URL = "https://whiteravens.net"
  * [SOURCE_URL]: a changed version shows the licence of its own code.
  */
 const val LICENCE_URL = "$SOURCE_URL/blob/HEAD/LICENSE"
+
+/**
+ * Who took the photographs the application shows and under what licence, as the list among the web application's own
+ * pictures says it, whose photographs these are.
+ */
+const val PHOTO_CREDITS_URL = "https://github.com/whiteravens20/diet-app/blob/HEAD/apps/web/public/imagery/CREDITS.md"

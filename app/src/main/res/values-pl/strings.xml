@@ -3102,4 +3102,5 @@
     <string name="substitute_violation_meat_at_breakfast">Śniadania tego planu są bez mięsa i ryb.</string>
     <string name="plans_no_meatless_left">Alergeny, pomijane składniki i przepisy oznaczone do unikania wykluczają w tym profilu wszystkie śniadania bez mięsa i ryb w diecie „%1$s”, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
     <string name="plans_no_meatless_in_catalogue">W diecie „%1$s” nie ma śniadania bez mięsa i ryb, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
+    <string name="about_photos">Autorzy i licencje zdjęć</string>
 </resources>

@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.ui.common.COPYRIGHT
 import net.whiteravens.dietapp.ui.common.HOME_NAME
 import net.whiteravens.dietapp.ui.common.HOME_URL
 import net.whiteravens.dietapp.ui.common.LICENCE_URL
+import net.whiteravens.dietapp.ui.common.PHOTO_CREDITS_URL
 import net.whiteravens.dietapp.ui.common.PRIVACY_POLICY_URL
 import net.whiteravens.dietapp.ui.common.SOURCE_URL
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
@@ -177,6 +178,7 @@ fun AboutScreen(
                     TextButton(onClick = { web.openOutside("$SOURCE_URL/security/policy") }) { Text(stringResource(R.string.about_security)) }
                     TextButton(onClick = { web.openOutside(SOURCE_URL) }) { Text(stringResource(R.string.about_source)) }
                     TextButton(onClick = onLibraries) { Text(stringResource(R.string.about_libraries)) }
+                    TextButton(onClick = { web.openOutside(PHOTO_CREDITS_URL) }) { Text(stringResource(R.string.about_photos)) }
                 }
             }
         }
