@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 White Ravens. AGPL-3.0-only with an additional term; see LICENSE and NOTICE.
 #
-# One part of the screens' tests ($PART of 3, or the class $ONLY names) on the emulator the workflow's action
+# One part of the screens' tests ($PART of 3, or the classes $ONLY names) on the emulator the workflow's action
 # booted: the emulator made ready, the part's journeys run on the build $BUILD_TYPE (debug by default), and the
 # emulator stopped here, however the part ends. The action stops it too, with `adb emu kill`, and its step lasts until the emulator's
 # process ends: an emulator that answered "bye bye" and went on running held the step until the job's limit, which
@@ -37,7 +37,7 @@ trap finish EXIT
 .github/scripts/wait-for-play-services.sh
 .github/scripts/close-not-responding-window.sh
 free -m
-# The part's journeys: those of the one class a configuration names, as the tablet's does, or a third of them all.
+# The part's journeys: those of the classes a configuration names, as the tablet's does, or a third of them all.
 if [ -n "${ONLY:-}" ]; then
   journeys=("-Pandroid.testInstrumentationRunnerArguments.class=$ONLY")
 else

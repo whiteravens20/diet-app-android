@@ -232,7 +232,7 @@ jobs:
           # reads, asks about and installs, not alike from one Android to the next.
           - part: 1
             config:
-              name: The update on Android 10
+              name: Screens on Android 10
               api-level: 29
               artifact: screens-android-10
               only: net.whiteravens.dietapp.UpdateTest

@@ -3,11 +3,16 @@
 # what the reports counted is held against what is written.
 set -euo pipefail
 
-# Of all of them, or of the one class $ONLY names: the runner runs nothing for a class it does not know, and
-# Gradle is green with that too.
-of=app/src/androidTest/java
-if [ -n "${ONLY:-}" ]; then of="$of/${ONLY//.//}.kt"; fi
-written=$(grep -rhE '^\s*@Test\b' "$of" | wc -l)
+# Of all of them, or of the classes $ONLY names, one or more with commas between: the runner runs nothing for a class
+# it does not know, and Gradle is green with that too.
+of=(app/src/androidTest/java)
+if [ -n "${ONLY:-}" ]; then
+  IFS=, read -ra classes <<< "$ONLY"
+  of=("${classes[@]//.//}")
+  of=("${of[@]/#/app/src/androidTest/java/}")
+  of=("${of[@]/%/.kt}")
+fi
+written=$(grep -rhE '^\s*@Test\b' "${of[@]}" | wc -l)
 # The reports of one run, or of the parts a run was split into: those of the directories named, or
 # of the job's own build, whichever of them are there.
 if [ "$#" -eq 0 ]; then
