@@ -10,16 +10,21 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,7 +35,9 @@ import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.picture
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.pressTheBackArrow
+import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.screenIsUp
+import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
@@ -79,6 +86,9 @@ class GrowingTest {
 
     /** A name as the title of its screen. */
     private fun title(name: String) = hasText(shown(name)) and heading
+
+    /** The tab called [name]. */
+    private fun tab(name: String) = hasText(name) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
     @Test
     fun aRecipesCardGrowsIntoTheRecipeWithItsNameAndItsWordsAndTheRecipeGoesBackIntoIt() {
@@ -208,7 +218,8 @@ class GrowingTest {
         val name = ofTheCard(opening)
         val inTheList = checkNotNull(still(name)[0])
         val listTitle = boundsOf(title(text(R.string.nav_recipes)))
-        val listWas = coloursIn(phone(), listTitle)
+        val aTab = boundsOf(tab(text(R.string.nav_shopping)))
+        val (listWas, tabWas) = phone().let { coloursIn(it, listTitle) to coloursIn(it, aTab) }
 
         // A second tap on the list, on the card above, which the one that grows has not covered yet, opens nothing more.
         screen.mainClock.autoAdvance = false
@@ -219,6 +230,7 @@ class GrowingTest {
         screen.waitUntil(20_000) { screen.screenIsUp(opening) || screen.screenIsUp(above) }
         screen.waitForIdle()
         assertTrue("The recipe of the card pressed first alone is open", screen.screenIsUp(opening) && !screen.screenIsUp(above))
+        screen.onNode(tab(text(R.string.nav_shopping))).assertDoesNotExist()
         val (inTheBar, wayBack) = still(title(opening), arrow).map { checkNotNull(it) }
         val titled = boundsOf(title(opening))
         val titleWas = coloursIn(phone(), titled)
@@ -234,6 +246,8 @@ class GrowingTest {
             screen.runOnUiThread { dispatcher.dispatchOnBackProgressed(finger(gone)) }
             repeat(4) { screen.mainClock.advanceTimeByFrame() }
             if (gone == 0.2f) assertAsItWas("The list under the recipe held at $gone", listWas, coloursIn(phone(), listTitle))
+            // The tabs come back with the list, and not once the finger has let go: held this far, all but whole.
+            if (gone == 0.7f) assertAsItWas("The tabs under the recipe held at $gone", tabWas, coloursIn(phone(), aTab))
             val (held, arrowHeld) = places(listOf(name, arrow)).map { checkNotNull(it) { "The card's name and the way back are on their way at $gone" } }
             assertBeside("The name held at $gone", listOf(held), listOf(arrowHeld), inTheBar, wayBack)
             val behind = (held - inTheBar).getDistance() / (inTheList - inTheBar).getDistance()
@@ -243,6 +257,7 @@ class GrowingTest {
         val letGo = motion(title(opening), look = seen) { screen.runOnUiThread { dispatcher.dispatchOnBackCancelled() } }
         assertTrue("Let go, the recipe is open", screen.screenIsUp(opening))
         assertEquals("Let go, the recipe is back in its place", inTheBar, letGo[0].last())
+        screen.onNode(tab(text(R.string.nav_shopping))).assertDoesNotExist()
 
         // Gone through with, it ends in its card.
         screen.runOnUiThread { dispatcher.dispatchOnBackStarted(finger(0f)) }
@@ -267,6 +282,7 @@ class GrowingTest {
             screen.waitForIdle()
         }
 
+        // The recipe has gone by the tabs already, and is over a part of the list still.
         open(opening)
         screen.mainClock.autoAdvance = false
         screen.pressTheBackArrow()
@@ -313,6 +329,36 @@ class GrowingTest {
     }
 
     @Test
+    fun aListReadToItsEndStandsStillUnderTheRecipeThatGrowsOutOfItAndGoesBack() {
+        val account = Instance.newAccount()
+        // A word of both languages, which finds a handful: a list longer than the screen, and soon at its end.
+        val names = Instance.recipes(account, 20, text(R.string.api_language), found = FEW).map { it.second }
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.nav_recipes))
+        screen.onNodeWithText(text(R.string.recipes_search_placeholder)).performTextInput(FEW)
+        screen.putKeyboardAway()
+        val card = theCard(names.last())
+        screen.scrollTo(card)
+        repeat(2) {
+            screen.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+            screen.waitForIdle()
+        }
+
+        // With the tabs' bar gone there is more room under the list: at its end it would come down into it.
+        val name = ofTheCard(names.last())
+        val above = ofTheCard(names[names.size - 2])
+        val before = still(name, above)
+        val there = motion(title(names.last()), above) { screen.onAllNodes(card)[0].performClick() }
+        val opened = still(title(names.last()))
+        assertGoes("The name", there[0], from = before[0], to = opened[0])
+        assertEquals("The list stands still under the recipe", setOf(before[1]), there[1].filterNotNull().toSet())
+        val back = motion(name, above) { screen.pressTheBackArrow() }
+        assertGoes("The name back", back[0], from = opened[0], to = before[0])
+        assertEquals("The list stands still as the recipe goes back", setOf(before[1]), back[1].filterNotNull().toSet())
+        assertEquals("The list is where it was read to", before, still(name, above))
+    }
+
+    @Test
     fun aPlansCardGrowsIntoThePlanFromTheListAndFromTheDashboardAndThePlanGoesBackIntoItsOwn() {
         val account = Instance.newAccount()
         val profile = Instance.newProfile(account)
@@ -349,9 +395,11 @@ class GrowingTest {
         val inThePlan = still(arrow, title(name))
         assertGoes("The way back out of the dashboard's card", out[0], from = cardsTitle, to = inThePlan[0], near = ON_THE_GROUND)
         assertGoes("The plan's title out of the dashboard's card", out[1], from = cardsTitle, to = inThePlan[1], near = ON_THE_GROUND)
-        // The card is longer than what is seen of it: it ends with the screens' room, on its way too.
-        val under = coloursUnderTheScreens(checkNotNull(onTheWay) { "The plan was seen on its way" }, cardsTitle.x)
-        val apart = apart(coloursUnderTheScreens(phone(), cardsTitle.x), under)
+        // The card is longer than what is seen of it: it ends with the screens' room, on its way too. Under the system's bar
+        // the window is the same where the card stands and beside it.
+        val seen = checkNotNull(onTheWay) { "The plan was seen on its way" }
+        val beside = with(screen.density) { 2.dp.toPx() }
+        val apart = apart(coloursUnderTheScreens(seen, beside), coloursUnderTheScreens(seen, cardsTitle.x))
         assertTrue("Nothing of the card is seen under the system's bar: a colour is $apart apart", apart <= A_SHADE)
 
         // The same plan has a card on both tabs: on its way back into the one, it does not turn into the other's.
@@ -582,5 +630,8 @@ class GrowingTest {
 
         /** How near what stands in the bar of a screen is to the corner of the ground it is on, however small that is. */
         val ON_THE_GROUND = 64.dp
+
+        /** A word of both languages that a handful of the catalogue's recipes have in what they are called or about. */
+        const val FEW = "banana"
     }
 }

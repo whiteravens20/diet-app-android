@@ -764,9 +764,10 @@ object Instance {
         return recipe.getString("title") to recipe.getJSONArray("ingredients").getJSONObject(0).getString("name")
     }
 
-    /** The first [count] recipes of the catalogue in [language]: their ids and titles. */
-    fun recipes(account: Account, count: Int, language: String): List<Pair<String, String>> {
-        val items = call("GET", "recipes?page=1", token = account.accessToken, language = language).getJSONArray("items")
+    /** The first [count] recipes of the catalogue in [language], of those the word [found] finds where it is given: their ids and titles. */
+    fun recipes(account: Account, count: Int, language: String, found: String? = null): List<Pair<String, String>> {
+        val search = found?.let { "&search=$it" }.orEmpty()
+        val items = call("GET", "recipes?page=1$search", token = account.accessToken, language = language).getJSONArray("items")
         return (0 until minOf(count, items.length())).map { items.getJSONObject(it).let { recipe -> recipe.getString("id") to recipe.getString("title") } }
     }
 

@@ -83,6 +83,9 @@
 -keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.WideWindowKt { *** isWide*(...); *** getWIDE_FROM*(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.Tab { *; }
+-keep class net.whiteravens.dietapp.ui.navigation.RoomsKt { *** Shell(...); }
+-keep class net.whiteravens.dietapp.ui.navigation.Taken { *; }
+-keep class net.whiteravens.dietapp.ui.navigation.BesideWhatIsSeen { *; }
 # The tabs' tests draw their bars with an icon of the app's set.
 -keep class net.whiteravens.dietapp.ui.components.AppIcons { public static final ** INSTANCE; *** getHome(); }
 -keep class net.whiteravens.dietapp.domain.Palette { *; }

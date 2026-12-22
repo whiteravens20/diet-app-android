@@ -4,28 +4,31 @@ package net.whiteravens.dietapp.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,9 +37,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -174,12 +180,13 @@ private const val SHOW_WATER_OF = "showWaterOf"
 /** What a list's screen has open beside it in a wide window: the id, kept with the list. */
 private const val OPEN_BESIDE = "openBeside"
 
-/** Whether [destination] is a tab's own screen: between two of them the screen fades rather than slides. */
-private fun isTab(destination: NavDestination) =
-    topLevelDestinations.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
+/** Which of the tabs opens the screen of [destination]; null for one no tab opens. */
+private fun tabOf(destination: NavDestination): Int? =
+    topLevelDestinations.indexOfFirst { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }.takeIf { it >= 0 }
 
-/** Whether this change of screen goes from one tab to another. */
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() = isTab(initialState.destination) && isTab(targetState.destination)
+/** Whether this change of screen goes from one tab to another: the screen fades then rather than slides. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
+    tabOf(initialState.destination) != null && tabOf(targetState.destination) != null
 
 /** Whether [entry] is a screen grown out of the card it was opened from. */
 private fun grew(entry: NavBackStackEntry): Boolean = when {
@@ -197,12 +204,13 @@ private inline fun NavHostController.openFrom(entry: NavBackStackEntry, card: Gr
     if (currentBackStackEntry == entry) open(card?.takeIf { entry.lifecycle.currentState == Lifecycle.State.RESUMED })
 }
 
-/** A destination whose screen knows which it is and its coming and going ([LocalScreenShown]), for its cards that grow. */
+/** A destination whose screen stands in its own room, and knows which it is and its coming and going ([LocalScreenShown]), for its cards that grow. */
 private inline fun <reified T : Any> NavGraphBuilder.screen(noinline content: @Composable (NavBackStackEntry) -> Unit) {
     val screens = provider[ComposeNavigator::class]
     composable<T> { entry ->
-        val shown = remember(entry, this) { ScreenShown(entry.id, this, isLast = { screens.backStack.value.lastOrNull() == entry }) }
-        CompositionLocalProvider(LocalScreenShown provides shown) { content(entry) }
+        val coming = transition.animateFloat({ Motion.screen() }, label = "coming") { if (it == EnterExitState.Visible) 1f else 0f }
+        val shown = remember(entry, this, coming) { ScreenShown(entry.id, this, coming, isLast = { screens.backStack.value.lastOrNull() == entry }) }
+        CompositionLocalProvider(LocalScreenShown provides shown) { InItsRoom(tabOf(entry.destination), shown) { content(entry) } }
     }
 }
 
@@ -392,16 +400,10 @@ private fun MainScaffold(
         }
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-    val selected = topLevelDestinations.indexOfFirst { dest ->
-        currentDestination?.hierarchy?.any { it.hasRoute(dest.routeClass) } == true
-    }
-    val onTopLevel = selected >= 0
-    // The tabs, on a screen a tab opens: in a rail at the start of a wide window, in the bar at the bottom otherwise.
+    // The tab whose screen is open; null while one is that no tab opens.
+    val selected = backStackEntry?.destination?.let(::tabOf)
+    // The tabs stand in a rail at the start of a wide window, in the bar at the bottom otherwise.
     val wide = wideWindow()
-    val inTheRail = onTopLevel && wide
-    val inTheBar = onTopLevel && !wide
-    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label), it.chosenIcon) }
     val pick = { index: Int ->
         navController.navigate(topLevelDestinations[index].route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -412,44 +414,44 @@ private fun MainScaffold(
         }
     }
 
-    // The rail goes before the screens, which keep their place in the tree with it and without it: a screen that a
-    // tab does not open, or a window made narrower, takes it away without starting the screens again.
-    Row(Modifier.fillMaxSize()) {
-        if (inTheRail) TabRail(tabs, selected, pick)
-        Scaffold(
-            // The rail keeps the system's bars on its side off the tabs; beside it, the screens have none to keep off.
-            modifier = Modifier.weight(1f).then(
-                if (inTheRail) Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)) else Modifier,
-            ),
-            containerColor = MaterialTheme.colorScheme.background,
-            topBar = {
-                Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                    ServerVersionNotice(serverVersion, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                    RefusedChangesNotice(refused, onSeen = changes::dismiss, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                }
-            },
-            bottomBar = {
-                // An address not confirmed is said over the bottom of the screen, as the web says it: it comes once
-                // the account is read, and a screen that gets shorter at its bottom keeps what is on it where it is. A
-                // screen without the tabs' bar and without that notice has no bar at all: an empty one would be a bar
-                // of no height, and the screen would then go on under the system's navigation bar, what stands at its
-                // bottom with it.
-                if (inTheBar || confirmation.waiting != null) Column {
+    // The screens have the whole window, and each keeps clear of what stands around it: of the system's bars and of the notice
+    // at the bottom, and a tab's of the tabs as well. The notices keep clear of as much of the tabs as is seen.
+    val rail = remember { Taken() }
+    val bar = remember { Taken() }
+    val notice = remember { Taken() }
+    val inSight = remember { ScreensInSight() }
+    val system = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+    val besideTheTabs = system.union(if (wide) rail else bar)
+    val besideWhatIsSeen = BesideWhatIsSeen(system, besideTheTabs) { inSight.shareOfTheTabs }
+    val rooms = Rooms(ofTheTabs = besideTheTabs.add(notice), others = system.add(notice), inSight = inSight)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars.union(besideWhatIsSeen.only(WindowInsetsSides.Horizontal)))) {
+                ServerVersionNotice(serverVersion, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                RefusedChangesNotice(refused, onSeen = changes::dismiss, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+        },
+    ) { padding ->
+        val under = PaddingValues(top = padding.calculateTopPadding())
+        Shell(
+            wide,
+            tabs = { Tabs(selected, inSight, wide, Modifier.onSizeChanged { if (wide) rail.atStart = it.width else bar.atBottom = it.height }, pick) },
+            // An address not confirmed is said over the bottom of the screen, as the web says it: it comes once the account is
+            // read, and a screen that gets shorter at its bottom keeps what is on it where it is.
+            notice = {
+                Box(Modifier.zIndex(2f).windowInsetsPadding(besideWhatIsSeen).onSizeChanged { notice.atBottom = it.height }) {
                     ConfirmEmailNotice(
                         confirmation,
                         onResend = confirmEmail::resend,
                         onLater = confirmEmail::later,
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .then(if (inTheBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
-                    if (inTheBar) TabBar(tabs, selected, pick)
                 }
             },
-        ) { padding ->
-            // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent. An open
-            // keyboard shortens every screen, so that what is being typed stays above it.
-            Screens(Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), waiting) {
+        ) {
+            // Each screen's bar for when it is offline says how many changes made on the phone wait to be sent.
+            Screens(Modifier.padding(under).consumeWindowInsets(under), waiting, rooms) {
                 NavHost(
                     navController = navController,
                     startDestination = DashboardRoute,
@@ -722,8 +724,27 @@ private fun MainScaffold(
     }
 }
 
-/** The screens, and the cards that grow into some of them, with how many changes wait to be sent, which a screen's bar for when it is offline says. */
+/**
+ * The tabs, while a screen one of them opens is [inSight]: that one is chosen, the one [selected] where its screen is open.
+ * They are seen as far as no other screen is there, under the back gesture at the finger's pace. They stand under the
+ * screens: what comes over their screen comes over them too, and a screen that goes back into its card, or is held by the
+ * finger, uncovers them on its way. Over one that goes to the side they stand, to be pressed at once.
+ */
 @Composable
-private fun Screens(modifier: Modifier, waiting: Int, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalWaitingChanges provides waiting) { GrowingCards(modifier, content) }
+private fun Tabs(selected: Int?, inSight: ScreensInSight, wide: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
+    val chosen = selected ?: inSight.tab ?: return
+    val tabs = topLevelDestinations.map { Tab(it.icon, stringResource(it.label), it.chosenIcon) }
+    val over = selected != null && inSight.isOneFromTheSide
+    Box(modifier.zIndex(if (over) 1f else -1f).graphicsLayer { alpha = inSight.shareOfTheTabs }) {
+        if (wide) TabRail(tabs, chosen, onPick) else TabBar(tabs, chosen, onPick)
+    }
+}
+
+/**
+ * The screens, each in its room of the [rooms], and the cards that grow into some of them, with how many changes wait to be
+ * sent, which a screen's bar for when it is offline says.
+ */
+@Composable
+private fun Screens(modifier: Modifier, waiting: Int, rooms: Rooms, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalWaitingChanges provides waiting, LocalRooms provides rooms) { GrowingCards(modifier, content) }
 }

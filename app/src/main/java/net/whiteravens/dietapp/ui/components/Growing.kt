@@ -69,12 +69,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import net.whiteravens.dietapp.ui.theme.Motion
 
 /**
- * A screen of the NavHost: [id] tells it from every other, [visibility] is its coming and going, and [isLast] says whether
- * it is the last one opened of those not closed yet.
+ * A screen of the NavHost: [id] tells it from every other, [visibility] is its coming and going, [coming] how much of that
+ * is behind, and [isLast] says whether it is the last one opened of those not closed yet.
  */
-class ScreenShown(val id: String, val visibility: AnimatedVisibilityScope, internal val isLast: () -> Boolean) {
+class ScreenShown(val id: String, val visibility: AnimatedVisibilityScope, private val coming: State<Float>, internal val isLast: () -> Boolean) {
     /** Whether the screen is there or coming. */
     internal val stays: Boolean get() = visibility.transition.targetState == EnterExitState.Visible
+
+    /** The screen as it grows out of the card it was opened from; null for one that comes from the side. */
+    internal var grown: GrowingCard? by mutableStateOf(null)
+
+    /** How much of the screen is there: nothing (0) as it sets off, and all of it (1) in its place. One that grows is there as far as its ground is. */
+    internal val share: Float get() = (grown?.motion?.ground ?: coming).value
 }
 
 /** The screen being drawn; null outside a NavHost. */
@@ -175,10 +181,14 @@ class GrowingCard internal constructor(
      */
     internal val isGone: Boolean get() = grown && !shown.stays && !shown.isLast() && stage.both(key) != null
 
-    override fun onRemembered() = stage.add(this)
+    override fun onRemembered() {
+        stage.add(this)
+        if (grown) shown.grown = this
+    }
 
     override fun onForgotten() {
         stage.remove(this)
+        if (shown.grown === this) shown.grown = null
         own.release()
         title.release()
         words.release()

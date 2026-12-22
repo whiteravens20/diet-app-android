@@ -15,15 +15,21 @@ produces — it never computes nutrition itself. The backend is the single sourc
   which Compose does not allow. The tabs stand in
   a bar at the bottom of the window, or in a rail at its start where the window is wide: 840 dp
   across and 480 dp high at least, as a tablet held sideways (`ui/navigation/WideWindow.kt`); a
-  phone held sideways keeps the bar. In a wide window the account's settings, shopping, recipes
-  and a plan stand in two panes (`ui/components/Panes.kt`): the sections beside the one open,
-  the list beside the pantry, the recipes beside the one open and a plan's days beside the day
-  open; what is open stays open when the window narrows. Every other screen stands in a column
-  of 840 dp at most, in the middle of its room. Each screen has its title, its way back and its
-  actions in one bar at the top (`ui/components/AppScreen.kt`); what a screen is for stands behind
-  the bar's "Jak to działa" and opens under the title. The bar stays while the screen scrolls,
-  except a recipe's and a plan's, whose long names would stand over them: theirs goes as the
-  screen is read on and comes back when it is scrolled back. Where the web's empty page has a
+  phone held sideways keeps the bar. The tabs fade out as another screen opens over one of theirs
+  and in as it closes, under the back gesture as far as the finger has gone, and each of the two
+  screens keeps, all the while, the room it has at rest (`ui/navigation/Rooms.kt`): given the tabs'
+  room as they go, a list would move under the card that grows out of it. A notice over the screens
+  stands beside as much of the tabs as is seen. A keyboard goes through the window as it is read:
+  the rail, the screen, the notice, the bar. In a wide window the
+  account's settings, shopping, recipes and a plan stand in two panes (`ui/components/Panes.kt`):
+  the sections beside the one open, the list beside the pantry, the recipes beside the one open
+  and a plan's days beside the day open; what is open stays open when the window narrows. Every
+  other screen stands in a column of 840 dp at most, in the middle of its room. Each screen has
+  its title, its way back and its actions in one bar at the top (`ui/components/AppScreen.kt`);
+  what a screen is for stands behind the bar's "Jak to działa" and opens under the title. The bar
+  stays while the screen scrolls, except a recipe's and a plan's, whose long names would stand
+  over them: theirs goes as the screen is read on and comes back when it is scrolled back.
+  Where the web's empty page has a
   photograph (the welcome without profiles, no plans yet, an empty pantry), the app's empty screen
   has the same one in place of an icon; the photographs are the web's, from Wikimedia Commons, and
   About links to the list of their authors and licences, which stands among them in the web's

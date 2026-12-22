@@ -5,6 +5,8 @@ package net.whiteravens.dietapp
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.ParcelFileDescriptor
+import androidx.activity.BackEventCompat
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,6 +35,7 @@ import androidx.test.runner.lifecycle.Stage
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
@@ -129,6 +132,27 @@ class WideScreenTest {
         .filter { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text in labels } }
         .map { it.boundsInRoot }
 
+    /** Where each of [sought] stands in the window now; null for one that is not there. */
+    private fun places(vararg sought: SemanticsMatcher): List<Offset?> =
+        sought.map { screen.onAllNodes(it).fetchSemanticsNodes().firstOrNull()?.positionInRoot }
+
+    /** Where each of [sought] stands in every frame of the change of screens [act] begins, which a test's clock would otherwise run through. */
+    private fun throughTheChange(vararg sought: SemanticsMatcher, act: () -> Unit): List<List<Offset?>> {
+        screen.waitForIdle()
+        screen.mainClock.autoAdvance = false
+        try {
+            act()
+            val frames = List(FRAMES) {
+                screen.mainClock.advanceTimeByFrame()
+                places(*sought)
+            }
+            return sought.indices.map { which -> frames.map { it[which] } }
+        } finally {
+            screen.mainClock.autoAdvance = true
+            screen.waitForIdle()
+        }
+    }
+
     /** Goes on in a wide window only: fails in one that is not where the run says it is wide, else skips there. */
     private fun inAWideWindow() {
         val (width, height) = window()
@@ -191,6 +215,52 @@ class WideScreenTest {
         screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()
         screen.waitForTheShell()
         assertEquals(rail, tabs())
+    }
+
+    @Test
+    fun theListOfPlansAndThePlanOpenedFromItStandWhereTheyAreAsTheRailGoesAndComes() {
+        inAWideWindow()
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala")
+        Instance.newPlan(account, profileId)
+        screen.signIn(account)
+        screen.waitForTheShell()
+        screen.openTab(text(R.string.tab_meal_plans))
+        val card = hasText(shown(plural(R.plurals.plans_plan_summary, 2, 2, text(R.string.diet_balanced)))) and hasClickAction()
+        screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        val list = hasText(shown(text(R.string.nav_meal_plans))) and !isTab
+        val back = hasContentDescription(text(R.string.common_back))
+        val listStands = setOf(places(list)[0])
+        val open = { screen.onAllNodes(card)[0].performClick() }
+
+        // The plan has the window to itself, and grows into it with the list in sight around it.
+        val opening = throughTheChange(list) { open() }
+        assertEquals("The list as the rail goes", listStands, opening[0].filterNotNull().toSet())
+        assertEquals("The rail is gone", emptyList<Rect>(), tabs())
+        val planStands = places(back)[0]!!
+
+        // It goes back into its card from the whole of the window, the rail already there.
+        val (lists, plans) = throughTheChange(list, back) { screen.onNode(back).performClick() }
+        assertEquals("The list as the rail comes", listStands, lists.filterNotNull().toSet())
+        val moved = (plans.first()!! - planStands).getDistance() / screen.activity.resources.displayMetrics.density
+        assertTrue("The plan sets off from where it stands: ${plans.filterNotNull()}, from $planStands", moved < 8)
+        assertEquals("The rail is there", 5, tabs().size)
+
+        // Under the back gesture the rail is there with the list, under the plan the finger holds.
+        open()
+        screen.waitForIdle()
+        val dispatcher = screen.activity.onBackPressedDispatcher
+        val gone = { far: Float -> BackEventCompat(touchX = 600f * far, touchY = 900f, progress = far, swipeEdge = BackEventCompat.EDGE_LEFT) }
+        val held = throughTheChange(list) {
+            screen.runOnUiThread { dispatcher.dispatchOnBackStarted(gone(0f)) }
+            screen.runOnUiThread { dispatcher.dispatchOnBackProgressed(gone(0.5f)) }
+        }
+        assertEquals("The list under the plan held half way", listStands, held[0].filterNotNull().toSet())
+        assertEquals("The rail under the plan held half way", 5, tabs().size)
+        screen.onNode(isTab and hasText(text(R.string.tab_meal_plans))).assertIsSelected()
+        val letGo = throughTheChange(list) { screen.runOnUiThread { dispatcher.onBackPressed() } }
+        assertEquals("The list as the plan is let go", listStands, letGo[0].filterNotNull().toSet())
+        assertEquals("The rail is there after the gesture", 5, tabs().size)
     }
 
     @Test
@@ -357,5 +427,10 @@ class WideScreenTest {
         } finally {
             screen.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
+    }
+
+    private companion object {
+        /** A change of screens takes three tenths of a second, 19 frames; the rest are the frames it starts in and stands in. */
+        const val FRAMES = 28
     }
 }
