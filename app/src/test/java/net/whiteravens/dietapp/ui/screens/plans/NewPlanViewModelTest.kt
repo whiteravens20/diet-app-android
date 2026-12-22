@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.ui.screens.profiles.OwnTargetsTyped
 import net.whiteravens.dietapp.ui.screens.profiles.OwnWay
 import net.whiteravens.dietapp.ui.screens.profiles.SplitTyped
 import net.whiteravens.dietapp.testing.refusal
+import net.whiteravens.dietapp.testing.speaking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,6 +109,28 @@ class NewPlanViewModelTest {
         assertEquals(listOf("oats"), state.liked.map { it.recipeId })
         assertEquals(profile.figures.mealCount, state.planMealCount)
         assertEquals(profile.figures.dietType, state.planDiet)
+    }
+
+    @Test
+    fun `the form shown again names the favourites in the language the application went over to, and keeps what it holds`() {
+        val model = speaking("en") { model() }
+        model.edit { it.copy(durationDays = "5") }
+        speaking("en") { model.shownAgain() }
+        coVerify(exactly = 1) { favorites.marked(profile.id) }
+
+        coEvery { favorites.marked(profile.id) } throws IOException("no network")
+        speaking("pl") { model.shownAgain() }
+        assertEquals(listOf("Oats"), model.state.value.liked.map { it.title })
+
+        coEvery { favorites.marked(profile.id) } returns listOf(
+            MarkedRecipe("oats", "Owsianka", listOf("breakfast"), "favorite", emptyList()),
+            MarkedRecipe("liver", "Wątróbka", listOf("lunch"), "avoid", emptyList()),
+        )
+        repeat(2) { speaking("pl") { model.shownAgain() } }
+
+        assertEquals(listOf("Owsianka"), model.state.value.liked.map { it.title })
+        assertEquals("5", model.state.value.form.durationDays)
+        coVerify(exactly = 3) { favorites.marked(profile.id) }
     }
 
     @Test

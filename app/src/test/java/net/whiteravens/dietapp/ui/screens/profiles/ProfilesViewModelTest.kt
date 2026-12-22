@@ -32,6 +32,7 @@ import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.SessionUser
 import net.whiteravens.dietapp.testing.fixture
+import net.whiteravens.dietapp.testing.speaking
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel.IngredientList
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,6 +41,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -78,6 +80,33 @@ class ProfilesViewModelTest {
         assertEquals(listOf(kept), model.state.value.list)
         assertEquals("Apple", model.state.value.names["apple"])
         assertEquals(WeightUnit.LB, model.state.value.unit)
+    }
+
+    @Test
+    fun `the ingredients the profiles keep are named again once the application speaks another language, as often as it takes, and no more`() = runTest(main) {
+        val model = speaking("en") { loaded().also { runCurrent() } }
+        speaking("en") {
+            model.load()
+            runCurrent()
+        }
+        coVerify(exactly = 1) { profiles.ingredientsOf(listOf("apple")) }
+
+        coEvery { profiles.ingredientsOf(listOf("apple")) } throws IOException("no network")
+        speaking("pl") {
+            model.load()
+            runCurrent()
+        }
+        assertEquals("Apple", model.state.value.names["apple"])
+
+        coEvery { profiles.ingredientsOf(listOf("apple")) } returns listOf(IngredientChoice("apple", "Jabłko", "fruits"))
+        repeat(2) {
+            speaking("pl") {
+                model.load()
+                runCurrent()
+            }
+        }
+        assertEquals("Jabłko", model.state.value.names["apple"])
+        coVerify(exactly = 3) { profiles.ingredientsOf(listOf("apple")) }
     }
 
     @Test

@@ -95,6 +95,7 @@ import net.whiteravens.dietapp.domain.SwapAsk
 import net.whiteravens.dietapp.testing.HeldChanges
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.fixture
+import net.whiteravens.dietapp.testing.speaking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
@@ -799,6 +800,24 @@ class PlanDetailViewModelTest {
 
         assertEquals(listOf("oats"), model.state.value.liked.map { it.recipeId })
         assertEquals(false, model.state.value.aiOn)
+    }
+
+    @Test
+    fun `the favourites a meal can be swapped to are read again once the application speaks another language, as often as it takes, and no more`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val model = speaking("en") { model(api) }
+        speaking("en") { model.shownAgain(cameToTheFront = false) }
+        coVerify(exactly = 1) { favorites.marked(plan.profileId) }
+
+        coEvery { favorites.marked(plan.profileId) } throws IOException("no network")
+        speaking("pl") { model.shownAgain(cameToTheFront = true) }
+        assertEquals(listOf("Oats"), model.state.value.liked.map { it.title })
+
+        coEvery { favorites.marked(plan.profileId) } returns listOf(MarkedRecipe("oats", "Owsianka", listOf("breakfast"), "favorite", emptyList()))
+        repeat(2) { speaking("pl") { model.shownAgain(cameToTheFront = false) } }
+        assertEquals(listOf("Owsianka"), model.state.value.liked.map { it.title })
+        coVerify(exactly = 3) { favorites.marked(plan.profileId) }
     }
 
     @Test

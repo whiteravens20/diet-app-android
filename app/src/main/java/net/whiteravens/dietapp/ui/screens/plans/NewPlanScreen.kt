@@ -39,6 +39,7 @@ import net.whiteravens.dietapp.domain.MarkedRecipe
 import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.inGiveWayOrder
 import net.whiteravens.dietapp.domain.SupplyLevel
+import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDayDate
@@ -84,6 +85,7 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     LaunchedEffect(state.made) { state.made?.let(onMade) }
+    WhenShownAgain { viewModel.shownAgain() }
     val profile = state.profile
 
     AppScreen(title = profile?.let { stringResource(R.string.plans_generate_for, it.figures.name) } ?: stringResource(R.string.plans_generate), onBack = onBack) {

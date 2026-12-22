@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.data.config.appLanguage
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.FieldRefusal
@@ -181,7 +182,23 @@ class RecipesViewModel @Inject constructor(
                     }
                 }
                 .onFailure { e -> _state.update { it.copy(pulled = false, offline = e is IOException) } }
+            nameIngredients()
         }
+    }
+
+    /** The language the ingredients the library is narrowed by are named in. */
+    private var namedIn = appLanguage()
+
+    /**
+     * Has the ingredients the library is narrowed by named in the language the application speaks now, where it went over to
+     * another one since. Once the recipes are read, which are the ones asked for whatever the names are.
+     */
+    private suspend fun nameIngredients() {
+        val language = appLanguage()
+        if (language == namedIn) return
+        val named = attempt { profiles.ingredientsOf(_state.value.filter.ingredients.map { it.id }) }.getOrNull()?.associateBy { it.id } ?: return
+        namedIn = language
+        _state.update { it.copy(filter = it.filter.copy(ingredients = it.filter.ingredients.map { one -> named[one.id] ?: one })) }
     }
 
     /** AI turned on or off in the account's settings shows here as soon as it is. */

@@ -8,6 +8,12 @@ import android.os.Build
 import java.util.Locale
 
 /**
+ * The language the application speaks now: the one chosen for it on the phone, or the phone's own. The API names dishes
+ * and foods in it, so what was read while the application spoke another one is named in that one.
+ */
+fun appLanguage(): String = Locale.getDefault().language
+
+/**
  * The first of the phone's own languages, with the region the phone is in, whatever language was chosen for the
  * application: a phone in Poland whose application speaks American English is still in Poland.
  */

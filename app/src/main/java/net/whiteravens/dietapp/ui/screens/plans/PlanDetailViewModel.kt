@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.data.config.appLanguage
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.FavoriteRepository
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
@@ -316,6 +317,7 @@ class PlanDetailViewModel @Inject constructor(
                         if (it.plan !== before) return@update it.copy(pulled = false)
                         it.copy(plan = fresh, selectedDay = it.selectedDay.coerceIn(0, (fresh.days.size - 1).coerceAtLeast(0)), offline = false, pulled = false, readAt = System.currentTimeMillis())
                     }
+                    if (likedIn != appLanguage()) readSwapChoices(fresh.profileId)
                 }
                 .onFailure { e ->
                     _state.update {
@@ -424,15 +426,20 @@ class PlanDetailViewModel @Inject constructor(
         _state.update { it.copy(selectedDay = index, resizeLeft = null) }
     }
 
+    /** The language the favourites a meal can be swapped to are named in; null until they are read. */
+    private var likedIn: String? = null
+
     /**
      * The favourites a meal can be swapped to, and whether a model can be asked: what fails to come
-     * leaves the picker empty and the model's ask off, nothing more.
+     * leaves the picker as it is and the model's ask off, nothing more, until the plan is read again.
      */
     private fun readSwapChoices(profileId: String) {
         viewModelScope.launch {
-            val liked = attempt { favorites.marked(profileId) }.getOrDefault(emptyList()).filter { it.sentiment != "avoid" }
+            val language = appLanguage()
+            val liked = attempt { favorites.marked(profileId) }.getOrNull()?.filter { it.sentiment != "avoid" }
+            if (liked != null) likedIn = language
             val aiOn = attempt { users.me() }.getOrNull()?.let { it.aiMode != AiModes.NONE }
-            _state.update { it.copy(liked = liked, aiOn = aiOn) }
+            _state.update { it.copy(liked = liked ?: it.liked, aiOn = aiOn) }
         }
     }
 

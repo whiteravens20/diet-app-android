@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.data.config.appLanguage
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.FavoriteRepository
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
@@ -151,7 +152,25 @@ class NewPlanViewModel @Inject constructor(
         if (server.rules.value == null) viewModelScope.launch { server.refresh() }
     }
 
+    /** The language the recipes a meal can be locked to are named in. */
+    private var likedIn = appLanguage()
+
+    /**
+     * The form shown again: the recipes a meal can be locked to are named in the language the application speaks now, where
+     * it went over to another one meanwhile. What the form holds stays.
+     */
+    fun shownAgain() {
+        val language = appLanguage()
+        if (likedIn == language) return
+        viewModelScope.launch {
+            val marked = attempt { favorites.marked(profileId) }.getOrNull() ?: return@launch
+            likedIn = language
+            _state.update { it.copy(liked = marked.filter { recipe -> recipe.sentiment != "avoid" }) }
+        }
+    }
+
     fun load() {
+        likedIn = appLanguage()
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             val target = async { attempt { users.calorieTarget(profileId) }.getOrNull() }

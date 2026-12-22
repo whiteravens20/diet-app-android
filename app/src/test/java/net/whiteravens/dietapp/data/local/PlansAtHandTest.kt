@@ -7,9 +7,11 @@ import net.whiteravens.dietapp.data.repository.toDomain
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.testing.fixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlansAtHandTest {
@@ -43,5 +45,22 @@ class PlansAtHandTest {
         assertNotNull(plans["plan-2"])
         plans.forgetAll()
         assertEquals(emptyList<String>(), all.map { it.id }.filter { plans[it] != null })
+    }
+
+    @Test
+    fun `a plan read before the application went over to another language is named in the one before, and a plan read since is not`() {
+        var language = "en"
+        var now = 100L
+        val spoken = PlansAtHand({ language }, { now })
+        val before = plan.copy(syncedAt = 99L)
+        assertFalse(spoken.inAnotherLanguage(before))
+
+        // The first plan asked for in the new language tells it, whichever it is.
+        language = "pl"
+        spoken[plan.id]
+        now = 200L
+
+        assertTrue(spoken.inAnotherLanguage(before))
+        assertFalse(spoken.inAnotherLanguage(plan.copy(syncedAt = 150L)))
     }
 }

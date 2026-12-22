@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.data.config.appLanguage
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
@@ -295,13 +296,22 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
-    /** Asks for the names of the ingredients the profiles keep that the screen has no name for. */
+    /** The language the names of the ingredients the profiles keep were last asked for in. */
+    private var namedIn = appLanguage()
+
+    /**
+     * Asks for the names of the ingredients the profiles keep that the screen has no name for: for all of them where the
+     * application speaks another language than when they were asked for. What it has stays until the answer is there.
+     */
     private suspend fun nameIngredientsOf(list: List<ProfileDetails>) {
-        val known = _state.value.names
+        val language = appLanguage()
+        val known = if (language == namedIn) _state.value.names else emptyMap()
         val ids = list.flatMap { it.preferences.ingredientIds() }.distinct().filterNot { it in known }
         if (ids.isEmpty()) return
-        attempt { profiles.ingredientsOf(ids) }
-            .onSuccess { found -> _state.update { state -> state.copy(names = state.names + found.associate { it.id to it.name }) } }
+        attempt { profiles.ingredientsOf(ids) }.onSuccess { found ->
+            namedIn = language
+            _state.update { state -> state.copy(names = state.names + found.associate { it.id to it.name }) }
+        }
     }
 
     private fun ProfilePreferences.ingredientIds() = favoriteIngredientIds + dislikedIngredientIds + excludedIngredientIds

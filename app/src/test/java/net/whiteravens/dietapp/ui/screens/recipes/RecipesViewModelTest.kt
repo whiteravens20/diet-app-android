@@ -19,8 +19,10 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.testing.refusal
+import net.whiteravens.dietapp.testing.speaking
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.RecipeRepository
@@ -202,6 +204,27 @@ class RecipesViewModelTest {
         assertEquals(RecipeFilter(dietType = "vegan", marked = "often", profileId = "ada"), asked[1])
         assertEquals(RecipeFilter(profileId = "ada"), asked.last())
         assertEquals(listOf("soup"), model.state.value.items.map { it.id })
+    }
+
+    @Test
+    fun `the ingredients the library is narrowed by are named in the language the application went over to, asked for until they are read and no more`() {
+        val recipes = mockk<RecipeRepository>()
+        coEvery { recipes.search(any(), any()) } returns RecipePage(listOf(recipe("soup")), 1, 1)
+        val model = speaking("en") { RecipesViewModel(recipes, users, profiles, server) }
+        model.narrow(RecipeFilter(ingredients = listOf(IngredientChoice("leek", "Leek", "vegetables")), profileId = "ada"))
+        speaking("en") { model.shownAgain(cameToTheFront = false) }
+        coVerify(exactly = 0) { profiles.ingredientsOf(any()) }
+
+        coEvery { profiles.ingredientsOf(listOf("leek")) } throws IOException("no network")
+        speaking("pl") { model.shownAgain(cameToTheFront = false) }
+        assertEquals(listOf("Leek"), model.state.value.filter.ingredients.map { it.name })
+
+        coEvery { profiles.ingredientsOf(listOf("leek")) } returns listOf(IngredientChoice("leek", "Por", "vegetables"))
+        coEvery { recipes.search(any(), any()) } returns RecipePage(listOf(recipe("soup"), recipe("stew")), 1, 1)
+        repeat(2) { speaking("pl") { model.shownAgain(cameToTheFront = false) } }
+        assertEquals(listOf("Por"), model.state.value.filter.ingredients.map { it.name })
+        assertEquals(listOf("soup", "stew"), model.state.value.items.map { it.id })
+        coVerify(exactly = 2) { profiles.ingredientsOf(listOf("leek")) }
     }
 
     @Test

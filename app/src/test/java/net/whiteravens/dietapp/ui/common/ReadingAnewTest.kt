@@ -9,11 +9,13 @@ import org.junit.Test
 
 /**
  * A screen shown again reads anew at once after another screen of the application, and after the
- * application came back to the front only when its last read began thirty seconds before or more.
+ * application came back to the front only when its last read began thirty seconds before or more, or
+ * began in another language of the application.
  */
 class ReadingAnewTest {
     private var now = 1_000_000L
-    private val reading = ReadingAnew { now }
+    private var language = "en"
+    private val reading = ReadingAnew({ now }, { language })
 
     @Test
     fun `after another screen of the application the screen reads at once, however recent its last read`() {
@@ -40,6 +42,18 @@ class ReadingAnewTest {
         now += ReadingAnew.AT_MOST_EVERY_MILLIS
         reading.begun()
 
+        now += 1
+        assertFalse(reading.due(cameToTheFront = true))
+    }
+
+    @Test
+    fun `after the application came back to the front in another language the screen reads at once, and once it did, waits again`() {
+        reading.begun()
+        now += 1
+        language = "pl"
+        assertTrue(reading.due(cameToTheFront = true))
+
+        reading.begun()
         now += 1
         assertFalse(reading.due(cameToTheFront = true))
     }

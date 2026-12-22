@@ -11,8 +11,12 @@ when one returns.
 - A screen reads what it shows anew when it opens, when it is pulled down, and when it is
   shown again: at once after another screen of the app, which may have changed what it
   shows, and at most every thirty seconds when the app comes back to the front, so that
-  switching between apps does not spend the API's limit of requests. There are no change
-  cursors: one account's data is a few small pages.
+  switching between apps does not spend the API's limit of requests; at once as well where the
+  app went over to another language since the last read, for the API names dishes and foods in the
+  language asked for. There are no change cursors: one account's data is a few small pages.
+- What was read before the app went over to another language stays on the screen, its dishes and
+  foods named in the earlier one, until the answer in the new one comes: without a network, until
+  the next read that has one. A copy on the phone keeps the names it was read with in the same way.
 - The account's profiles are read again with it: one made or changed elsewhere is there on
   coming back. The profile shown stays while the account has it, and gives way to the first
   once it is deleted.
@@ -23,8 +27,9 @@ when one returns.
   it comes.
 - A plan is made ready before it is opened, for its card grows into its screen, which is to hold
   the plan from its first frame. Once the card is in sight, in the list or on the dashboard, the
-  plan's copy is read into memory (`data/local/PlansAtHand.kt`); where the phone has no copy, the
-  plan is asked for, one plan at a time, and only while the card is in sight. The plan's screen
+  plan's copy is read into memory (`data/local/PlansAtHand.kt`); where the phone has no copy, or
+  one read before the app went over to another language, the plan is asked for, one plan at a time,
+  and only while the card is in sight. The plan's screen
   opens with what is at hand and the changes that wait to be sent, and reads the plan anew. Where a
   change of the plan is answered in the meantime, the older answer does not take its place.
 - A screen whose reading anew fails for want of a network keeps what it read and says

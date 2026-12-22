@@ -641,6 +641,29 @@ class MealPlanRepositoryTest {
     }
 
     @Test
+    fun `a plan named in the language the application spoke before is asked of the API to be made ready, once, and its copy stays at hand where the API does not answer`() {
+        val kept = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
+        val copy = object : CacheDao by Cache() {
+            override suspend fun mealPlan(id: String) = CachedMealPlan(kept.id, kept.profileId, fixture("meal-plan-target-moved"), 5L)
+        }
+        var language = "en"
+        val atHand = PlansAtHand({ language }, { 1_000L })
+        val plans = repository(copy, atHand = atHand)
+        runBlocking { plans.makeReady(kept.id) }
+        assertEquals(0, server.requestCount)
+
+        language = "pl"
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertTrue(runCatching { runBlocking { plans.makeReady(kept.id) } }.isFailure)
+        assertEquals(kept.toDomain(syncedAt = 5L), atHand[kept.id])
+
+        server.enqueue(answer("meal-plan-target-moved"))
+        repeat(2) { runBlocking { plans.makeReady(kept.id) } }
+        assertEquals(2, server.requestCount)
+        assertFalse(atHand.inAnotherLanguage(atHand[kept.id]!!))
+    }
+
+    @Test
     fun `a copy read while the plan is answered anew does not come up in its place`() {
         val older = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
         val answered = CompletableDeferred<Unit>()

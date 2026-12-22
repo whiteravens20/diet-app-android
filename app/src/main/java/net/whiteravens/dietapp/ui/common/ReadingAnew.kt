@@ -9,26 +9,34 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import net.whiteravens.dietapp.data.config.appLanguage
 
 /**
  * When a screen shown again reads anew what it shows. Shown again after another screen of the
  * application, it reads at once, since that screen may have changed what this one shows. Shown again
  * because the application came back to the front, it reads only when its last read began at least
  * [AT_MOST_EVERY_MILLIS] before, so that switching between applications does not spend the API's
- * limit of requests. Opening a screen and pulling it down read whenever they are asked.
+ * limit of requests; and at once where the application speaks another language than at that read, whose
+ * names of dishes and foods are in the earlier one. Opening a screen and pulling it down read whenever
+ * they are asked.
  */
-class ReadingAnew(private val now: () -> Long = System::currentTimeMillis) {
+class ReadingAnew(
+    private val now: () -> Long = System::currentTimeMillis,
+    private val language: () -> String = ::appLanguage,
+) {
     private var lastBegun: Long? = null
+    private var readIn: String? = null
 
     /** A read of what the screen shows begins, whatever asked for it. */
     fun begun() {
         lastBegun = now()
+        readIn = language()
     }
 
     /** Whether the screen, shown again, reads anew now: [cameToTheFront] where the application had been away. */
     fun due(cameToTheFront: Boolean): Boolean {
         val begun = lastBegun ?: return true
-        return !cameToTheFront || now() - begun >= AT_MOST_EVERY_MILLIS
+        return !cameToTheFront || readIn != language() || now() - begun >= AT_MOST_EVERY_MILLIS
     }
 
     companion object {

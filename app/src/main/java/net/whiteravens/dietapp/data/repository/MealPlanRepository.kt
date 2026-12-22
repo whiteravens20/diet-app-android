@@ -149,10 +149,14 @@ class MealPlanRepository @Inject constructor(
 
     /**
      * Has the plan [id] at hand before a screen asks for it: from the copy on the phone, or from the API where the phone has
-     * none. One plan at a time, as nobody waits for it yet. Throws where neither can be read.
+     * none, or has one named in the language the application spoke before. One plan at a time, as nobody waits for it yet.
+     * Throws where the API does not answer; a copy the phone has stays at hand.
      */
     suspend fun makeReady(id: String) {
-        readying.withLock { cachedPlan(id) ?: refreshPlan(id) }
+        readying.withLock {
+            val copy = cachedPlan(id)
+            if (copy == null || atHand.inAnotherLanguage(copy)) refreshPlan(id)
+        }
     }
 
     /**
