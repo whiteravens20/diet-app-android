@@ -80,6 +80,61 @@ class RecipesViewModelTest {
     }
 
     @Test
+    fun `a profile made since the list was last shown is there when it is shown again, and stays where it cannot be read`() {
+        val recipes = mockk<RecipeRepository>()
+        coEvery { recipes.search(any(), any()) } returns RecipePage(listOf(recipe("soup")), 1, 1)
+        coEvery { users.profiles() } throws IOException("not yet")
+        val model = RecipesViewModel(recipes, users, profiles, server)
+        assertNull("Until they are read, whether there is one is not known", model.state.value.profiles)
+
+        coEvery { users.profiles() } returns emptyList()
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(emptyList<Profile>(), model.state.value.profiles)
+
+        val ada = Profile("ada", "Ada", "balanced", 3, 70.0, null)
+        coEvery { users.profiles() } returns listOf(ada)
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada), model.state.value.profiles)
+        assertEquals("ada", model.state.value.filter.profileId)
+
+        coEvery { users.profiles() } throws IOException("no network")
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada), model.state.value.profiles)
+    }
+
+    @Test
+    fun `the recipes read again as the first profile is found are shown, and what a profile deleted elsewhere narrowed is read without`() {
+        val recipes = mockk<RecipeRepository>()
+        coEvery { recipes.search(any(), any()) } returns RecipePage(listOf(recipe("soup")), 1, 1)
+        coEvery { users.profiles() } returns emptyList()
+        val model = RecipesViewModel(recipes, users, profiles, server)
+
+        val found = CompletableDeferred<List<Profile>>()
+        val read = CompletableDeferred<RecipePage>()
+        coEvery { users.profiles() } coAnswers { found.await() }
+        coEvery { recipes.search(any(), any()) } coAnswers { read.await() }
+        model.shownAgain(cameToTheFront = false)
+        // The profiles answer first, while the recipes are still being read.
+        found.complete(listOf(Profile("ada", "Ada", "balanced", 3, 70.0, null)))
+        read.complete(RecipePage(listOf(recipe("soup"), recipe("stew")), 1, 1))
+        assertEquals("ada", model.state.value.filter.profileId)
+        assertEquals(listOf("soup", "stew"), model.state.value.items.map { it.id })
+
+        model.narrow(RecipeFilter(dietType = "vegan", marked = "often", favoriteIngredients = true, profileId = "ada"))
+        // What a profile the account no longer has narrows is refused first, and the profiles answer after it.
+        val left = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { left.await() }
+        coEvery { recipes.search(any(), any()) } throws ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
+        coEvery { recipes.search(RecipeFilter(dietType = "vegan", profileId = "bo"), 1) } returns RecipePage(listOf(recipe("stew")), 1, 1)
+        model.shownAgain(cameToTheFront = false)
+        left.complete(listOf(Profile("bo", "Bo", "vegan", 4, 70.0, null)))
+
+        assertEquals(RecipeFilter(dietType = "vegan", profileId = "bo"), model.state.value.filter)
+        assertEquals(listOf("stew"), model.state.value.items.map { it.id })
+        assertNull(model.state.value.error)
+    }
+
+    @Test
     fun `pulled down, every page shown is read again and put in the place of what was shown, so that the list keeps its place`() {
         val recipes = mockk<RecipeRepository>()
         coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup")), 1, 3)

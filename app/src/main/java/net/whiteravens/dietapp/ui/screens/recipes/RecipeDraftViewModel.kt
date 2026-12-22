@@ -30,8 +30,8 @@ import javax.inject.Inject
  * once; and the recipe the model wrote, which the window opens.
  *
  * It lives as long as the screen of recipes, longer than one window: each window starts afresh
- * ([closed] ends one), and what a window that has gone asked for lands among one's own recipes
- * and changes nothing of the next.
+ * ([opened] begins one and [closed] ends it), and what a window that has gone asked for lands
+ * among one's own recipes and changes nothing of the next.
  */
 @HiltViewModel
 class RecipeDraftViewModel @Inject constructor(
@@ -61,11 +61,15 @@ class RecipeDraftViewModel @Inject constructor(
     /** The window the requests belong to: one closed has its requests' answers come to nothing. */
     private var window = 0
 
-    init {
+    /**
+     * A window opens: the profiles and whose model writes are read for it, since either may have changed since the window
+     * before. What that one read stays until the answers are there, and stays where none comes.
+     */
+    fun opened() {
         viewModelScope.launch {
             attempt { profiles.profiles() }
                 .onSuccess { found -> _state.update { it.copy(profiles = found, loading = false) } }
-                .onFailure { e -> _state.update { it.copy(loading = false, error = e) } }
+                .onFailure { e -> _state.update { it.copy(loading = false, error = if (it.profiles.isEmpty()) e else it.error) } }
         }
         viewModelScope.launch {
             attempt { users.me() }.onSuccess { me -> _state.update { it.copy(toCurators = me.aiMode == AiModes.INSTANCE) } }

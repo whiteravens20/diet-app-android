@@ -13,6 +13,9 @@ when one returns.
   shows, and at most every thirty seconds when the app comes back to the front, so that
   switching between apps does not spend the API's limit of requests. There are no change
   cursors: one account's data is a few small pages.
+- The account's profiles are read again with it: one made or changed elsewhere is there on
+  coming back. The profile shown stays while the account has it, and gives way to the first
+  once it is deleted.
 - The first page of each profile's plans, every plan opened, the shopping lists and the
   household lists are mirrored into the Room cache (`CachedPlanList`, `CachedMealPlan`,
   `CachedShoppingList`, `CachedHouseholdList`) as JSON of the app's own wire class, which holds

@@ -55,12 +55,40 @@ class RecipeDraftViewModelTest {
 
     private fun account(aiMode: String) = SessionUser("u", "ala@example.test", "Ala", true, "en", aiMode = aiMode)
 
+    /** The model with a window open. */
+    private fun opened(recipes: RecipeRepository) = RecipeDraftViewModel(recipes, profiles, users, server).also { it.opened() }
+
+    @Test
+    fun `each window reads the profiles and whose model writes for itself, and what it read before stays where they cannot be read`() {
+        val model = opened(mockk())
+        assertFalse(model.state.value.toCurators)
+        model.closed()
+
+        // A profile made, and AI turned to the instance's model, between two windows.
+        val both = listOf(profile, profile.copy(figures = profile.figures.copy(name = "Olek")))
+        coEvery { profiles.profiles() } returns both
+        coEvery { users.me() } returns account("admin")
+        model.opened()
+        assertEquals(both, model.state.value.profiles)
+        assertTrue(model.state.value.toCurators)
+        model.closed()
+
+        val gone = ApiException(503, "UNAVAILABLE", "No answer.")
+        coEvery { profiles.profiles() } throws gone
+        model.opened()
+        assertEquals(both, model.state.value.profiles)
+        assertNull(model.state.value.error)
+
+        // A first window that cannot read them says why.
+        assertEquals(gone, opened(mockk()).state.value.error)
+    }
+
     @Test
     fun `the recipe a model wrote is what the window opens, and a refusal is said with nothing drafted`() {
         val recipes = mockk<RecipeRepository>()
         val refusal = ApiException(503, "AI_UNAVAILABLE", "No model answered.")
         coEvery { recipes.draft(any()) } throws refusal andThen recipe
-        val model = RecipeDraftViewModel(recipes, profiles, users, server)
+        val model = opened(recipes)
         val ask = RecipeDraftAsk(profileId = profile.id, dietType = "vegan")
 
         assertEquals(listOf(profile.id), model.state.value.profiles.map { it.id })
@@ -81,7 +109,7 @@ class RecipeDraftViewModelTest {
     fun `a window opened again starts afresh, the recipe drafted in the one before opening nothing`() {
         val recipes = mockk<RecipeRepository>()
         coEvery { recipes.draft(any()) } returns recipe
-        val model = RecipeDraftViewModel(recipes, profiles, users, server)
+        val model = opened(recipes)
         model.draft(RecipeDraftAsk(profileId = profile.id, dietType = "vegan"))
         assertEquals(recipe.id, model.state.value.drafted?.id)
 
@@ -97,7 +125,7 @@ class RecipeDraftViewModelTest {
         val recipes = mockk<RecipeRepository>()
         val written = CompletableDeferred<Recipe>()
         coEvery { recipes.draft(any()) } coAnswers { written.await() } andThen recipe
-        val model = RecipeDraftViewModel(recipes, profiles, users, server)
+        val model = opened(recipes)
         val ask = RecipeDraftAsk(profileId = profile.id, dietType = "vegan")
         model.draft(ask)
         assertTrue(model.state.value.drafting)
@@ -117,7 +145,7 @@ class RecipeDraftViewModelTest {
         val recipes = mockk<RecipeRepository>()
         val written = CompletableDeferred<Recipe>()
         coEvery { recipes.draft(any()) } coAnswers { written.await() }
-        val model = RecipeDraftViewModel(recipes, profiles, users, server)
+        val model = opened(recipes)
         model.draft(RecipeDraftAsk(profileId = profile.id, dietType = "vegan"))
 
         model.closed()
@@ -132,13 +160,13 @@ class RecipeDraftViewModelTest {
         val recipes = mockk<RecipeRepository>()
 
         coEvery { users.me() } returns account("admin")
-        assertTrue(RecipeDraftViewModel(recipes, profiles, users, server).state.value.toCurators)
+        assertTrue(opened(recipes).state.value.toCurators)
 
         coEvery { users.me() } returns account("byok")
-        assertFalse(RecipeDraftViewModel(recipes, profiles, users, server).state.value.toCurators)
+        assertFalse(opened(recipes).state.value.toCurators)
 
         // An account that could not be read says nothing it does not know.
         coEvery { users.me() } throws ApiException(503, "UNAVAILABLE", "No answer.")
-        assertFalse(RecipeDraftViewModel(recipes, profiles, users, server).state.value.toCurators)
+        assertFalse(opened(recipes).state.value.toCurators)
     }
 }

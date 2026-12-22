@@ -165,9 +165,24 @@ class ShoppingViewModel @Inject constructor(
     }
 
     /**
-     * Reads the profile's plans and the chosen plan's lists again when the screen is shown again, from a
-     * plan or a list made, changed or deleted elsewhere; on coming back to the front only as often as
-     * [ReadingAnew] lets it.
+     * Reads the profiles again, what is shown staying until the answer is there: one may have been made, changed or deleted
+     * elsewhere. The one shown stays while the account has it; where it has not, the first is shown.
+     */
+    private fun readProfilesAnew() {
+        again.begun()
+        viewModelScope.launch {
+            val found = attempt { users.profiles() }.getOrNull() ?: _state.value.profiles
+            val shown = _state.value.selectedProfileId
+            // With no profile to read the lists of, this answer is all a pull asked for.
+            _state.update { it.copy(profiles = found, pulled = it.pulled && shown != null) }
+            if (found.none { it.id == shown }) selectProfile(found.firstOrNull()?.id)
+        }
+    }
+
+    /**
+     * Reads the profiles, the profile's plans and the chosen plan's lists again when the screen is shown
+     * again, from a profile, a plan or a list made, changed or deleted elsewhere; on coming back to the
+     * front only as often as [ReadingAnew] lets it.
      */
     fun shownAgain(cameToTheFront: Boolean) {
         if (again.due(cameToTheFront)) readAnew()
@@ -176,7 +191,7 @@ class ShoppingViewModel @Inject constructor(
     /** Reads again what could not be read: the profiles where they were not, else the profile's plans and the chosen plan's lists. */
     fun retry() = readAnew()
 
-    /** Reads the profile's plans and the chosen plan's lists again at once, the screen pulled down. */
+    /** Reads the profiles, the profile's plans and the chosen plan's lists again at once, the screen pulled down. */
     fun pull() {
         if (_state.value.loading || _state.value.pulled) return
         _state.update { it.copy(pulled = true) }
@@ -190,8 +205,9 @@ class ShoppingViewModel @Inject constructor(
     private fun readAnew() {
         val current = _state.value
         if (current.loading) return _state.update { it.copy(pulled = false) }
-        val profileId = current.selectedProfileId ?: return load().also { _state.update { it.copy(pulled = false) } }
-        again.begun()
+        if (current.selectedProfileId == null && current.readError != null) return load()
+        readProfilesAnew()
+        val profileId = current.selectedProfileId ?: return
         viewModelScope.launch {
             attempt { plans.plans(profileId) }.onSuccess { fresh ->
                 // The plans could be read: a failure said before goes, and the lists below say their own.
@@ -237,7 +253,8 @@ class ShoppingViewModel @Inject constructor(
         viewModelScope.launch { users.aiModeChanges.collect { mode -> _state.update { it.copy(aiOn = mode != AiModes.NONE) } } }
     }
 
-    fun selectProfile(profileId: String) {
+    /** Shows the plans of [profileId] and the lists of its newest; null for none, where the account has no profile. */
+    fun selectProfile(profileId: String?) {
         _state.update {
             it.copy(
                 selectedProfileId = profileId,
@@ -249,6 +266,7 @@ class ShoppingViewModel @Inject constructor(
                 error = null,
             )
         }
+        if (profileId == null) return
         viewModelScope.launch {
             val cached = plans.cachedPlans(profileId)?.plans.orEmpty()
             applyPlans(profileId, cached)

@@ -59,8 +59,10 @@ import kotlin.math.roundToInt
 fun RecipeDraftDialog(onDrafted: (recipeId: String) -> Unit, onDismiss: () -> Unit, viewModel: RecipeDraftViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
-    // The view model outlives the window, which a turned screen draws anew: every way of closing it,
-    // and the recipe it opens, end what it held, so that the next window opens afresh.
+    // The view model outlives the window, which a turned screen draws anew: each window reads for itself
+    // as it opens, and every way of closing it, and the recipe it opens, end what it held, so that the
+    // next one opens afresh.
+    LaunchedEffect(Unit) { viewModel.opened() }
     val close = {
         viewModel.closed()
         onDismiss()

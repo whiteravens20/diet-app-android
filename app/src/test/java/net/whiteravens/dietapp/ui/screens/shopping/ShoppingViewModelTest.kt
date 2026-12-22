@@ -205,6 +205,61 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun `a profile made elsewhere is there with its plan's lists once the screen is shown again, which says until then that there is none`() {
+        val ada = runBlocking { users.profiles() }.single()
+        coEvery { users.profiles() } returns emptyList()
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
+        assertNull(model.state.value.selectedProfileId)
+
+        val found = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { found.await() }
+        model.pull()
+        assertFalse(model.state.value.loading)
+        assertTrue(model.state.value.pulled)
+        found.complete(listOf(ada))
+
+        assertEquals("ada", model.state.value.selectedProfileId)
+        assertEquals(early, model.state.value.list)
+        assertFalse(model.state.value.pulled)
+    }
+
+    @Test
+    fun `shown again, the profile shown stays beside one made since, stays where none can be read, and deleted elsewhere gives way to the first, or to none`() {
+        val ada = Profile("ada", "Ada", "balanced", 3, 70.0, null)
+        val bo = Profile("bo", "Bo", "vegan", 4, 70.0, null)
+        val cy = Profile("cy", "Cy", "balanced", 3, 70.0, null)
+        coEvery { users.profiles() } returns listOf(ada, bo)
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
+        model.selectProfile("bo")
+
+        coEvery { users.profiles() } returns listOf(ada, bo, cy)
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.selectedProfileId)
+
+        coEvery { users.profiles() } throws IOException("no network")
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.selectedProfileId)
+
+        // The plans of a profile the account no longer has are refused first, and the profiles answer after them.
+        val left = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { left.await() }
+        coEvery { plans.plans("bo", any()) } throws ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
+        model.shownAgain(cameToTheFront = false)
+        left.complete(listOf(ada, cy))
+        assertEquals("ada", model.state.value.selectedProfileId)
+        assertEquals(early, model.state.value.list)
+        assertNull(model.state.value.readError)
+
+        coEvery { users.profiles() } returns emptyList()
+        model.shownAgain(cameToTheFront = false)
+        assertNull(model.state.value.selectedProfileId)
+        assertEquals(emptyList<MealPlanSummary>(), model.state.value.plans)
+        assertNull(model.state.value.list)
+    }
+
+    @Test
     fun `a list the plan changed under is made again for its own days`() {
         coEvery { lists.generate("plan", later.fromDate, later.toDate) } returns later.copy(id = "again", createdAt = "2026-10-13T09:00:00.000Z")
         val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())

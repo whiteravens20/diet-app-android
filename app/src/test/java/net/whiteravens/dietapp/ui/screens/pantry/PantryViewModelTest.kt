@@ -104,6 +104,63 @@ class PantryViewModelTest {
     }
 
     @Test
+    fun `a profile made elsewhere is there with its pantry once the screen is shown again, which says until then that there is none`() = runTest(main) {
+        coEvery { users.profiles() } returns emptyList()
+        val model = PantryViewModel(pantry(egg), users, queue, application, SavedStateHandle(), server)
+        runCurrent()
+        assertNull(model.state.value.profileId)
+
+        val found = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { found.await() }
+        model.pull()
+        runCurrent()
+        assertFalse(model.state.value.loadingProfiles)
+        assertTrue(model.state.value.pulled)
+        found.complete(listOf(Profile("ada", "Ada", "balanced", 3, 70.0, null)))
+        runCurrent()
+
+        assertEquals("ada", model.state.value.profileId)
+        assertEquals(listOf(egg), model.state.value.rows)
+        assertFalse(model.state.value.pulled)
+    }
+
+    @Test
+    fun `shown again, the profile shown stays beside one made since, stays where none can be read, and deleted elsewhere gives way to the first`() = runTest(main) {
+        val pantry = pantry(egg)
+        val model = PantryViewModel(pantry, users, queue, application, SavedStateHandle(), server)
+        runCurrent()
+        val (ada, bo) = model.state.value.profiles
+        val cy = Profile("cy", "Cy", "balanced", 3, 70.0, null)
+        model.pickProfile("bo")
+        runCurrent()
+
+        coEvery { users.profiles() } returns listOf(ada, bo, cy)
+        model.shownAgain(cameToTheFront = false)
+        runCurrent()
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.profileId)
+
+        coEvery { users.profiles() } throws IOException("no network")
+        model.shownAgain(cameToTheFront = false)
+        runCurrent()
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.profileId)
+
+        // The pantry of a profile the account no longer has is refused first, and the profiles answer after it.
+        val left = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { left.await() }
+        coEvery { pantry.rows("bo") } throws ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
+        coEvery { pantry.rows("ada") } returns listOf(oats)
+        model.shownAgain(cameToTheFront = false)
+        runCurrent()
+        left.complete(listOf(ada, cy))
+        runCurrent()
+        assertEquals("ada", model.state.value.profileId)
+        assertEquals(listOf(oats), model.state.value.rows)
+        assertNull(model.state.value.error)
+    }
+
+    @Test
     fun `the catalogue is searched once two letters are typed and typing pauses, and what the pantry holds fresh is offered as its row`() = runTest(main) {
         val pantry = pantry(egg)
         coEvery { pantry.ingredients("eg") } returns listOf(eggs, eggplant)

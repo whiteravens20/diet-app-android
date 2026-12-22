@@ -360,12 +360,25 @@ class DiaryViewModel @Inject constructor(
         }
     }
 
-    /** Reads the day again when the screen is shown again; on coming back to the front only as often as [ReadingAnew] lets it. */
+    /**
+     * Reads the profiles again, what is shown staying until the answer is there: one may have been made, changed or deleted
+     * elsewhere. The one shown stays while the account has it; where it has not, the first is shown.
+     */
+    private fun readProfilesAnew() {
+        again.begun()
+        viewModelScope.launch {
+            val found = attempt { users.profiles() }.getOrNull() ?: _state.value.profiles
+            _state.update { it.copy(profiles = found) }
+            if (found.none { it.id == _state.value.profileId }) show(found.firstOrNull()?.id) else readGrams()
+        }
+    }
+
+    /** Reads the day and the profiles again when the screen is shown again; on coming back to the front only as often as [ReadingAnew] lets it. */
     fun shownAgain(cameToTheFront: Boolean) {
         if (again.due(cameToTheFront)) readAnew()
     }
 
-    /** Reads the day again at once, the screen pulled down; the profiles too where they could not be read. */
+    /** Reads the day and the profiles again at once, the screen pulled down. */
     fun pull() {
         if (_state.value.pulled) return
         _state.update { it.copy(pulled = true) }
@@ -376,8 +389,11 @@ class DiaryViewModel @Inject constructor(
         val current = _state.value
         when {
             current.profilesError != null -> loadProfiles()
-            current.loadingProfiles || current.loading || current.profileId == null -> _state.update { it.copy(pulled = false) }
-            else -> read(showLoading = false)
+            current.loadingProfiles || current.loading -> _state.update { it.copy(pulled = false) }
+            else -> {
+                readProfilesAnew()
+                if (current.profileId != null) read(showLoading = false)
+            }
         }
     }
 
@@ -420,7 +436,11 @@ class DiaryViewModel @Inject constructor(
     }
 
     fun pickProfile(profileId: String) {
-        if (_state.value.profileId == profileId) return
+        if (_state.value.profileId != profileId) show(profileId)
+    }
+
+    /** Shows the diary of [profileId], null for none; what was said of the one before goes. */
+    private fun show(profileId: String?) {
         _state.update { it.left().copy(profileId = profileId, day = null, gramsOutside = null) }
         // Kept as the route's: the screen comes back on it, and so does a window open on it, after Android ends the app.
         savedStateHandle[DiaryRoute::profileId.name] = profileId

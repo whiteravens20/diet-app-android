@@ -56,10 +56,10 @@ import net.whiteravens.dietapp.testing.pressInSight
 
 /**
  * Profiles as an account holder makes and keeps them: the first one in three steps from the empty
- * dashboard, with the target the typed figures come to; one edited, its preferences changed in
- * place and deleted; several ingredients of one search ticked and added at once; and the
- * calculator, which begins with a profile's figures. What the screens say is checked against what
- * the API keeps.
+ * dashboard, with the target the typed figures come to, and found by the screens that had said there
+ * was none; one edited, its preferences changed in place and deleted; several ingredients of one
+ * search ticked and added at once; and the calculator, which begins with a profile's figures. What
+ * the screens say is checked against what the API keeps.
  */
 @RunWith(AndroidJUnit4::class)
 class ProfilesTest {
@@ -249,6 +249,29 @@ class ProfilesTest {
         screen.onAllNodesWithText(text(R.string.dashboard_more)).assertCountEquals(0)
         screen.onNodeWithText(text(R.string.dashboard_more_diary)).performScrollTo()
         screen.keepScreenshot("dashboard-diary-only")
+    }
+
+    @Test
+    fun aFirstProfileIsFoundByTheScreensThatSaidThereWasNoneOnComingBackToThem() {
+        val account = Instance.newAccount()
+        screen.startSignedIn(account)
+        // The shopping lists stay open on their tab while the pantry, on another, leads to the profiles.
+        screen.openTab(text(R.string.nav_shopping))
+        screen.waitForText(text(R.string.shopping_no_profile_body))
+        screen.openTab(text(R.string.nav_more))
+        screen.onNodeWithText(text(R.string.pantry_title)).performClick()
+        screen.waitForText(text(R.string.pantry_no_profile_body))
+        screen.onNodeWithText(text(R.string.pantry_no_profile_cta)).performScrollTo().performClick()
+        screen.waitForScreen(text(R.string.profiles_title))
+
+        // Made through the API, as the web application makes it.
+        Instance.newProfile(account)
+        screen.pressTheBackArrow()
+        screen.waitForText(text(R.string.pantry_empty_title))
+        // The pantry has no bar of tabs: its way back leads to the screen it was opened from, which has.
+        screen.pressTheBackArrow()
+        screen.openTab(text(R.string.nav_shopping))
+        screen.waitForText(text(R.string.shopping_no_plans_body))
     }
 
     @Test

@@ -90,6 +90,55 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `a profile made elsewhere is there with its marks once the screen is shown again, which says until then that there is none`() {
+        coEvery { users.profiles() } returns emptyList()
+        val model = FavoritesViewModel(favorites(oats), users, queue, application)
+        assertNull(model.state.value.profileId)
+
+        val found = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { found.await() }
+        model.pull()
+        assertFalse(model.state.value.loadingProfiles)
+        assertTrue(model.state.value.pulled)
+        found.complete(listOf(Profile("ada", "Ada", "balanced", 3, 70.0, null)))
+
+        assertEquals("ada", model.state.value.profileId)
+        assertEquals(listOf(oats), model.state.value.items)
+        assertFalse(model.state.value.pulled)
+    }
+
+    @Test
+    fun `shown again, the profile shown stays beside one made since, stays where none can be read, and deleted elsewhere gives way to the first`() {
+        val favorites = favorites(oats, soup)
+        val model = FavoritesViewModel(favorites, users, queue, application)
+        val (ada, bo) = model.state.value.profiles
+        val cy = Profile("cy", "Cy", "balanced", 3, 70.0, null)
+        model.pickProfile("bo")
+        model.narrow(FavoriteFilter(tag = "quick"))
+
+        coEvery { users.profiles() } returns listOf(ada, bo, cy)
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.profileId)
+
+        coEvery { users.profiles() } throws IOException("no network")
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ada, bo, cy), model.state.value.profiles)
+        assertEquals("bo", model.state.value.profileId)
+
+        // The marks of a profile the account no longer has are refused first, and the profiles answer after them.
+        val left = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { left.await() }
+        coEvery { favorites.marked("bo", any()) } throws ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
+        coEvery { favorites.marked("ada", FavoriteFilter()) } returns listOf(soup)
+        model.shownAgain(cameToTheFront = false)
+        left.complete(listOf(ada, cy))
+        assertEquals("ada", model.state.value.profileId)
+        assertEquals(listOf(soup), model.state.value.items)
+        assertNull(model.state.value.error)
+    }
+
+    @Test
     fun `a change of a mark is shown at once and sent whole, with the tags the recipe has`() {
         val favorites = favorites(oats, soup)
         val sent = CompletableDeferred<Unit>()

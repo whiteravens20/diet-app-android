@@ -88,7 +88,10 @@ class DiaryViewModelTest {
     private val olek = Profile("b", "Olek", "vegan", 3, 70.0, null)
     private val today: LocalDate = LocalDate.now()
 
-    private val users = mockk<UserRepository>().also { coEvery { it.profilesOrKept() } returns listOf(ala, olek) }
+    private val users = mockk<UserRepository>().also { users ->
+        coEvery { users.profiles() } returns listOf(ala, olek)
+        coEvery { users.profilesOrKept() } coAnswers { users.profiles() }
+    }
     private val diary = mockk<DiaryRepository>().also {
         coEvery { it.keptDay(any(), any()) } returns null
         coEvery { it.day(any(), any()) } coAnswers { day(firstArg(), secondArg()) }
@@ -469,6 +472,71 @@ class DiaryViewModelTest {
 
         model.shownAgain(cameToTheFront = false)
         coVerify(exactly = 2) { diary.day("a", today) }
+    }
+
+    @Test
+    fun `a profile made elsewhere is there with its day once the diary is shown again, which says until then that there is none`() {
+        coEvery { users.profiles() } returns emptyList()
+        val model = model()
+        assertNull(model.state.value.profileId)
+
+        val found = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { found.await() }
+        model.pull()
+        assertFalse(model.state.value.loadingProfiles)
+        assertTrue(model.state.value.pulled)
+        found.complete(listOf(ala))
+
+        assertEquals("a", model.state.value.profileId)
+        assertEquals("a", model.state.value.day?.profileId)
+        assertFalse(model.state.value.pulled)
+    }
+
+    @Test
+    fun `shown again, the profile shown stays beside one made since, stays where none can be read, and deleted elsewhere gives way to the first`() {
+        val kept = SavedStateHandle(mapOf("profileId" to "b"))
+        val model = model(kept = kept)
+        val ela = Profile("c", "Ela", "balanced", 3, 70.0, null)
+
+        coEvery { users.profiles() } returns listOf(ala, olek, ela)
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ala, olek, ela), model.state.value.profiles)
+        assertEquals("b", model.state.value.profileId)
+
+        coEvery { users.profiles() } throws offline
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(listOf(ala, olek, ela), model.state.value.profiles)
+        assertEquals("b", model.state.value.profileId)
+
+        // The day of a profile the account no longer has is refused first, and the profiles answer after it.
+        val left = CompletableDeferred<List<Profile>>()
+        coEvery { users.profiles() } coAnswers { left.await() }
+        coEvery { diary.day("b", any()) } throws ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")
+        model.shownAgain(cameToTheFront = false)
+        left.complete(listOf(ala, ela))
+        assertEquals("a", model.state.value.profileId)
+        assertEquals("a", model.state.value.day?.profileId)
+        assertNull(model.state.value.error)
+        assertEquals("a", kept.get<String>("profileId"))
+    }
+
+    @Test
+    fun `what was changed of the profile elsewhere is followed once the diary is shown again, the grams that stand too`() {
+        val outside = GramsCome(calories = 2100, difference = 0, proteinPerKg = 3.4, proteinOutside = "over")
+        val target = mockk<CalorieTarget>().also { every { it.grams } returns outside }
+        coEvery { users.profiles() } returns listOf(ala.copy(gramsStand = true))
+        coEvery { users.calorieTarget("a") } returns target
+        val model = model()
+        assertEquals(outside, model.state.value.gramsOutside)
+
+        coEvery { users.profiles() } returns listOf(ala.copy(gramsStand = false, waterTracking = false))
+        model.shownAgain(cameToTheFront = false)
+        assertNull(model.state.value.gramsOutside)
+        assertEquals(false, model.state.value.profiles.single().waterTracking)
+
+        coEvery { users.profiles() } returns listOf(ala.copy(gramsStand = true))
+        model.shownAgain(cameToTheFront = false)
+        assertEquals(outside, model.state.value.gramsOutside)
     }
 
     @Test

@@ -122,7 +122,7 @@ fun RecipesScreen(
         RecipeFiltersDialog(
             filter = state.filter,
             refused = state.filterRefused,
-            profiles = state.profiles,
+            profiles = state.profiles.orEmpty(),
             cuisines = rules.cuisinesOffered,
             ingredientSearch = state.ingredientSearch,
             onSearchIngredients = viewModel::searchIngredients,
@@ -162,7 +162,7 @@ fun RecipesScreen(
                 state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
                 item {
                     // A recipe drafted by a model is of a profile: there is none to draft for without one.
-                    OwnRecipeButtons(drafts = state.profiles.isNotEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
+                    OwnRecipeButtons(drafts = !state.profiles.isNullOrEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
                 }
                 item {
                     TabRow(selectedTabIndex = state.tab.ordinal) {

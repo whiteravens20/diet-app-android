@@ -304,14 +304,27 @@ class PantryViewModel @Inject constructor(
     }
 
     /**
-     * Reads the pantry again when the screen is shown again, keeping what is shown until the answer is
-     * there; on coming back to the front only as often as [ReadingAnew] lets it.
+     * Reads the profiles again, what is shown staying until the answer is there: one may have been made, changed or deleted
+     * elsewhere. The one shown stays while the account has it; where it has not, the first is shown.
+     */
+    private fun readProfilesAnew() {
+        again.begun()
+        viewModelScope.launch {
+            val found = attempt { users.profiles() }.getOrNull() ?: _state.value.profiles
+            _state.update { it.copy(profiles = found) }
+            if (found.none { it.id == _state.value.profileId }) show(found.firstOrNull()?.id)
+        }
+    }
+
+    /**
+     * Reads the pantry and the profiles again when the screen is shown again, keeping what is shown until
+     * the answers are there; on coming back to the front only as often as [ReadingAnew] lets it.
      */
     fun shownAgain(cameToTheFront: Boolean) {
         if (again.due(cameToTheFront)) readAnew()
     }
 
-    /** Reads the pantry again at once, the screen pulled down; the profiles too where they could not be read. */
+    /** Reads the pantry and the profiles again at once, the screen pulled down. */
     fun pull() {
         if (_state.value.pulled) return
         _state.update { it.copy(pulled = true) }
@@ -322,8 +335,11 @@ class PantryViewModel @Inject constructor(
         val current = _state.value
         when {
             current.profilesError != null -> loadProfiles()
-            current.loadingProfiles || current.loading || current.busy || current.profileId == null -> _state.update { it.copy(pulled = false) }
-            else -> read(showLoading = false)
+            current.loadingProfiles || current.loading || current.busy -> _state.update { it.copy(pulled = false) }
+            else -> {
+                readProfilesAnew()
+                if (current.profileId != null) read(showLoading = false)
+            }
         }
     }
 
@@ -331,6 +347,11 @@ class PantryViewModel @Inject constructor(
 
     fun pickProfile(profileId: String) {
         if (_state.value.profileId == profileId || _state.value.busy) return
+        show(profileId)
+    }
+
+    /** Shows the pantry of [profileId], null for none. */
+    private fun show(profileId: String?) {
         _state.update { it.copy(profileId = profileId, rows = emptyList(), failed = null) }
         read()
     }

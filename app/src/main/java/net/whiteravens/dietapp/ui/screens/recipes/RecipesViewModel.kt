@@ -67,8 +67,8 @@ class RecipesViewModel @Inject constructor(
         val loadingMore: Boolean = false,
         /** Why the next page could not be read: it is asked for again from the end of the list, the pages read staying. */
         val moreError: Throwable? = null,
-        /** The profiles whose marks and favourite ingredients can narrow the library. */
-        val profiles: List<Profile> = emptyList(),
+        /** The account's profiles, whose marks and favourite ingredients can narrow the library; null until they are read. */
+        val profiles: List<Profile>? = null,
         /** Whether the account has a model to ask; null until that is known. */
         val aiOn: Boolean? = null,
         val ingredientSearch: IngredientSearch = IngredientSearch(),
@@ -98,10 +98,7 @@ class RecipesViewModel @Inject constructor(
     private val again = ReadingAnew()
 
     init {
-        viewModelScope.launch {
-            val found = attempt { users.profiles() }.getOrDefault(emptyList())
-            _state.update { it.copy(profiles = found, filter = it.filter.copy(profileId = it.filter.profileId ?: found.firstOrNull()?.id)) }
-        }
+        readProfiles()
         viewModelScope.launch {
             val aiOn = attempt { users.me() }.getOrNull()?.let { it.aiMode != AiModes.NONE }
             _state.update { it.copy(aiOn = aiOn) }
@@ -117,17 +114,34 @@ class RecipesViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Reads the account's profiles; those read before stay where they cannot be. The marks and the favourites of a profile
+     * the account no longer has narrow the library no more, and the first is the one to choose from.
+     */
+    private fun readProfiles() {
+        viewModelScope.launch {
+            val found = attempt { users.profiles() }.getOrNull() ?: return@launch
+            val filter = _state.value.filter
+            val stays = found.any { it.id == filter.profileId }
+            _state.update {
+                it.copy(profiles = found, filter = if (stays) it.filter else it.filter.copy(profileId = found.firstOrNull()?.id, marked = null, favoriteIngredients = false))
+            }
+            if (!stays && (filter.marked != null || filter.favoriteIngredients)) load()
+        }
+    }
+
     fun retry() = load()
 
     /**
-     * Reads the recipes shown again when the screen is shown again, a mark or a recipe of one's own
-     * changed elsewhere; on coming back to the front only as often as [ReadingAnew] lets it.
+     * Reads the recipes shown and the profiles again when the screen is shown again, a mark, a recipe
+     * of one's own or a profile changed elsewhere; on coming back to the front only as often as
+     * [ReadingAnew] lets it.
      */
     fun shownAgain(cameToTheFront: Boolean) {
         if (again.due(cameToTheFront)) readAnew()
     }
 
-    /** Reads the recipes shown again at once, the screen pulled down. */
+    /** Reads the recipes shown and the profiles again at once, the screen pulled down. */
     fun pull() {
         if (_state.value.pulled) return
         _state.update { it.copy(pulled = true) }
@@ -140,6 +154,7 @@ class RecipesViewModel @Inject constructor(
      * first page; what changed on this screen while they were read stays.
      */
     private fun readAnew() {
+        readProfiles()
         val shown = _state.value
         if (shown.loading || shown.loadingMore || shown.error != null && shown.items.isEmpty()) {
             if (shown.error != null && !shown.loading) load()
@@ -150,7 +165,9 @@ class RecipesViewModel @Inject constructor(
             attempt { (1..shown.page).map { page(shown, it) } }
                 .onSuccess { pages ->
                     _state.update {
-                        if (it.items !== shown.items || it.tab != shown.tab || it.filter != shown.filter) return@update it.copy(pulled = false)
+                        // The profiles read meanwhile may have named the first to choose from: nothing is narrowed by that alone.
+                        val asAsked = it.filter.copy(profileId = shown.filter.profileId) == shown.filter
+                        if (it.items !== shown.items || it.tab != shown.tab || !asAsked) return@update it.copy(pulled = false)
                         val last = pages.last()
                         it.copy(
                             items = pages.flatMap { page -> page.items },
