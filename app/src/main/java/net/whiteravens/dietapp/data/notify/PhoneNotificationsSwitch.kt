@@ -60,10 +60,13 @@ class PhoneNotificationsSwitch @Inject constructor(
 
     /**
      * On coming to the front, where the notifications are on: the work's read at once, rather than
-     * when Android lets the work run, at most every [ReadingAnew.AT_MOST_EVERY_MILLIS].
+     * when Android lets the work run, at most every [ReadingAnew.AT_MOST_EVERY_MILLIS]. Their name in
+     * the phone's settings is that of the language the application speaks by then.
      */
     suspend fun readNow() {
-        if (!store.isOn() || !reading.due(cameToTheFront = true)) return
+        if (!store.isOn()) return
+        PhoneNotifier.ensureChannel(context)
+        if (!reading.due(cameToTheFront = true)) return
         reading.begun()
         val request = OneTimeWorkRequestBuilder<NotificationsWorker>().setConstraints(online).build()
         WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP, request)
