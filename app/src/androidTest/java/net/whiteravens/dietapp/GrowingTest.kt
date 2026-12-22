@@ -42,7 +42,9 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /**
@@ -61,7 +63,11 @@ class GrowingTest {
         override var scaleFactor = 1f
     }
 
-    @get:Rule
+    /** A journey that hangs, as one could with the clock stopped, fails within minutes and says where it stood; those after it still run. */
+    @get:Rule(order = 0)
+    val limit: Timeout = Timeout.builder().withTimeout(4, TimeUnit.MINUTES).withLookingForStuckThread(true).build()
+
+    @get:Rule(order = 1)
     val screen = createAndroidComposeRule<MainActivity>(pace)
 
     private val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)

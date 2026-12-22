@@ -173,7 +173,8 @@ fun SemanticsNodeInteraction.pressInSight(): SemanticsNodeInteraction {
  * Scrolls the screen's list until it shows what [sought] matches, once the list has it, as a person
  * scrolls to what they look for: a list composes only what is in view. When it never comes, what the
  * screen holds is written to the log before the test fails, each node with a text and what it says
- * and does, under the tag `ScreenHeld`.
+ * and does, under the tag `ScreenHeld`. While the test's clock is stopped no list scrolls, and a test
+ * that would have one scrolled then fails at once: Compose would go on scrolling it for good.
  */
 fun ComposeTestRule.scrollTo(sought: SemanticsMatcher, timeoutMillis: Long = 20_000) {
     try {
@@ -192,6 +193,7 @@ fun ComposeTestRule.scrollTo(sought: SemanticsMatcher, timeoutMillis: Long = 20_
                     }
                 }
             } else {
+                check(mainClock.autoAdvance) { "While the test's clock is stopped no list scrolls to: ${sought.description}" }
                 runCatching { onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(sought) }.isSuccess
             }
         }
