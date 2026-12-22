@@ -261,6 +261,7 @@ fun RecipeDto.toDomain() = Recipe(
     fromSwap = origin == "swap",
     submitted = submitted,
     labelPerServing = labelPerServing?.toDomain(),
+    form = traits?.form,
 )
 
 fun RecipeSearchPageDto.toDomain() = RecipePage(

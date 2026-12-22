@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.ui.components.DishDrawing
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.dishOf
 import net.whiteravens.dietapp.ui.screens.plans.sameServings
 import net.whiteravens.dietapp.ui.screens.plans.servingsWord
 import net.whiteravens.dietapp.domain.ProfileDetails
@@ -86,9 +88,10 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.screenPadding
 
 /**
- * Full recipe: meta chips, how each profile marked it, per-serving nutrition, ingredients, steps; one
- * of the account's own to [onEdit], or to delete, after which the screen goes [onBack]. Beside the
- * list of the recipes, in a wide window ([inAPane]), it has no way back of its own.
+ * Full recipe: the drawing of its kind of dish, meta chips, how each profile marked it, per-serving
+ * nutrition, ingredients, steps; one of the account's own to [onEdit], or to delete, after which the
+ * screen goes [onBack]. Beside the list of the recipes, in a wide window ([inAPane]), it has no way
+ * back of its own.
  */
 @Composable
 fun RecipeDetailScreen(
@@ -152,6 +155,9 @@ fun RecipeDetailScreen(
                     if (state.loading) skeletonItems()
                     return@LazyColumn
                 }
+
+                // Where the web's window has it: the drawing of the recipe's kind of dish under its name.
+                item { DishDrawing(dishOf(recipe.form)) }
 
                 // The amounts below are those of the recipe as written: what the meal takes is another number.
                 if (portion != null) {

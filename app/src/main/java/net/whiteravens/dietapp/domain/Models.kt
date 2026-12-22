@@ -1488,6 +1488,11 @@ data class Recipe(
     val submitted: Boolean,
     /** Fibre, sugars, salt and saturated fat of a serving; none from an instance that does not give them. */
     val labelPerServing: LabelTotals? = null,
+    /**
+     * The kind of dish (`plate`, `soup`, `salad`, `sandwich`, `porridge_dessert`): as set on the recipe, or as its
+     * ingredients and title suggest. The recipe's own page gives it; a list and an older instance give none.
+     */
+    val form: String? = null,
 ) {
     val totalMinutes: Int get() = prepMinutes + cookMinutes
 }
