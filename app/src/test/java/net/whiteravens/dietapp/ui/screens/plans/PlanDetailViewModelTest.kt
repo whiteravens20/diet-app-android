@@ -414,6 +414,28 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `a meal marked eaten without a network is shown eaten and waiting once the plan is opened again as well, the queue heard before the copy is read`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } throws IOException("no network")
+        val read = CompletableDeferred<Unit>()
+        val kept = object : CacheDao by NoCache {
+            override suspend fun mealPlan(id: String): CachedMealPlan {
+                read.await()
+                return CachedMealPlan(plan.id, plan.profileId, json.encodeToString(plan), syncedAt = 1)
+            }
+        }
+        val queue = changeQueue()
+        runBlocking { queue.submit(QueuedChange.Eaten(plan.id, meal.id, eaten = true)) { throw IOException("no network") } }
+        val model = model(api, cache = kept, queue = queue)
+
+        read.complete(Unit)
+
+        assertTrue(model.state.value.shown!!.days.first().meals.single { it.id == meal.id }.eaten)
+        assertEquals(setOf(meal.id), model.state.value.waitingMeals)
+        assertTrue(model.state.value.offline)
+    }
+
+    @Test
     fun `a swap taken says how its day was balanced, until that is put away`() {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan

@@ -283,6 +283,26 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun `a row changed without a network is shown changed and waiting on the next start as well, the queue heard before the profiles are read`() {
+        val bread = ShoppingItem("bread", "Bread", 400.0, 400.0, "g", "slice", 0.0, null, null, 1000.0, null, checked = false)
+        coEvery { lists.refreshForPlan("plan") } returns listOf(early.copy(groups = listOf(ShoppingGroup("bakery", listOf(bread), 1000.0))), later)
+        val queue = changeQueue()
+        runBlocking { queue.submit(QueuedChange.ShoppingRow("early", "bread", checked = true)) { throw IOException("no network") } }
+        val profiles = runBlocking { users.profiles() }
+        val read = CompletableDeferred<Unit>()
+        coEvery { users.profilesOrKept() } coAnswers {
+            read.await()
+            profiles
+        }
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, queue)
+
+        read.complete(Unit)
+
+        assertTrue(model.state.value.shown!!.groups.single().items.single().checked)
+        assertEquals(setOf("bread"), model.state.value.waitingItems)
+    }
+
+    @Test
     fun `a row changed while another change waits is kept behind it, and the screen is not said to be offline`() {
         val queue = changeQueue()
         runBlocking { queue.submit(QueuedChange.ShoppingRow("later", "milk", checked = true)) { throw IOException("no network") } }

@@ -376,9 +376,10 @@ class PlanDetailViewModel @Inject constructor(
     fun load() {
         again.begun()
         viewModelScope.launch {
-            _state.value = UiState(loading = true)
+            // The queue says what waits to be sent when it changes, and not again for a screen begun anew: that stays.
+            _state.update { UiState(loading = true, aiOn = it.aiOn, waiting = it.waiting) }
             val cached = plans.cachedPlan(planId)
-            if (cached != null) _state.value = UiState(loading = false, plan = cached, selectedDay = dayOf(cached), readAt = cached.syncedAt)
+            if (cached != null) _state.update { it.copy(loading = false, plan = cached, selectedDay = dayOf(cached), readAt = cached.syncedAt) }
             attempt { plans.refreshPlan(planId) }
                 .onSuccess { fresh ->
                     _state.update { it.copy(loading = false, plan = fresh, selectedDay = if (it.plan == null) dayOf(fresh) else it.selectedDay, readAt = System.currentTimeMillis()) }

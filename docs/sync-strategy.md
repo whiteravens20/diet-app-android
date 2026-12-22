@@ -77,8 +77,9 @@ it is written, so the window says so and leads to a meal of one's own.
 1. A change goes to the server at once when nothing waits before it. When the server cannot
    be reached, or another change waits, it is kept in the cache's database
    (`pending_change`: the change as JSON, in the order it was made) and shown at once over
-   what the screen read, marked "Waiting to be sent". A screen whose change met no network
-   says it is offline, and how many changes wait.
+   what the screen read, marked "Waiting to be sent", and so it is on every screen opened
+   again until it is sent. A screen whose change met no network says it is offline, and how
+   many changes wait.
 2. The changes waiting are sent in the order they were made, one at a time, by a
    `WorkManager` job as soon as there is a network, and whenever the app comes to the
    front. Sent, the copy the server answers is kept, and the screen reads it and is no

@@ -150,6 +150,15 @@ class OfflineTest {
         val waiting = hasText(plural(R.plurals.changes_waiting, 1, 1), substring = true)
         screen.waitUntil(20_000) { runCatching { list.performScrollToNode(waiting) }.isSuccess }
 
+        // Opened again from its copy, the plan shows the mark and what waits as it was left.
+        screen.pressTheBackArrow()
+        screen.scrollToText(card, substring = true)
+        screen.onNodeWithText(card, substring = true).performClick()
+        screen.scrollTo(hasContentDescription(eaten))
+        screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(eaten) and isOn()).fetchSemanticsNodes().isNotEmpty() }
+        screen.waitForText(text(R.string.change_waiting))
+        screen.waitUntil(40_000) { runCatching { list.performScrollToNode(waiting) }.isSuccess }
+
         // With the network back, the mark goes by itself, the meal no longer waits, and the plan is no
         // longer offline.
         screen.airplaneMode(false)

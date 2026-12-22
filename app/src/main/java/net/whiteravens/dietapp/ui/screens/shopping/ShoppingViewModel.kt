@@ -146,16 +146,17 @@ class ShoppingViewModel @Inject constructor(
     fun load() {
         again.begun()
         viewModelScope.launch {
-            _state.update { UiState(loading = true, aiOn = it.aiOn) }
+            // The queue says what waits to be sent when it changes, and not again for a screen begun anew: that stays.
+            _state.update { UiState(loading = true, aiOn = it.aiOn, waitingRows = it.waitingRows) }
             // Without a network, those kept on the phone: their plans' lists open from their copies.
             attempt { users.profilesOrKept() }
                 .onSuccess { profiles ->
-                    _state.update { UiState(loading = false, profiles = profiles, aiOn = it.aiOn) }
+                    _state.update { it.copy(loading = false, profiles = profiles) }
                     val linked = profiles.firstOrNull { it.id == linkedProfile }
                     linkedProfile = null
                     (linked ?: profiles.firstOrNull())?.let { selectProfile(it.id) }
                 }
-                .onFailure { e -> _state.update { UiState(loading = false, readError = e, aiOn = it.aiOn) } }
+                .onFailure { e -> _state.update { it.copy(loading = false, readError = e) } }
         }
         viewModelScope.launch {
             val aiOn = attempt { users.me() }.getOrNull()?.let { it.aiMode != AiModes.NONE }
