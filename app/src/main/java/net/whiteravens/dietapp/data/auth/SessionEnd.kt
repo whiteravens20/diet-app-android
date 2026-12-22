@@ -11,6 +11,7 @@ import net.whiteravens.dietapp.data.config.CountedInGramsStore
 import net.whiteravens.dietapp.data.config.WaterNoteStore
 import net.whiteravens.dietapp.data.config.WateredStore
 import net.whiteravens.dietapp.data.local.CacheDatabase
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.notify.PhoneNotificationsSwitch
 import net.whiteravens.dietapp.notify.WaterShortcuts
 import javax.inject.Inject
@@ -30,6 +31,7 @@ import javax.inject.Singleton
 class SessionEnd @Inject constructor(
     private val tokens: TokenStore,
     private val cache: CacheDatabase,
+    private val plansAtHand: PlansAtHand,
     private val phoneNotifications: PhoneNotificationsSwitch,
     private val appearance: AppearanceStore,
     private val watered: WateredStore,
@@ -48,10 +50,15 @@ class SessionEnd @Inject constructor(
         confirmEmail.forget()
         waterNote.forget()
         countedInGrams.forget()
-        withContext(Dispatchers.IO) { cache.clearAllTables() }
+        forgetCopies()
         tokens.clear()
-        withContext(Dispatchers.IO) { cache.clearAllTables() }
+        forgetCopies()
         unlock.forget()
         unlockDevice.deleteKey()
+    }
+
+    private suspend fun forgetCopies() {
+        withContext(Dispatchers.IO) { cache.clearAllTables() }
+        plansAtHand.forgetAll()
     }
 }

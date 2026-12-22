@@ -7,6 +7,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -15,6 +16,7 @@ import net.whiteravens.dietapp.data.local.CacheDao
 import net.whiteravens.dietapp.data.local.CachedMealPlan
 import net.whiteravens.dietapp.data.local.CachedPlanList
 import net.whiteravens.dietapp.data.local.CachedShoppingList
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.MealPlanPageDto
@@ -92,7 +94,7 @@ class MealPlansViewModelTest {
         val before = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { _, e -> escaped = e }
         val model = try {
-            MealPlansViewModel(UserRepository(api, json, mockk(relaxed = true), MemoryKeptReads()), MealPlanRepository(api, mockk(), cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true)))
+            MealPlansViewModel(UserRepository(api, json, mockk(relaxed = true), MemoryKeptReads()), MealPlanRepository(api, mockk(), cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand()))
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(before)
         }
@@ -115,7 +117,7 @@ class MealPlansViewModelTest {
         val kept = json.encodeToString(json.decodeFromString<MealPlanPageDto>(fixture("meal-plans")))
         val cache = Cache(CachedPlanList(profile.id, kept, 1L))
 
-        val model = MealPlansViewModel(UserRepository(api, json, mockk(relaxed = true), MemoryKeptReads()), MealPlanRepository(api, mockk(), cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true)))
+        val model = MealPlansViewModel(UserRepository(api, json, mockk(relaxed = true), MemoryKeptReads()), MealPlanRepository(api, mockk(), cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand()))
 
         assertEquals(emptyList<MealPlanSummary>(), model.state.value.plans)
         assertEquals("PROFILE_NOT_FOUND", (model.state.value.error as ApiException).code)
@@ -164,6 +166,21 @@ class MealPlansViewModelTest {
 
         assertNull(unread.state.value.error)
         assertEquals(listOf(ada, bo), unread.state.value.profiles)
+    }
+
+    @Test
+    fun `the plan of a card in sight is made ready, and one that cannot be read leaves the list as it is`() {
+        val ready = mutableListOf<String>()
+        coEvery { plans.makeReady(any()) } answers { ready += firstArg<String>() }
+        val model = MealPlansViewModel(users, plans)
+        val shown = model.state.value
+
+        runBlocking { model.makeReady("p1") }
+        coEvery { plans.makeReady("p1") } throws IOException("no network")
+        runBlocking { model.makeReady("p1") }
+
+        assertEquals(listOf("p1"), ready)
+        assertEquals(shown, model.state.value)
     }
 
     @Test

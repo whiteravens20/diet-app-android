@@ -251,6 +251,11 @@ class DashboardViewModel @Inject constructor(
     /** Shows [profileId]'s dashboard, as its chip or a reminder of its water or weights picks it. */
     fun pickProfile(profileId: String) = _state.update { it.copy(picked = profileId) }
 
+    /** Has the plan [id] at hand for the screen its card opens, which reads by itself what cannot be read now. */
+    suspend fun makeReady(id: String) {
+        attempt { plans.makeReady(id) }
+    }
+
     fun shownAgain(cameToTheFront: Boolean) {
         if (!_state.value.loading && again.due(cameToTheFront)) read(showLoading = false)
     }

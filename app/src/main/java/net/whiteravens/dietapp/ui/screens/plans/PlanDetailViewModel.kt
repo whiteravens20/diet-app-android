@@ -240,7 +240,8 @@ class PlanDetailViewModel @Inject constructor(
             waiting.mapNotNull { waiting -> (waiting.change as? QueuedChange.OwnMealAdded)?.let { it.key to waiting.id } }.toMap()
     }
 
-    private val _state = MutableStateFlow(UiState())
+    // The changes waiting are over the plan from its first moment, as the queue last told them.
+    private val _state = MutableStateFlow(UiState(waiting = ofThePlan(queue.waitingAtHand)))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val _mealWindow = MutableStateFlow(EntryWindowState())
@@ -331,7 +332,7 @@ class PlanDetailViewModel @Inject constructor(
      */
     private fun followWaiting() {
         viewModelScope.launch {
-            queue.waiting.map { waiting -> waiting.filter { planId in plansOf(it.change) } }
+            queue.waiting.map(::ofThePlan)
                 .distinctUntilChanged()
                 .collect { waiting ->
                     val sent = _state.value.waiting.any { before -> waiting.none { it.id == before.id } && before.id !in withdrawn }
@@ -341,6 +342,8 @@ class PlanDetailViewModel @Inject constructor(
                 }
         }
     }
+
+    private fun ofThePlan(waiting: List<Waiting>): List<Waiting> = waiting.filter { planId in plansOf(it.change) }
 
     /**
      * A change of the plan the queue sent and the server refused as not found (a meal, a day, the plan): the plan is
@@ -373,6 +376,10 @@ class PlanDetailViewModel @Inject constructor(
         viewModelScope.launch { users.aiModeChanges.collect { mode -> _state.update { it.copy(aiOn = mode != AiModes.NONE) } } }
     }
 
+    /**
+     * The plan as the phone has it, and then as the server does. One at hand is there at once, so that the screen has it whole
+     * as it sets off; the copy of one takes a while to read.
+     */
     fun load() {
         again.begun()
         viewModelScope.launch {
@@ -401,7 +408,6 @@ class PlanDetailViewModel @Inject constructor(
         }
     }
 
-    /** The index of the day the route names in [plan], or of its first day. */
     /**
      * The day a plan opens at: the one it was opened at (a day of the calendar, of the diary, of a list), else today
      * where the plan holds it, as the web opens it, else its first.

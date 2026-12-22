@@ -188,6 +188,11 @@ class MealPlansViewModel @Inject constructor(
         }
     }
 
+    /** Has the plan [id] at hand for the screen its card opens, which reads by itself what cannot be read now. */
+    suspend fun makeReady(id: String) {
+        attempt { plans.makeReady(id) }
+    }
+
     /** The next page of the list, below what is shown. */
     fun showMore() {
         val current = _state.value

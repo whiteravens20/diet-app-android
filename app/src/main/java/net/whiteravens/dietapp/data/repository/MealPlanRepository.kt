@@ -9,6 +9,7 @@ import kotlinx.serialization.json.Json
 import net.whiteravens.dietapp.data.local.CacheDao
 import net.whiteravens.dietapp.data.local.CachedMealPlan
 import net.whiteravens.dietapp.data.local.CachedPlanList
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.local.readOrDrop
 import net.whiteravens.dietapp.data.remote.AddCustomMealRequest
 import net.whiteravens.dietapp.data.remote.AiSuggestIngredientRequest
@@ -88,6 +89,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.whiteravens.dietapp.data.remote.CustomMealOfDto
 import net.whiteravens.dietapp.data.remote.DiaryAmountRequest
@@ -103,7 +106,8 @@ import net.whiteravens.dietapp.notify.DiaryReminderShade
 
 /**
  * Offline-first meal-plan access (docs/sync-strategy.md). Reads serve the Room
- * cache immediately; [refresh] re-fetches and re-mirrors. Writes (generate,
+ * cache immediately, and what was read of it once from memory ([PlansAtHand]);
+ * [refreshPlan] re-fetches and re-mirrors. Writes (generate,
  * swap) are backend operations — the response is mirrored into the cache so the
  * next offline read sees it. The raw response JSON is what gets cached, so the
  * cache never diverges from the wire contract. A meal marked eaten or not, a meal
@@ -120,7 +124,10 @@ class MealPlanRepository @Inject constructor(
     /** Where a whole plan is written for the phone, read back and mapped: off the caller's thread. */
     @WorkDispatcher private val work: CoroutineDispatcher,
     private val shade: DiaryReminderShade,
+    private val atHand: PlansAtHand,
 ) {
+    private val readying = Mutex()
+
     /** The first page of a profile's plans as it was last fetched, or null before the first [plans]. */
     suspend fun cachedPlans(profileId: String): MealPlanPage? =
         cache.planList(profileId)?.let { row ->
@@ -131,13 +138,21 @@ class MealPlanRepository @Inject constructor(
             }
         }
 
-    /** One cached plan by id, or null before it was ever fetched. */
-    suspend fun cachedPlan(id: String): MealPlan? = cache.mealPlan(id)?.let { row -> read(row) }
+    /** The plan [id] as the phone last had it from the server, with nothing to wait for where it is at hand; null before it was ever fetched. */
+    suspend fun cachedPlan(id: String): MealPlan? = atHand[id] ?: cache.mealPlan(id)?.let { row -> read(row) }?.let(atHand::orNewer)
 
     private suspend fun read(row: CachedMealPlan): MealPlan? = withContext(work) {
         readOrDrop({ json.decodeFromString<MealPlanDto>(row.json).toDomain(syncedAt = row.syncedAt) }) {
             cache.deleteMealPlan(row.id)
         }
+    }
+
+    /**
+     * Has the plan [id] at hand before a screen asks for it: from the copy on the phone, or from the API where the phone has
+     * none. One plan at a time, as nobody waits for it yet. Throws where neither can be read.
+     */
+    suspend fun makeReady(id: String) {
+        readying.withLock { cachedPlan(id) ?: refreshPlan(id) }
     }
 
     /**
@@ -150,7 +165,7 @@ class MealPlanRepository @Inject constructor(
         } catch (e: ApiException) {
             if (e.code == PLAN_NOT_FOUND) {
                 cache.shoppingListsForPlan(id).forEach { cache.deleteShoppingList(it.id) }
-                cache.deleteMealPlan(id)
+                forget(id)
             }
             throw e
         }
@@ -751,8 +766,14 @@ class MealPlanRepository @Inject constructor(
     suspend fun delete(plan: MealPlan) {
         apiCall(json) { api.deletePlan(plan.id) }
         cache.shoppingListsForPlan(plan.id).forEach { cache.deleteShoppingList(it.id) }
-        cache.deleteMealPlan(plan.id)
+        forget(plan.id)
         cache.deletePlanList(plan.profileId)
+    }
+
+    /** The plan [id] is gone: so is what the phone has of it. */
+    private suspend fun forget(id: String) {
+        cache.deleteMealPlan(id)
+        atHand.forget(id)
     }
 
     /** The ingredients the catalogue's own rules name in the place of those of a meal, by the ingredient they would replace. */
@@ -770,10 +791,10 @@ class MealPlanRepository @Inject constructor(
      */
     suspend fun substitute(substitution: Substitution): Rebalanced {
         val result = apiCall(json) { model.substitute(substitution.toRequest()) }
-        mirror(result.plan)
+        val plan = keep(result.plan)
         return withContext(work) {
             Rebalanced(
-                result.plan.toDomain(),
+                plan,
                 result.rebalance?.toDomain(),
                 result.aiMeta?.fallbackReason,
                 worded = result.aiMeta != null && result.aiMeta.fallbackReason == null,
@@ -807,10 +828,10 @@ class MealPlanRepository @Inject constructor(
 
     /** A plan as a change left it, kept for offline use, with what the change rebalanced and did to the lists and the freezer. */
     private suspend fun kept(result: RebalanceResultDto): Rebalanced {
-        mirror(result.plan)
+        val plan = keep(result.plan)
         return withContext(work) {
             Rebalanced(
-                result.plan.toDomain(),
+                plan,
                 result.rebalance?.toDomain(),
                 fallbackReason = null,
                 effects = result.effects?.toDomain(),
@@ -820,12 +841,15 @@ class MealPlanRepository @Inject constructor(
     }
 
     /**
-     * Keeps [plan] for offline use and gives it back as the app shows it, with what the change it answers did to the
-     * lists and the freezer and its undo; the copy kept says nothing of a change.
+     * Keeps [plan] for offline use, and at hand, and gives it back as the app shows it, with what the change it answers did
+     * to the lists and the freezer and its undo; what is kept says nothing of a change.
      */
     private suspend fun keep(plan: MealPlanDto): MealPlan {
-        mirror(plan.copy(effects = null, undo = null))
-        return withContext(work) { plan.toDomain() }
+        val now = System.currentTimeMillis()
+        val (written, shown) = withContext(work) { json.encodeToString(plan.copy(effects = null, undo = null)) to plan.toDomain() }
+        cache.upsertMealPlan(CachedMealPlan(id = plan.id, profileId = plan.profileId, json = written, syncedAt = now))
+        atHand.take(shown.copy(syncedAt = now, effects = null, undo = null))
+        return shown
     }
 
     private companion object {
@@ -843,18 +867,6 @@ class MealPlanRepository @Inject constructor(
 
         /** The profile asked for is not there, or is not the account's. */
         const val PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND"
-    }
-
-    private suspend fun mirror(plan: MealPlanDto) {
-        val written = withContext(work) { json.encodeToString(plan) }
-        cache.upsertMealPlan(
-            CachedMealPlan(
-                id = plan.id,
-                profileId = plan.profileId,
-                json = written,
-                syncedAt = System.currentTimeMillis(),
-            ),
-        )
     }
 }
 

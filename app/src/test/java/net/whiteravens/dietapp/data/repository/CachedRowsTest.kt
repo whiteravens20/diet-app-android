@@ -9,6 +9,7 @@ import net.whiteravens.dietapp.data.local.CacheDao
 import net.whiteravens.dietapp.data.local.CachedMealPlan
 import net.whiteravens.dietapp.data.local.CachedPlanList
 import net.whiteravens.dietapp.data.local.CachedShoppingList
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.ModelApiService
 import net.whiteravens.dietapp.di.AppModule
@@ -65,7 +66,7 @@ class CachedRowsTest {
                 CachedPlanList("unreadable", unreadable, 1L),
             ),
         )
-        val plans = MealPlanRepository(api, asking, cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true))
+        val plans = MealPlanRepository(api, asking, cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand())
 
         assertNull(runBlocking { plans.cachedPlans("unreadable") })
         val readable = runBlocking { plans.cachedPlans("readable") }
@@ -83,7 +84,7 @@ class CachedRowsTest {
                 CachedMealPlan("unreadable", "profile", unreadable, 1L),
             ),
         )
-        val plans = MealPlanRepository(api, asking, cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true))
+        val plans = MealPlanRepository(api, asking, cache, json, changeQueue(), Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand())
 
         assertNull(runBlocking { plans.cachedPlan("unreadable") })
         assertNotNull(runBlocking { plans.cachedPlan("readable") })

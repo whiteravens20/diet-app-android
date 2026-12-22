@@ -216,6 +216,7 @@ import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.toggled
+import net.whiteravens.dietapp.ui.components.wordsOf
 
 /**
  * One plan: what it is and what a day of it holds on average, its days, and the selected day's
@@ -549,7 +550,7 @@ fun PlanDetailScreen(
     // What the plan is, over its days: the head of its list, or of the list of its days beside the day open.
     val planItems: LazyListScope.() -> Unit = planItems@{
         item {
-            Header(plan)
+            Header(plan, from)
         }
         // How the dishes both eat are cooked, from today: a day, or a meal, is changed on its own.
         plan?.joint?.let { joint ->
@@ -1015,15 +1016,16 @@ private fun DayRow(day: PlanDay, chosen: Boolean, today: Boolean, thawing: Boole
 
 /** When the plan begins, what a day of it holds on average, whom it is made with, and whether a model had a hand in it: the bar names it. */
 @Composable
-private fun Header(plan: MealPlan?) {
+private fun Header(plan: MealPlan?, card: GrowingCard?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             if (plan != null) {
+                val words = MaterialTheme.typography.bodySmall
                 Text(
                     planMeta(plan.startDate, plan.averageDailyNutrition.calories, plan.ingredientReuse),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = words,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = 2.dp).wordsOf(card, words),
                 )
                 plan.joint?.let { joint ->
                     Text(

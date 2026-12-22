@@ -159,7 +159,7 @@ class GrowingCard internal constructor(
     /** The name, where it shows one. */
     internal val title = Part(context)
 
-    /** The words that say what a recipe is, where it shows them. */
+    /** The words under the name that say what it is of, where it shows them. */
     internal val words = Part(context)
 
     /** The inside of [own], which goes where [own] does. */
@@ -305,9 +305,10 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
         val below = if (from.bottom < whole.bottom) CornerRadius.Zero else round
         clipPath(Path().apply { addRoundRect(RoundRect(ground, above, above, below, below)) }) {
             val motion = screen.motion
+            val named = has(GrowingCard::title)
             drawRect(screen.ground.copy(alpha = share).compositeOver(card.ground))
-            draw(card.own, onStage(card), 1 - (if (has(GrowingCard::words)) motion.cardUnderWords else motion.card).value)
-            draw(screen.own, onStage(screen), motion.screen.value)
+            draw(card.own, onStage(card), 1 - (if (!named) motion.cardNameless else if (has(GrowingCard::words)) motion.cardUnderWords else motion.card).value)
+            draw(screen.own, onStage(screen), (if (named) motion.screen else motion.screenNameless).value)
             listOf(GrowingCard::title, GrowingCard::words).filter { has(it) }.forEach { which ->
                 draw(which(card), onStage(card, which), 1 - motion.lines.value)
                 draw(which(screen), onStage(screen, which), motion.lines.value)
@@ -331,12 +332,16 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
  * How far each part of the motion is, from the card (0) to its screen (1): the [ground] in its place and its size, what
  * the [card] holds of its own out of sight, sooner or later on the way back where words come up over it
  * ([cardUnderWords]), what the [screen] holds of its own in sight, and the [lines] of the texts both have in the screen's.
+ * Where the two have no name in common to go from the one to the other, what they hold passes into each other's place
+ * ([cardNameless], [screenNameless]): the ground is never empty on its way.
  */
 internal data class Shares(
     val ground: State<Float> = AtTheCard,
     val card: State<Float> = AtTheCard,
     val cardUnderWords: State<Float> = AtTheCard,
+    val cardNameless: State<Float> = AtTheCard,
     val screen: State<Float> = AtTheCard,
+    val screenNameless: State<Float> = AtTheCard,
     val lines: State<Float> = AtTheCard,
 )
 
@@ -349,8 +354,10 @@ private fun Transition<EnterExitState>.shares() = Shares(
     // Out of sight at once, and back with the card's lines, or only once the words that come up over it are in their place.
     card = share(out = linear(40), back = linear(180, after = 120)),
     cardUnderWords = share(out = linear(40), back = linear(110, after = 190)),
+    cardNameless = share(out = linear(90), back = linear(90, after = 60)),
     // In sight once the card's is out of it, and out of it first.
     screen = share(out = linear(240, after = 60), back = linear(60)),
+    screenNameless = share(out = linear(90, after = 30), back = linear(90, after = 30)),
     // Changed near the card: the motion is quick to start and slow to settle, two fifths of the way in 50 ms and four
     // fifths in 120. In the letters of the screen's bar a line of the card would be longer than the bar.
     lines = share(out = linear(30, after = 15), back = linear(30, after = 120)),
@@ -458,7 +465,7 @@ fun Modifier.grows(card: GrowingCard?, ground: Color): Modifier = if (card == nu
 /** Of the name of [card], in its own [style], on the card and as the title of the screen: it goes, as [goes] says. */
 fun Modifier.nameOf(card: GrowingCard?, style: TextStyle): Modifier = goes(card, style, GrowingCard::title)
 
-/** Of the words that say what the recipe of [card] is, in their own [style], on the card and on the screen: they go, as [goes] says. */
+/** Of the words under the name of [card] that say what it is of, in their own [style], on the card and on the screen: they go, as [goes] says. */
 fun Modifier.wordsOf(card: GrowingCard?, style: TextStyle): Modifier = goes(card, style, GrowingCard::words)
 
 /**

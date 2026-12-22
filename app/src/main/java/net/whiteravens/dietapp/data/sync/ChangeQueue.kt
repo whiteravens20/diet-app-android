@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.data.sync
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
@@ -54,9 +55,14 @@ class ChangeQueue @Inject constructor(
     private val work: ChangesWork,
 ) {
     /** The changes waiting, the oldest first. */
-    val waiting: Flow<List<Waiting>> = dao.waiting().map { rows ->
-        rows.mapNotNull { row -> read(row)?.let { Waiting(row.id, it, row.madeAt) } }
-    }
+    val waiting: Flow<List<Waiting>> = dao.waiting()
+        .map { rows -> rows.mapNotNull { row -> read(row)?.let { Waiting(row.id, it, row.madeAt) } } }
+        .onEach { waitingAtHand = it }
+
+    /** The changes waiting as [waiting] last told them, with nothing to wait for; none where no screen has asked yet. */
+    @Volatile
+    var waitingAtHand: List<Waiting> = emptyList()
+        private set
 
     private val sending = Mutex()
 

@@ -129,6 +129,10 @@ fun DashboardScreen(
         }
     }
 
+    // The plan the card shown opens is had at hand, so that its screen has it from its first moment.
+    val plan = state.active?.overview?.planId
+    LaunchedEffect(plan) { plan?.let { viewModel.makeReady(it) } }
+
     // The home's bar says whose it is, its mark and its name, with the bell of the notifications not read yet.
     AppScreen(
         title = stringResource(R.string.app_name),

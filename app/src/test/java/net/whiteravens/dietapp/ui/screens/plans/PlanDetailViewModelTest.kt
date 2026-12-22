@@ -30,6 +30,7 @@ import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.slot
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
@@ -42,6 +43,7 @@ import net.whiteravens.dietapp.data.local.CacheDao
 import net.whiteravens.dietapp.data.local.CachedMealPlan
 import net.whiteravens.dietapp.data.local.CachedPlanList
 import net.whiteravens.dietapp.data.local.CachedShoppingList
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.remote.AiGenerationMetaDto
 import net.whiteravens.dietapp.data.remote.AiMealSwapPreviewDto
 import net.whiteravens.dietapp.data.remote.ApiException
@@ -90,6 +92,7 @@ import net.whiteravens.dietapp.domain.Reroll
 import net.whiteravens.dietapp.domain.ScaleChange
 import net.whiteravens.dietapp.domain.SessionUser
 import net.whiteravens.dietapp.domain.SwapAsk
+import net.whiteravens.dietapp.testing.HeldChanges
 import net.whiteravens.dietapp.testing.changeQueue
 import net.whiteravens.dietapp.testing.fixture
 import okhttp3.MediaType.Companion.toMediaType
@@ -198,9 +201,11 @@ class PlanDetailViewModelTest {
         kept: SavedStateHandle? = null,
         recipes: RecipeRepository = mockk(relaxed = true),
         pantry: PantryRepository = mockk(relaxed = true),
+        // What the app has read of its plans since it was started: nothing, unless a journey says so.
+        atHand: PlansAtHand = PlansAtHand(),
     ) = PlanDetailViewModel(
         kept ?: SavedStateHandle(at),
-        MealPlanRepository(api, asking, cache, json, queue, Dispatchers.Unconfined, mockk(relaxed = true)),
+        MealPlanRepository(api, asking, cache, json, queue, Dispatchers.Unconfined, mockk(relaxed = true), atHand),
         favorites,
         users,
         server,
@@ -295,6 +300,36 @@ class PlanDetailViewModelTest {
         assertNull(model.state.value.error)
         // The copy says when it was read: the time of its row.
         assertEquals(1L, model.state.value.readAt)
+    }
+
+    @Test
+    fun `a plan at hand is on the screen from its first moment, at its day, as old as it is and with the changes waiting over it`() {
+        val day = plan.days[1]
+        val meal = day.meals.first { it.recipe != null && !it.eaten }
+        val atHand = PlansAtHand().apply { take(plan.toDomain(syncedAt = 7L)) }
+        // Neither the phone nor the server answers anything, and what the queue holds only another screen was told.
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } coAnswers { awaitCancellation() }
+        val copy = object : CacheDao by NoCache {
+            override suspend fun mealPlan(id: String): CachedMealPlan? = awaitCancellation()
+        }
+        val changes = HeldChanges()
+        val queue = changeQueue(changes)
+        runBlocking {
+            queue.submit(QueuedChange.Eaten(plan.id, meal.id, eaten = true)) { throw IOException("no network") }
+            queue.submit(QueuedChange.Eaten("another", "of-another", eaten = true)) { throw IOException("no network") }
+            queue.waiting.first()
+        }
+        changes.open.value = false
+
+        val state = model(api, mapOf("planId" to plan.id, "day" to day.date), cache = copy, queue = queue, atHand = atHand).state.value
+
+        assertFalse(state.loading)
+        assertEquals(1, state.selectedDay)
+        assertEquals(7L, state.readAt)
+        assertEquals(setOf(meal.id), state.waitingMeals)
+        assertEquals(plan.toDomain(syncedAt = 7L), state.plan)
+        assertTrue(state.shown!!.days[1].meals.single { it.id == meal.id }.eaten)
     }
 
     @Test
@@ -393,7 +428,7 @@ class PlanDetailViewModelTest {
             override suspend fun mealPlan(id: String) = copy?.takeIf { it.id == id }
         }
         val queue = changeQueue()
-        val plans = MealPlanRepository(api, mockk(), kept, json, queue, Dispatchers.Unconfined, mockk(relaxed = true))
+        val plans = MealPlanRepository(api, mockk(), kept, json, queue, Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand())
         val model = PlanDetailViewModel(SavedStateHandle(mapOf("planId" to plan.id)), plans, favorites, users, server, queue, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
 
         model.setEaten(meal.id, true)
@@ -718,7 +753,7 @@ class PlanDetailViewModelTest {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan
         val queue = changeQueue()
-        val plans = MealPlanRepository(api, mockk(), NoCache, json, queue, Dispatchers.Unconfined, mockk(relaxed = true))
+        val plans = MealPlanRepository(api, mockk(), NoCache, json, queue, Dispatchers.Unconfined, mockk(relaxed = true), PlansAtHand())
         val model = PlanDetailViewModel(SavedStateHandle(mapOf("planId" to plan.id)), plans, favorites, users, server, queue, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
         coEvery { api.setMealEaten(any(), any(), any()) } throws IOException("no network")
         model.setEaten(meal.id, true)

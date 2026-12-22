@@ -9,6 +9,7 @@ import io.mockk.verify
 import io.mockk.spyk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
@@ -22,10 +23,13 @@ import net.whiteravens.dietapp.data.local.CacheDao
 import net.whiteravens.dietapp.data.local.CachedMealPlan
 import net.whiteravens.dietapp.data.local.CachedPlanList
 import net.whiteravens.dietapp.data.local.CachedShoppingList
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeUndoDto
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.data.remote.MealPlanDto
+import net.whiteravens.dietapp.data.remote.PlanChangeEffectsDto
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.Drained
 import net.whiteravens.dietapp.data.sync.QueuedChange
@@ -73,9 +77,11 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
@@ -132,11 +138,13 @@ class MealPlanRepositoryTest {
         // What the repository itself writes and reads the phone's copy with, apart from the network's.
         kept: Json = json,
         work: CoroutineDispatcher = Dispatchers.Unconfined,
+        // What the app has read of its plans since it was started.
+        atHand: PlansAtHand = PlansAtHand(),
     ): MealPlanRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
         val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
-        return MealPlanRepository(AppModule.api(client, json), AppModule.modelApi(client, json), cache, kept, queue, work, shade)
+        return MealPlanRepository(AppModule.api(client, json), AppModule.modelApi(client, json), cache, kept, queue, work, shade, atHand)
     }
 
     private fun answer(name: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(fixture(name))
@@ -575,14 +583,88 @@ class MealPlanRepositoryTest {
         val copy = object : CacheDao by cache {
             override suspend fun mealPlan(id: String): CachedMealPlan? = cache.plans.lastOrNull { it.id == id }
         }
-        val plans = repository(copy, kept = kept, work = work)
 
-        val fetched = runBlocking { plans.refreshPlan("3b5e406f-5b59-4503-af22-754625a7d902") }
-        val read = runBlocking { plans.cachedPlan(fetched.id) }
+        val fetched = runBlocking { repository(copy, kept = kept, work = work).refreshPlan("3b5e406f-5b59-4503-af22-754625a7d902") }
+        // Read back by the app started anew, which has nothing at hand.
+        val read = runBlocking { repository(copy, kept = kept, work = work).cachedPlan(fetched.id) }
         worker.shutdown()
 
         assertEquals(listOf("written on plan-work", "read on plan-work"), threads)
         assertEquals(fetched.id, read?.id)
+    }
+
+    @Test
+    fun `a plan read or changed is at hand as its copy has it, without what a change says of itself, until it is gone`() {
+        val retargeted = json.decodeFromString<MealPlanDto>(fixture("meal-plan-retargeted"))
+            .copy(effects = PlanChangeEffectsDto(thaw = listOf("2026-12-24")), undo = ChangeUndoDto("day-1", "event-1"))
+        server.enqueue(answer("meal-plan-target-moved"))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json.encodeToString(retargeted)))
+        val cache = Cache()
+        val atHand = PlansAtHand()
+        val plans = repository(cache, atHand = atHand)
+        val copy = { json.decodeFromString<MealPlanDto>(cache.plans.last().json).toDomain(syncedAt = cache.plans.last().syncedAt) }
+
+        val moved = runBlocking { plans.refreshPlan("3b5e406f-5b59-4503-af22-754625a7d902") }
+        assertEquals(copy(), atHand[moved.id])
+        assertEquals(moved.copy(syncedAt = cache.plans.last().syncedAt), atHand[moved.id])
+
+        val taken = runBlocking { plans.retarget(moved.id, moved.revision) }
+        assertEquals(listOf("2026-12-24"), taken.effects?.thaw)
+        assertEquals("event-1", taken.undo?.eventId)
+        assertEquals(copy(), atHand[moved.id])
+        assertEquals(taken.copy(effects = null, undo = null, syncedAt = cache.plans.last().syncedAt), atHand[moved.id])
+
+        server.enqueue(answer("meal-plan-of-another-account").setResponseCode(404))
+        runCatching { runBlocking { plans.refreshPlan(moved.id) } }
+        assertNull(atHand[moved.id])
+        assertNull(runBlocking { plans.cachedPlan(moved.id) })
+    }
+
+    @Test
+    fun `a plan is made ready from its copy, and asked of the API only where the phone has none`() {
+        val kept = json.decodeFromString<MealPlanDto>(fixture("meal-plan"))
+        val copy = object : CacheDao by Cache() {
+            override suspend fun mealPlan(id: String) = CachedMealPlan(kept.id, kept.profileId, fixture("meal-plan"), 5L).takeIf { it.id == id }
+        }
+        val atHand = PlansAtHand()
+        val plans = repository(copy, atHand = atHand)
+
+        runBlocking { plans.makeReady(kept.id) }
+        assertEquals(kept.toDomain(syncedAt = 5L), atHand[kept.id])
+        assertEquals(0, server.requestCount)
+
+        server.enqueue(answer("meal-plan-target-moved"))
+        repeat(2) { runBlocking { plans.makeReady("3b5e406f-5b59-4503-af22-754625a7d902") } }
+        assertEquals("3b5e406f-5b59-4503-af22-754625a7d902", atHand["3b5e406f-5b59-4503-af22-754625a7d902"]?.id)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a copy read while the plan is answered anew does not come up in its place`() {
+        val older = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
+        val answered = CompletableDeferred<Unit>()
+        val asked = CompletableDeferred<Unit>()
+        val copy = object : CacheDao by Cache() {
+            override suspend fun mealPlan(id: String): CachedMealPlan {
+                asked.complete(Unit)
+                answered.await()
+                return CachedMealPlan(older.id, older.profileId, fixture("meal-plan-target-moved"), 1L)
+            }
+        }
+        val atHand = PlansAtHand()
+        val plans = repository(copy, atHand = atHand)
+        server.enqueue(answer("meal-plan-retargeted"))
+
+        val read = runBlocking {
+            val reading = async(Dispatchers.IO) { plans.cachedPlan(older.id) }
+            asked.await()
+            plans.refreshPlan(older.id)
+            answered.complete(Unit)
+            reading.await()
+        }
+
+        assertEquals(older.revision + 1, read?.revision)
+        assertEquals(older.revision + 1, atHand[older.id]?.revision)
     }
 
     @Test
@@ -613,13 +695,15 @@ class MealPlanRepositoryTest {
         server.enqueue(MockResponse().setResponseCode(204))
         val plan = json.decodeFromString<MealPlanDto>(fixture("meal-plan")).toDomain()
         val cache = Cache(listOf(CachedShoppingList("list-1", plan.id, "{}", 1L), CachedShoppingList("list-2", "another plan", "{}", 1L)))
+        val atHand = PlansAtHand().apply { take(plan) }
 
-        runBlocking { repository(cache).delete(plan) }
+        runBlocking { repository(cache, atHand = atHand).delete(plan) }
 
         val deleted = server.takeRequest()
         assertEquals("DELETE", deleted.method)
         assertEquals("/api/meal-plans/${plan.id}", deleted.path)
         assertEquals(setOf("shopping list list-1", "plan ${plan.id}", "list of ${plan.profileId}"), cache.dropped.toSet())
+        assertNull(atHand[plan.id])
     }
 
     @Test

@@ -22,6 +22,7 @@ import net.whiteravens.dietapp.data.config.WaterNoteStore
 import net.whiteravens.dietapp.data.config.WateredStore
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.local.CacheDatabase
+import net.whiteravens.dietapp.data.local.PlansAtHand
 import net.whiteravens.dietapp.data.notify.PhoneNotificationsSwitch
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.AuthApiService
@@ -192,6 +193,7 @@ class AuthRepositoryTest {
     @Test
     fun `the end of a session takes the phone's notifications, the account's colours, the icon's shortcuts and the notices put aside away and clears the cached copies, before the tokens and once more after them, and the unlock after them`() {
         val cache = mockk<CacheDatabase>(relaxed = true)
+        val atHand = mockk<PlansAtHand>(relaxed = true)
         val tokens = mockk<TokenStore>(relaxed = true)
         val phoneNotifications = mockk<PhoneNotificationsSwitch>(relaxed = true)
         val appearance = mockk<AppearanceStore>(relaxed = true)
@@ -204,7 +206,7 @@ class AuthRepositoryTest {
         val unlockDevice = mockk<UnlockDevice>(relaxed = true)
 
         runBlocking {
-            SessionEnd(tokens, cache, phoneNotifications, appearance, watered, shortcuts, confirmEmail, waterNote, countedInGrams, unlock, unlockDevice).end()
+            SessionEnd(tokens, cache, atHand, phoneNotifications, appearance, watered, shortcuts, confirmEmail, waterNote, countedInGrams, unlock, unlockDevice).end()
         }
 
         coVerifyOrder {
@@ -216,9 +218,11 @@ class AuthRepositoryTest {
             waterNote.forget()
             countedInGrams.forget()
             cache.clearAllTables()
+            atHand.forgetAll()
             tokens.clear()
             // Once more: what a request under way at the sign-out wrote back after the first clearing goes too.
             cache.clearAllTables()
+            atHand.forgetAll()
             unlock.forget()
             unlockDevice.deleteKey()
         }

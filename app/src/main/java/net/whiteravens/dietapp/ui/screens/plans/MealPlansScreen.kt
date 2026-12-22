@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -57,6 +58,7 @@ import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.components.screenPadding
 
 /** Plans per profile: profile chips, a new plan, the profile's plans as a calendar, and the offline-first list of them. */
@@ -158,9 +160,10 @@ fun MealPlansScreen(
                         }
                     }
                     // The plan under way first, the rest in the list's order: today's plan is what the screen is opened for.
-                    items(underWayFirst(state.plans, today), key = { it.id }) { plan -> RowMotion {
-                            PlanCard(plan, onOpen = { card -> onOpenPlan(plan.id, null, card) })
-                        }
+                    items(underWayFirst(state.plans, today), key = { it.id }) { plan ->
+                        // The plan of a card in sight is had at hand, so that its screen has it from its first moment.
+                        LaunchedEffect(plan.id) { viewModel.makeReady(plan.id) }
+                        RowMotion { PlanCard(plan, onOpen = { card -> onOpenPlan(plan.id, null, card) }) }
                     }
                     if (state.hasMore) {
                         item {
@@ -204,16 +207,17 @@ internal fun underWayFirst(plans: List<MealPlanSummary>, today: LocalDate): List
 /** A plan in the list: what it is, when it begins, what a day of it holds on average, with whom it is made, and a model's hand in it. */
 @Composable
 private fun PlanCard(plan: MealPlanSummary, onOpen: (GrowingCard?) -> Unit) {
-    // The card grows into the plan's screen, its name into the screen's title.
+    // The card grows into the plan's screen, its name into the screen's title and the line under it into the screen's first.
     val card = growingCard(plan.id, planSummary(plan.durationDays, plan.dietType))
     AppCard(onClick = { onOpen(card) }, grows = card) {
         val name = MaterialTheme.typography.titleMedium
         Text(planSummary(plan.durationDays, plan.dietType), style = name, modifier = Modifier.nameOf(card, name))
+        val words = MaterialTheme.typography.bodySmall
         Text(
             planMeta(plan.startDate, plan.averageDailyNutrition.calories, plan.ingredientReuse),
-            style = MaterialTheme.typography.bodySmall,
+            style = words,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 4.dp).wordsOf(card, words),
         )
         plan.joint?.let { joint ->
             Text(
