@@ -38,10 +38,12 @@ produces — it never computes nutrition itself. The backend is the single sourc
   (`ui/components/DishDrawing.kt`). A recipe's card in the list and in the favourites, and a plan's
   card in the list and on the dashboard, grow into the screen they open, which goes back into the
   card, under the back gesture as far as the finger has gone, which Android tells from 14 on
-  (`ui/components/Growing.kt`). The card's ground grows whole into the screen's; what each of the
-  two holds is laid out once and drawn to the ground's width, the card's gone before the screen's
-  comes, and the name, with a recipe's words, goes from its place on the card to its place on the
-  screen, in the screen's lines except beside the card. The app draws this itself, over the
+  (`ui/components/Growing.kt`). The card's ground grows whole into the screen's, and what each of
+  the two holds is laid out once and drawn to the ground's width. The name and the words under it
+  go from their places on the card to their places on the screen, in the screen's lines except
+  beside the card. The rest of a recipe comes once the card's is gone; the rest of a plan comes as
+  the ground opens and stays until little of it is left, for a plan's card holds little of its own
+  and the ground would go empty. The app draws this itself, over the
   screens and from what they have drawn. Compose's own layout for shared elements measures all it
   holds twice, which here is every screen, and a component that acts while it is measured then
   acts on two sizes in turn; a test keeps such layouts out. All of it begins in the frame after
@@ -104,7 +106,8 @@ produces — it never computes nutrition itself. The backend is the single sourc
   refresh it on a 401 that says it is no good.
 - `data/local/` is the Room `CacheDatabase`: copies of meal plans, shopping lists, household lists
   and days of the diary, what screens need of the profiles to open without a network, and the
-  changes made on the phone that wait to be sent.
+  changes made on the phone that wait to be sent. The plans read last are in memory as well
+  (`PlansAtHand`), so that a plan's screen has its plan in its first frame.
 - `data/sync/` is `ChangeQueue`: a change goes to the server at once, or is kept and sent in
   its turn by `ChangesWorker` once there is a network.
 - `data/repository/` joins them: a repository asks the API, and for meal plans and shopping

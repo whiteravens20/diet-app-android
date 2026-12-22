@@ -19,6 +19,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,6 +55,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.Timeout
 import org.junit.runner.RunWith
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -417,50 +420,115 @@ class GrowingTest {
     }
 
     @Test
-    fun aPlansCardGrowsIntoThePlanFromTheListAndFromTheDashboardAndThePlanGoesBackIntoItsOwn() {
+    fun aPlansCardGrowsIntoTheWholePlanWhichStaysOnItsGroundUntilItIsBackInTheCard() {
         val account = Instance.newAccount()
         val profile = Instance.newProfile(account)
+        // The dashboard has the plan under way ready, and that one alone: a plan that is over is its own card's to make ready.
         Instance.newPlan(account, profile)
+        val plan = Instance.newPlan(account, profile, days = 3, start = LocalDate.now().minusDays(10))
+        val (breakfast, dish) = Instance.mealAt(account, plan, 0, "breakfast")
         screen.startSignedIn(account)
         screen.waitForText(text(R.string.overview_title_active))
         screen.openTab(text(R.string.tab_meal_plans))
-        val name = plural(R.plurals.plans_plan_summary, 2, 2, text(R.string.diet_balanced))
+        val name = plural(R.plurals.plans_plan_summary, 3, 3, text(R.string.diet_balanced))
         val card = theCard(name)
         screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
         screen.keepScreenshot("plans-a-plans-card")
-
-        val inTheList = still(ofTheCard(name))[0]
-        val corner = cornerOf(card)
+        // With its card in sight, the plan is made ready.
+        SystemClock.sleep(ANSWERED)
+        // The card says the plan's name first and what the plan is second.
+        val words = screen.onAllNodes(card)[0].fetchSemanticsNode().config[SemanticsProperties.Text][1].text
+        val wordsOfTheScreen = hasText(shown(words)) and !onACard
         val options = hasContentDescription(text(R.string.plans_options))
-        val answered = inItsPlace(5) { SystemClock.sleep(ANSWERED) }
-        val there = motion(title(name), arrow, options, look = answered) { screen.onAllNodes(card)[0].performClick() }
-        screen.waitUntil(20_000) { screen.onAllNodes(options).fetchSemanticsNodes().isNotEmpty() }
-        val opened = still(title(name), arrow)
-        assertGoes("The plan's name", there[0], from = inTheList, to = opened[0])
-        assertGoes("The way back", there[1], from = corner, to = opened[1], near = ON_THE_GROUND)
-        assertBeside("The plan's name", there[0], there[1], opened[0], opened[1])
-        assertWaits("The plan as the server has it", there[2], there[0], opened[0])
-        val back = motion(ofTheCard(name)) { screen.pressTheBackArrow() }
-        assertGoes("The plan's name back", back[0], from = opened[0], to = inTheList)
+        val meal = hasContentDescription(text(R.string.plans_action_for, text(R.string.plans_mark_eaten), dish))
+        val eaten = meal and isOn()
 
-        // The dashboard's card has no name to go with it: the plan's screen comes out of the card with its title in it.
-        screen.openTab(text(R.string.tab_dashboard))
+        val before = still(ofTheCard(name), ofTheCard(words))
+        val bounds = boundsOf(card)
+        val high = screen.onAllNodes(ofTheCard(words), useUnmergedTree = true)[0].fetchSemanticsNode().size.height
+        val end = windowAndNavigationBar().let { (window, bar) -> (window - bar).toFloat() }
+        // What stands under the words on the ground, which has as much of its way behind it as they have of theirs.
+        val underTheWords = { way: Pair<Offset, Offset>, from: Float, to: Float ->
+            { places: List<Offset?> ->
+                places[1]?.let { it.y + high to from + (to - from) * behind(it, way) - A_SIDE.px }?.takeIf { (top, bottom) -> bottom - top >= A_SHEET.px }
+            }
+        }
+        // Eaten elsewhere since the phone read the plan: the server says so while the plan is on its way.
+        Instance.markEaten(account, plan, breakfast)
+        val coming = mutableListOf<Step>()
+        val seen = seen(coming, bounds.left + A_SIDE.px, bounds.right - A_SIDE.px)
+        val answered = inItsPlace(5) { SystemClock.sleep(ANSWERED) }
+        val there = motion(title(name), wordsOfTheScreen, arrow, options, meal, eaten, look = { seen(it); answered(it) }) {
+            screen.onAllNodes(card)[0].performClick()
+        }
+        screen.waitUntil(20_000) { places(listOf(eaten))[0] != null }
+        val opened = still(title(name), wordsOfTheScreen, arrow)
+        assertGoes("The plan's name", there[0], from = before[0], to = opened[0])
+        assertGoes("What the plan is", there[1], from = before[1], to = opened[1])
+        assertTogether("The plan's name and what it is", there[0], before[0]!! to opened[0]!!, there[1], before[1]!! to opened[1]!!)
+        assertGoes("The way back", there[2], from = bounds.topLeft, to = opened[2], near = ON_THE_GROUND)
+        assertBeside("The plan's name", there[0], there[2], opened[0], opened[2])
+        // As the phone had it, the plan is on its screen from the first frame there is of it; as the server has it by now, it
+        // is there once the screen is in its place, in the frames after the way.
+        assertWaits("What was eaten elsewhere", there[5], there[0], opened[0])
+        val newer = there[5].indexOfFirst { it != null }
+        assertTrue("What was eaten elsewhere is said once the plan is in its place", newer > 0)
+        assertComesWith("A meal of the plan", there[4], there[2])
+        val (arrows, buttons, meals) = listOf(2, 3, 4).map { there[it].take(newer) }
+        assertKeepsItsPlace("A meal of the plan", meals, arrows, buttons, listOf(meals.last(), arrows.last(), buttons.last()))
+        assertWritten("The plan's ground", coming, underTheWords(before[1]!! to opened[1]!!, bounds.bottom, end))
+
+        val going = mutableListOf<Step>()
+        val back = motion(ofTheCard(name), ofTheCard(words), look = seen(going, bounds.left + A_SIDE.px, bounds.right - A_SIDE.px)) { screen.pressTheBackArrow() }
+        assertGoes("The plan's name back", back[0], from = opened[0], to = before[0])
+        assertGoes("What the plan is, back", back[1], from = opened[1], to = before[1])
+        assertWritten("The plan's ground on the way back", going, underTheWords(opened[1]!! to before[1]!!, end, bounds.bottom))
+
+        // Read since, the plan is at hand as it is now: opened again, it has the mark from its first frame.
+        val again = motion(arrow, eaten) { screen.onAllNodes(card)[0].performClick() }
+        assertComesWith("What is eaten", again[1], again[0])
+    }
+
+    @Test
+    fun theDashboardsPlanPassesIntoItsScreenAndBackIntoItsOwnCard() {
+        val account = Instance.newAccount()
+        Instance.newPlan(account, Instance.newProfile(account))
+        val name = plural(R.plurals.plans_plan_summary, 2, 2, text(R.string.diet_balanced))
+        screen.startSignedIn(account)
         screen.waitForText(text(R.string.overview_title_active))
         val open = screen.onNode(hasText(text(R.string.overview_open)) and hasClickAction()).performScrollTo()
+        // With its card in sight, the plan is made ready.
+        SystemClock.sleep(ANSWERED)
         val cardsTitle = checkNotNull(still(hasText(shown(text(R.string.overview_title_active))))[0])
+        val window = screen.onAllNodes(isRoot())[0].fetchSemanticsNode().size.width
+
+        // The card has no name to go with it: what the two hold passes into each other's place, the title with it.
+        val underTheTitle = { places: List<Offset?> -> places[1]?.let { it.y + A_TITLE.px to it.y + A_TITLE.px + A_CARD.px } }
         var onTheWay: Bitmap? = null
-        val out = motion(arrow, title(name), look = inItsPlace(3) { onTheWay = phone() }) { open.performClick() }
+        val coming = mutableListOf<Step>()
+        val everyOther = seen(coming, cardsTitle.x, window - cardsTitle.x)
+        val seenOnce = inItsPlace(3) { onTheWay = phone() }
+        val out = motion(arrow, title(name), look = { everyOther(it); seenOnce(it) }) { open.performClick() }
         val inThePlan = still(arrow, title(name))
         assertGoes("The way back out of the dashboard's card", out[0], from = cardsTitle, to = inThePlan[0], near = ON_THE_GROUND)
         assertGoes("The plan's title out of the dashboard's card", out[1], from = cardsTitle, to = inThePlan[1], near = ON_THE_GROUND)
+        assertWritten("The ground out of the dashboard's card", coming, underTheTitle)
         // The card is longer than what is seen of it: it ends with the screens' room, on its way too. Under the system's bar
         // the window is the same where the card stands and beside it.
         val seen = checkNotNull(onTheWay) { "The plan was seen on its way" }
-        val beside = with(screen.density) { 2.dp.toPx() }
-        val apart = apart(coloursUnderTheScreens(seen, beside), coloursUnderTheScreens(seen, cardsTitle.x))
+        val apart = apart(coloursUnderTheScreens(seen, 2.dp.px), coloursUnderTheScreens(seen, cardsTitle.x))
         assertTrue("Nothing of the card is seen under the system's bar: a colour is $apart apart", apart <= A_SHADE)
+        val going = mutableListOf<Step>()
+        motion(arrow, title(name), look = seen(going, cardsTitle.x, window - cardsTitle.x)) { screen.pressTheBackArrow() }
+        assertWritten("The ground back into the dashboard's card", going, underTheTitle)
 
         // The same plan has a card on both tabs: on its way back into the one, it does not turn into the other's.
+        screen.openTab(text(R.string.tab_meal_plans))
+        screen.waitUntil(30_000) { screen.onAllNodes(theCard(name)).fetchSemanticsNodes().isNotEmpty() }
+        val inTheList = still(ofTheCard(name))[0]
+        screen.openTab(text(R.string.tab_dashboard))
+        open.performScrollTo().performClick()
+        screen.waitUntil(20_000) { places(listOf(title(name)))[0] != null }
         val left = motion(ofTheCard(name)) {
             screen.pressTheBackArrow()
             repeat(LEFT_AFTER) { screen.mainClock.advanceTimeByFrame() }
@@ -547,6 +615,18 @@ class GrowingTest {
         return { places -> if (places[0]?.let(been::add) == true && been.size == which) act() }
     }
 
+    /** A step of a way: the [places] of what is sought, and which [lines] of the phone's pixels have something on them. */
+    private class Step(val places: List<Offset?>, val lines: BooleanArray)
+
+    /** For [motion] to look with: puts every other step of the way, by the first of what is sought, [into] a list, as seen from [left] to [right]. */
+    private fun seen(into: MutableList<Step>, left: Float, right: Float): (List<Offset?>) -> Unit {
+        val been = mutableSetOf<Offset>()
+        return { places -> if (places[0]?.let(been::add) == true && been.size % 2 == 0) into += Step(places, linesWritten(phone(), left, right)) }
+    }
+
+    /** How much of its [way], from a place to a place, what has come to [place] has behind it. */
+    private fun behind(place: Offset, way: Pair<Offset, Offset>): Float = (place - way.first).getDistance() / (way.second - way.first).getDistance()
+
     /**
      * That [what] begins where it was ([from]), ends [to] where it stands, and goes there a step at a time without turning
      * back. The first frame of what comes lays it out and shows none of it: from the second on it is seen, at its beginning.
@@ -578,7 +658,6 @@ class GrowingTest {
      * every frame. The first in which both are there lays them out and shows neither.
      */
     private fun assertTogether(what: String, one: List<Offset?>, oneWay: Pair<Offset, Offset>, other: List<Offset?>, otherWay: Pair<Offset, Offset>) {
-        val behind = { place: Offset, (from, to): Pair<Offset, Offset> -> (place - from).getDistance() / (to - from).getDistance() }
         val shares = one.zip(other).mapNotNull { (here, there) -> if (here == null || there == null) null else behind(here, oneWay) to behind(there, otherWay) }.drop(1)
         assertTrue("$what go together: $shares", shares.isNotEmpty() && shares.all { (mine, its) -> abs(mine - its) <= A_SHARE })
     }
@@ -607,8 +686,27 @@ class GrowingTest {
         assertTrue("$what keeps its place: ${moved.map { it.toInt() }}", moved.size > STEPS && moved.all { abs(it) <= A_PIXEL })
     }
 
+    /** That [what] is there with the screen, whose way back the [arrow] is: in the first frame there is of it. */
+    private fun assertComesWith(what: String, places: List<Offset?>, arrow: List<Offset?>) {
+        val first = arrow.indexOfFirst { it != null }
+        assertTrue("$what is there with the screen: ${places.map { it?.y?.toInt() }}", first >= 0 && places.drop(first).all { it != null })
+    }
+
+    /**
+     * That [what] is seen empty in none of the [steps] of its way, by the share of its lines of pixels that have something on
+     * them: of the [part] looked at, from a line to a line, by where things are in that step; null where it is too small to tell.
+     */
+    private fun assertWritten(what: String, steps: List<Step>, part: (List<Offset?>) -> Pair<Float, Float>?) {
+        val shares = steps.mapNotNull { step ->
+            part(step.places)?.let { (top, bottom) -> step.lines.slice(top.toInt() until bottom.toInt()).run { count { it } / size.toFloat() } }
+        }
+        assertTrue("$what is empty in no step of its way: $shares", shares.size >= STEPS / 2 && shares.all { it >= A_TENTH })
+    }
+
     /** For how many frames the screen, told by its [name], is on its way to where it is [inPlace]. */
     private fun onTheWay(name: List<Offset?>, inPlace: Offset?): Int = name.indexOfLast { it == null || (it - inPlace!!).getDistance() > IN_ITS_PLACE } + 1
+
+    private val Dp.px: Float get() = with(screen.density) { toPx() }
 
     /** What the phone shows now. */
     private fun phone(): Bitmap = checkNotNull(screen.picture()) { "The device gives a picture" }
@@ -627,6 +725,18 @@ class GrowingTest {
         val top = maxOf(bounds.top - more, bounds.top * 0.7f)
         val bottom = minOf(bounds.bottom + more, bounds.bottom + (picture.height - bounds.bottom) * 0.3f)
         return (top.toInt()..bottom.toInt()).map { y -> picture.getPixel(x.toInt(), y) }
+    }
+
+    /**
+     * Which of the lines of pixels of [picture], from [left] to [right], have something on them: letters, or a button's edge.
+     * A card on a screen's ground is not told from it, for the two are hardly a shade apart.
+     */
+    private fun linesWritten(picture: Bitmap, left: Float, right: Float): BooleanArray {
+        val line = IntArray((right - left).toInt())
+        return BooleanArray(picture.height) { y ->
+            picture.getPixels(line, 0, line.size, left.toInt(), y, line.size, 1)
+            PARTS.any { part -> line.maxOf(part) - line.minOf(part) > TO_BE_SEEN }
+        }
     }
 
     /** The colours of [picture] beside the card at [bounds], from its top to its bottom: a screen has nothing but its ground there. */
@@ -703,6 +813,22 @@ class GrowingTest {
 
         /** The curve of every change of screens: how much of the way is behind at a share of the time, or of the finger's way. */
         val CURVE = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+        /** How far a colour of what is seen on the ground is from the ground's: a letter's, a tenth of the way in sight. */
+        const val TO_BE_SEEN = 24
+
+        /** How many of the lines of a part of the ground have something on them at least: of a plan's screen in its place, over a quarter. */
+        const val A_TENTH = 0.1f
+
+        /** What is left out at the sides and at the end of a ground, whose corners and edge are there. */
+        val A_SIDE = 8.dp
+
+        /** The height from which a ground with nothing on it is seen as an empty sheet, and is no card's own edge. */
+        val A_SHEET = 64.dp
+
+        /** How high a title of one line is in a screen's bar, and what of a long card is looked at under it. */
+        val A_TITLE = 40.dp
+        val A_CARD = 240.dp
 
         /** How far apart the two may be: the list is laid out, and the way begins, with the finger a little on its own. */
         const val WITH_THE_FINGER = 0.1f

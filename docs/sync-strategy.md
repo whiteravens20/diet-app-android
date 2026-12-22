@@ -21,6 +21,11 @@ when one returns.
   `CachedShoppingList`, `CachedHouseholdList`) as JSON of the app's own wire class, which holds
   what the app read of the answer, with the time they were read. Those screens show the copy first and the answer of the network when
   it comes.
+- A plan is made ready before it is opened, for its card grows into its screen, which is to hold
+  the plan from its first frame. Once the card is in sight, in the list or on the dashboard, the
+  plan's copy is read into memory (`data/local/PlansAtHand.kt`); where the phone has no copy, the
+  plan is asked for, one plan at a time, and only while the card is in sight. The plan's screen
+  opens with what is at hand and the changes that wait to be sent, and reads the plan anew.
 - A screen whose reading anew fails for want of a network keeps what it read and says
   when: "Offline — as of 14:32", and how many changes made on the phone wait to be sent.
   Offline, the changes listed below are made as well; everything else waits for a network.

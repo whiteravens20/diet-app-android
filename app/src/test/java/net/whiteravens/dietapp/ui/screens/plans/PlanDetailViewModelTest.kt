@@ -305,7 +305,7 @@ class PlanDetailViewModelTest {
     @Test
     fun `a plan at hand is on the screen from its first moment, at its day, as old as it is and with the changes waiting over it`() {
         val day = plan.days[1]
-        val meal = day.meals.first { it.recipe != null && !it.eaten }
+        val meal = day.meals.first { it.recipe != null && it.eatenAt == null }
         val atHand = PlansAtHand().apply { take(plan.toDomain(syncedAt = 7L)) }
         // Neither the phone nor the server answers anything, and what the queue holds only another screen was told.
         val api = mockk<DietApiService>()

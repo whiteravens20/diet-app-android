@@ -108,7 +108,7 @@ fun AppScreen(
                     // The way back and the buttons stand level with the title's first line, however many lines a long
                     // name takes: a title of one line is in the middle of the row, as it would be anyway.
                     val firstLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toPx().roundToInt() }
-                    Row(Modifier.fillMaxWidth().padding(start = if (onBack != null) 4.dp else 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+                    Row(Modifier.barOf(from).fillMaxWidth().padding(start = if (onBack != null) 4.dp else 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
                         if (onBack != null) {
                             IconButton(onClick = onBack, modifier = Modifier.alignBy { it.measuredHeight / 2 }) {
                                 Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back))
