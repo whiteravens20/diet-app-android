@@ -20,6 +20,11 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- The page of the phone's settings where a language is chosen for one application, which the account's settings lead to. -->
+        <intent>
+            <action android:name="android.settings.APP_LOCALE_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
         <!-- Samsung's Auto Blocker, which stops an update of the application while it is on (UpdateInstaller). -->
         <package android:name="com.samsung.android.rampart" />
     </queries>

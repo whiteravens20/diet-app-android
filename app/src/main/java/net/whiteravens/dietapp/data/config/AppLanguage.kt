@@ -13,6 +13,10 @@ import java.util.Locale
  */
 fun appLanguage(): String = Locale.getDefault().language
 
+/** Whether a language was chosen for the application alone, which Android 13 and later let the user do. */
+fun Context.hasOwnLanguage(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !getSystemService(LocaleManager::class.java).applicationLocales.isEmpty
+
 /**
  * The first of the phone's own languages, with the region the phone is in, whatever language was chosen for the
  * application: a phone in Poland whose application speaks American English is still in Poland.

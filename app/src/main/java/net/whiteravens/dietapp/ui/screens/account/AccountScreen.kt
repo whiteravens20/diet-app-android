@@ -31,11 +31,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -277,6 +279,8 @@ fun AccountScreen(
         val allowance = rememberPhoneAllowance()
         val unlockOn by unlock.on.collectAsStateWithLifecycle()
         val unlockShown = rememberUnlockAvailable(unlock) || unlockOn == true
+        val context = LocalContext.current
+        val languagePage = remember(context) { context.appLanguagePage() }
         val open = { chosen: AccountSection -> section = chosen }
 
         SettingsHeading(R.string.account_group_general)
@@ -285,6 +289,10 @@ fun AccountScreen(
             RowLine()
             SettingRow(stringResource(R.string.appearance_palette), paletteValue, mark(AccountSection.PALETTE)) { open(AccountSection.PALETTE) }
             RowLine()
+            languagePage?.let { page ->
+                SettingRow(stringResource(R.string.app_language_title), appLanguageSaid(), mark(null)) { context.open(page) }
+                RowLine()
+            }
             SettingRow(stringResource(R.string.server_title), serverAddress(serverUrl), mark(null)) { showServerDialog = true }
             if (update.hasChannel) {
                 RowLine()

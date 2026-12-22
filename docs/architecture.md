@@ -101,6 +101,12 @@ produces — it never computes nutrition itself. The backend is the single sourc
   one chosen on the phone, else the account's, which every answer about the account says, the
   profile water was added for last, which the icon's shortcuts add to (`WateredStore`), and
   whether the water card's note on turning it off was closed on the phone (`WaterNoteStore`).
+  The app's language it only reads (`AppLanguage.kt`): the phone keeps the one chosen for the app
+  alone, from Android 13 on, on a page of its settings that the account's settings open and that
+  offers the languages of `languages` in `app/build.gradle.kts`. Chosen, it makes the activity
+  anew, and each screen reads its dishes and foods again, for the API names them in the language
+  asked for (`docs/sync-strategy.md`). The region stays the phone's: it says the unit of weight
+  where the account names none (`WeightUnits`).
 - `data/auth/` keeps the tokens in `TokenStore` (DataStore, sealed under a key of the
   Android Keystore), and an OkHttp interceptor and authenticator attach the access token and
   refresh it on a 401 that says it is no good.
@@ -187,8 +193,8 @@ CI builds the debug APK and the release variant, its code and resources shrunk b
 the rules in `app/proguard-rules.pro`, runs the unit tests and Android Lint on every push
 and pull request to `main` and `dev`, and the screens' tests on Android 14 and 17 emulators
 and on the release build as R8 shrinks it, against a diet-app instance it starts for them,
-with the app's update on Android 10, the oldest it installs on, and the journeys of a wide
-window on a tablet's emulator.
+with the app's update and the choice of its language on Android 10, the oldest it installs on,
+and the journeys of a wide window on a tablet's emulator.
 Running the app against a backend is described in [running-locally.md](running-locally.md).
 
 ## Roadmap

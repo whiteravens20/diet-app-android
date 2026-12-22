@@ -44,7 +44,11 @@ run against an instance of that commit
   The code goes to the page `from-the-app` in the address's fragment, to the phone's default
   browser alone where there is one; without one, on Android 10 and 11, the page opens without
   a code. Any answer but a code opens the page itself, to be signed in to there. Every other call carries `Authorization: Bearer <access
-  token>` and `Accept-Language` with the device's language.
+  token>`.
+- Every request carries `Accept-Language` with the language the app speaks, the phone's or the one
+  chosen for the app alone. The API answers in it: a refusal's sentence, and the names of dishes
+  and foods. It becomes the account's language, which the mails and the web application go by, when
+  the account is made, and changes nothing of the account later.
 - A call is given half a minute, and an answer that stops coming ten seconds. The routes on
   which the API waits for an AI provider before it answers, a minute at most for a model, are
   given two minutes and as long for the answer to begin (`ModelApiService`).

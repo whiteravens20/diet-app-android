@@ -1053,6 +1053,8 @@
     <string name="appearance_palette_rose">Rose</string>
     <string name="appearance_palette_lavender">Lavender</string>
     <string name="appearance_palette_hint">Until you choose another here, the app takes the scheme set for your account in the web application. A choice made here stays on this phone; light or dark follows the phone\'s setting.</string>
+    <string name="app_language_title">App language</string>
+    <string name="app_language_phone">As on the phone: %1$s</string>
     <string name="updates_title">New versions of the app</string>
     <string name="updates_ask">Check for a new version</string>
     <string name="updates_ask_hint">The app asks GitHub for the number of its newest version when it starts and when you come back to it, at most once in 6 hours, and again right before it downloads one. It sends nothing of the account.</string>

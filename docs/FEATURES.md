@@ -100,8 +100,9 @@ Everything the app does, in more words than the [README](../README.md) has room 
   cuisines and lists of ingredients changed in place.
 - **More.** What the bottom bar has no room for, as the web application's menu has it:
   the diary, the profiles, the favourites, the pantry, your products and the account's settings: its e-mail status
-  and the confirmation mail sent again, the unit body weights are shown in (the app itself
-  follows the phone's language and theme), what AI it has (none, the instance's provider
+  and the confirmation mail sent again, the unit body weights are shown in, the app's language
+  (from Android 13 on, chosen on the phone's own page for it; without a choice the app speaks
+  the phone's), what AI it has (none, the instance's provider
   where the operator lets the account use it, with what is left of the month's requests
   and until when the account counts as new, or what it takes where the operator does not,
   or providers of its own, each tested before it is saved, its key shown as dots and never
@@ -157,8 +158,12 @@ Everything the app does, in more words than the [README](../README.md) has room 
   hands it to Android, which asks before it installs. Where the phone stops it after that, as
   Auto Blocker does on a Samsung, the app says what stopped it and what to do. Asking can be
   turned off in the account's settings.
-- **English and Polish**, refusals of the server included: a request the server refuses is
-  explained in the app's language, in the words the web application uses.
+- **English and Polish**, as the phone speaks, or as chosen for the app alone from Android 13
+  on, refusals of the server included: a request the server refuses is explained in the app's
+  language, in the words the web application uses. The names of dishes and foods, the dates and
+  the texts of notifications follow the app's language as well; the account's own language, which
+  its mails, the dishes named in its reminders and the web application go by, is chosen in the web
+  application and stays.
 
 The app never computes nutrition, calorie targets or meal plans: every such figure on the
 screen comes from the backend.

@@ -69,7 +69,8 @@ and pointing it at a server of your own, is in [docs/INSTALL.md](docs/INSTALL.md
   back.
 - **Notifications and new versions** — reminders on the phone when you turn them on, and the build checking for a newer
   one.
-- **English and Polish**, the server's refusals included, and the six colour schemes of the web application.
+- **English and Polish**, as the phone speaks or, from Android 13 on, as chosen for the app alone, the server's
+  refusals included; and the six colour schemes of the web application.
 
 Everything in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -127,8 +128,9 @@ independent security review.
   once it is gone.
 - The screens' tests run on Android 14 and Android 17 emulators on every push and pull
   request, on the release build as R8 shrinks it on an emulator set to Polish, for the app's
-  own update on Android 10, the oldest it installs on, and, for the journeys of a wide
-  window, on the emulator of a tablet held sideways, these two also in Polish, each
+  own update and the choice of its language on Android 10, the oldest it installs on, and, for
+  the journeys of a wide window, on the emulator of a tablet held sideways, these two also in
+  Polish, each
   against a diet-app instance started in the same job from the image of the version
   `contract/` was copied from, pinned by its digest, with its catalogue loaded. A push to `dev` of a commit
   whose screens already passed in a run started by hand on that commit does not run them

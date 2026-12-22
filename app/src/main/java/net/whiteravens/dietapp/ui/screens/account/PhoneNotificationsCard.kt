@@ -105,6 +105,6 @@ private fun appNotificationSettings(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
 
 /** Opens a page of the system's settings; one the phone does not have opens nothing. */
-private fun Context.open(intent: Intent) {
+internal fun Context.open(intent: Intent) {
     runCatching { startActivity(intent) }
 }

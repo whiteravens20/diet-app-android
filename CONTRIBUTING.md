@@ -50,7 +50,8 @@ Without the arguments the notifications' test is skipped.
   of codes with their sentences in each language diet-app ships. A code's text is changed in
   diet-app and copied here with the contract, not written in `strings.xml`. A language joins
   `languages` in `app/build.gradle.kts` once diet-app ships it too: until then the build stops
-  on a code with no sentence in it.
+  on a code with no sentence in it. From Android 13 on the phone's settings offer the languages
+  of that list for the app, so nothing else has to name them.
 - **AI-assisted code** — this project is built using AI coding tools, as the
   [README](README.md#how-the-code-is-written-and-checked) describes, and contributions may
   be too. Do not submit AI output that you cannot explain and defend in review: read it,

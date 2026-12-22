@@ -17,8 +17,8 @@ import javax.inject.Singleton
  * What every request says of the app, on every client, signing in and refreshing included:
  * which app, version and system it is (the account's list of sessions names a session after
  * the name before the slash and the system), the language the app's texts resolved to, which
- * the API answers in and keeps as the account's, and the day it is for the user, which the API
- * counts days by.
+ * the API answers in and keeps as the account's when one is made here, and no later, and the day
+ * it is for the user, which the API counts days by.
  */
 @Singleton
 class ClientHeaders @Inject constructor(@ApplicationContext private val context: Context) : Interceptor {

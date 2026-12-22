@@ -12,8 +12,9 @@ plugins {
     alias(libs.plugins.aboutlibraries.android)
 }
 
-// The languages the app ships, its strings complete in each. A translation joins the list once it
-// is complete; one still being written may sit in the repository, and is left out of the package.
+// The languages the app ships, its strings complete in each, and those the phone's settings offer for it.
+// A translation joins the list once it is complete; one still being written may sit in the repository, and
+// is left out of the package.
 val languages = listOf("en", "pl")
 
 android {
@@ -55,9 +56,11 @@ android {
 
     // The application speaks the languages it ships, and the libraries' texts in other languages stay
     // out of the package, so that a phone in another language shows the libraries' English beside
-    // the app's.
+    // the app's. Android 13 and later let a language be chosen for the application alone, on a page of the
+    // phone's settings that offers the languages written into the package here: those of the filter.
     androidResources {
         localeFilters += languages
+        generateLocaleConfig = true
     }
 
     // The server a build starts with: the emulator's host in a debug build, and none in a release

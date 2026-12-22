@@ -151,7 +151,8 @@ jobs:
   # The screens on an emulator, against a diet-app instance started in the same job from
   # the version contract/ was copied from (contract/diet-app.env), with its catalogue. Each
   # phone's configuration runs its journeys in three parts, each part a job of its own, all at
-  # once; Android 10 runs the update alone and the tablet the journeys of a wide window, in one each.
+  # once; Android 10 runs the update and the app's language alone, and the tablet the journeys of a
+  # wide window, in one each.
   screens:
     name: ${{ matrix.config.only && matrix.config.name || format('{0}, part {1} of 3', matrix.config.name, matrix.part) }}
     needs: dry-run
@@ -228,14 +229,15 @@ jobs:
             test-authority: false
             locale: pl-PL
         include:
-          # Android 10, the oldest the app installs on: its update alone, which the system's own code
-          # reads, asks about and installs, not alike from one Android to the next.
+          # Android 10, the oldest the app installs on: its update, which the system's own code reads,
+          # asks about and installs, not alike from one Android to the next, and the choice of the app's
+          # language, which Android offers from 13 on and the app's settings do not name before.
           - part: 1
             config:
               name: Screens on Android 10
               api-level: 29
               artifact: screens-android-10
-              only: net.whiteravens.dietapp.UpdateTest
+              only: net.whiteravens.dietapp.UpdateTest,net.whiteravens.dietapp.AppLanguageTest
               cores: 4
               ram-size: 4096M
               disk-size: ''

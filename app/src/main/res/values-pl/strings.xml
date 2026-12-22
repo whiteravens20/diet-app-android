@@ -1147,6 +1147,8 @@
     <string name="appearance_palette_rose">Róż</string>
     <string name="appearance_palette_lavender">Lawenda</string>
     <string name="appearance_palette_hint">Dopóki nie wybierzesz tu innego, aplikacja ma schemat ustawiony dla konta w aplikacji webowej. Wybór zrobiony tutaj zostaje na tym telefonie, a jasny lub ciemny wygląd zależy od ustawienia telefonu.</string>
+    <string name="app_language_title">Język aplikacji</string>
+    <string name="app_language_phone">Jak w telefonie: %1$s</string>
     <string name="updates_title">Nowe wersje aplikacji</string>
     <string name="updates_ask">Sprawdzaj, czy jest nowa wersja</string>
     <string name="updates_ask_hint">Aplikacja pyta GitHub o numer najnowszej wersji przy uruchomieniu i po powrocie na ekran, najwyżej raz na 6 godzin, a także tuż przed pobraniem. Nie wysyła przy tym nic o koncie.</string>
