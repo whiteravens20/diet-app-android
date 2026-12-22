@@ -141,13 +141,31 @@ fun ComposeTestRule.screenIsUp(title: String): Boolean =
  * that finds none throws, also when the screen goes between Compose's look for it and the reading; such a moment is a
  * "not yet". Anything else that throws still ends the wait.
  */
-fun ComposeTestRule.waitUntilInTheApp(timeoutMillis: Long, condition: () -> Boolean) {
+fun ComposeTestRule.waitUntilInTheApp(timeoutMillis: Long, condition: () -> Boolean) = tellingWhatIsShown {
     waitUntil(timeoutMillis) {
         try {
             !noScreenNow() && condition()
         } catch (e: IllegalStateException) {
             if (e.message?.startsWith(NO_SCREEN) == true) false else throw e
         }
+    }
+}
+
+/**
+ * Does [wait], and where it ends in vain leaves what there was instead of what it waited for: a picture of the phone among
+ * the run's artefacts (`screenshots/in-vain-…`) and, in the log under the tag `ScreenHeld`, each node with a text and what
+ * it says and does. The test fails as it would have.
+ */
+private fun ComposeTestRule.tellingWhatIsShown(wait: () -> Unit) {
+    try {
+        wait()
+    } catch (e: ComposeTimeoutException) {
+        runCatching { keep(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot(), "in-vain-${System.currentTimeMillis()}") }
+        runCatching {
+            val held = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            held.fetchSemanticsNodes().indices.forEach { held[it].printToLog("ScreenHeld", maxDepth = 0) }
+        }
+        throw e
     }
 }
 
@@ -172,35 +190,28 @@ fun SemanticsNodeInteraction.pressInSight(): SemanticsNodeInteraction {
 /**
  * Scrolls the screen's list until it shows what [sought] matches, once the list has it, as a person
  * scrolls to what they look for: a list composes only what is in view. When it never comes, what the
- * screen holds is written to the log before the test fails, each node with a text and what it says
- * and does, under the tag `ScreenHeld`. While the test's clock is stopped no list scrolls, and a test
- * that would have one scrolled then fails at once: Compose would go on scrolling it for good.
+ * screen shows is kept ([tellingWhatIsShown]). While the test's clock is stopped no list scrolls, and a
+ * test that would have one scrolled then fails at once: Compose would go on scrolling it for good.
  */
-fun ComposeTestRule.scrollTo(sought: SemanticsMatcher, timeoutMillis: Long = 20_000) {
-    try {
-        waitUntil(timeoutMillis) {
-            // What stands outside every list, as a screen's bar does, is in view as it is once it is whole: a bar that went
-            // up with its list as the list was read on comes back first, the list scrolled back as a finger scrolls it.
-            // Read once and judged as read: a window that closes takes what it held away, and that is looked for again.
-            val outside = onAllNodes(sought and !hasAnyAncestor(hasScrollToNodeAction())).fetchSemanticsNodes()
-            if (outside.isNotEmpty()) {
-                val held = outside[0]
-                when {
-                    !held.layoutInfo.isAttached -> false
-                    wholeAtItsTop(held) -> true
-                    else -> false.also {
-                        runCatching { onAllNodes(hasScrollToNodeAction())[0].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -3000f) } }
-                    }
+fun ComposeTestRule.scrollTo(sought: SemanticsMatcher, timeoutMillis: Long = 20_000) = tellingWhatIsShown {
+    waitUntil(timeoutMillis) {
+        // What stands outside every list, as a screen's bar does, is in view as it is once it is whole: a bar that went
+        // up with its list as the list was read on comes back first, the list scrolled back as a finger scrolls it.
+        // Read once and judged as read: a window that closes takes what it held away, and that is looked for again.
+        val outside = onAllNodes(sought and !hasAnyAncestor(hasScrollToNodeAction())).fetchSemanticsNodes()
+        if (outside.isNotEmpty()) {
+            val held = outside[0]
+            when {
+                !held.layoutInfo.isAttached -> false
+                wholeAtItsTop(held) -> true
+                else -> false.also {
+                    runCatching { onAllNodes(hasScrollToNodeAction())[0].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -3000f) } }
                 }
-            } else {
-                check(mainClock.autoAdvance) { "While the test's clock is stopped no list scrolls to: ${sought.description}" }
-                runCatching { onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(sought) }.isSuccess
             }
+        } else {
+            check(mainClock.autoAdvance) { "While the test's clock is stopped no list scrolls to: ${sought.description}" }
+            runCatching { onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(sought) }.isSuccess
         }
-    } catch (e: ComposeTimeoutException) {
-        val held = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
-        held.fetchSemanticsNodes().indices.forEach { held[it].printToLog("ScreenHeld", maxDepth = 0) }
-        throw e
     }
 }
 
@@ -375,13 +386,17 @@ fun ComposeTestRule.openTheDashboardsMore() {
         .performClick()
 }
 
-/**
- * Keeps a picture of the whole screen, dialogs included, among the run's artefacts, under
- * `screenshots/`. A picture the device does not give, or one that cannot be written, is left out
- * with a line in the log: it is a record of the run, not something the test checks.
- */
+/** Keeps a picture of the whole screen, dialogs included, among the run's artefacts, as [keep] does. */
 fun ComposeTestRule.keepScreenshot(name: String) {
-    val picture = picture()
+    keep(picture(), name)
+    assertNoLooseLetters(name)
+}
+
+/**
+ * Keeps [picture] among the run's artefacts, under `screenshots/`. One the device did not give, or that cannot be
+ * written, is left out with a line in the log: it is a record of the run, not something the test checks.
+ */
+private fun keep(picture: Bitmap?, name: String) {
     if (picture == null) {
         println("No screenshot for $name: the device gave none")
     } else {
@@ -391,7 +406,6 @@ fun ComposeTestRule.keepScreenshot(name: String) {
             println("No screenshot for $name: ${e.message}")
         }
     }
-    assertNoLooseLetters(name)
 }
 
 /** The whole screen as the device shows it now, dialogs included; null where the device gives no picture of it. */
