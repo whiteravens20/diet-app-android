@@ -181,7 +181,7 @@ class NotificationTextTest {
                 "Jutro gotujesz na zapas: Owsianka i Gulasz, też na pojutrze; Zupa, też na kolację. " +
                     "Wyjmij dziś z zamrażarki na jutro: Salmon, porcja 120 g.",
                 "Wyjmij dziś z zamrażarki na jutro: Turkey breast, 4 paczki (210, 200, 50 i 165 g), razem 625 g: " +
-                    "na śniadanie i obiad, a 150 g zostanie na śniadanie w niedzielę.",
+                    "na śniadanie i obiad, a 150 g na śniadanie w niedzielę.",
                 "W dzienniku z 7 listopada nic nie ma: zapisz, co zjedzone.",
                 "W dzienniku nic jeszcze dziś nie ma: zapisz, co zjedzone.",
                 "Powiadomienie, którego ta wersja aplikacji nie umie pokazać.",

@@ -160,7 +160,7 @@ class SeamsLinesTest {
         eye.check("plans-pot-lines") { language, lines ->
             val (rest, held, kept) =
                 if (language == "en") Triple("The pot will have 0.3 servings left", "From the pot at most 2.2 servings: no more was cooked.", "1.9 servings")
-                else Triple("W garnku zostanie 0,3 porcji", "Z garnka najwyżej 2,2 porcji: więcej nie ugotowano.", "1,9 porcji")
+                else Triple("Reszta w garnku: 0,3 porcji", "Z garnka najwyżej 2,2 porcji: więcej nie ugotowano.", "1,9 porcji")
             assertTrue(lines.toString(), lines.any { it.startsWith(rest) })
             // Held once alone: the meal whose rest went says where it went instead.
             assertTrue(lines.toString(), lines.count { it == held } == 1)
@@ -544,7 +544,7 @@ class SeamsLinesTest {
         eye.check("pantry-eaten-take") { language, lines ->
             val (title, milk) =
                 if (language == "en") "Take what was eaten off the pantry" to "eaten 250 ml · in the pantry 150 ml · you take 150 ml"
-                else "Zdejmij ze spiżarni to, co zjedzono" to "zjedzone 250 ml · w spiżarni 150 ml · zdejmiesz 150 ml"
+                else "Zdejmij ze spiżarni to, co zjedzono" to "zjedzone: 250 ml · w spiżarni: 150 ml · zdejmiesz: 150 ml"
             assertTrue(lines.toString(), title in lines)
             assertTrue(lines.toString(), milk in lines)
             // One person's portion is named by nobody.
@@ -587,7 +587,7 @@ class SeamsLinesTest {
         eye.check("pantry-eaten-borrowed") { language, lines ->
             val (eggs, lent) =
                 if (language == "en") "eaten 2 pieces (110 g) · in the pantry 1 piece (55 g) · you take 2 pieces (110 g)" to "of which 1 piece (55 g) from Ewa's pantry"
-                else "zjedzone 2 sztuki (110 g) · w spiżarni 1 sztuka (55 g) · zdejmiesz 2 sztuki (110 g)" to "w tym 1 sztuka (55 g) ze spiżarni: Ewa"
+                else "zjedzone: 2 sztuki (110 g) · w spiżarni: 1 sztuka (55 g) · zdejmiesz: 2 sztuki (110 g)" to "w tym 1 sztuka (55 g) ze spiżarni: Ewa"
             assertTrue(lines.toString(), eggs in lines)
             assertTrue(lines.toString(), lent in lines)
         }

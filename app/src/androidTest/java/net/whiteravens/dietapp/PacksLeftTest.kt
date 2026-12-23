@@ -86,10 +86,10 @@ class PacksLeftTest {
     fun aFoodLeftOfInSeveralPacksIsSaidOnceItsRestsAddedUpInPolish() {
         assertEquals(
             listOf(
-                "Pierś z kurczaka: zostaje razem 543 g z 3 opakowań po 500 g, z każdego ponad jedna piąta",
-                "Szpinak: zostaje razem 61 g z 2 opakowań po 200 g, z jednego ponad jedna piąta",
-                "Tofu twarde: zostaje razem 70 g z 2 opakowań po 400 g",
-                "Boczek: zostaje 19 g z opakowania 150 g",
+                "Pierś z kurczaka: reszta z 3 opakowań po 500 g to razem 543 g, z każdego ponad jedna piąta",
+                "Szpinak: reszta z 2 opakowań po 200 g to razem 61 g, z jednego ponad jedna piąta",
+                "Tofu twarde: reszta z 2 opakowań po 400 g to razem 70 g",
+                "Boczek: reszta z opakowania 150 g to 19 g",
             ),
             foodsLeftIn("pl", listOf("Pierś z kurczaka", "Szpinak", "Tofu twarde", "Boczek")),
         )

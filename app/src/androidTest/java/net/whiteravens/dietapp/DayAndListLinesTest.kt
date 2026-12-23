@@ -132,7 +132,7 @@ class DayAndListLinesTest {
                 assertTrue(lines.toString(), lines.any { it.startsWith("• Bacon, 220 g: the plan eats at most 130 g of it in 2 days") })
             } else {
                 assertTrue(lines.toString(), "Zostaje w zamrażarce:" in lines)
-                assertTrue(lines.toString(), lines.any { it.startsWith("• Boczek, 220 g: w dwa dni plan zje z tego najwyżej 130 g") })
+                assertTrue(lines.toString(), lines.any { it.startsWith("• Boczek, 220 g: w dwa dni plan zje z tego nie więcej niż 130 g") })
             }
             assertEquals(lines.toString(), 2, lines.count { it.startsWith("• ") })
         }
@@ -173,7 +173,7 @@ class DayAndListLinesTest {
                 assertTrue(lines.toString(), "220 g more stays in the freezer: the plan does not thaw it." in lines)
             } else {
                 assertTrue(lines.toString(), "Ze spiżarni: Adam 700 g" in lines)
-                assertTrue(lines.toString(), "W zamrażarce zostaje jeszcze 220 g: plan tego nie rozmraża." in lines)
+                assertTrue(lines.toString(), "Jeszcze w zamrażarce: 220 g. Plan tego nie rozmraża." in lines)
             }
         }
     }

@@ -323,15 +323,15 @@
         <item quantity="other">Produkty nietrwałe po otwarciu, liczone razem z drugim planem (%3$s): oba jadłospisy zużywają %2$s%% tego, co kupują, a z %1$d opakowania zostaje ponad jedna piąta.</item>
     </plurals>
     <string name="plans_rest_of_pack">w tym %1$s, żeby nic nie zostało w opakowaniu</string>
-    <string name="plans_packs_left">%1$s: zostaje %2$s z opakowania %3$s</string>
-    <string name="plans_packs_left_much">%1$s: zostaje %2$s z opakowania %3$s, ponad jedna piąta</string>
-    <string name="plans_packs_left_total">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s</string>
-    <string name="plans_packs_left_total_all_much">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s, z każdego ponad jedna piąta</string>
+    <string name="plans_packs_left">%1$s: reszta z opakowania %3$s to %2$s</string>
+    <string name="plans_packs_left_much">%1$s: reszta z opakowania %3$s to %2$s, ponad jedna piąta</string>
+    <string name="plans_packs_left_total">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s</string>
+    <string name="plans_packs_left_total_all_much">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s, z każdego ponad jedna piąta</string>
     <plurals name="plans_packs_left_total_much">
-        <item quantity="one">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s, z jednego ponad jedna piąta</item>
-        <item quantity="few">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s, z %5$s ponad jedna piąta</item>
-        <item quantity="many">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s, z %5$s ponad jedna piąta</item>
-        <item quantity="other">%1$s: zostaje razem %2$s z %3$s opakowań po %4$s, z %5$s ponad jedna piąta</item>
+        <item quantity="one">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s, z jednego ponad jedna piąta</item>
+        <item quantity="few">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s, z %5$s ponad jedna piąta</item>
+        <item quantity="many">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s, z %5$s ponad jedna piąta</item>
+        <item quantity="other">%1$s: reszta z %3$s opakowań po %4$s to razem %2$s, z %5$s ponad jedna piąta</item>
     </plurals>
     <string name="plans_packs_keep">Dodaj do spiżarni</string>
     <string name="plans_packs_in_pantry">Dodano do spiżarni.</string>
@@ -354,8 +354,8 @@
     <string name="freezing_rule_use_by">Zamroź najpóźniej w\u00A0dniu z\u00A0„Należy spożyć do” na opakowaniu.</string>
     <string name="freezing_rule_thaw">Rozmrażaj w\u00A0lodówce.</string>
     <string name="freezing_rule_refreeze">Rozmrożonego surowego mięsa ani ryby nie zamrażaj ponownie.</string>
-    <string name="freezing_portion_plans">Dziel na porcje do %1$s: tyle twoje plany jedzą tego najwyżej w\u00A0dwa dni, a\u00A0z\u00A0zamrażarki plan bierze tylko całe paczki.</string>
-    <string name="freezing_portion_plan">Część na później dziel na porcje do %1$s: tyle ten plan je tego najwyżej w\u00A0dwa dni, a\u00A0z\u00A0zamrażarki plan bierze tylko całe paczki.</string>
+    <string name="freezing_portion_plans">Dziel na porcje nie większe niż %1$s: tyle twoje plany jedzą tego najwyżej w\u00A0dwa dni, a\u00A0z\u00A0zamrażarki plan bierze tylko całe paczki.</string>
+    <string name="freezing_portion_plan">Część na później dziel na porcje nie większe niż %1$s: tyle ten plan je tego najwyżej w\u00A0dwa dni, a\u00A0z\u00A0zamrażarki plan bierze tylko całe paczki.</string>
     <string name="plans_thaw_tomorrow">Wyjmij z zamrażarki na jutro: %1$s.</string>
     <string name="plans_thaw_today">Tego dnia wyjmij z zamrażarki jak najwcześniej: %1$s.</string>
     <string name="plans_thaw_item">%1$s, porcja %2$s</string>
@@ -377,16 +377,16 @@
     <string name="plans_packs_from_freezer">Z zamrażarki, z tego, co w niej było, gdy plan powstał: %1$s.</string>
     <string name="plans_stays_frozen_title">Zostaje w\u00A0zamrażarce:</string>
     <plurals name="plans_stays_frozen_whole">
-        <item quantity="one">%1$s, %2$s: w\u00A0dwa dni plan zje z\u00A0tego najwyżej %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje do %4$s.</item>
-        <item quantity="few">%1$s, %2$s, %3$s\u00A0paczki: w\u00A0dwa dni plan zje z\u00A0tego najwyżej %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje do %4$s.</item>
-        <item quantity="many">%1$s, %2$s, %3$s\u00A0paczek: w\u00A0dwa dni plan zje z\u00A0tego najwyżej %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje do %4$s.</item>
-        <item quantity="other">%1$s, %2$s, %3$s\u00A0paczki: w\u00A0dwa dni plan zje z\u00A0tego najwyżej %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje do %4$s.</item>
+        <item quantity="one">%1$s, %2$s: w\u00A0dwa dni plan zje z\u00A0tego nie więcej niż %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje nie większe niż %4$s.</item>
+        <item quantity="few">%1$s, %2$s, %3$s\u00A0paczki: w\u00A0dwa dni plan zje z\u00A0tego nie więcej niż %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje nie większe niż %4$s.</item>
+        <item quantity="many">%1$s, %2$s, %3$s\u00A0paczek: w\u00A0dwa dni plan zje z\u00A0tego nie więcej niż %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje nie większe niż %4$s.</item>
+        <item quantity="other">%1$s, %2$s, %3$s\u00A0paczki: w\u00A0dwa dni plan zje z\u00A0tego nie więcej niż %4$s, a\u00A0rozmrożone trzeba zjeść w\u00A02\u00A0dni. Mrożąc, dziel na porcje nie większe niż %4$s.</item>
     </plurals>
     <string name="plans_stays_frozen_later">%1$s, %2$s: zamrożone po ułożeniu planu, a\u00A0plan liczy zamrażarkę z\u00A0dnia, w\u00A0którym powstał. Ułóż plan ponownie, żeby z\u00A0tego skorzystał.</string>
-    <string name="plans_packs_from_freezer_item_left">%1$s, porcja %2$s, z niej plan zje %3$s</string>
+    <string name="plans_packs_from_freezer_item_left">%1$s, porcja %2$s, z czego w planie %3$s</string>
     <string name="plans_use_up_ask">Co by je zużyło?</string>
     <string name="plans_use_up_asking">Szukam…</string>
-    <string name="plans_use_up_takes">bierze o %1$s więcej: %2$s, a z opakowania zostałoby %3$s</string>
+    <string name="plans_use_up_takes">bierze dodatkowo: %2$s, %1$s; po zamianie reszta z opakowania to %3$s</string>
     <string name="plans_use_up_energy">Posiłek: %1$s → %2$s kcal · białko %3$s → %4$s g</string>
     <string name="plans_use_up_none">Nic, co może zastąpić któryś posiłek, nie zostawiłoby mniej z tych opakowań.</string>
     <string name="plans_use_up_swap">%1$s (zamiast: %2$s)</string>
@@ -1076,7 +1076,7 @@
     <string name="shopping_of_total">(z %1$s)</string>
     <string name="shopping_best_before">najlepiej spożyć przed %1$s</string>
     <string name="shopping_from_pantries">Ze spiżarni: %1$s</string>
-    <string name="shopping_frozen_kept">W\u00A0zamrażarce zostaje jeszcze %1$s: plan tego nie rozmraża.</string>
+    <string name="shopping_frozen_kept">Jeszcze w\u00A0zamrażarce: %1$s. Plan tego nie rozmraża.</string>
     <string name="shopping_buy_packs">Kupione w opakowaniach: %1$s, %2$s</string>
     <plurals name="shopping_buy_later">
         <item quantity="one">Z tego %1$d opakowanie kup najwcześniej %2$s (%3$s).</item>
@@ -1112,7 +1112,7 @@
     </plurals>
     <string name="shopping_proposal_merge_how">Zamień to w planie.</string>
     <string name="shopping_proposal_merge_then">Ta lista powie wtedy, że nie odpowiada już planowi i będzie można ją zaktualizować.</string>
-    <string name="shopping_proposal_leftover">%1$s: z opakowania %3$s zostanie %2$s, a po otwarciu szybko się psuje</string>
+    <string name="shopping_proposal_leftover">%1$s: reszta z opakowania %3$s to %2$s, a po otwarciu szybko się psuje</string>
     <string name="shopping_proposal_leftover_how">Zobacz w planie, co by to zużyło.</string>
 
     <!-- Profile -->
@@ -1488,7 +1488,7 @@
     <string name="amount_ml">%1$s ml</string>
     <string name="amount_with_grams">%1$s (%2$s)</string>
     <string name="far_beyond_title">Tyle na pewno?</string>
-    <string name="far_beyond_need">%1$s to około %2$s, a lista potrzebuje %3$s.</string>
+    <string name="far_beyond_need">%1$s to około %2$s. Potrzeba: %3$s.</string>
     <string name="far_beyond_pack">%1$s to około %2$s, ponad trzy opakowania po %3$s.</string>
     <string name="far_beyond_change">Popraw</string>
     <string name="far_beyond_save">Zapisz</string>
@@ -2622,7 +2622,7 @@
     <string name="plans_leftover_pot_title">Resztka z\u00A0garnka</string>
     <string name="plans_leftover_pot_intro">%1$s: to, co zostanie w\u00A0garnku obok porcji tego posiłku, zajmie miejsce posiłku następnego dnia. Danie jest już ugotowane, więc nie trafi na listę zakupów.</string>
     <string name="plans_leftover_pot_summary">Ten posiłek zostaje taki, jaki jest.</string>
-    <string name="plans_pot_rest">W\u00A0garnku zostanie %1$s, %2$s\u00A0kcal: to można zjeść następnego dnia.</string>
+    <string name="plans_pot_rest">Reszta w\u00A0garnku: %1$s, %2$s\u00A0kcal. Można ją zjeść następnego dnia.</string>
     <string name="plans_pot_held">Z\u00A0garnka najwyżej %1$s: więcej nie ugotowano.</string>
     <string name="plans_pot_action">Resztka z\u00A0garnka…</string>
     <string name="plans_leftover_offline">Wymaga połączenia z siecią.</string>
@@ -2924,7 +2924,7 @@
     <string name="notifications_thaw_parcel_one">paczka %1$s</string>
     <string name="notifications_thaw_food">%1$s, %2$s</string>
     <string name="notifications_thaw_food_for">%1$s, %2$s: na %3$s</string>
-    <string name="notifications_thaw_later">%1$s, a\u00A0%2$s zostanie na %3$s</string>
+    <string name="notifications_thaw_later">%1$s, a\u00A0%2$s na %3$s</string>
     <string name="notifications_thaw_later_for">%1$s %2$s</string>
     <string name="notifications_thaw_later_next_day">następny dzień</string>
     <string name="notifications_thaw_left">%1$s; %2$s poza planem</string>
@@ -3079,7 +3079,7 @@
     <string name="eaten_pantry_take_title">Zdejmij ze spiżarni to, co zjedzono</string>
     <string name="eaten_pantry_take_note">Na ten dzień nie ma listy zakupów, więc spiżarnia sama nie odejmie tego, co zjedzono.</string>
     <string name="eaten_pantry_by_person">Porcja każdej osoby schodzi najpierw z\u00A0jej spiżarni, a\u00A0to, czego w\u00A0niej brakuje, ze spiżarni drugiej osoby.</string>
-    <string name="eaten_pantry_line">zjedzone\u00A0%1$s\u00A0· w\u00A0spiżarni\u00A0%2$s\u00A0· zdejmiesz\u00A0%3$s</string>
+    <string name="eaten_pantry_line">zjedzone:\u00A0%1$s\u00A0· w\u00A0spiżarni:\u00A0%2$s\u00A0· zdejmiesz:\u00A0%3$s</string>
     <string name="eaten_pantry_take">Zdejmij ze spiżarni</string>
     <string name="eaten_pantry_not_now">Nie teraz</string>
     <string name="eaten_pantry_give_back_title">Oddaj do spiżarni</string>
