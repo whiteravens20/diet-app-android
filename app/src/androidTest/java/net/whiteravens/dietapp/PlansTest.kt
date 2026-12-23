@@ -402,7 +402,10 @@ class PlansTest {
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.pantry_title)).performClick()
         screen.scrollToText(text(R.string.pantry_frozen))
-        screen.onNode(opening(text(R.string.pantry_change_of, text(R.string.pantry_frozen_name, rest.name)))).assertExists()
+        // A rest bigger than the plan's portion of it lies there in packages, each told from the others by its number.
+        val held = packages().size
+        val names = if (held == 1) listOf(text(R.string.pantry_frozen_name, rest.name)) else (1..held).map { text(R.string.pantry_frozen_package_name, rest.name, it) }
+        names.forEach { screen.onNode(opening(text(R.string.pantry_change_of, it))).assertExists() }
         screen.keepScreenshot("pantry-a-frozen-row")
     }
 
