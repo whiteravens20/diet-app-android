@@ -447,7 +447,7 @@ class MealPlanRepository @Inject constructor(
                     fromTitle = suggestion.from.title,
                     toId = suggestion.to.id,
                     toTitle = suggestion.to.title,
-                    takes = suggestion.takes.map { UseUpTake(it.name, it.unit, it.amount, it.left) },
+                    takes = suggestion.takes.map { UseUpTake(it.name, it.unit, it.amount, it.left, it.packs) },
                     before = suggestion.before.toDomain(),
                     after = suggestion.after.toDomain(),
                     reason = suggestion.reason,

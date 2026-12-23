@@ -1153,7 +1153,7 @@ data class UseUpFound(val revision: Int, val swaps: List<UseUpSwap>, val weighed
 
 /**
  * A recipe in the place of a meal that would use up what the plan opens: the meal, the recipe it
- * holds and the one that would come, what it takes more of each pack and what would be left of it,
+ * holds and the one that would come, what it takes more of each food and what would be left of it,
  * what the meal holds before and after, a model's sentence on it, and the note of a model's pick.
  */
 data class UseUpSwap(
@@ -1170,8 +1170,8 @@ data class UseUpSwap(
     val pick: String?,
 )
 
-/** What a swap takes more of a pack, and what would be left of the pack. */
-data class UseUpTake(val name: String, val unit: String, val amount: Int, val left: Int)
+/** What a swap takes more of a food, what would be left of it in its packs, all of them together, and in how many of them. */
+data class UseUpTake(val name: String, val unit: String, val amount: Int, val left: Int, val packs: Int)
 
 /**
  * What a plan's menu buys and uses of the packs that do not keep once opened, and the packs it does not finish; of a

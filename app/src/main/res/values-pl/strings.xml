@@ -388,6 +388,8 @@
     <string name="plans_use_up_ask">Co by je zużyło?</string>
     <string name="plans_use_up_asking">Szukam…</string>
     <string name="plans_use_up_takes">bierze dodatkowo: %2$s, %1$s; po zamianie reszta z opakowania to %3$s</string>
+    <string name="plans_use_up_takes_packs">bierze dodatkowo: %2$s, %1$s; po zamianie reszta z\u00a0%4$s\u00a0opakowań to razem %3$s</string>
+    <string name="plans_use_up_takes_all">bierze dodatkowo: %2$s, %1$s; po zamianie z\u00a0opakowania nic nie zostanie</string>
     <string name="plans_use_up_energy">Posiłek: %1$s → %2$s kcal · białko %3$s → %4$s g</string>
     <string name="plans_use_up_none">Nic, co może zastąpić któryś posiłek, nie zostawiłoby mniej z tych opakowań.</string>
     <string name="plans_use_up_swap">%1$s (zamiast: %2$s)</string>

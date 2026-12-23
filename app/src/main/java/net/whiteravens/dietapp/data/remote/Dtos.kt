@@ -2749,9 +2749,12 @@ data class DayVariationsDto(
 @Serializable
 data class RecipeRefDto(val id: String, val title: String)
 
-/** What a swap that uses up a pack takes more of it, and what would be left of the pack, to the gram or millilitre. */
+/**
+ * What a swap that uses up packs takes more of a food, and what would be left of it in its packs, all of them together,
+ * to the gram or millilitre; and in how many of them, which an older instance does not say.
+ */
 @Serializable
-data class UseUpTakeDto(val ingredientId: String, val name: String, val unit: String, val amount: Int, val left: Int)
+data class UseUpTakeDto(val ingredientId: String, val name: String, val unit: String, val amount: Int, val left: Int, val packs: Int = 1)
 
 @Serializable
 data class PacksBeforeAfterDto(val before: PackTallyDto, val after: PackTallyDto)

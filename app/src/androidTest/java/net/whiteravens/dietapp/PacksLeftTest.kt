@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -17,10 +18,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.FrozenRest
+import net.whiteravens.dietapp.domain.UseUpTake
+import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.ui.screens.plans.FoodLeft
 import net.whiteravens.dietapp.ui.screens.plans.FoodLeftLine
 import net.whiteravens.dietapp.ui.screens.plans.IntoFreezerLine
+import net.whiteravens.dietapp.ui.screens.plans.useUpTakeText
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,8 +34,8 @@ import java.util.Locale
 
 /**
  * The lines of the packs a plan leaves something in, one a food: one pack as it was said, several added up with of how
- * many of them more than a fifth is left; and what goes into the freezer, one item a food with each rest's day. In
- * English and in Polish.
+ * many of them more than a fifth is left; what goes into the freezer, one item a food with each rest's day; and what a
+ * swap that uses packs up would leave of a food. In English and in Polish.
  */
 @RunWith(AndroidJUnit4::class)
 class PacksLeftTest {
@@ -95,6 +99,28 @@ class PacksLeftTest {
         )
         // The picture of the Polish lines alone: on a phone in Polish no word of one letter of them may stand loose.
         compose.keepScreenshot("plans-packs-left-by-food")
+    }
+
+    @Test
+    fun whatASwapWouldLeaveOfAFoodIsSaidOfItsPackOfItsPacksTogetherOrAsNothing() {
+        val said = mapOf(
+            "en" to listOf(
+                "takes 150 g more of Chicken breast, and 120 g of its pack would be left",
+                "takes 150 g more of Chicken breast, and 536 g in total of its 2 packs would be left",
+                "takes 150 g more of Chicken breast, and nothing of its pack would be left",
+            ),
+            "pl" to listOf(
+                "bierze dodatkowo: Pierś z kurczaka, 150 g; po zamianie reszta z opakowania to 120 g",
+                "bierze dodatkowo: Pierś z kurczaka, 150 g; po zamianie reszta z 2 opakowań to razem 536 g",
+                "bierze dodatkowo: Pierś z kurczaka, 150 g; po zamianie z opakowania nic nie zostanie",
+            ),
+        )
+        val each = EachLanguage(compose)
+        each.show { language ->
+            val name = if (language == "pl") "Pierś z\u00A0kurczaka" else "Chicken breast"
+            listOf(120 to 1, 536 to 2, 0 to 0).forEach { (left, packs) -> Text(useUpTakeText(UseUpTake(name, "g", 150, left, packs))) }
+        }
+        each.check("plans-use-up-takes") { language, shown -> assertEquals(language, said[language], shown) }
     }
 
     @Test

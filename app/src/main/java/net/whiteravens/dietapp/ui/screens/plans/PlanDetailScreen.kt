@@ -129,6 +129,7 @@ import net.whiteravens.dietapp.domain.SwapAsk
 import net.whiteravens.dietapp.domain.SwapOffer
 import net.whiteravens.dietapp.domain.UseUpFound
 import net.whiteravens.dietapp.domain.UseUpSwap
+import net.whiteravens.dietapp.domain.UseUpTake
 import net.whiteravens.dietapp.domain.fitsDiet
 import net.whiteravens.dietapp.ui.common.aimOf
 import net.whiteravens.dietapp.ui.common.amountAgainst
@@ -1215,6 +1216,21 @@ private fun PacksLine(packs: PlanPacks, together: String?, useUp: (@Composable (
 }
 
 /**
+ * What a swap takes more of a food, and what of it would then be left: nothing, the rest of its one pack, or the rests
+ * of several, added up and said of how many.
+ */
+@Composable
+internal fun useUpTakeText(taken: UseUpTake): String {
+    val amount = amountLabel(taken.amount.toDouble(), taken.unit)
+    val left = amountLabel(taken.left.toDouble(), taken.unit)
+    return when {
+        taken.left == 0 -> stringResource(R.string.plans_use_up_takes_all, amount, taken.name)
+        taken.packs > 1 -> stringResource(R.string.plans_use_up_takes_packs, amount, taken.name, left, formatNumber(taken.packs))
+        else -> stringResource(R.string.plans_use_up_takes, amount, taken.name, left)
+    }
+}
+
+/**
  * The swaps that would use up what a plan opens, asked for under its line of packs: each with the
  * meal it is for, what it takes of the packs and what it does to the meal, a model's order and its
  * sentence on each where the user asks for it, and the one taken made as any swap is.
@@ -1257,9 +1273,7 @@ private fun UseUpPanel(
         }
         if (found != null && found.swaps.isEmpty()) Fact(stringResource(R.string.plans_use_up_none))
         found?.swaps?.forEach { swap ->
-            val takes = swap.takes.map { taken ->
-                stringResource(R.string.plans_use_up_takes, amountLabel(taken.amount.toDouble(), taken.unit), taken.name, amountLabel(taken.left.toDouble(), taken.unit))
-            }
+            val takes = swap.takes.map { useUpTakeText(it) }
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

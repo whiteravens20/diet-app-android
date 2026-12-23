@@ -960,12 +960,13 @@ class MealPlanRepositoryTest {
     fun `swaps that would use up what a plan opens are asked for unweighed unless a model is to weigh them, and one is taken as a swap with the revision they were found for and the model's note`() {
         val nutrition = """{"calories":%d,"protein":30,"fat":20,"carbs":50}"""
         val packs = """{"before":{"bought":400,"used":260,"wasted":1},"after":{"bought":400,"used":320,"wasted":0}}"""
-        // The shape the API answers with: as the engine found them, as a model weighed them, and as the engine's own where the model stood aside.
-        fun found(reason: String?, pick: String?, aiMeta: String) =
+        // The shape the API answers with: as the engine found them, as a model weighed them, and as the engine's own where the
+        // model stood aside. An older instance does not say how many packs what is left is in.
+        fun found(reason: String?, pick: String?, aiMeta: String, packsLeft: String = "") =
             """{"revision":7,"suggestions":[{"plannedMealId":"meal-1","date":"2026-10-13","mealType":"lunch",""" +
                 """"from":{"id":"recipe-1","title":"Soup"},"to":{"id":"recipe-2","title":"Feta salad"},"servings":1.5,""" +
                 """"before":${nutrition.format(500)},"after":${nutrition.format(480)},""" +
-                """"takes":[{"ingredientId":"feta","name":"Feta","unit":"g","amount":60,"left":40}],"packs":$packs,""" +
+                """"takes":[{"ingredientId":"feta","name":"Feta","unit":"g","amount":60,"left":40$packsLeft}],"packs":$packs,""" +
                 """"reason":${reason?.let { "\"$it\"" }},"pick":${pick?.let { "\"$it\"" }}}],"aiMeta":$aiMeta}"""
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(found(null, null, "null")))
         server.enqueue(
@@ -975,7 +976,7 @@ class MealPlanRepositoryTest {
         )
         server.enqueue(
             MockResponse().setHeader("Content-Type", "application/json").setBody(
-                found("Uses the feta.", "note-1", """{"provider":"openrouter","model":"m","failoverChain":[],"usedDeterministicFallback":false,"fallbackReason":null,"reason":null}"""),
+                found("Uses the feta.", "note-1", """{"provider":"openrouter","model":"m","failoverChain":[],"usedDeterministicFallback":false,"fallbackReason":null,"reason":null}""", packsLeft = ""","packs":2"""),
             ),
         )
         server.enqueue(answer("meal-plan-swap-apply"))
@@ -994,7 +995,7 @@ class MealPlanRepositoryTest {
                 fromTitle = "Soup",
                 toId = "recipe-2",
                 toTitle = "Feta salad",
-                takes = listOf(UseUpTake("Feta", "g", 60, 40)),
+                takes = listOf(UseUpTake("Feta", "g", 60, 40, packs = 1)),
                 before = Nutrition(500.0, 30.0, 20.0, 50.0),
                 after = Nutrition(480.0, 30.0, 20.0, 50.0),
                 reason = null,
@@ -1008,6 +1009,7 @@ class MealPlanRepositoryTest {
         assertEquals("quota_exhausted", byEngine.fallbackReason)
         assertTrue(weighed.weighed)
         assertEquals("Uses the feta.", weighed.swaps.single().reason)
+        assertEquals(listOf(UseUpTake("Feta", "g", 60, 40, packs = 2)), weighed.swaps.single().takes)
         val first = server.takeRequest()
         assertEquals("/api/meal-plans/plan-1/use-up", first.path)
         assertEquals("{}", first.body.readUtf8())

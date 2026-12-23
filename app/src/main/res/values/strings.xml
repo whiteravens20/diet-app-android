@@ -365,6 +365,8 @@
     <string name="plans_use_up_ask">What would use them up?</string>
     <string name="plans_use_up_asking">Looking…</string>
     <string name="plans_use_up_takes">takes %1$s more of %2$s, and %3$s of its pack would be left</string>
+    <string name="plans_use_up_takes_packs">takes %1$s more of %2$s, and %3$s in total of its %4$s\u00A0packs would be left</string>
+    <string name="plans_use_up_takes_all">takes %1$s more of %2$s, and nothing of its pack would be left</string>
     <string name="plans_use_up_energy">The meal: %1$s → %2$s kcal · protein %3$s → %4$s g</string>
     <string name="plans_use_up_none">Nothing that may take the place of a meal would leave less of these packs.</string>
     <string name="plans_use_up_swap">%1$s in place of %2$s</string>
