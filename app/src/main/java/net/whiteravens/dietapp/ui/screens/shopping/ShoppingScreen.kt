@@ -685,11 +685,6 @@ internal fun ShoppingItemRow(
     val grams = perPiece != null && inGrams
     /** What a field shows of [pieces] of the row: whole grams where it is typed in grams. */
     fun shown(pieces: Double, inG: Boolean): String = if (inG && perPiece != null) gramsField(pieces, perPiece) else fieldOf(pieces, locale)
-    /** The row's pieces of what a field holds. */
-    fun piecesOf(field: String, inG: Boolean): Double {
-        val amount = typed(field) ?: 0.0
-        return if (inG && perPiece != null) piecesOfGrams(amount, perPiece) else amount
-    }
     // What the row keeps when the screen saves it (its card scrolled away, the phone turned) is named by the row, and the
     // fields by the row as the server has it too: a restored state is not checked against what it was begun from, so
     // without the names a card scrolled back after a new list took the old list's fields, and a row changed elsewhere
@@ -717,8 +712,10 @@ internal fun ShoppingItemRow(
     var loose by rememberSaveable(item.id, server, key = "shopping-loose:${item.id}:$server") {
         mutableStateOf(item.boughtLooseOn != null)
     }
-    val homeNow = piecesOf(home, typedIn)
-    val boughtNow = piecesOf(bought, typedIn)
+    /** What a field says of an amount the server has as [kept]. */
+    fun amountIn(field: String, kept: Double): Double = keptOrTyped(field, shown(kept, typedIn), kept, perPiece.takeIf { typedIn })
+    val homeNow = amountIn(home, item.atHome)
+    val boughtNow = amountIn(bought, boughtOf(item))
     // What is left to buy follows the fields while they are typed in.
     val remaining = (item.totalQuantity - homeNow - boughtNow).coerceAtLeast(0.0)
     val pending = rowChange(item, homeNow, boughtNow, loose)

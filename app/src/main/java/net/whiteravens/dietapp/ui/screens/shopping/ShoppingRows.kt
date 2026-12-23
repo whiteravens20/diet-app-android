@@ -57,3 +57,14 @@ fun gramsField(pieces: Double, perPiece: Double): String = if (pieces <= 0.0) ""
 
 /** The pieces of [perPiece] grams each that [grams] come to, to the hundredth: what the API keeps of grams typed. */
 fun piecesOfGrams(grams: Double, perPiece: Double): Double = (grams / perPiece * 100).roundToLong() / 100.0
+
+/**
+ * The amount a field holds, in the row's unit: as the server has it ([kept]) while the [field] still shows it as it was
+ * begun ([shown]), which rounds it, so that an amount nobody touched is not sent back rounded; else what was typed, in
+ * grams where pieces of [perPiece] grams each are typed so.
+ */
+fun keptOrTyped(field: String, shown: String, kept: Double, perPiece: Double?): Double {
+    if (field == shown) return kept
+    val amount = typed(field) ?: 0.0
+    return if (perPiece == null) amount else piecesOfGrams(amount, perPiece)
+}

@@ -68,6 +68,19 @@ class ShoppingRowsTest {
     }
 
     @Test
+    fun `an amount nobody touched stays what the server has, though its field shows it rounded`() {
+        // Two packs of 400 g of spinach in handfuls of 30 g are 13⅓ of them, and two and a half onions of 33 g weigh 82.5 g.
+        val handfuls = 400.0 / 30.0
+        assertEquals(handfuls, keptOrTyped("13.33", shown = "13.33", kept = handfuls, perPiece = null), 0.0)
+        assertEquals(2.5, keptOrTyped("83", shown = "83", kept = 2.5, perPiece = 33.0), 0.0)
+
+        assertEquals(13.0, keptOrTyped("13", shown = "13.33", kept = handfuls, perPiece = null), 0.0)
+        assertEquals(3.0, keptOrTyped("99", shown = "83", kept = 2.5, perPiece = 33.0), 0.0)
+        assertEquals("a field emptied says there is none", 0.0, keptOrTyped("", shown = "83", kept = 2.5, perPiece = 33.0), 0.0)
+        assertEquals(0.0, keptOrTyped("", shown = "", kept = 0.0, perPiece = null), 0.0)
+    }
+
+    @Test
     fun `packs taken for bought give the row what was at home and what the packs hold, and tick it`() {
         val inPacks = feta.copy(purchasedQuantity = null, packs = RowPacks(2, 200.0, "g", 400.0))
 
