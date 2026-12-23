@@ -39,6 +39,15 @@ class ShoppingRowsTest {
     }
 
     @Test
+    fun `a field holds an amount or nothing, and no number without an end, which only a paste can bring`() {
+        assertEquals(12.5, amountTyped(" 12,5 ")!!, 0.0)
+        assertEquals(0.0, amountTyped("0")!!, 0.0)
+        listOf("", "-3", "much", "1e999", "Infinity", "NaN").forEach { assertNull(it, amountTyped(it)) }
+        assertEquals(0.0, typed("1e999")!!, 0.0)
+        assertEquals(0.0, keptOrTyped("Infinity", shown = "83", kept = 2.5, perPiece = null), 0.0)
+    }
+
+    @Test
     fun `what is at home is sent alone where only it changed, so that what was bought beyond it stays`() {
         assertEquals(150.0, boughtOf(feta), 0.0)
         assertEquals(RowChange(atHome = 200.0), rowChange(feta, home = 200.0, bought = 150.0))

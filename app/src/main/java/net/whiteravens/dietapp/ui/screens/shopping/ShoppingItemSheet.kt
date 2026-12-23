@@ -203,8 +203,8 @@ private fun besideOf(pieces: Double, inGrams: Boolean, perPiece: Double?, unit: 
 }
 
 /**
- * A field of a row's amount, in [unit], with [beside] after the unit where there is something to say beside it; a
- * number under nothing is not taken, an empty field is.
+ * A field of a row's amount, in [unit], with [beside] after the unit where there is something to say beside it: it takes
+ * an amount ([amountTyped]) or nothing at all.
  */
 @Composable
 private fun AmountField(
@@ -221,7 +221,7 @@ private fun AmountField(
     OutlinedField(
         value = value,
         onValueChange = onValue,
-        accept = { typedNow -> typedNow.takeIf { it.isBlank() || it.trim().replace(',', '.').toDoubleOrNull()?.let { amount -> amount >= 0 } == true } },
+        accept = { typedNow -> typedNow.takeIf { it.isBlank() || amountTyped(it) != null } },
         label = { Text(label) },
         suffix = { Text(suffix) },
         singleLine = true,

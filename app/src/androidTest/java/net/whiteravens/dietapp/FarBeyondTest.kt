@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.RowPacks
@@ -121,6 +122,23 @@ class FarBeyondTest {
         open(spinach, sent)
 
         compose.onNode(bought).performTextInput("13")
+        compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(RowChange(have = 13.0)), sent)
+    }
+
+    @Test
+    fun aNumberWithoutAnEndPastedIntoTheFieldIsNotTaken() {
+        val sent = mutableListOf<RowChange>()
+        open(spinach, sent)
+
+        compose.onNode(bought).performTextInput("13")
+        listOf("1e999", "Infinity", "-5", "a dozen").forEach { pasted ->
+            compose.onNode(bought).performTextReplacement(pasted)
+            compose.waitForIdle()
+            compose.onNode(bought).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("13")))
+        }
         compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
         compose.waitForIdle()
 

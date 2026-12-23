@@ -8,9 +8,14 @@ import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.domain.farBeyond
 import kotlin.math.roundToLong
 
-/** A number somebody typed into a field of a row: nothing for an empty field, never under nothing; a comma is a decimal sign too. */
-fun typed(field: String): Double? =
-    if (field.isBlank()) null else (field.trim().replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+/**
+ * The amount a field of a row holds, a comma being a decimal sign too: null for what is no number, for one under nothing,
+ * and for one too large to be one, as a pasted `1e999` is, which no request can carry.
+ */
+fun amountTyped(field: String): Double? = field.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+
+/** A number somebody typed into a field of a row: nothing for an empty field, zero for what is no amount. */
+fun typed(field: String): Double? = if (field.isBlank()) null else amountTyped(field) ?: 0.0
 
 /** What was bought for a row beyond what is at home, as the API has it. */
 fun boughtOf(item: ShoppingItem): Double = (item.have - item.atHome).coerceAtLeast(0.0)
