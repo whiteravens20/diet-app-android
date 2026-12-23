@@ -51,5 +51,5 @@ fi
 # half as long again on the slowest of GitHub's runners, one in six or seven: at 25 minutes the largest part was stopped
 # there twice in a row, its last tests not begun and none of the others red.
 # shellcheck disable=SC2086 # each holds Gradle's arguments, one or more, or nothing.
-timeout -k 1m 35m ./gradlew -PtestBuildType="$build_type" ${AUTHORITY_ARGUMENT:-} ${NOTIFIED_ACCOUNT:-} \
+timeout -k 1m 35m .github/scripts/gradle-again.sh -PtestBuildType="$build_type" ${AUTHORITY_ARGUMENT:-} ${NOTIFIED_ACCOUNT:-} \
   "${journeys[@]}" "connected${variant}AndroidTest"

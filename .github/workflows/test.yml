@@ -46,21 +46,21 @@ jobs:
           cache-cleanup: never
 
       - name: Build
-        run: ./gradlew assembleDebug
+        run: .github/scripts/gradle-again.sh assembleDebug
 
       # The variant a release is made from, shrunk by R8 with the rules in app/proguard-rules.pro.
       - name: Build the release variant
-        run: ./gradlew assembleRelease
+        run: .github/scripts/gradle-again.sh assembleRelease
 
       # The wire classes against answers a running backend gave, the network stack against a
       # local server, the screens' view models: on the JVM, no device needed.
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        run: .github/scripts/gradle-again.sh testDebugUnitTest
 
       # Android Lint fails the job on an error or a warning, the versions of libraries aside
       # (lint in app/build.gradle.kts).
       - name: Lint
-        run: ./gradlew lintDebug
+        run: .github/scripts/gradle-again.sh lintDebug
 
       - name: Upload the lint report
         if: always()
@@ -98,11 +98,11 @@ jobs:
       # build writes the Play build's in its place.
       - name: Merge the release's manifest
         run: |
-          ./gradlew :app:processReleaseMainManifest
+          .github/scripts/gradle-again.sh :app:processReleaseMainManifest
           cp app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml "$RUNNER_TEMP/release-manifest.xml"
 
       - name: Build the Play bundle
-        run: ./gradlew bundleRelease -Pplay
+        run: .github/scripts/gradle-again.sh bundleRelease -Pplay
 
       # No updater of its own, no permission the app never uses, no Google library and native code for 16 KB pages in
       # the Play build; the release keeps its updater.
@@ -299,7 +299,7 @@ jobs:
 
       - name: Build the app and its tests
         run: >-
-          ./gradlew -PtestBuildType="$BUILD_TYPE"
+          .github/scripts/gradle-again.sh -PtestBuildType="$BUILD_TYPE"
           "assemble$VARIANT" "assemble${VARIANT}AndroidTest"
 
       # The emulator, the instance and the tests share the runner's memory with the build's daemons,
