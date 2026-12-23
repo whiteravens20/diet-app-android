@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -471,10 +472,11 @@ class SeamsLinesTest {
         }
 
         eye.check("pantry-still-good-window") { language, lines ->
-            // The field says it may stay empty in its own mark, heard as its state, as every optional field of the app does.
+            // The field says it may stay empty in its own mark, as every optional field of the app does; it is heard as the
+            // state of the button over the field, which is what a screen reader finds there.
             val (date, optional) = if (language == "en") "New best-before day" to "optional" else "Nowa data ważności" to "opcjonalnie"
             assertTrue(lines.toString(), date in lines)
-            compose.onNode(hasStateDescription(optional) and hasAnyAncestor(isDialog())).assertExists()
+            compose.onNode(hasContentDescription(date) and hasStateDescription(optional) and hasAnyAncestor(isDialog())).assertExists()
         }
     }
 

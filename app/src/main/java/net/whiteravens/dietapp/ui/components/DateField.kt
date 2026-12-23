@@ -23,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.formatDate
 import java.time.Instant
@@ -46,9 +49,11 @@ fun DateField(
     hint: String? = null,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
+    val shown = day?.let { formatDate(it.toString()) }
+    val optionalWord = stringResource(R.string.common_optional)
     Box(modifier) {
         OutlinedField(
-            value = day?.let { formatDate(it.toString()) }.orEmpty(),
+            value = shown.orEmpty(),
             onValueChange = {},
             readOnly = true,
             enabled = false,
@@ -66,7 +71,16 @@ fun DateField(
             optional = optional,
             modifier = Modifier.fillMaxWidth(),
         )
-        Box(Modifier.matchParentSize().clickable(role = Role.Button, onClickLabel = label) { picking = true })
+        // What takes the press lies over the whole field, and a screen reader finds nothing under it: it says what the field shows.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.common_choose_day)) { picking = true }
+                .semantics {
+                    contentDescription = listOfNotNull(label, shown).joinToString()
+                    if (optional) stateDescription = optionalWord
+                },
+        )
     }
 
     if (picking) {

@@ -20,6 +20,7 @@
     <string name="common_save">Zapisz</string>
     <string name="common_edit">Edytuj</string>
     <string name="common_close">Zamknij</string>
+    <string name="common_choose_day">wybrać dzień</string>
     <string name="common_show_password">Pokaż hasło</string>
     <string name="common_hide_password">Ukryj hasło</string>
     <string name="common_password_shown">Hasło jest widoczne.</string>

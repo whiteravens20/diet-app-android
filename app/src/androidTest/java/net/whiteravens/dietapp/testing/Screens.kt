@@ -341,6 +341,14 @@ fun ComposeTestRule.dayChange(item: String) {
 }
 
 /**
+ * What a press opens, by [label], which says what the press does to who hears the screen. A row that opens what can be
+ * done with it shows no button of its own that would name it.
+ */
+fun opening(label: String): SemanticsMatcher = SemanticsMatcher("a press of it is said to do '$label'") { node ->
+    node.config.getOrNull(SemanticsActions.OnClick)?.label?.let { asRead(it) == asRead(label) } == true
+}
+
+/**
  * Asserts that the [fields] stand side by side in one row, in that order: one top, one height, each after the one
  * before. A label that takes two lines makes its field taller than the others, which the top alone does not show.
  */

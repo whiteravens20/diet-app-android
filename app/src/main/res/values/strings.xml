@@ -23,6 +23,8 @@
     <string name="common_save">Save</string>
     <string name="common_edit">Edit</string>
     <string name="common_close">Close</string>
+    <!-- A screen reader says it after "Double-tap to". -->
+    <string name="common_choose_day">choose a day</string>
     <!-- The eye at a field of a secret: what a press does, and what a screen reader is told once it is done. -->
     <string name="common_show_password">Show password</string>
     <string name="common_hide_password">Hide password</string>
