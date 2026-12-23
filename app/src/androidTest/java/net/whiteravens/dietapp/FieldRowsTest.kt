@@ -15,9 +15,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -26,6 +29,8 @@ import net.whiteravens.dietapp.testing.assertInOneRow
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.ui.common.cuisineLabel
 import net.whiteravens.dietapp.ui.common.difficultyLabel
+import net.whiteravens.dietapp.ui.common.formatDate
+import net.whiteravens.dietapp.ui.components.DAY_AND_CLEAR
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.FieldRow
 import net.whiteravens.dietapp.ui.components.SideBySide
@@ -38,6 +43,8 @@ import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import net.whiteravens.dietapp.ui.screens.recipes.DIFFICULTY_AND_CUISINE
 import net.whiteravens.dietapp.ui.screens.recipes.SERVINGS_AND_TIMES
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,8 +53,8 @@ import java.util.Locale
 
 /**
  * Every row of short fields at the narrowest width it stands side by side in, at the usual size of text, in English and
- * in Polish: each field's label takes one line, so the frames stand level. The fields are the screens' own, with their
- * labels, units and the longest of what a choice may show.
+ * in Polish: each field's label takes one line, so the frames stand level, and a day beside its button shows whole. The
+ * fields are the screens' own, with their labels, units and the longest of what a choice may show.
  */
 @RunWith(AndroidJUnit4::class)
 class FieldRowsTest {
@@ -62,7 +69,11 @@ class FieldRowsTest {
     }
 
     /** Lays [row] out in exactly the width it needs, in [language] and at the usual size of text, [fields] placed in it. */
-    private fun atItsNeed(row: FieldRow, language: String, fields: @Composable (place: (Int) -> Modifier) -> Unit) {
+    private fun atItsNeed(row: FieldRow, language: String, fields: @Composable (place: (Int) -> Modifier) -> Unit) =
+        inARoom(row.need, language) { SideBySide(row, fields = fields) }
+
+    /** Shows [content] in [width], in [language] and at the usual size of text. */
+    private fun inARoom(width: Dp, language: String, content: @Composable () -> Unit) {
         compose.setContent {
             DietAppTheme {
                 Surface {
@@ -74,7 +85,7 @@ class FieldRowsTest {
                         LocalResources provides context.resources,
                         LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
                     ) {
-                        Box(Modifier.padding(16.dp).width(row.need)) { SideBySide(row, fields = fields) }
+                        Box(Modifier.padding(16.dp).width(width)) { content() }
                     }
                 }
             }
@@ -99,6 +110,31 @@ class FieldRowsTest {
     @Test fun whenAPlanBeginsAndForHowLongStandLevelInEnglish() = dateAndLength("en")
 
     @Test fun whenAPlanBeginsAndForHowLongStandLevelInPolish() = dateAndLength("pl")
+
+    /** The day of a row of the pantry beside the button that takes it away: the field's text whole, its year too. */
+    private fun dayAndClear(language: String) {
+        val day = formatDate("2026-11-28")
+        inARoom(DAY_AND_CLEAR.need, language) {
+            DateField(said(language, R.string.pantry_best_before), LocalDate.of(2026, 11, 28), onPick = {}, onClear = {})
+        }
+        val field = compose.onNode(hasText(day)).fetchSemanticsNode()
+        val button = compose.onNode(hasText(said(language, R.string.common_clear))).fetchSemanticsNode()
+        assertTrue("the button stands beside the day", field.boundsInRoot.right <= button.boundsInRoot.left)
+        // The frame is 48 dp high and stands at the foot of the field, under its label.
+        val frame = field.boundsInRoot.bottom - with(compose.density) { 24.dp.toPx() }
+        assertEquals("the button is in line with the frame", frame, button.boundsInRoot.center.y, with(compose.density) { 1.dp.toPx() })
+        val layouts = mutableListOf<TextLayoutResult>()
+        field.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+        // As Material lays a field out: 16 dp before the text, 4 dp after it and 48 dp for the calendar.
+        val room = field.boundsInRoot.width - with(compose.density) { 68.dp.toPx() }
+        val takes = layouts.single().multiParagraph.maxIntrinsicWidth
+        assertTrue("$day takes $takes px of $room", takes <= room)
+        compose.keepScreenshot("rows-day-and-clear-$language")
+    }
+
+    @Test fun theDayOfAPantrysRowStandsWholeBesideTheButtonThatTakesItAwayInEnglish() = dayAndClear("en")
+
+    @Test fun theDayOfAPantrysRowStandsWholeBesideTheButtonThatTakesItAwayInPolish() = dayAndClear("pl")
 
     private fun macros(language: String) {
         val labels = listOf(R.string.plans_custom_protein, R.string.plans_custom_fat, R.string.plans_custom_carbs).map { said(language, it) }

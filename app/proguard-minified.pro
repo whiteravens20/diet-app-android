@@ -62,7 +62,7 @@
 -keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); }
 -keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
 -keep class net.whiteravens.dietapp.ui.components.FieldRow { *; }
--keep class net.whiteravens.dietapp.ui.components.DateFieldKt { *** DateField(...); }
+-keep class net.whiteravens.dietapp.ui.components.DateFieldKt { *** DateField(...); *** getDAY_AND_CLEAR(); }
 -keep class net.whiteravens.dietapp.domain.OwnRecipeKt { *** getDIFFICULTIES(); }
 -keep class net.whiteravens.dietapp.ui.screens.plans.FoodLeft { *; }
 -keep class net.whiteravens.dietapp.domain.FrozenRest { *; }

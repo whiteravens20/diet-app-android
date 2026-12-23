@@ -866,17 +866,7 @@ internal fun StillGoodDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.pantry_still_good_intro), style = MaterialTheme.typography.bodyMedium)
-                DateField(
-                    stringResource(R.string.pantry_still_good_date),
-                    day,
-                    onPick = { if (!sending) onDay(it) },
-                    optional = true,
-                )
-                if (day != null) {
-                    TextButton(onClick = { onDay(null) }, enabled = !sending) {
-                        Text(stringResource(R.string.common_clear))
-                    }
-                }
+                DateField(stringResource(R.string.pantry_still_good_date), day, onPick = onDay, enabled = !sending, onClear = { onDay(null) })
                 failure?.let { error ->
                     ErrorBanner(
                         "${stringResource(R.string.pantry_err_still_good)} ${errorMessage(error)}",
@@ -972,15 +962,8 @@ private fun AmountField(
 
 /** The day something is best eaten before, chosen in a calendar, and taken away where there is one. */
 @Composable
-private fun DayField(day: LocalDate?, enabled: Boolean, onDay: (LocalDate?) -> Unit) {
-    val label = stringResource(R.string.pantry_best_before)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DateField(label, day, onPick = { if (enabled) onDay(it) }, Modifier.weight(1f), optional = true)
-        if (day != null) {
-            TextButton(onClick = { onDay(null) }, enabled = enabled) { Text(stringResource(R.string.common_clear)) }
-        }
-    }
-}
+private fun DayField(day: LocalDate?, enabled: Boolean, onDay: (LocalDate?) -> Unit) =
+    DateField(stringResource(R.string.pantry_best_before), day, onPick = onDay, enabled = enabled, onClear = { onDay(null) })
 
 /** An amount as a field holds it: the number in the language's own way, without grouping, to the hundredth. */
 private fun fieldOf(amount: Double, locale: Locale): String =

@@ -483,22 +483,14 @@ internal fun TargetWeightField(form: ProfileForm, unit: WeightUnit, marks: Profi
 internal fun GoalDateField(form: ProfileForm, onEdit: FormEdit) {
     val day = form.targetWeightBy
     val thisYear = LocalDate.now().year
-    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DateField(
-            stringResource(R.string.profile_goal_date),
-            day,
-            onPick = { picked -> onEdit { it.copy(targetWeightBy = picked) } },
-            Modifier.weight(1f),
-            years = minOf(day?.year ?: thisYear, thisYear)..LAST_DIARY_DAY.year,
-            optional = true,
-            hint = stringResource(R.string.profile_goal_date_hint),
-        )
-        if (day != null) {
-            TextButton(onClick = { onEdit { it.copy(targetWeightBy = null) } }, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.common_clear))
-            }
-        }
-    }
+    DateField(
+        stringResource(R.string.profile_goal_date),
+        day,
+        onPick = { picked -> onEdit { it.copy(targetWeightBy = picked) } },
+        years = minOf(day?.year ?: thisYear, thisYear)..LAST_DIARY_DAY.year,
+        hint = stringResource(R.string.profile_goal_date_hint),
+        onClear = { onEdit { it.copy(targetWeightBy = null) } },
+    )
 }
 
 /**

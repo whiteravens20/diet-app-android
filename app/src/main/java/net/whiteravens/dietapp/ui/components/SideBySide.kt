@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** The space between two fields that stand side by side, or one under the other. */
-private val FIELD_GAP = 8.dp
+internal val FIELD_GAP = 8.dp
 
 /** A row of short fields: the width the row asks at the phone's usual size of text, and how its fields share it. */
 internal class FieldRow(val need: Dp, vararg val weights: Float)
