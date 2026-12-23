@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
 import net.whiteravens.dietapp.ui.theme.Motion
 
-/** How many heights on the screen are changing right now: a fold's as it opens or closes. */
+/** How many heights on the screen are changing right now: a fold's as it opens or closes, a row's as it goes or comes back. */
 private var heightsChanging by mutableIntStateOf(0)
 
 /**
@@ -39,6 +40,13 @@ fun LazyItemScope.RowMotion(content: @Composable () -> Unit) {
         ),
     ) { content() }
 }
+
+/**
+ * A row inside a card as it goes and as it is taken back ([here]): the gap it leaves closes behind it, and opens again,
+ * in the same motion.
+ */
+@Composable
+fun GoingRow(here: Boolean, content: @Composable () -> Unit) = ChangingHeight(here, Motion.row(), Motion.row()) { Column { content() } }
 
 /**
  * [content] while it is [here]: its height opens and closes in the motion [size], and it fades in and out in the motion

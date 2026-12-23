@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,15 +26,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,9 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,6 +66,15 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.unitName
 import net.whiteravens.dietapp.ui.components.FreezingTips
+import net.whiteravens.dietapp.ui.components.GoingRow
+import net.whiteravens.dietapp.ui.components.OpenedOf
+import net.whiteravens.dietapp.ui.components.OpeningRow
+import net.whiteravens.dietapp.ui.components.OpensSign
+import net.whiteravens.dietapp.ui.components.ROW_SIDE
+import net.whiteravens.dietapp.ui.components.RowAction
+import net.whiteravens.dietapp.ui.components.RowSheet
+import net.whiteravens.dietapp.ui.components.SwipedAway
+import net.whiteravens.dietapp.ui.components.rememberRowSheetState
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
@@ -123,10 +133,11 @@ fun PantryScreen(
     val removed by viewModel.removedLater.collectAsStateWithLifecycle()
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val undoFor = undoForMillis()
-    // A row removed is not shown while it can be taken back, nor until the server has its removal.
-    val groups = state.groups.mapNotNull { (category, rows) ->
-        rows.filter { it.id !in hidden }.takeIf { it.isNotEmpty() }?.let { category to it }
-    }
+    // A row removed is out of sight while it can be taken back, and until the server has its removal; its card goes with
+    // the last of its rows.
+    val groups = state.groups.filter { (_, rows) -> rows.any { it.id !in hidden } }
+    // The row whose sheet is open, by its id.
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
     // Read again on being shown again: a shopping list ticked in the meantime changes the pantry too.
     WhenShownAgain(viewModel::shownAgain)
 
@@ -233,22 +244,30 @@ fun PantryScreen(
                                 }
 
                                 else -> items(groups, key = { (category, _) -> "group-$category" }) { (category, rows) -> RowMotion {
-                                        AppCard {
-                                            Text(categoryLabel(category), style = MaterialTheme.typography.titleMedium)
-                                            rows.forEachIndexed { index, row ->
-                                                if (index > 0) HorizontalDivider()
-                                                RowItem(
-                                                    row = row,
-                                                    number = state.packageNumbers[row.id],
-                                                    waiting = row.id in state.waitingRows,
-                                                    added = row.id in state.waitingAdditions,
-                                                    enabled = !state.busy,
-                                                    onChange = { viewModel.change(row, it) },
-                                                    onRemove = { viewModel.remove(row, undoFor) },
-                                                    onFreeze = { viewModel.openFreeze(row) },
-                                                    online = !state.offline,
-                                                    onKeep = { viewModel.openKeep(row) },
-                                                )
+                                        AppCard(padding = PaddingValues(top = 12.dp, bottom = 4.dp)) {
+                                            Text(
+                                                categoryLabel(category),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                modifier = Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 4.dp),
+                                            )
+                                            val first = rows.firstOrNull { it.id !in hidden }?.id
+                                            rows.forEach { row ->
+                                                key(row.id) {
+                                                    GoingRow(here = row.id !in hidden) {
+                                                        if (row.id != first) HorizontalDivider(Modifier.padding(horizontal = ROW_SIDE))
+                                                        RowItem(
+                                                            row = row,
+                                                            number = state.packageNumbers[row.id],
+                                                            waiting = row.id in state.waitingRows,
+                                                            added = row.id in state.waitingAdditions,
+                                                            enabled = !state.busy,
+                                                            onOpen = { opened = row.id },
+                                                            onRemove = { viewModel.remove(row, undoFor) },
+                                                            online = !state.offline,
+                                                            onKeep = { viewModel.openKeep(row) },
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -263,12 +282,24 @@ fun PantryScreen(
             }
         }
     }
+    OpenedOf(opened, state.shownRows.takeUnless { state.loading || state.loadingProfiles }, PantryRow::id, onClosed = { opened = null }) { row ->
+        PantryRowSheet(
+            row = row,
+            number = state.packageNumbers[row.id],
+            added = row.id in state.waitingAdditions,
+            enabled = !state.busy,
+            onChange = { viewModel.change(row, it) },
+            onRemove = { viewModel.remove(row, undoFor) },
+            onFreeze = { viewModel.openFreeze(row) },
+            onClosed = { opened = null },
+        )
+    }
     if (state.addWindow) AddWindow(state, viewModel)
     if (state.freezing != null) FreezeDialog(state, viewModel)
     state.clearing?.let { clearing ->
         ClearPantryDialog(
             profile = state.profiles.firstOrNull { it.id == state.profileId }?.name.orEmpty(),
-            rows = groups.flatMap { (_, rows) -> rows },
+            rows = state.shownRows.filter { it.id !in hidden },
             clearing = clearing,
             // A removal or a change still on its way goes first: nothing is cleared until it is through.
             waiting = state.busy || state.pantryWaits || hidden.isNotEmpty(),
@@ -338,10 +369,16 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                 }
                 if (inWindow != null) {
                     Text(inWindow.name, style = MaterialTheme.typography.bodyLarge)
-                    RowFields(inWindow, inWindow.name, enabled = !state.busy, onSave = { change ->
+                    RowEditor(inWindow, inWindow.name, enabled = !state.busy, onSave = { change ->
                         viewModel.change(inWindow, change)
                         viewModel.backToSearch()
-                    }, onCancel = viewModel::backToSearch)
+                    }) { fields, save ->
+                        fields()
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
+                            TextButton(onClick = viewModel::backToSearch) { Text(stringResource(R.string.common_cancel)) }
+                            save()
+                        }
+                    }
                 } else {
                     if (picked != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -442,7 +479,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    DayField(form.bestBefore, enabled, onDay = viewModel::chooseBestBefore)
+                    BestBefore(form.bestBefore, enabled, onDay = viewModel::chooseBestBefore)
                     CheckRow(
                         stringResource(R.string.pantry_frozen_box),
                         checked = form.frozen,
@@ -520,11 +557,11 @@ private fun addedLine(added: PantryViewModel.Added): String {
 }
 
 /**
- * A row of the pantry: what it is, how much of it there is and until when, how near that day is,
- * and its amount and day to change, in fields that open under it, the row to take out, or, where it is
- * fresh, to put into the freezer. A package in the freezer is told from the other packages of its food
- * by its [number]. A row with a change [waiting] to be sent says so; one [added] and waiting is changed
- * once the server has it.
+ * A row of the pantry: what it is, how much of it there is and until when, and how near that day is. A press opens what
+ * can be done with it ([PantryRowSheet]); a swipe takes it out, which who hears the screen has as an action of the row. A
+ * package in the freezer is told from the other packages of its food by its [number]. A row with a change [waiting] to be
+ * sent says so. What is fresh and past its day is said here to be still good ([onKeep]): with a network ([online]), once
+ * the server has the row (not only [added] and waiting), and while nothing else is being changed ([enabled]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -534,105 +571,87 @@ internal fun RowItem(
     waiting: Boolean,
     added: Boolean,
     enabled: Boolean,
-    onChange: (PantryChange) -> Unit,
+    onOpen: () -> Unit,
     onRemove: () -> Unit,
-    onFreeze: () -> Unit,
     online: Boolean = true,
     onKeep: () -> Unit = {},
 ) {
-    var editing by rememberSaveable(row.id) { mutableStateOf(false) }
     // A package in the freezer has a row of its own beside the fresh one and the other packages: each control says which it is of.
     val name = rowName(row, number)
-    Column(Modifier.padding(vertical = 4.dp)) {
-        // The amount and the buttons go under the name where it needs the line, as with a large font.
-        NameAndTrail(name = { Text(row.name, style = MaterialTheme.typography.bodyMedium) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    amountLabel(row.shown, row.shownUnit, row.shownGrams),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                val muted = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-                // Something put in that waits to be sent is changed once the server has it.
-                IconButton(onClick = { editing = !editing }, enabled = enabled && !added, colors = muted) {
-                    Icon(AppIcons.Edit, contentDescription = stringResource(R.string.pantry_change_of, name))
-                }
-                // Food taken out of the freezer is eaten, never frozen again.
-                if (!row.frozen && !row.thawed) {
-                    IconButton(onClick = onFreeze, enabled = enabled && !added, colors = muted) {
-                        Icon(AppIcons.Snowflake, contentDescription = stringResource(R.string.pantry_freeze_of, name))
-                    }
-                } else {
-                    // The room of a fresh row's button into the freezer, so that the amounts of every row stand in one column.
-                    Spacer(Modifier.minimumInteractiveComponentSize())
-                }
-                IconButton(onClick = onRemove, enabled = enabled, colors = muted) {
-                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.pantry_remove_of, name))
-                }
-            }
-        }
-        // The day on a line of its own, the width of the row, so that a narrow screen does not break it, after the
-        // mark of what is frozen.
-        // Fresh stock past its day counts nowhere until it is said to be still good, and says so until it is.
-        val pastFresh = !row.frozen && row.bestBefore?.let { freshness(it, LocalDate.now()) } == Freshness.PAST
-        if (row.bestBefore != null || row.frozen || row.thawed) {
-            val day = row.bestBefore
-            val near = when (day?.let { freshness(it, LocalDate.now()) }) {
-                Freshness.SOON -> R.string.pantry_expiring_soon
-                Freshness.PAST -> R.string.pantry_past_date.takeUnless { pastFresh && row.keptPastDate }
-                Freshness.FINE, null -> null
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (row.frozen || row.thawed) {
-                    LabelChip(
-                        stringResource(if (row.frozen) R.string.pantry_frozen else R.string.pantry_thawed),
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                        container = MaterialTheme.colorScheme.secondaryContainer,
-                        content = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-                if (day != null) {
-                    Text(
-                        stringResource(R.string.pantry_best_before_on, formatDate(day.toString())),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                    )
-                }
-                if (near != null) {
-                    LabelChip(
-                        stringResource(near),
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                        container = MaterialTheme.colorScheme.errorContainer,
-                        content = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-                if (pastFresh && row.keptPastDate) {
-                    LabelChip(stringResource(R.string.pantry_kept_past_date), modifier = Modifier.align(Alignment.CenterVertically))
-                }
-            }
-        }
-        if (pastFresh && !row.keptPastDate) {
-            Text(
-                stringResource(R.string.pantry_past_date_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            val label = stringResource(R.string.pantry_still_good_label, name)
-            OutlinedButton(
-                onClick = onKeep,
-                enabled = enabled && online && !added,
-                modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = label },
-            ) { Text(stringResource(R.string.pantry_still_good)) }
-        }
-        if (waiting) WaitingMark(Modifier.padding(top = 4.dp))
-        if (editing && !added) {
-            RowFields(row, name, enabled, onSave = { change ->
-                onChange(change)
-                editing = false
-            }, onCancel = { editing = false })
+    val remove = stringResource(R.string.pantry_remove_of, name)
+    SwipedAway(onRemove) {
+        OpeningRow(
+            opens = stringResource(R.string.pantry_change_of, name),
+            onOpen = onOpen,
+            modifier = Modifier.semantics {
+                customActions = listOf(CustomAccessibilityAction(remove) { onRemove(); true })
+            },
+        ) { RowLines(row, name, waiting, canKeep = enabled && online && !added, onKeep) }
+    }
+}
+
+/** What a row of the pantry says, and the button of what is fresh and past its day. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RowLines(row: PantryRow, name: String, waiting: Boolean, canKeep: Boolean, onKeep: () -> Unit) {
+    // The amount goes under the name where the name needs the line, as with a large font.
+    NameAndTrail(name = { Text(row.name, style = MaterialTheme.typography.bodyMedium) }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(amountLabel(row.shown, row.shownUnit, row.shownGrams), style = MaterialTheme.typography.bodyMedium)
+            OpensSign()
         }
     }
+    // The day on a line of its own, the width of the row, so that a narrow screen does not break it, after the
+    // mark of what is frozen.
+    // Fresh stock past its day counts nowhere until it is said to be still good, and says so until it is.
+    val pastFresh = !row.frozen && row.bestBefore?.let { freshness(it, LocalDate.now()) } == Freshness.PAST
+    if (row.bestBefore != null || row.frozen || row.thawed) {
+        val day = row.bestBefore
+        val near = when (day?.let { freshness(it, LocalDate.now()) }) {
+            Freshness.SOON -> R.string.pantry_expiring_soon
+            Freshness.PAST -> R.string.pantry_past_date.takeUnless { pastFresh && row.keptPastDate }
+            Freshness.FINE, null -> null
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (row.frozen || row.thawed) {
+                FreezerMark(row, Modifier.align(Alignment.CenterVertically))
+            }
+            if (day != null) {
+                Text(
+                    stringResource(R.string.pantry_best_before_on, formatDate(day.toString())),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
+            }
+            if (near != null) {
+                LabelChip(
+                    stringResource(near),
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    container = MaterialTheme.colorScheme.errorContainer,
+                    content = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            if (pastFresh && row.keptPastDate) {
+                LabelChip(stringResource(R.string.pantry_kept_past_date), modifier = Modifier.align(Alignment.CenterVertically))
+            }
+        }
+    }
+    if (pastFresh && !row.keptPastDate) {
+        Text(
+            stringResource(R.string.pantry_past_date_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        val label = stringResource(R.string.pantry_still_good_label, name)
+        OutlinedButton(
+            onClick = onKeep,
+            enabled = canKeep,
+            modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = label },
+        ) { Text(stringResource(R.string.pantry_still_good)) }
+    }
+    if (waiting) WaitingMark(Modifier.padding(top = 4.dp))
 }
 
 /** What a row is called where a control of it is named: its food, frozen, and the number of its package where there are more. */
@@ -643,9 +662,75 @@ private fun rowName(row: PantryRow, number: Int?): String = when {
     else -> stringResource(R.string.pantry_frozen_name, row.name)
 }
 
-/** A row's amount, in its own unit, and its day, as they are now until changed; saved where they change something. */
+/** Whether a row's food is in the freezer or was taken out of it. */
 @Composable
-private fun RowFields(row: PantryRow, name: String, enabled: Boolean, onSave: (PantryChange) -> Unit, onCancel: () -> Unit) {
+private fun FreezerMark(row: PantryRow, modifier: Modifier = Modifier) = LabelChip(
+    stringResource(if (row.frozen) R.string.pantry_frozen else R.string.pantry_thawed),
+    modifier = modifier,
+    container = MaterialTheme.colorScheme.secondaryContainer,
+    content = MaterialTheme.colorScheme.onSecondaryContainer,
+)
+
+/**
+ * What a row of the pantry opens: its amount and its day to change, the row to take out and, where it is fresh, to put
+ * into the freezer. Something put in that waits to be sent ([added]) can only be taken out until the server has it. While
+ * something else of the pantry is being changed (not [enabled]), what is typed waits to be saved.
+ */
+@Composable
+internal fun PantryRowSheet(
+    row: PantryRow,
+    number: Int?,
+    added: Boolean,
+    enabled: Boolean,
+    onChange: (PantryChange) -> Unit,
+    onRemove: () -> Unit,
+    onFreeze: () -> Unit,
+    onClosed: () -> Unit,
+) {
+    val sheet = rememberRowSheetState(onClosed)
+    val remove = @Composable {
+        RowAction(AppIcons.Delete, stringResource(R.string.common_delete), MaterialTheme.colorScheme.error) { sheet.done(onRemove) }
+    }
+    if (added) {
+        RowSheet(sheet, row.name, under = { WaitingMark() }, actions = remove) {
+            Text(
+                stringResource(R.string.pantry_changed_once_sent),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+    RowEditor(row, rowName(row, number), enabled, onSave = { change -> sheet.done { onChange(change) } }) { fields, save ->
+        RowSheet(
+            sheet,
+            row.name,
+            under = if (row.frozen || row.thawed) ({ FreezerMark(row) }) else null,
+            actions = {
+                remove()
+                // Food taken out of the freezer is eaten, never frozen again.
+                if (!row.frozen && !row.thawed) {
+                    RowAction(AppIcons.Snowflake, stringResource(R.string.pantry_freeze), enabled = enabled) { sheet.done(onFreeze) }
+                }
+            },
+            save = save,
+        ) { fields() }
+    }
+}
+
+/**
+ * A row's amount, in its own unit, and its day, as they are now until changed, and the button that saves them where they
+ * change something, once nothing else of the pantry is being changed ([enabled]): the fields are typed in all the while,
+ * as one that stops taking what is typed closes the keyboard. [placed] puts the fields and the button in their window.
+ */
+@Composable
+private fun RowEditor(
+    row: PantryRow,
+    name: String,
+    enabled: Boolean,
+    onSave: (PantryChange) -> Unit,
+    placed: @Composable (fields: @Composable () -> Unit, save: @Composable () -> Unit) -> Unit,
+) {
     val locale = LocalConfiguration.current.locales[0]
     // What the row holds now starts the fields again whenever the row changes.
     var typed by rememberSaveable(row.id, row.shown) { mutableStateOf(fieldOf(row.shown, locale)) }
@@ -664,20 +749,23 @@ private fun RowFields(row: PantryRow, name: String, enabled: Boolean, onSave: (P
     val typedGrams = PantryViewModel.amountOf(typed)?.takeIf { it > 0.0 }?.let { amount ->
         row.gramsPerPiece?.takeIf { row.unit == "piece" }?.let { amount * it }
     }
-    Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AmountField(
-            label = stringResource(R.string.pantry_quantity),
-            value = typed,
-            unit = row.shownUnit,
-            grams = typedGrams,
-            enabled = enabled,
-            onValue = { typed = it },
-            description = stringResource(R.string.pantry_quantity_of, name),
-            modifier = Modifier.fillMaxWidth().focusRequester(amountField),
-        )
-        DayField(day, enabled, onDay = { day = it })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.common_cancel)) }
+    placed(
+        {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AmountField(
+                    label = stringResource(R.string.pantry_quantity),
+                    value = typed,
+                    unit = row.shownUnit,
+                    grams = typedGrams,
+                    enabled = true,
+                    onValue = { typed = it },
+                    description = stringResource(R.string.pantry_quantity_of, name),
+                    modifier = Modifier.fillMaxWidth().focusRequester(amountField),
+                )
+                BestBefore(day, enabled = true, onDay = { day = it })
+            }
+        },
+        {
             Button(
                 onClick = {
                     if (change != null) {
@@ -687,8 +775,8 @@ private fun RowFields(row: PantryRow, name: String, enabled: Boolean, onSave: (P
                 },
                 enabled = enabled && change != null,
             ) { Text(stringResource(R.string.common_save)) }
-        }
-    }
+        },
+    )
     asking?.let { (saved, far) ->
         FarBeyondDialog(
             // A pack's weight is known wherever the question is asked: the food has a weight a piece and a pack.
@@ -962,7 +1050,7 @@ private fun AmountField(
 
 /** The day something is best eaten before, chosen in a calendar, and taken away where there is one. */
 @Composable
-private fun DayField(day: LocalDate?, enabled: Boolean, onDay: (LocalDate?) -> Unit) =
+private fun BestBefore(day: LocalDate?, enabled: Boolean, onDay: (LocalDate?) -> Unit) =
     DateField(stringResource(R.string.pantry_best_before), day, onPick = onDay, enabled = enabled, onClear = { onDay(null) })
 
 /** An amount as a field holds it: the number in the language's own way, without grouping, to the hundredth. */

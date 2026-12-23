@@ -859,7 +859,7 @@
 
     <!-- Pantry: what a profile has at home, worded as the web application's inventory page words it. -->
     <string name="pantry_title">Inventory</string>
-    <string name="pantry_subhead">What you have on hand. Plans, day re-rolls and meal swaps default to recipes the pantry can cover.</string>
+    <string name="pantry_subhead">What you have on hand. Plans, day re-rolls and meal swaps default to recipes the pantry can cover. Press an item to change its amount or date, freeze it or remove it. Swiping it to the left removes it too.</string>
     <string name="pantry_no_profile">No profile yet</string>
     <string name="pantry_no_profile_body">Create a profile first to track its pantry.</string>
     <string name="pantry_no_profile_cta">To the profiles</string>
@@ -881,7 +881,6 @@
     <string name="pantry_thawed">thawed</string>
     <string name="pantry_frozen_name">%1$s, frozen</string>
     <string name="pantry_frozen_box">Frozen</string>
-    <string name="pantry_freeze_of">Freeze %1$s</string>
     <string name="pantry_frozen_package_name">%1$s, frozen, package %2$d</string>
     <string name="pantry_freeze">Freeze</string>
     <string name="pantry_freeze_what">%1$s, %2$s</string>
@@ -907,8 +906,10 @@
         <item quantity="one">Added to the freezer: %1$s, %2$s in %3$d\u00A0portion.</item>
         <item quantity="other">Added to the freezer: %1$s, %2$s in %3$d\u00A0portions.</item>
     </plurals>
-    <string name="pantry_change_of">Change %1$s</string>
+    <!-- A screen reader says it after "Double-tap to". -->
+    <string name="pantry_change_of">change %1$s</string>
     <string name="pantry_remove_of">Remove %1$s</string>
+    <string name="pantry_changed_once_sent">Its amount and date can be changed once it is sent.</string>
     <string name="pantry_err_add">Could not add the item.</string>
     <string name="pantry_err_change">Could not update the item.</string>
     <string name="pantry_err_remove">Could not remove the item.</string>

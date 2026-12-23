@@ -124,9 +124,10 @@ Everything the app does, in more words than the [README](../README.md) has room 
   changed, or its mark taken off.
 - **Pantry.** What a profile has at home, under the categories of the catalogue: an
   ingredient found by a part of its name and put in with how much of it there is, in a
-  unit the server can count it in, and the day it is best eaten before; each row's amount
-  and day changed, or the row taken out, and a row whose day is near or gone said so. The
-  plans, swaps and shopping lists the server makes count on it.
+  unit the server can count it in, and the day it is best eaten before; a row pressed opens
+  its amount and day to change, with buttons that put it into the freezer or take it out,
+  which a swipe does as well; and a row whose day is near or gone said so. The plans, swaps
+  and shopping lists the server makes count on it.
 - **Up to date, and offline.** Every screen reads what it shows anew when it opens, when you
   pull it down, and when you come back to it: at once from another screen of the app, and at
   most every thirty seconds when you return to the app. A screen that cannot reach the

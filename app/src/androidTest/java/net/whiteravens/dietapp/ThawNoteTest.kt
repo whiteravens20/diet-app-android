@@ -8,12 +8,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -26,8 +32,10 @@ import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.domain.ThawLater
 import net.whiteravens.dietapp.domain.ThawParcel
 import net.whiteravens.dietapp.testing.keepScreenshot
+import net.whiteravens.dietapp.testing.opening
 import net.whiteravens.dietapp.ui.screens.notifications.NotificationCard
 import net.whiteravens.dietapp.ui.screens.notifications.ThawPress
+import net.whiteravens.dietapp.ui.screens.pantry.PantryRowSheet
 import net.whiteravens.dietapp.ui.screens.pantry.RowItem
 import net.whiteravens.dietapp.ui.screens.plans.ThawNote
 import net.whiteravens.dietapp.ui.screens.plans.ThawNoteOf
@@ -195,22 +203,31 @@ class ThawNoteTest {
 
     @Test
     fun aPantryRowOfFoodTakenOutSaysSoAndDoesNotGoBackIntoTheFreezer() {
-        show("pl") {
-            RowItem(
-                row = PantryRow("turkey", "turkey", "Pierś z indyka", "meat", 215.0, "g", LocalDate.now().plusDays(1), thawed = true),
-                number = null,
-                waiting = false,
-                added = false,
-                enabled = true,
-                onChange = {},
-                onRemove = {},
-                onFreeze = {},
-            )
+        // What a row opens is a window: the phone left as it is (see show).
+        show("pl", phone = false) {
+            Column {
+                for (thawed in listOf(true, false)) {
+                    val turkey = PantryRow("turkey", "turkey", if (thawed) "Pierś z indyka" else "Pierś z kurczaka", "meat", 215.0, "g", LocalDate.now().plusDays(1), thawed = thawed)
+                    var opened by remember { mutableStateOf(false) }
+                    RowItem(turkey, number = null, waiting = false, added = false, enabled = true, onOpen = { opened = true }, onRemove = {})
+                    if (opened) {
+                        PantryRowSheet(turkey, number = null, added = false, enabled = true, onChange = {}, onRemove = {}, onFreeze = {}, onClosed = { opened = false })
+                    }
+                }
+            }
         }
+        compose.onNodeWithText("rozmrożone").assertExists()
         compose.keepScreenshot("pantry-thawed-pl")
 
-        compose.onNodeWithText("rozmrożone").assertExists()
-        // A fresh row's button into the freezer is named "Zamroź: …".
-        assertEquals(0, compose.onAllNodesWithContentDescription("Zamroź", substring = true).fetchSemanticsNodes().size)
+        // What is fresh goes into the freezer from what its row opens.
+        compose.onNode(opening("zmienić: Pierś z kurczaka")).performClick()
+        compose.onNode(hasText("Zamroź") and hasClickAction()).assertExists()
+        compose.onNode(hasText("Usuń") and hasClickAction()).performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+
+        compose.onNode(opening("zmienić: Pierś z indyka")).performClick()
+        compose.keepScreenshot("pantry-thawed-opened-pl")
+        compose.onNode(hasText("Usuń") and hasClickAction()).assertExists()
+        compose.onNode(hasText("Zamroź") and hasClickAction()).assertDoesNotExist()
     }
 }

@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +24,8 @@ import androidx.compose.ui.unit.dp
  * by its tone alone, with no edge and no shadow (the web keeps its bordered cards; the app parts by tone, as Material
  * does). What the day has eaten is told by its colour on the bars and figures inside, not by a card's tint. Beside
  * what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked with an
- * edge in the primary colour; null elsewhere. A card that grows into the screen it opens says which it is ([grows]).
+ * edge in the primary colour; null elsewhere. A card that grows into the screen it opens says which it is ([grows]). One
+ * whose rows are pressed over its whole width leaves them its room at the sides ([padding]).
  */
 @Composable
 fun AppCard(
@@ -31,6 +33,7 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     chosen: Boolean? = null,
     grows: GrowingCard? = null,
+    padding: PaddingValues = PaddingValues(12.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
@@ -38,7 +41,7 @@ fun AppCard(
     val border = if (chosen == true) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     val marked = (if (chosen != null) modifier.semantics { selected = chosen } else modifier).grows(grows, color)
     val inner: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalOnCard provides true) { Column(Modifier.fillMaxWidth().padding(12.dp), content = content) }
+        CompositionLocalProvider(LocalOnCard provides true) { Column(Modifier.fillMaxWidth().padding(padding), content = content) }
     }
     if (onClick != null) {
         Surface(

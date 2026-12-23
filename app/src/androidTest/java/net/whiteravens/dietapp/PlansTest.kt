@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.asRead
+import net.whiteravens.dietapp.testing.opening
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertLaidOutAs
 import net.whiteravens.dietapp.ui.screens.plans.DATE_AND_LENGTH
@@ -401,7 +402,7 @@ class PlansTest {
         screen.openTab(text(R.string.nav_more))
         screen.onNodeWithText(text(R.string.pantry_title)).performClick()
         screen.scrollToText(text(R.string.pantry_frozen))
-        screen.onNodeWithContentDescription(text(R.string.pantry_remove_of, text(R.string.pantry_frozen_name, rest.name))).assertExists()
+        screen.onNode(opening(text(R.string.pantry_change_of, text(R.string.pantry_frozen_name, rest.name)))).assertExists()
         screen.keepScreenshot("pantry-a-frozen-row")
     }
 

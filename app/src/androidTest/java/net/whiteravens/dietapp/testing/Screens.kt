@@ -23,10 +23,12 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot as isComposeRoot
@@ -289,7 +291,7 @@ private const val KEYBOARD_COMES_MILLIS = 5_000L
 private const val KEYBOARD_SETTLE_MILLIS = 1_500L
 
 /** Whether the keyboard is over the window in front. */
-private fun keyboardOpen(): Boolean {
+fun keyboardOpen(): Boolean {
     var open = false
     Espresso.onView(isRoot()).check { root, _ ->
         open = ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
@@ -346,6 +348,15 @@ fun ComposeTestRule.dayChange(item: String) {
  */
 fun opening(label: String): SemanticsMatcher = SemanticsMatcher("a press of it is said to do '$label'") { node ->
     node.config.getOrNull(SemanticsActions.OnClick)?.label?.let { asRead(it) == asRead(label) } == true
+}
+
+/** What stands in the window that shows [title]: with two windows over the screen, one over the other, a button of the same words may be in both. */
+fun inTheWindowOf(title: String): SemanticsMatcher = hasAnyAncestor(isDialog() and hasAnyDescendant(hasShownText(title)))
+
+/** Draws a finger over a row towards its start by [part] of its width, at an even pace, in [millis]. */
+fun SemanticsNodeInteraction.swipeToItsStart(part: Float, millis: Long = 1_000): SemanticsNodeInteraction = performTouchInput {
+    val from = Offset(width * 0.9f, centerY)
+    swipe(from, from - Offset(width * part, 0f), durationMillis = millis)
 }
 
 /**

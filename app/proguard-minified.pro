@@ -59,7 +59,7 @@
 -keep class net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices { *; }
 -keep class net.whiteravens.dietapp.ui.screens.recipes.RecipeFormScreenKt { *** getSERVINGS_AND_TIMES(); *** getDIFFICULTY_AND_CUISINE(); }
 -keep class net.whiteravens.dietapp.ui.components.SideBySideKt { *** SideBySide(...); }
--keep class net.whiteravens.dietapp.ui.components.ListMotionKt { *** RowMotion(...); }
+-keep class net.whiteravens.dietapp.ui.components.ListMotionKt { *** RowMotion(...); *** GoingRow(...); }
 -keep class net.whiteravens.dietapp.ui.components.HowItWorksKt { *** FoldBody*(...); }
 -keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); }
 -keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
@@ -131,7 +131,7 @@
 -keep class net.whiteravens.dietapp.ui.screens.plans.LeftoverDialogKt { *** LeftoverDialog(...); }
 -keep class net.whiteravens.dietapp.ui.screens.plans.PlanDetailViewModel$LeftoverWindow { *; }
 -keep class net.whiteravens.dietapp.ui.screens.plans.RebalanceCardKt { *** RebalanceCard(...); }
--keep class net.whiteravens.dietapp.ui.screens.pantry.PantryScreenKt { *** RowItem(...); *** StillGoodDialog(...); }
+-keep class net.whiteravens.dietapp.ui.screens.pantry.PantryScreenKt { *** RowItem(...); *** PantryRowSheet(...); *** StillGoodDialog(...); }
 -keep class net.whiteravens.dietapp.domain.Meal { *; }
 -keep class net.whiteravens.dietapp.domain.MealLine { *; }
 -keep class net.whiteravens.dietapp.domain.Pot { *; }

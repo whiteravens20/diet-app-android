@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.ui.components.FoldBody
+import net.whiteravens.dietapp.ui.components.GoingRow
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
@@ -30,8 +31,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The rows of a list under a fold that opens in the card above them. In every frame they stand right under the card, and
- * once its height has settled they move to their places in a motion of their own again.
+ * The rows of a list under a height that changes: a fold that opens in the card above them, a row of that card that
+ * goes. In every frame they stand right under the card, and once its height has settled they move to their places in a
+ * motion of their own again.
  */
 @RunWith(AndroidJUnit4::class)
 class ListMotionTest {
@@ -92,6 +94,9 @@ class ListMotionTest {
 
     @Test
     fun whatStandsUnderAFoldGoesAlongWithItAsItOpensAndCloses() = goesAlong { here, content -> FoldBody(here, content = content) }
+
+    @Test
+    fun whatStandsUnderARowThatGoesClosesUpWithTheGapAndMakesWayAsTheRowComesBack() = goesAlong { here, content -> GoingRow(here, content) }
 
     @Test
     fun onceTheHeightHasSettledARowMovesToItsPlaceInAMotionOfItsOwn() {

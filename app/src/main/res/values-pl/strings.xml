@@ -934,7 +934,7 @@
 
     <!-- Pantry: what a profile has at home, worded as the web application's inventory page words it. -->
     <string name="pantry_title">Spiżarnia</string>
-    <string name="pantry_subhead">Co masz pod ręką. Plany, ponowne układanie dni i zamiany posiłków domyślnie sięgają po przepisy, na które wystarcza to, co jest w spiżarni.</string>
+    <string name="pantry_subhead">Co masz pod ręką. Plany, ponowne układanie dni i zamiany posiłków domyślnie sięgają po przepisy, na które wystarcza to, co jest w spiżarni. Naciśnij pozycję, aby zmienić jej ilość lub datę, zamrozić ją albo usunąć. Usuniesz ją też, przesuwając ją w\u00A0lewo.</string>
     <string name="pantry_no_profile">Nie ma jeszcze profilu</string>
     <string name="pantry_no_profile_body">Utwórz profil, aby śledzić jego spiżarnię.</string>
     <string name="pantry_no_profile_cta">Do profili</string>
@@ -956,7 +956,6 @@
     <string name="pantry_thawed">rozmrożone</string>
     <string name="pantry_frozen_name">%1$s, zamrożone</string>
     <string name="pantry_frozen_box">Zamrożone</string>
-    <string name="pantry_freeze_of">Zamroź: %1$s</string>
     <string name="pantry_frozen_package_name">%1$s, zamrożone, paczka %2$d</string>
     <string name="pantry_freeze">Zamroź</string>
     <string name="pantry_freeze_what">%1$s, %2$s</string>
@@ -990,8 +989,9 @@
         <item quantity="many">Dodano do zamrażarki: %1$s, %2$s w\u00A0%3$d\u00A0porcjach.</item>
         <item quantity="other">Dodano do zamrażarki: %1$s, %2$s w\u00A0%3$d\u00A0porcjach.</item>
     </plurals>
-    <string name="pantry_change_of">Zmień: %1$s</string>
+    <string name="pantry_change_of">zmienić: %1$s</string>
     <string name="pantry_remove_of">Usuń %1$s</string>
+    <string name="pantry_changed_once_sent">Ilość i\u00A0datę zmienisz po wysłaniu.</string>
     <string name="pantry_err_add">Nie udało się dodać pozycji.</string>
     <string name="pantry_err_change">Nie udało się zaktualizować pozycji.</string>
     <string name="pantry_err_remove">Nie udało się usunąć pozycji.</string>

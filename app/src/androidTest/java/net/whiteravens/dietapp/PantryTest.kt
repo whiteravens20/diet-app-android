@@ -25,17 +25,20 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.opening
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.startSignedIn
+import net.whiteravens.dietapp.testing.swipeToItsStart
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.testing.pressInSight
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,12 +100,32 @@ class PantryTest {
         screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.pantry_add_title))).fetchSemanticsNodes().isEmpty() }
     }
 
-    /** Presses what [button] finds once it can be pressed: a row's buttons wait while a change is on its way. */
+    /** Presses what [button] finds once it can be pressed. */
     private fun press(button: SemanticsMatcher) {
         screen.scrollTo(button)
         screen.waitUntil(20_000) { screen.onAllNodes(button and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         screen.onNode(button).performScrollTo().performClick()
     }
+
+    /** The row called [name], by what a press of it opens. */
+    private fun row(name: String): SemanticsMatcher = opening(text(R.string.pantry_change_of, name))
+
+    /** Opens what can be done with the row called [name], from the bottom of the screen. */
+    private fun openTheRow(name: String) {
+        press(row(name))
+        screen.waitUntil(20_000) { screen.onAllNodes(inTheWindow(text(R.string.common_delete))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Saves what a row opened, once that can be saved, and waits until it is gone and the rows are there again. */
+    private fun saveTheRow() {
+        val save = inTheWindow(text(R.string.common_save))
+        screen.waitUntil(20_000) { screen.onAllNodes(save and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(save).pressInSight()
+        awaitTheRows()
+    }
+
+    /** Waits until no window is over the rows. */
+    private fun awaitTheRows() = screen.waitUntil(20_000) { screen.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
 
     @Test
     fun anIngredientIsPutInItsAmountAndAnotherRowsDayChangedAndTheRowTakenOut() {
@@ -169,15 +192,19 @@ class PantryTest {
         screen.scrollToText(weighing(plural(R.plurals.amount_piece, 5, "5"), 275))
         screen.keepScreenshot("pantry-two-rows")
 
-        // The egg's amount changed in the fields that open under it: forty, more than three packs of ten, is asked
-        // about first, with what the eggs weigh beside the field; "Change it" sends nothing, and four goes as typed.
-        press(hasContentDescription(text(R.string.pantry_change_of, egg)))
+        // The egg's amount changed in what its row opens: forty, more than three packs of ten, is asked about first, with
+        // what the eggs weigh beside the field; "Change it" sends nothing, and four goes as typed. What is typed stays
+        // when the phone is turned.
+        openTheRow(egg)
         val eggAmount = hasContentDescription(text(R.string.pantry_quantity_of, egg))
-        screen.scrollTo(eggAmount)
         screen.onNode(eggAmount).performScrollTo().performTextReplacement("40")
         screen.putKeyboardAway()
         screen.waitForText(weighing(text(R.string.unit_name_piece), 2200), substring = true)
-        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and !hasAnyAncestor(isDialog())).pressInSight()
+        screen.keepScreenshot("pantry-what-a-row-opens")
+        screen.activityRule.scenario.recreate()
+        screen.waitForText(weighing(text(R.string.unit_name_piece), 2200), substring = true)
+        screen.onNode(eggAmount).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("40")))
+        screen.onNode(inTheWindow(text(R.string.common_save))).pressInSight()
         screen.waitForText(text(R.string.far_beyond_title))
         screen.keepScreenshot("pantry-far-beyond-a-pack-in-a-row")
         screen.onNode(inTheWindow(text(R.string.far_beyond_change))).pressInSight()
@@ -185,17 +212,31 @@ class PantryTest {
         assertEquals(5.0, Instance.pantry(account, profileId)[eggId]?.first)
         screen.onNode(eggAmount).performScrollTo().performTextReplacement("4")
         screen.putKeyboardAway()
-        screen.onNodeWithText(text(R.string.common_save)).performScrollTo().performClick()
+        saveTheRow()
         screen.waitForTheApi { Instance.pantry(account, profileId)[eggId]?.first == 4.0 }
 
         // The garlic's day taken away.
-        press(hasContentDescription(text(R.string.pantry_change_of, garlic)))
-        screen.onNodeWithText(text(R.string.common_clear)).performScrollTo().performClick()
-        screen.onNodeWithText(text(R.string.common_save)).performScrollTo().performClick()
+        openTheRow(garlic)
+        screen.onNode(inTheWindow(text(R.string.common_clear))).pressInSight()
+        saveTheRow()
         screen.waitForTheApi { Instance.pantry(account, profileId)[garlicId]?.let { it.third == null } == true }
 
-        // The egg's row taken out.
-        press(hasContentDescription(text(R.string.pantry_remove_of, egg)))
+        // The egg's row, the only one of its card, swiped away and taken back: it stands there again and stays, and the
+        // pantry never lost it.
+        val undo = hasText(text(R.string.common_undo)) and hasClickAction()
+        screen.scrollTo(row(egg))
+        screen.onNode(row(egg)).performScrollTo().swipeToItsStart(0.7f)
+        screen.waitUntil(20_000) { screen.onAllNodes(undo).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(undo).performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(row(egg)).fetchSemanticsNodes().isNotEmpty() }
+        screen.keepScreenshot("pantry-a-row-swiped-away-and-taken-back")
+        assertTrue("the row taken back was taken away again", screen.onAllNodes(undo).fetchSemanticsNodes().isEmpty())
+        assertEquals(4.0, Instance.pantry(account, profileId)[eggId]?.first)
+
+        // Taken out for good by the button of what it opens.
+        openTheRow(egg)
+        screen.onNode(inTheWindow(text(R.string.common_delete))).pressInSight()
+        awaitTheRows()
         screen.keepScreenshot("pantry-a-row-taken-out")
         screen.waitForTheApi { eggId !in Instance.pantry(account, profileId) }
         screen.waitUntil(20_000) { screen.onAllNodesWithText(egg).fetchSemanticsNodes().isEmpty() }
@@ -234,9 +275,11 @@ class PantryTest {
         screen.waitForText(plural(R.plurals.pantry_added_portions, 4, egg, plural(R.plurals.amount_piece, 6, "6"), 4))
         closeTheWindow()
 
-        // The milk's fresh row put into the freezer from the window its button opens, in three portions of whole
-        // millilitres, the larger first.
-        press(hasContentDescription(text(R.string.pantry_freeze_of, milk)))
+        // The milk's fresh row put into the freezer from what it opens, whose button leads to a window of its own, in three
+        // portions of whole millilitres, the larger first.
+        openTheRow(milk)
+        screen.onNode(inTheWindow(text(R.string.pantry_freeze))).pressInSight()
+        screen.waitUntil(20_000) { screen.onAllNodes(inTheWindow(text(R.string.common_delete))).fetchSemanticsNodes().isEmpty() }
         screen.onNode(hasText(text(R.string.pantry_portions)) and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("3")
         screen.putKeyboardAway()
         screen.keepScreenshot("pantry-the-freezing-window")
@@ -246,9 +289,8 @@ class PantryTest {
             listOf(333.0 to thirtyDaysOn, 333.0 to thirtyDaysOn, 334.0 to thirtyDaysOn),
             Instance.frozenPackages(account, profileId).getValue(milkId).sortedBy { it.first },
         )
-        screen.waitUntil(20_000) {
-            screen.onAllNodes(hasContentDescription(text(R.string.pantry_freeze_of, milk))).fetchSemanticsNodes().isEmpty()
-        }
+        // The fresh row is gone: what is left of the milk is called frozen.
+        screen.waitUntil(20_000) { screen.onAllNodes(row(milk)).fetchSemanticsNodes().isEmpty() }
         screen.scrollToText(milk)
         screen.keepScreenshot("pantry-packages")
     }
@@ -281,12 +323,10 @@ class PantryTest {
 
         // The garlic's amount changed behind it, and waiting too; the pantry says it is offline, and how
         // many changes wait.
-        press(hasContentDescription(text(R.string.pantry_change_of, garlic)))
-        val garlicAmount = hasContentDescription(text(R.string.pantry_quantity_of, garlic))
-        screen.scrollTo(garlicAmount)
-        screen.onNode(garlicAmount).performScrollTo().performTextReplacement("2")
+        openTheRow(garlic)
+        screen.onNode(hasContentDescription(text(R.string.pantry_quantity_of, garlic))).performScrollTo().performTextReplacement("2")
         screen.putKeyboardAway()
-        screen.onNodeWithText(text(R.string.common_save)).performScrollTo().performClick()
+        saveTheRow()
         screen.scrollToText(plural(R.plurals.amount_clove, 2, "2"))
         screen.keepScreenshot("pantry-changes-waiting")
         val waiting = hasText(plural(R.plurals.changes_waiting, 2, 2), substring = true)

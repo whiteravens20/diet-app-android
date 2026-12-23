@@ -428,9 +428,8 @@ class SeamsLinesTest {
                 waiting = false,
                 added = false,
                 enabled = true,
-                onChange = {},
+                onOpen = {},
                 onRemove = {},
-                onFreeze = {},
             )
             RowItem(
                 row = PantryRow("milk", "milk", milk, "dairy", 1000.0, "ml", yesterday, keptPastDate = true),
@@ -438,9 +437,8 @@ class SeamsLinesTest {
                 waiting = false,
                 added = false,
                 enabled = true,
-                onChange = {},
+                onOpen = {},
                 onRemove = {},
-                onFreeze = {},
             )
         }
 
