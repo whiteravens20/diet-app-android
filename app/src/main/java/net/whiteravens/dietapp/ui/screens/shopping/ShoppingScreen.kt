@@ -348,7 +348,7 @@ fun ShoppingScreen(
                                         }
                                     }
                                     TextButton(onClick = { choosingDays = true }, enabled = !busy && !state.offline) {
-                                        Text(stringResource(R.string.shopping_generate_title))
+                                        Text(stringResource(R.string.shopping_choose_days))
                                     }
                                 }
                             },

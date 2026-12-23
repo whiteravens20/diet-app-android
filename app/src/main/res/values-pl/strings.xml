@@ -1054,6 +1054,7 @@
     <string name="shopping_no_lists_title">Ten plan nie ma jeszcze listy zakupów</string>
     <string name="shopping_no_lists">Lista sumuje to, czego potrzebują posiłki planu i pomija to, co jest już w spiżarni.</string>
     <string name="shopping_make_list">Utwórz listę</string>
+    <string name="shopping_choose_days">Wybierz dni</string>
     <string name="shopping_generate_title">Wygeneruj listę</string>
     <string name="shopping_generate_button">Wygeneruj</string>
     <string name="shopping_generating">Generowanie…</string>

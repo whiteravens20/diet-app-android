@@ -968,6 +968,7 @@
     <string name="shopping_no_lists_title">No shopping list for this plan yet</string>
     <string name="shopping_no_lists">A list adds up what the plan\'s meals take and leaves out what the pantry already covers.</string>
     <string name="shopping_make_list">Make the list</string>
+    <string name="shopping_choose_days">Choose the days</string>
     <string name="shopping_generate_title">Generate a list</string>
     <string name="shopping_generate_button">Generate</string>
     <string name="shopping_generating">Generating…</string>
