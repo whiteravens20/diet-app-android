@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
@@ -175,6 +176,42 @@ class DayAndListLinesTest {
                 assertTrue(lines.toString(), "Ze spiżarni: Adam 700 g" in lines)
                 assertTrue(lines.toString(), "Jeszcze w zamrażarce: 220 g. Plan tego nie rozmraża." in lines)
             }
+        }
+    }
+
+    @Test
+    fun aRowPartlyAtHomeSaysOfHowMuchByTheNumberAloneWhichFitsAnyWordCounted() {
+        val names = mapOf("en" to "Garlic", "pl" to "Czosnek")
+        eye.show { language ->
+            Column {
+                listOf(3.0, 1.0).forEach { needed ->
+                    ShoppingItemRow(
+                        ShoppingItem(
+                            id = "row-$language-$needed",
+                            name = names.getValue(language),
+                            totalQuantity = needed,
+                            toBuyQuantity = needed - 0.5,
+                            unit = "g",
+                            displayUnit = "clove",
+                            atHome = 0.5,
+                            purchasedQuantity = null,
+                            pantryBestBefore = null,
+                            estimatedCalories = 10.0,
+                            packs = null,
+                            checked = false,
+                        ),
+                        busy = false,
+                        readOnly = false,
+                        waiting = false,
+                        onChange = {},
+                    )
+                }
+            }
+        }
+
+        eye.check("shopping-of-how-much") { language, lines ->
+            val said = if (language == "en") listOf("(of 3)", "(of 1)") else listOf("(z 3)", "(z 1)")
+            said.forEach { assertTrue(lines.toString(), it in lines) }
         }
     }
 

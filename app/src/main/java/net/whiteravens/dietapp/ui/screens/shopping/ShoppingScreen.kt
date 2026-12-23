@@ -835,8 +835,9 @@ internal fun ShoppingItemRow(
                     Column(horizontalAlignment = Alignment.End) {
                         Text(amountLabel(remaining, item.displayUnit, item.gramsOf(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (homeNow > 0 || boughtNow > 0) {
+                            // Of how much, by the number alone: it is in the unit said above it, and "z 3" fits any word counted.
                             Text(
-                                stringResource(R.string.shopping_of_total, amountLabel(item.totalQuantity, item.displayUnit)),
+                                stringResource(R.string.shopping_of_total, formatNumber(item.totalQuantity, 2)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
