@@ -4,7 +4,8 @@
 # the runner from the commit's source and never published, and the compose file
 # and settings template are the commit's own. What the contract does not say,
 # how the API behaves, is checked here, while test.yml holds the app to the
-# version contract/ was copied from. A commit that passed is not run again.
+# version contract/ was copied from. The tests run in three parts, all at once. A
+# commit that passed is not run again.
 name: Against diet-app dev
 
 on:
@@ -36,13 +37,19 @@ jobs:
           lookup-only: true
 
   screens:
-    name: Screens against diet-app dev
+    name: Screens against diet-app dev, part ${{ matrix.part }} of 3
     needs: moved
     if: needs.moved.outputs.passed != 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The build of the image and of the app, then one part on an emulator booted for it: about 25 minutes.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     env:
       DIET_APP_DEV: ${{ needs.moved.outputs.commit }}
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,12 +104,9 @@ jobs:
       # it is taken. The test orchestrator ends the app's process before every journey, and two
       # builds before this one failed at that: 37.2.12 never freed what its OpenGL ES emulation held
       # for the ended processes, which filled the runner's memory, and 37.2.13 crashed while it
-      # cleaned up after them. The journeys run in three parts, each on an emulator started afresh,
-      # as test.yml runs them.
-      - name: Run the screens' tests, part 1 of 3
+      # cleaned up after them.
+      - name: Run the screens' tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
-          PART: 1
         with:
           emulator-build: 16970787
           api-level: 34
@@ -120,64 +124,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: .github/scripts/run-screens-part.sh
 
-      - name: Keep the results of part 1
+      - name: Keep the results of the part
         if: ${{ !cancelled() }}
-        run: .github/scripts/keep-part-results.sh 1
-
-      - name: Run the screens' tests, part 2 of 3
-        if: ${{ !cancelled() }}
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
-          PART: 2
-        with:
-          emulator-build: 16970787
-          api-level: 34
-          # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
-          # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A
-          # profile the runner's command-line tools (12.0) know; newer ones (pixel_7a) they do not.
-          profile: pixel_6
-          cores: 4
-          ram-size: 4096M
-          emulator-boot-timeout: 600
-          arch: x86_64
-          target: google_apis
-          # Turned off by settle-emulator.sh, once the settings service answers.
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: .github/scripts/run-screens-part.sh
-
-      - name: Keep the results of part 2
-        if: ${{ !cancelled() }}
-        run: .github/scripts/keep-part-results.sh 2
-
-      - name: Run the screens' tests, part 3 of 3
-        if: ${{ !cancelled() }}
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
-          PART: 3
-        with:
-          emulator-build: 16970787
-          api-level: 34
-          # A phone's screen, 1080x2400 at 420 dpi (411x914 dp), as the testers' phones have: the
-          # default AVD is 320x640 at 160 dpi, narrower than any phone, and its pictures misled. A
-          # profile the runner's command-line tools (12.0) know; newer ones (pixel_7a) they do not.
-          profile: pixel_6
-          cores: 4
-          ram-size: 4096M
-          emulator-boot-timeout: 600
-          arch: x86_64
-          target: google_apis
-          # Turned off by settle-emulator.sh, once the settings service answers.
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: .github/scripts/run-screens-part.sh
-
-      - name: Keep the results of part 3
-        if: ${{ !cancelled() }}
-        run: .github/scripts/keep-part-results.sh 3
-
-      - name: Check that every journey ran
-        run: .github/scripts/journeys-ran.sh
+        run: .github/scripts/keep-part-results.sh "$PART"
 
       - name: Keep what diet-app logged
         if: always()
@@ -191,7 +140,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screens-against-diet-app-dev
+          name: screens-against-diet-app-dev-part-${{ matrix.part }}
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
@@ -201,6 +150,35 @@ jobs:
             app/build/diet-app.log
           if-no-files-found: ignore
           retention-days: 14
+
+  # What the three parts did together: each passed, and their reports counted every journey that is written.
+  passed:
+    name: Screens against diet-app dev
+    needs: [moved, screens]
+    if: ${{ !cancelled() && needs.screens.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    env:
+      DIET_APP_DEV: ${{ needs.moved.outputs.commit }}
+    steps:
+      - name: Check that its three parts passed
+        env:
+          PARTS: ${{ needs.screens.result }}
+        run: |
+          echo "The three parts: $PARTS."
+          [ "$PARTS" = success ]
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download what its parts left
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: screens-against-diet-app-dev-part-*
+          path: parts
+
+      - name: Check that every journey ran
+        run: .github/scripts/journeys-ran.sh parts/*/screens-parts
 
       - name: Remember that this commit passed
         run: mkdir -p diet-app-dev-passed && echo "$DIET_APP_DEV" > diet-app-dev-passed/commit
