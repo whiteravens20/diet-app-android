@@ -62,6 +62,12 @@ jobs:
       - name: Lint
         run: .github/scripts/gradle-again.sh lintDebug
 
+      # What runs the screens' tests on an emulator is part of no build: Gradle fetches it as they start. The screens'
+      # parts begin with the cache this job saves on dev, so it is fetched here once, instead of by each part from Maven
+      # Central, which answers shared runners with 429 now and then.
+      - name: Fetch what runs the screens' tests
+        run: .github/scripts/gradle-again.sh :app:connectedDebugAndroidTest --dry-run
+
       - name: Upload the lint report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
