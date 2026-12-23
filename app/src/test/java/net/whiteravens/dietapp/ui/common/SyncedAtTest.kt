@@ -34,6 +34,6 @@ class SyncedAtTest {
     fun `a read of another day is said with its day`() {
         val day = LocalDate.of(2026, 10, 28)
 
-        assertEquals("27 Oct, 21:40", formatSyncedAt(at(day.minusDays(1).atTime(21, 40)), today = day))
+        assertEquals("27\u00A0Oct, 21:40", formatSyncedAt(at(day.minusDays(1).atTime(21, 40)), today = day))
     }
 }

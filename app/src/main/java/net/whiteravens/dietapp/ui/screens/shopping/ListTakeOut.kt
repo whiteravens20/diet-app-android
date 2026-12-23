@@ -42,9 +42,10 @@ private fun textOf(groups: List<ShoppingGroup>, words: ListWords): String {
         // What is sold in packs says how many, for whoever stands at the shelf.
         left.forEach { item ->
             lines += "- ${item.name}: ${words.toBuy[item.id].orEmpty()}${words.packs[item.id]?.let { " ($it)" }.orEmpty()}"
-            words.shares[item.id]?.let { lines += "  ${it.replace('\u00A0', ' ')}" }
-            words.later[item.id]?.forEach { lines += "  ${it.replace('\u00A0', ' ')}" }
+            words.shares[item.id]?.let { lines += "  $it" }
+            words.later[item.id]?.forEach { lines += "  $it" }
         }
     }
-    return lines.joinToString("\n")
+    // Its spaces are plain, as a message's are: the app's no-break spaces hold its own lines, not those of a message.
+    return lines.joinToString("\n").replace('\u00A0', ' ')
 }

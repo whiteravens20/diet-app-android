@@ -259,9 +259,15 @@ fun weightLabel(kg: Double, unit: String, fractionDigits: Int = 1): String =
 /** One pound in kilograms, as the pound is defined. */
 private const val KG_PER_LB = 0.45359237
 
+/** A [date] with the number of its day held to its month, `12 Jul`, `Jul 12`, so that no line breaks between the two. */
+internal fun heldDay(date: String): String = date.replace(DAY_AND_MONTH, "$1\u00A0")
+
+/** The space between the two, whichever of them the language puts first; not the one before a year. */
+private val DAY_AND_MONTH = Regex("""([\d\p{L}]\.?) (?=\p{L}|\d{1,2}(?!\d))""")
+
 /** `2026-07-12` → `12 Jul 2026` in the device locale. */
 fun formatDate(iso: String): String =
-    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()))
+    heldDay(LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())))
 
 /** The days from [from] to [to] (yyyy-MM-dd) as one span, the way the language writes one: `15–21 Oct 2026`. */
 @Composable
@@ -269,30 +275,32 @@ fun formatDates(from: String, to: String): String {
     val format = DateIntervalFormat.getInstance(DateFormat.YEAR_ABBR_MONTH_DAY, LocalConfiguration.current.locales[0])
     format.timeZone = TimeZone.GMT_ZONE
     fun midnight(day: String) = LocalDate.parse(day).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    return format.format(DateInterval(midnight(from), midnight(to)), StringBuffer(), FieldPosition(0)).toString()
+    return heldDay(format.format(DateInterval(midnight(from), midnight(to)), StringBuffer(), FieldPosition(0)).toString())
 }
 
 /** `2026-07-12` → `12 Jul` in the device locale. */
 fun formatDayMonth(iso: String): String =
-    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+    heldDay(LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())))
 
 /** `2026-07-12` → `Sun, 12 Jul` in the device locale. */
 fun formatDayDate(iso: String): String =
-    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
+    heldDay(LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault())))
 
 /** When what a screen shows was read, for its offline banner: `14:03` today, `12 Jul, 14:03` on another day. */
 fun formatSyncedAt(epochMillis: Long, today: LocalDate = LocalDate.now()): String {
     val at = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
     val pattern = if (at.toLocalDate() == today) "HH:mm" else "d MMM, HH:mm"
-    return at.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+    return heldDay(at.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault())))
 }
 
 /** A moment in the phone's time zone, as the language of the app's texts writes a day and an hour: `17 Oct 2026, 10:42`. */
 @Composable
 fun formatMoment(at: Instant): String =
-    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-        .withLocale(LocalConfiguration.current.locales[0])
-        .format(at.atZone(ZoneId.systemDefault()))
+    heldDay(
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+            .withLocale(LocalConfiguration.current.locales[0])
+            .format(at.atZone(ZoneId.systemDefault())),
+    )
 
 /** An hour of the day as the language of the app's texts writes it on a clock: `21:00`, `9:00 PM`. */
 @Composable
@@ -540,7 +548,7 @@ fun notificationText(resources: Resources, about: NotificationAbout): String = w
 /** A calendar day by its day and its month in words, as a sentence of the app's language names it: `2 grudnia`, `December 2`. */
 fun dayMonth(resources: Resources, day: LocalDate): String {
     val locale = resources.configuration.locales[0]
-    return day.format(DateTimeFormatter.ofPattern(DateTimePatternGenerator.getInstance(locale).getBestPattern("dMMMM"), locale))
+    return heldDay(day.format(DateTimeFormatter.ofPattern(DateTimePatternGenerator.getInstance(locale).getBestPattern("dMMMM"), locale)))
 }
 
 /** Millilitres in litres, to two decimals at most, kept with their unit: `0.5 L`. */

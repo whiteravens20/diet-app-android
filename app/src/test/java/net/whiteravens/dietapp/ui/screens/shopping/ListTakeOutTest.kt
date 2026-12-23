@@ -32,7 +32,7 @@ class ListTakeOutTest {
     )
 
     private val words = ListWords(
-        title = "Shopping list, 13–19 Oct 2026",
+        title = "Shopping list, 13–19\u00A0Oct 2026",
         nothing = "Everything on this list is ticked off.",
         aisles = mapOf("dairy" to "Dairy", "bakery" to "Bakery"),
         toBuy = mapOf("feta" to "350 g", "butter" to "0 g", "bread" to "0 g"),
