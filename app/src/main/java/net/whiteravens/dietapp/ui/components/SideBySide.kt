@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -19,9 +20,17 @@ private val FIELD_GAP = 8.dp
 internal class FieldRow(val need: Dp, vararg val weights: Float)
 
 /**
- * Short fields side by side, sharing the [row] by its weights, where they fit at the font's size: the row's need grows
- * with the font. Where the row is narrower, the fields stand one under another, each the whole width. [fields] places
- * each field by its index among the weights.
+ * Whether [row] fits here side by side at the font's size: its need grows with the font. In whole pixels, as a width is
+ * laid out, so that a room of just the row's need holds it at any density.
+ */
+@Composable
+internal fun BoxWithConstraintsScope.holds(row: FieldRow): Boolean =
+    constraints.maxWidth >= with(LocalDensity.current) { (row.need * fontScale).roundToPx() }
+
+/**
+ * Short fields side by side, sharing the [row] by its weights, where they fit at the font's size. Where the row is
+ * narrower, the fields stand one under another, each the whole width. [fields] places each field by its index among the
+ * weights.
  */
 @Composable
 internal fun SideBySide(
@@ -30,7 +39,7 @@ internal fun SideBySide(
     fields: @Composable (place: (Int) -> Modifier) -> Unit,
 ) {
     BoxWithConstraints(modifier) {
-        if (maxWidth >= row.need * LocalDensity.current.fontScale) {
+        if (holds(row)) {
             Row(horizontalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
                 fields { index -> Modifier.weight(row.weights[index]) }
             }

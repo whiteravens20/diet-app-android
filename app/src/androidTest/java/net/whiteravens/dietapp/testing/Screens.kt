@@ -358,7 +358,7 @@ fun ComposeTestRule.assertInOneRow(vararg fields: SemanticsMatcher) {
 internal fun ComposeTestRule.assertLaidOutAs(row: FieldRow, vararg fields: SemanticsMatcher) {
     val bounds = fields.map { onNode(it).fetchSemanticsNode().boundsInRoot }
     val shared = bounds.maxOf { it.right } - bounds.minOf { it.left }
-    val needs = with(density) { row.need.toPx() } * density.fontScale
+    val needs = with(density) { (row.need * fontScale).roundToPx() }
     if (shared >= needs) {
         assertInOneRow(*fields)
     } else {
