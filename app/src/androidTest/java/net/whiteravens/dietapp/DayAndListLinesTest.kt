@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.domain.BuyLater
 import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.EatenElsewhere
 import net.whiteravens.dietapp.domain.FrozenKept
@@ -22,6 +23,7 @@ import net.whiteravens.dietapp.domain.ItemShare
 import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.MacrosOffCause
 import net.whiteravens.dietapp.domain.MacrosOffWhy
+import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.RowPantry
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.EachLanguage
@@ -219,6 +221,46 @@ class DayAndListLinesTest {
         eye.check("shopping-of-how-much") { language, lines ->
             val said = if (language == "en") listOf("(of 3)", "(of 1)") else listOf("(z 3)", "(z 1)")
             said.forEach { assertTrue(lines.toString(), it in lines) }
+        }
+    }
+
+    @Test
+    fun aRowOfFreshMeatSaysHowManyOfItsPacksToBuyLaterAndTheDayAloneWhereAllOfThemWait() {
+        val names = mapOf("en" to "Ground beef", "pl" to "Mielona wołowina")
+        eye.show { language ->
+            Column {
+                listOf(1, 2).forEach { packs ->
+                    ShoppingItemRow(
+                        ShoppingItem(
+                            id = "row-$language-$packs",
+                            name = names.getValue(language),
+                            totalQuantity = 450.0 * packs,
+                            toBuyQuantity = 450.0 * packs,
+                            unit = "g",
+                            displayUnit = "g",
+                            atHome = 0.0,
+                            purchasedQuantity = null,
+                            pantryBestBefore = null,
+                            estimatedCalories = 1100.0 * packs,
+                            packs = RowPacks(packs, 500.0, "g", 500.0 * packs),
+                            checked = false,
+                            buyLater = listOf(BuyLater(1, "2026-12-25")),
+                        ),
+                        busy = false,
+                        readOnly = false,
+                        waiting = false,
+                        onChange = {},
+                        onOpen = {},
+                    )
+                }
+            }
+        }
+
+        eye.check("shopping-packs-to-buy-later") { language, lines ->
+            val said =
+                if (language == "en") listOf("Buy on Friday (25 Dec) at the earliest.", "Of these, buy 1 pack on Friday (25 Dec) at the earliest.")
+                else listOf("Kup najwcześniej w piątek (25 gru).", "Z tego 1 opakowanie kup najwcześniej w piątek (25 gru).")
+            assertEquals(lines.toString(), said, lines.filter { "25" in it })
         }
     }
 

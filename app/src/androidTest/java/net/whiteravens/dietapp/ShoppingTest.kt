@@ -198,14 +198,14 @@ class ShoppingTest {
         val (name, later) = checkNotNull(Instance.buyLater(account, planId, text(R.string.api_language)).entries.firstOrNull()) {
             "no row of the list says to buy a pack later"
         }.toPair()
-        val (packs, from) = later
         screen.signIn(account)
 
         screen.openTab(text(R.string.nav_shopping))
         // The row of the week's list says it under its name, as the server counted it: the day in the app's language.
         val on = InstrumentationRegistry.getInstrumentation().targetContext.resources
-            .getStringArray(R.array.shopping_buy_later_on)[LocalDate.parse(from).dayOfWeek.value - 1]
-        val sentence = plural(R.plurals.shopping_buy_later, packs, packs, on, formatDayMonth(from))
+            .getStringArray(R.array.shopping_buy_later_on)[LocalDate.parse(later.from).dayOfWeek.value - 1]
+        val day = formatDayMonth(later.from)
+        val sentence = if (later.all) text(R.string.shopping_buy_all_later, on, day) else plural(R.plurals.shopping_buy_later, later.packs, later.packs, on, day)
         val list = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
         screen.waitUntil(30_000) { runCatching { list.performScrollToNode(hasText(shown(sentence))) }.isSuccess }
         screen.onNode(hasText(shown(name)) and isToggleable()).assertExists()

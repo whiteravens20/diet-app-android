@@ -50,15 +50,18 @@ private fun wordsOf(fromDate: String, toDate: String, groups: List<ShoppingGroup
 
 /**
  * Of a row of fresh meat or fish, which of its packs to buy later than the list's first day and from which
- * day, one sentence each, as the web says it: none for any other row, and once the row is ticked.
+ * day, one sentence each, as the web says it, without the number where that day has every pack of the row:
+ * none for any other row, and once the row is ticked.
  */
 @Composable
 fun laterLines(item: ShoppingItem): List<String> {
     if (item.checked) return emptyList()
     val on = stringArrayResource(R.array.shopping_buy_later_on)
     return item.buyLater.map { later ->
-        val day = LocalDate.parse(later.from)
-        pluralStringResource(R.plurals.shopping_buy_later, later.packs, later.packs, on[day.dayOfWeek.value - 1], formatDayMonth(later.from))
+        val weekday = on[LocalDate.parse(later.from).dayOfWeek.value - 1]
+        val day = formatDayMonth(later.from)
+        if (later.packs == item.packs?.count) stringResource(R.string.shopping_buy_all_later, weekday, day)
+        else pluralStringResource(R.plurals.shopping_buy_later, later.packs, later.packs, weekday, day)
     }
 }
 

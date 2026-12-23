@@ -1090,6 +1090,7 @@
         <item quantity="many">Z tego %1$d opakowań kup najwcześniej %2$s (%3$s).</item>
         <item quantity="other">Z tego %1$d opakowania kup najwcześniej %2$s (%3$s).</item>
     </plurals>
+    <string name="shopping_buy_all_later">Kup najwcześniej %1$s (%2$s).</string>
     <string-array name="shopping_buy_later_on">
         <item>w poniedziałek</item>
         <item>we wtorek</item>

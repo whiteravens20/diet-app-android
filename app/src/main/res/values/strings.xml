@@ -1002,6 +1002,7 @@
         <item quantity="one">Of these, buy %1$d pack %2$s (%3$s) at the earliest.</item>
         <item quantity="other">Of these, buy %1$d packs %2$s (%3$s) at the earliest.</item>
     </plurals>
+    <string name="shopping_buy_all_later">Buy %1$s (%2$s) at the earliest.</string>
     <string-array name="shopping_buy_later_on">
         <item>on Monday</item>
         <item>on Tuesday</item>

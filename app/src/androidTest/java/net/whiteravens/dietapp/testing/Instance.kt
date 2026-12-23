@@ -1010,15 +1010,19 @@ object Instance {
         return planId
     }
 
-    /** Of the rows of a plan's list that say to buy some of their packs later, the first such day of each: its packs and day. */
-    fun buyLater(account: Account, planId: String, language: String): Map<String, Pair<Int, String>> {
+    /** The packs of a row that are bought later: how many, from which day, and whether the row has no others. */
+    class Later(val packs: Int, val from: String, val all: Boolean)
+
+    /** Of the rows of a plan's list that say to buy packs of theirs later, what each says of the first such day. */
+    fun buyLater(account: Account, planId: String, language: String): Map<String, Later> {
         val lists = JSONArray(send("GET", "shopping-lists?planId=$planId", null, account.accessToken, 200, language))
         val groups = lists.getJSONObject(0).getJSONArray("groups")
         return (0 until groups.length()).flatMap { g ->
             val items = groups.getJSONObject(g).getJSONArray("items")
             (0 until items.length()).map(items::getJSONObject).mapNotNull { item ->
                 val later = item.optJSONArray("buyLater")?.takeIf { it.length() > 0 }?.getJSONObject(0) ?: return@mapNotNull null
-                item.getString("name") to (later.getInt("packs") to later.getString("from"))
+                val packs = later.getInt("packs")
+                item.getString("name") to Later(packs, later.getString("from"), all = item.optJSONObject("packs")?.optInt("count") == packs)
             }
         }.toMap()
     }
