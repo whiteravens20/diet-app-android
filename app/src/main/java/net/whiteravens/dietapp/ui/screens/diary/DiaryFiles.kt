@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.R
@@ -135,12 +138,15 @@ fun DiaryFilesCard(profileId: String, viewModel: DiaryViewModel) {
     val entriesName = stringResource(R.string.diary_files_entries_name)
     val daysName = stringResource(R.string.diary_files_days_name)
     AppCard {
-        val title = stringResource(R.string.diary_files_title)
         Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = title) { open = !open }.padding(vertical = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.diary_files_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             FoldArrow(open)
         }
         FoldBody(open) {
