@@ -158,8 +158,9 @@ jobs:
     needs: dry-run
     if: ${{ !cancelled() && needs.dry-run.outputs.screens != 'passed' }}
     runs-on: ubuntu-latest
-    # The build, then one part on an emulator booted for it: about 25 minutes.
-    timeout-minutes: 40
+    # The build, then one part on an emulator booted for it: about 25 minutes, half as long again on a slow runner. More
+    # than the tests' own limit (run-screens-part.sh) and what comes before and after them.
+    timeout-minutes: 55
     # What the entry of the matrix says, as the scripts below read it: variables, never
     # pasted into a script.
     env:

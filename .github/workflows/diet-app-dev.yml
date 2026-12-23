@@ -41,8 +41,9 @@ jobs:
     needs: moved
     if: needs.moved.outputs.passed != 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # The build of the image and of the app, then one part on an emulator booted for it: about 25 minutes.
-    timeout-minutes: 40
+    # The build of the image and of the app, then one part on an emulator booted for it: about 25 minutes, half as long
+    # again on a slow runner. More than the tests' own limit (run-screens-part.sh) and what comes before and after them.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
