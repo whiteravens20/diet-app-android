@@ -271,15 +271,15 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
     }
 }
 
-/** One way of weighing, with what it is for under it, chosen like the others of its group. */
+/** One way of weighing, its button at its label and what it is for under that, chosen like the others of its group. */
 @Composable
 private fun WayRow(label: String, hint: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.Top,
         modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
-        RadioButton(selected = selected, onClick = null)
-        Column(Modifier.padding(start = 8.dp, top = 12.dp)) {
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(top = 12.dp))
+        Column(Modifier.padding(start = 8.dp, top = 14.dp)) {
             Text(label, style = MaterialTheme.typography.bodyMedium)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
