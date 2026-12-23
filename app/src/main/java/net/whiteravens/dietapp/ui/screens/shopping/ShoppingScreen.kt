@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -46,7 +47,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -72,10 +71,11 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatNumber
-import net.whiteravens.dietapp.ui.common.unitName
+import net.whiteravens.dietapp.ui.components.OpenedOf
+import net.whiteravens.dietapp.ui.components.OpensSign
+import net.whiteravens.dietapp.ui.components.ROW_SIDE
 import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
-import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.DateField
@@ -91,23 +91,12 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.held
-import java.text.NumberFormat
 import java.time.LocalDate
-import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import net.whiteravens.dietapp.domain.FarAmount
-import net.whiteravens.dietapp.ui.common.FarBeyondDialog
-import net.whiteravens.dietapp.ui.common.weightLabel
-import net.whiteravens.dietapp.ui.components.segmentColors
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import kotlin.math.roundToLong
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.foundation.gestures.scrollBy
@@ -189,6 +178,9 @@ fun ShoppingScreen(
     val findShown = findOpen || find.isNotEmpty()
     // The field takes the focus when the magnifier opens it, and not again when the screen is shown anew.
     var focusFind by remember { mutableStateOf(false) }
+    // The rows whose sheet is open, of the plan's list and of the household list, by their ids.
+    var openedRow by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedHouseholdRow by rememberSaveable { mutableStateOf<String?>(null) }
     // What pressing the packs does, said under "How it works" once that is opened.
     var packsHow by rememberSaveable { mutableStateOf(false) }
     // The list taken out of the app as a text to send; as a table or on paper it is the web application's, opened in the browser.
@@ -483,7 +475,7 @@ fun ShoppingScreen(
                                 }
                             }
                             item(key = "group-${group.category}") {
-                                AppCard {
+                                AppCard(padding = PaddingValues(vertical = 6.dp)) {
                                     group.items.forEach { item ->
                                         key(item.id) {
                                             ShoppingItemRow(
@@ -493,8 +485,7 @@ fun ShoppingScreen(
                                                 readOnly = busy,
                                                 waiting = item.id in state.waitingItems,
                                                 onChange = { change -> viewModel.change(item.id, change) },
-                                                inGrams = inGrams,
-                                                onInGrams = countedInGrams::choose,
+                                                onOpen = { openedRow = item.id },
                                             )
                                         }
                                     }
@@ -533,8 +524,7 @@ fun ShoppingScreen(
                             list,
                             households,
                             onChange = household::change,
-                            inGrams = inGrams,
-                            onInGrams = countedInGrams::choose,
+                            onOpenRow = { openedHouseholdRow = it },
                             onUpdate = { household.update(list) },
                             onShare = { words -> shareText(context, words.title, householdText(list, words), chooser) },
                             onTableAndPrint = { web.open("shopping-lists") },
@@ -545,8 +535,30 @@ fun ShoppingScreen(
             }
         }
     }
-}
 
+    OpenedOf(openedRow, state.shown?.let { list -> list.groups.flatMap { it.items } }, ShoppingItem::id, onClosed = { openedRow = null }) { item ->
+        ShoppingItemSheet(
+            item = item,
+            busy = item.id in state.updating,
+            readOnly = busy,
+            onChange = { viewModel.change(item.id, it) },
+            onClosed = { openedRow = null },
+            inGrams = inGrams,
+            onInGrams = countedInGrams::choose,
+        )
+    }
+    OpenedOf(openedHouseholdRow, households.shown?.let { list -> list.groups.flatMap { it.items } }, ShoppingItem::id, onClosed = { openedHouseholdRow = null }) { item ->
+        ShoppingItemSheet(
+            item = item,
+            busy = item.id in households.updating,
+            readOnly = households.making || households.deleting,
+            onChange = { household.change(item.id, it) },
+            onClosed = { openedHouseholdRow = null },
+            inGrams = inGrams,
+            onInGrams = countedInGrams::choose,
+        )
+    }
+}
 
 /**
  * A list's days and how far it is ticked off, on one line with the magnifier that opens the field to look for an entry
@@ -660,14 +672,11 @@ internal fun PastInPantryBanner(onUpdate: (() -> Unit)?, busy: Boolean) {
 }
 
 /**
- * A row of the list: what is still to be bought of it, ticked with a tap; the packs it takes, taken
- * for bought with a tap; and what is at home and what was bought, told in a part that opens under
- * it. The API keeps one number for everything the user has for a row; the row shows it as its two
- * parts, and sends the part that changed. What is at home starts at what the pantry had when the
- * list was made, and is the user's to correct: a pantry does not know everything in a kitchen. A
- * row whose change waits to be sent says so.
+ * A row of the list: what is still to be bought of it, ticked with a press anywhere on it; the packs it takes, taken
+ * for bought with a press; and the sign at its end, which opens what is at home and what was bought
+ * ([ShoppingItemSheet]). The API keeps one number for everything the user has for a row; the row shows it as its two
+ * parts. A row whose change waits to be sent says so.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ShoppingItemRow(
     item: ShoppingItem,
@@ -675,75 +684,12 @@ internal fun ShoppingItemRow(
     readOnly: Boolean,
     waiting: Boolean,
     onChange: (RowChange) -> Unit,
-    inGrams: Boolean = false,
-    onInGrams: (Boolean) -> Unit = {},
+    onOpen: () -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
-    // A row counted in pieces that have a weight is typed in grams where the phone was last told so; the API keeps
-    // pieces whatever the fields hold.
-    val perPiece = item.gramsPerPiece?.takeIf { item.unit == "piece" }
-    val grams = perPiece != null && inGrams
-    /** What a field shows of [pieces] of the row: whole grams where it is typed in grams. */
-    fun shown(pieces: Double, inG: Boolean): String = if (inG && perPiece != null) gramsField(pieces, perPiece) else fieldOf(pieces, locale)
-    // What the row keeps when the screen saves it (its card scrolled away, the phone turned) is named by the row, and the
-    // fields by the row as the server has it too: a restored state is not checked against what it was begun from, so
-    // without the names a card scrolled back after a new list took the old list's fields, and a row changed elsewhere
-    // took its own old ones.
-    var editing by rememberSaveable(item.id, key = "shopping-editing:${item.id}") { mutableStateOf(false) }
-    // The two fields as typed, and the box of a purchase by weight, begun anew whenever the server's row changes.
-    val server = listOf(item.atHome, item.purchasedQuantity, item.checked, item.boughtLooseOn)
-    // The unit the fields hold now: it follows a change of the choice once the fields are turned into it.
-    var typedIn by rememberSaveable(item.id, key = "shopping-typed-in:${item.id}") { mutableStateOf(grams) }
-    var home by rememberSaveable(item.id, server, key = "shopping-home:${item.id}:$server") {
-        mutableStateOf(shown(item.atHome, typedIn))
-    }
-    var bought by rememberSaveable(item.id, server, key = "shopping-bought:${item.id}:$server") {
-        mutableStateOf(shown(boughtOf(item), typedIn))
-    }
-    // What the server has is shown in the new unit; a number typed and not saved stays as typed, now in the new unit,
-    // for it was typed in the unit that was wrong for it: 250 typed for grams in a row of handfuls stays 250, in grams.
-    LaunchedEffect(grams) {
-        if (typedIn != grams) {
-            if (home == shown(item.atHome, typedIn)) home = shown(item.atHome, grams)
-            if (bought == shown(boughtOf(item), typedIn)) bought = shown(boughtOf(item), grams)
-            typedIn = grams
-        }
-    }
-    var loose by rememberSaveable(item.id, server, key = "shopping-loose:${item.id}:$server") {
-        mutableStateOf(item.boughtLooseOn != null)
-    }
-    /** What a field says of an amount the server has as [kept]. */
-    fun amountIn(field: String, kept: Double): Double = keptOrTyped(field, shown(kept, typedIn), kept, perPiece.takeIf { typedIn })
-    val homeNow = amountIn(home, item.atHome)
-    val boughtNow = amountIn(bought, boughtOf(item))
-    // What is left to buy follows the fields while they are typed in.
-    val remaining = (item.totalQuantity - homeNow - boughtNow).coerceAtLeast(0.0)
-    val pending = rowChange(item, homeNow, boughtNow, loose)
-    // A change that would keep an amount far beyond what the row is for, asked about before it goes, with those amounts.
-    var asking by remember(item.id) { mutableStateOf<Pair<RowChange, Map<RowField, FarAmount>>?>(null) }
-    // The field "Popraw" goes back to, once the question is gone.
-    var fixing by remember(item.id) { mutableStateOf<RowField?>(null) }
-    val homeFocus = remember { FocusRequester() }
-    val boughtFocus = remember { FocusRequester() }
-    LaunchedEffect(fixing) {
-        val field = fixing ?: return@LaunchedEffect
-        runCatching { (if (field == RowField.HOME) homeFocus else boughtFocus).requestFocus() }
-        fixing = null
-    }
-    /** Sends [change], after the question where it would keep an amount far beyond what the row is for; true where it went. */
-    fun send(change: RowChange): Boolean {
-        val far = farAmounts(item, change, homeNow, boughtNow)
-        if (far.isNotEmpty()) {
-            asking = change to far
-            return false
-        }
-        onChange(change)
-        return true
-    }
-
+    val home = item.atHome
+    val bought = boughtOf(item)
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // The tick, and with it what the fields hold that the server does not have yet.
             val haptics = LocalHapticFeedback.current
             Row(
                 Modifier
@@ -755,7 +701,7 @@ internal fun ShoppingItemRow(
                         role = Role.Checkbox,
                         onValueChange = { checked ->
                             haptics.toggled(checked)
-                            send(pending.copy(checked = checked))
+                            onChange(RowChange(checked = checked))
                         },
                     ),
                 verticalAlignment = Alignment.CenterVertically,
@@ -778,14 +724,14 @@ internal fun ShoppingItemRow(
                                 textDecoration = if (item.checked) TextDecoration.LineThrough else null,
                                 color = if (item.checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                             )
-                            if (homeNow > 0 || boughtNow > 0) {
+                            if (home > 0 || bought > 0) {
                                 Text(
                                     listOfNotNull(
-                                        held("${stringResource(R.string.shopping_at_home)} ${amountLabel(homeNow, item.displayUnit)}").takeIf { homeNow > 0 },
+                                        held("${stringResource(R.string.shopping_at_home)} ${amountLabel(home, item.displayUnit)}").takeIf { home > 0 },
                                         held(
                                             "${stringResource(if (item.boughtLooseOn != null) R.string.shopping_bought_loose else R.string.shopping_bought)} " +
-                                                amountLabel(boughtNow, item.displayUnit),
-                                        ).takeIf { boughtNow > 0 },
+                                                amountLabel(bought, item.displayUnit),
+                                        ).takeIf { bought > 0 },
                                     ).joinToString(DOT),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -830,8 +776,9 @@ internal fun ShoppingItemRow(
                     },
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
+                        val remaining = remainingOf(item, home, bought)
                         Text(amountLabel(remaining, item.displayUnit, item.gramsOf(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (homeNow > 0 || boughtNow > 0) {
+                        if (home > 0 || bought > 0) {
                             // Of how much, by the number alone: it is in the unit said above it, and "z 3" fits any word counted.
                             Text(
                                 stringResource(R.string.shopping_of_total, formatNumber(item.totalQuantity, 2)),
@@ -842,13 +789,14 @@ internal fun ShoppingItemRow(
                     }
                 }
             }
-            IconButton(onClick = { editing = !editing }, enabled = !readOnly) {
-                Icon(AppIcons.Edit, contentDescription = stringResource(R.string.shopping_amounts_of, item.name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            // A press of its own beside the tick: in a shop the row is ticked with one hand, and what opens is needed at home.
+            Box(
+                Modifier.size(48.dp).clickable(enabled = !readOnly, role = Role.Button, onClick = onOpen).padding(end = ROW_SIDE),
+                contentAlignment = Alignment.CenterEnd,
+            ) { OpensSign(stringResource(R.string.shopping_amounts_of, item.name)) }
         }
-        // The packs are counted by the server from what it knows is at home: while that is typed anew, they are not said.
         val packs = item.packs
-        if (packs != null && item.packsStand && !editing) {
+        if (packs != null && item.packsStand) {
             val counted = packsText(packs)
             val said = stringResource(R.string.shopping_buy_packs, counted, item.name)
             AssistChip(
@@ -858,128 +806,8 @@ internal fun ShoppingItemRow(
                 modifier = Modifier.padding(start = 52.dp).semantics { contentDescription = said },
             )
         }
-        if (editing) {
-            Column(Modifier.padding(start = 52.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Pieces that have a weight are typed in them or in grams, as the phone was last told.
-                if (perPiece != null) {
-                    SingleChoiceSegmentedButtonRow {
-                        listOf(false, true).forEachIndexed { index, inG ->
-                            SegmentedButton(
-                                selected = grams == inG,
-                                onClick = { onInGrams(inG) },
-                                enabled = !readOnly && !busy,
-                                shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                                colors = segmentColors(),
-                            ) { Text(unitName(if (inG) "g" else item.displayUnit)) }
-                        }
-                    }
-                }
-                AmountField(
-                    stringResource(R.string.shopping_at_home),
-                    home,
-                    if (typedIn) "g" else item.displayUnit,
-                    besideOf(homeNow, typedIn, perPiece, item.displayUnit),
-                    enabled = !readOnly && !busy,
-                    modifier = Modifier.focusRequester(homeFocus),
-                ) { home = it }
-                AmountField(
-                    stringResource(R.string.shopping_bought),
-                    bought,
-                    if (typedIn) "g" else item.displayUnit,
-                    besideOf(boughtNow, typedIn, perPiece, item.displayUnit),
-                    enabled = !readOnly && !busy,
-                    modifier = Modifier.focusRequester(boughtFocus),
-                ) { bought = it }
-                // Fresh meat or fish sold in packs, bought by weight this time: the plan says what to freeze of it.
-                if (item.byWeight) {
-                    CheckRow(
-                        label = stringResource(R.string.shopping_bought_loose_box),
-                        hint = stringResource(R.string.shopping_bought_loose_hint),
-                        checked = loose,
-                        enabled = !readOnly && !busy,
-                    ) { loose = it }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = {
-                            home = shown(item.atHome, typedIn)
-                            bought = shown(boughtOf(item), typedIn)
-                            loose = item.boughtLooseOn != null
-                            editing = false
-                        },
-                    ) { Text(stringResource(R.string.common_cancel)) }
-                    Button(
-                        onClick = { if (send(pending)) editing = false },
-                        enabled = !readOnly && !busy && !pending.isEmpty,
-                    ) { Text(stringResource(R.string.common_save)) }
-                }
-            }
-        }
-    }
-    asking?.let { (change, far) ->
-        val need = amountLabel(item.totalQuantity, item.displayUnit, item.gramsOf(item.totalQuantity))
-        FarBeyondDialog(
-            text = far.values.map { amount ->
-                stringResource(R.string.far_beyond_need, amountLabel(amount.amount, item.displayUnit), weightLabel(amount.grams), need)
-            }.joinToString(" "),
-            // Back to the first field asked about, opened where the tick asked with the row closed.
-            onChange = {
-                asking = null
-                editing = true
-                fixing = far.keys.first()
-            },
-            onSave = {
-                asking = null
-                onChange(change)
-                editing = false
-            },
-        )
     }
 }
-
-/**
- * Beside a field of a row counted in pieces that have a weight: what its [pieces] weigh, "7500 g", or, typed in grams,
- * how many pieces they come to, "≈ 8,3 garści". Nothing for a row of another kind or an empty field.
- */
-@Composable
-private fun besideOf(pieces: Double, inGrams: Boolean, perPiece: Double?, unit: String): String? = when {
-    perPiece == null || pieces <= 0.0 -> null
-    inGrams -> "≈ ${amountLabel((pieces * 10).roundToLong() / 10.0, unit)}"
-    else -> stringResource(R.string.amount_g, formatNumber(pieces * perPiece, 0))
-}
-
-/**
- * A field of a row's amount, in [unit], with [beside] after the unit where there is something to say beside it; a
- * number under nothing is not taken, an empty field is.
- */
-@Composable
-private fun AmountField(
-    label: String,
-    value: String,
-    unit: String,
-    beside: String?,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onValue: (String) -> Unit,
-) {
-    val named = unitName(unit)
-    val suffix = if (beside == null) named else stringResource(R.string.amount_with_grams, named, beside)
-    OutlinedField(
-        value = value,
-        onValueChange = onValue,
-        accept = { typedNow -> typedNow.takeIf { it.isBlank() || it.trim().replace(',', '.').toDoubleOrNull()?.let { amount -> amount >= 0 } == true } },
-        label = { Text(label) },
-        suffix = { Text(suffix) },
-        singleLine = true,
-        enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
-/** A field's text for an amount: empty for none, the number in the language's own way otherwise, without grouping. */
-private fun fieldOf(amount: Double, locale: Locale): String =
-    if (amount <= 0.0) "" else NumberFormat.getNumberInstance(locale).apply { isGroupingUsed = false; maximumFractionDigits = 2 }.format(amount)
 
 /**
  * What the list of one plan of a plan made together with [name] buys of a dish both eat, one plate of it, and the way to

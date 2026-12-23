@@ -11,24 +11,22 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.ShoppingItem
+import net.whiteravens.dietapp.testing.inTheWindowOf
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
-import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemRow
+import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemSheet
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,8 +38,8 @@ import java.util.Locale
 
 /**
  * An amount of a shopping list's row typed in handfuls by somebody who thinks in grams: the field says what it weighs,
- * and the row asks before it sends one more than three times over what its packs give, as the web's row does. "Change
- * it" goes back to the field and sends nothing; "Save" sends it as typed.
+ * and what the row opened asks before it sends one more than three times over what its packs give, as the web's row
+ * does. "Change it" goes back to the field and sends nothing; "Save" sends it as typed.
  */
 @RunWith(AndroidJUnit4::class)
 class FarBeyondTest {
@@ -65,19 +63,28 @@ class FarBeyondTest {
         gramsPerPiece = 30.0,
     )
 
-    private val bought: SemanticsMatcher = hasText(text(R.string.shopping_bought)) and hasSetTextAction()
+    private val bought: SemanticsMatcher = hasText(text(R.string.shopping_bought_field)) and hasSetTextAction()
 
-    /** The row's own button of [label], or the question's, which stands in a window of its own. */
-    private fun button(label: Int, inTheQuestion: Boolean): SemanticsMatcher =
-        hasText(text(label)) and hasClickAction() and (if (inTheQuestion) hasAnyAncestor(isDialog()) else !hasAnyAncestor(isDialog()))
+    /** What the row opened's own button of [label], or the question's, which stands in a window of its own over it. */
+    private fun button(label: Int, inTheQuestion: Boolean): SemanticsMatcher {
+        val question = inTheWindowOf(text(R.string.far_beyond_title))
+        return hasText(text(label)) and hasClickAction() and (if (inTheQuestion) question else !question)
+    }
+
+    /** What the row of [item] opens, given what it [sent]. */
+    private fun open(item: ShoppingItem, sent: MutableList<RowChange>, inGrams: () -> Boolean = { false }, onInGrams: (Boolean) -> Unit = {}) {
+        compose.setContent {
+            DietAppTheme {
+                ShoppingItemSheet(item, busy = false, readOnly = false, onChange = { sent += it }, onClosed = {}, inGrams = inGrams(), onInGrams = onInGrams)
+            }
+        }
+        compose.waitForIdle()
+    }
 
     @Test
     fun handfulsTypedAsGramsSayWhatTheyWeighAndAreSentOnlyOnceSaidSo() {
         val sent = mutableListOf<RowChange>()
-        compose.setContent {
-            DietAppTheme { ShoppingItemRow(spinach, busy = false, readOnly = false, waiting = false, onChange = { sent += it }) }
-        }
-        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+        open(spinach, sent)
 
         compose.onNode(bought).performTextInput("250")
         // Beside the field, with its unit: what 250 handfuls weigh.
@@ -111,10 +118,7 @@ class FarBeyondTest {
     @Test
     fun whatThePacksCouldGiveIsSentWithoutAQuestion() {
         val sent = mutableListOf<RowChange>()
-        compose.setContent {
-            DietAppTheme { ShoppingItemRow(spinach, busy = false, readOnly = false, waiting = false, onChange = { sent += it }) }
-        }
-        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+        open(spinach, sent)
 
         compose.onNode(bought).performTextInput("13")
         compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
@@ -127,12 +131,7 @@ class FarBeyondTest {
     fun gramsChosenForTheRowAreSentAsItsPiecesAndTheFieldSaysHowManyPiecesTheyAre() {
         val sent = mutableListOf<RowChange>()
         var inGrams by mutableStateOf(false)
-        compose.setContent {
-            DietAppTheme {
-                ShoppingItemRow(spinach, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, inGrams = inGrams, onInGrams = { inGrams = it })
-            }
-        }
-        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+        open(spinach, sent, { inGrams }) { inGrams = it }
 
         // The unit's button: grams are "g" in every language, as the app writes them beside a number.
         val gramsButton = hasText("g") and hasClickAction() and !hasSetTextAction()
@@ -156,20 +155,14 @@ class FarBeyondTest {
         val sent = mutableListOf<RowChange>()
         var inGrams by mutableStateOf(false)
         // Seven handfuls at home already, nothing bought.
-        val atHome = spinach.copy(atHome = 7.0, toBuyQuantity = 0.0)
-        compose.setContent {
-            DietAppTheme {
-                ShoppingItemRow(atHome, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, inGrams = inGrams, onInGrams = { inGrams = it })
-            }
-        }
-        compose.onNodeWithContentDescription(text(R.string.shopping_amounts_of, "Spinach")).performClick()
+        open(spinach.copy(atHome = 7.0, toBuyQuantity = 0.0), sent, { inGrams }) { inGrams = it }
         compose.onNode(bought).performTextInput("250")
 
         compose.onNode(hasText("g") and hasClickAction() and !hasSetTextAction()).performClick()
         compose.waitForIdle()
 
         // At home, from the server: 210 g; bought, typed: 250, now grams.
-        val home = hasText(text(R.string.shopping_at_home)) and hasSetTextAction()
+        val home = hasText(text(R.string.shopping_at_home_field)) and hasSetTextAction()
         compose.onNode(home).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("210")))
         compose.onNode(bought).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("250")))
         compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()

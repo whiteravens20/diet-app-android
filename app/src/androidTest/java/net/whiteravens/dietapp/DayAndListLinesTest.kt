@@ -4,6 +4,10 @@ package net.whiteravens.dietapp
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
@@ -31,6 +35,7 @@ import net.whiteravens.dietapp.ui.screens.plans.OtherPlanMealCard
 import net.whiteravens.dietapp.ui.screens.plans.ProteinShortLine
 import net.whiteravens.dietapp.ui.screens.plans.StaysFrozenLines
 import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemRow
+import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -165,6 +170,7 @@ class DayAndListLinesTest {
                 readOnly = false,
                 waiting = false,
                 onChange = {},
+                onOpen = {},
             )
         }
 
@@ -204,6 +210,7 @@ class DayAndListLinesTest {
                         readOnly = false,
                         waiting = false,
                         onChange = {},
+                        onOpen = {},
                     )
                 }
             }
@@ -231,28 +238,25 @@ class DayAndListLinesTest {
     fun aRowBoughtByWeightSaysSoAndKeepsItsBoxUnderItsAmounts() {
         val names = mapOf("en" to "Turkey breast", "pl" to "Pierś z indyka")
         eye.show { language ->
-            ShoppingItemRow(
-                ShoppingItem(
-                    id = "turkey-$language",
-                    name = names.getValue(language),
-                    totalQuantity = 240.0,
-                    toBuyQuantity = 240.0,
-                    unit = "g",
-                    displayUnit = "g",
-                    atHome = 0.0,
-                    purchasedQuantity = 1000.0,
-                    pantryBestBefore = null,
-                    estimatedCalories = 260.0,
-                    packs = null,
-                    checked = true,
-                    boughtLooseOn = "2026-11-24",
-                    byWeight = true,
-                ),
-                busy = false,
-                readOnly = false,
-                waiting = false,
-                onChange = {},
+            val turkey = ShoppingItem(
+                id = "turkey-$language",
+                name = names.getValue(language),
+                totalQuantity = 240.0,
+                toBuyQuantity = 240.0,
+                unit = "g",
+                displayUnit = "g",
+                atHome = 0.0,
+                purchasedQuantity = 1000.0,
+                pantryBestBefore = null,
+                estimatedCalories = 260.0,
+                packs = null,
+                checked = true,
+                boughtLooseOn = "2026-11-24",
+                byWeight = true,
             )
+            var opened by remember { mutableStateOf(false) }
+            ShoppingItemRow(turkey, busy = false, readOnly = false, waiting = false, onChange = {}, onOpen = { opened = true })
+            if (opened) ShoppingItemSheet(turkey, busy = false, readOnly = false, onChange = {}, onClosed = { opened = false })
         }
 
         eye.check("shopping-bought-by-weight") { language, lines ->

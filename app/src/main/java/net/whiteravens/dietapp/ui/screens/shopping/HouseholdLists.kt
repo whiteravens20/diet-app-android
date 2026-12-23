@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,8 +135,7 @@ internal fun LazyListScope.householdList(
     list: HouseholdList,
     state: HouseholdViewModel.UiState,
     onChange: (itemId: String, change: RowChange) -> Unit,
-    inGrams: Boolean,
-    onInGrams: (Boolean) -> Unit,
+    onOpenRow: (itemId: String) -> Unit,
     onUpdate: () -> Unit,
     onShare: (ListWords) -> Unit,
     onTableAndPrint: () -> Unit,
@@ -191,7 +191,7 @@ internal fun LazyListScope.householdList(
             }
         }
         item(key = "household-group-${group.category}") {
-            AppCard {
+            AppCard(padding = PaddingValues(vertical = 6.dp)) {
                 group.items.forEach { item ->
                     key(item.id) {
                         ShoppingItemRow(
@@ -200,8 +200,7 @@ internal fun LazyListScope.householdList(
                             readOnly = busy,
                             waiting = item.id in state.waitingItems,
                             onChange = { change -> onChange(item.id, change) },
-                            inGrams = inGrams,
-                            onInGrams = onInGrams,
+                            onOpen = { onOpenRow(item.id) },
                         )
                     }
                 }

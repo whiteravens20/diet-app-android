@@ -89,16 +89,18 @@ produces — it never computes nutrition itself. The backend is the single sourc
   which the journeys hold it to at any size of text. A row of the pantry has no icons to press: a
   press anywhere on it opens what can be done with it in a sheet from the bottom of the screen,
   whose buttons stay in sight over the keyboard, and a swipe towards its start takes it out, by how
-  far the row was drawn and not how fast, so that a gesture back that missed the screen's edge takes
-  nothing; a screen reader has it as an action of the row (`ui/components/OpeningRow.kt`,
-  `ui/components/RowSheet.kt`). What is open belongs to the screen and is known by the row's id: it
-  stays, with what is typed in it, while the list is read anew and when the phone is turned, and
-  closes once the row is gone. That a row was swiped away is not kept with the screen: a row taken
-  back would be taken away again. A card over a screen takes two thirds of it at most, its words
-  scrolling under its buttons (`ui/screens/plans/RebalanceCard.kt`); the check of Cloudflare draws
-  its widget at the size the widget is made for, its window as high as the widget is drawn
-  (`ui/components/AntiAbuseCheck.kt`); a text held together and let go where a line broke it stays
-  let go on a narrower line, and is held again on a wider one alone (`ui/components/Text.kt`).
+  far the row was drawn and not how fast, so that a gesture back that missed the screen's edge
+  takes nothing; a screen reader has it as an action of the row (`ui/components/OpeningRow.kt`,
+  `ui/components/RowSheet.kt`). A row of a shopping list is ticked by a press anywhere on it, and
+  the arrow at its end, pressed apart, opens its amounts in a sheet of the same kind. What is open
+  belongs to the screen and is known by the row's id: it stays, with what is typed in it, while the
+  list is read anew and when the phone is turned, and closes once the row is gone. That a row was
+  swiped away is not kept with the screen: a row taken back would be taken away again. A card over
+  a screen takes two thirds of it at most, its words scrolling under its buttons
+  (`ui/screens/plans/RebalanceCard.kt`); the check of Cloudflare draws its widget at the size the
+  widget is made for, its window as high as the widget is drawn (`ui/components/AntiAbuseCheck.kt`);
+  a text held together and let go where a line broke it stays let go on a narrower line, and is
+  held again on a wider one alone (`ui/components/Text.kt`).
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two

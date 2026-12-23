@@ -243,16 +243,16 @@ class ShoppingTest {
         assertEquals(true, Instance.shoppingRows(account, planId, language)[name])
         screen.keepScreenshot("shopping-a-row-ticked")
 
-        // What is at home of another row is told in the amounts that open under it, and the server counts it.
+        // What is at home of another row is told in what the sign at its end opens, and the server counts it.
         val other = rows.keys.elementAt(1)
         val amounts = hasContentDescription(text(R.string.shopping_amounts_of, other))
         list.performScrollToNode(amounts)
         screen.onNode(amounts).performClick()
-        screen.onNodeWithText(text(R.string.shopping_at_home)).performTextReplacement("1")
+        screen.onNode(hasText(text(R.string.shopping_at_home_field)) and hasSetTextAction()).performTextReplacement("1")
         screen.keepScreenshot("shopping-the-amounts-of-a-row")
         screen.putKeyboardAway()
-        // The amounts open under the row, which may reach below the screen's edge.
-        screen.onNodeWithText(text(R.string.common_save)).performScrollTo().performClick()
+        screen.onNode(hasText(text(R.string.common_save)) and hasClickAction() and hasAnyAncestor(isDialog())).pressInSight()
+        screen.waitUntil(20_000) { screen.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         screen.waitForTheApi(20_000) { Instance.shoppingRowAtHome(account, planId, other, language) == 1.0 }
 
         // The entries are found by a part of the name, in the field behind the magnifier of the list's heading: the

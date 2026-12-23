@@ -1044,7 +1044,7 @@
     <string name="weight_chart_point">%1$s: wpis %2$s, średnia 7 dni %3$s</string>
 
     <!-- Shopping -->
-    <string name="shopping_subtitle">Pogrupowane według działów sklepu — zapasy ze spiżarni są już odliczone.</string>
+    <string name="shopping_subtitle">Pogrupowane według działów sklepu — zapasy ze spiżarni są już odliczone. Strzałką przy pozycji otworzysz jej ilości: co jest w\u00A0domu i\u00A0co już kupione.</string>
     <string name="shopping_no_profile">Brak profilu</string>
     <string name="shopping_no_profile_body">Najpierw utwórz profil i ułóż plan posiłków — lista zakupów powstaje z planu.</string>
     <string name="shopping_no_plans">Nie ma jeszcze planu, do którego można zrobić zakupy</string>
@@ -1069,6 +1069,9 @@
     <string name="shopping_find_entry_none">Żadna pozycja tej listy nie ma „%1$s” w nazwie.</string>
     <string name="shopping_packs_hint">Przy tym, co sprzedaje się w opakowaniach, wiersz podaje, ile ich trzeba. Po zakupie naciśnij tę liczbę: to, czego plan z nich nie potrzebuje, trafi do spiżarni.</string>
     <string name="common_how_it_works">Jak to działa</string>
+    <string name="shopping_needed_and_left">Potrzeba:\u00A0%1$s\u00A0· do\u00A0kupienia:\u00A0%2$s</string>
+    <string name="shopping_at_home_field">W\u00A0domu</string>
+    <string name="shopping_bought_field">Kupione</string>
     <string name="shopping_at_home">w domu</string>
     <string name="shopping_bought">kupione</string>
     <string name="shopping_bought_loose">kupione na wagę</string>

@@ -85,7 +85,8 @@ Everything the app does, in more words than the [README](../README.md) has room 
   what people added to the base is saved from there. All of it takes a connection: without one
   the window says so and leads to a meal of your own.
 - **Shopping list.** Generated from a plan, grouped by store section, with what the
-  pantry already covers, items ticked off as you shop, and what is left to buy sent as a
+  pantry already covers, items ticked off as you shop, what is at home of an item and what
+  was bought of it told behind the arrow at its end, and what is left to buy sent as a
   text. With two profiles or more, a household list: one list of a plan of each profile for
   the same days, each row saying what each profile needs of it, and each plan's own list of
   those days a part of it, which says so. The list as a table or printed is the web application's, which the list's menu

@@ -958,7 +958,7 @@
     <string name="weight_chart_point">%1$s: logged %2$s, 7-day average %3$s</string>
 
     <!-- Shopping -->
-    <string name="shopping_subtitle">Grouped by store section — pantry stock is already deducted.</string>
+    <string name="shopping_subtitle">Grouped by store section — pantry stock is already deducted. The arrow beside an item opens its amounts: what is at home and what was bought.</string>
     <string name="shopping_no_profile">No profile yet</string>
     <string name="shopping_no_profile_body">Create a profile and make a meal plan first — a shopping list is built from a plan.</string>
     <string name="shopping_no_plans">No plan to shop for yet</string>
@@ -983,6 +983,9 @@
     <string name="shopping_find_entry_none">No entry of this list has “%1$s” in its name.</string>
     <string name="shopping_packs_hint">Where something is sold in packs, its row says how many it takes. Press that when you have bought them: what the plan does not need of them goes into the pantry.</string>
     <string name="common_how_it_works">How it works</string>
+    <string name="shopping_needed_and_left">Needed:\u00A0%1$s\u00A0· to buy:\u00A0%2$s</string>
+    <string name="shopping_at_home_field">At home</string>
+    <string name="shopping_bought_field">Bought</string>
     <string name="shopping_at_home">at home</string>
     <string name="shopping_bought">bought</string>
     <string name="shopping_bought_loose">bought by weight</string>

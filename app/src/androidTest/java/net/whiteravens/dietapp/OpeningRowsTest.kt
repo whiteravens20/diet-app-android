@@ -22,6 +22,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +34,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.PantryRow
+import net.whiteravens.dietapp.domain.RowChange
+import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
 import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keyboardOpen
@@ -40,6 +44,8 @@ import net.whiteravens.dietapp.testing.swipeToItsStart
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.ui.screens.pantry.PantryRowSheet
 import net.whiteravens.dietapp.ui.screens.pantry.RowItem
+import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemRow
+import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemSheet
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,8 +54,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The rows of the pantry, which carry no buttons: one opens what can be done with it on a press and is taken out by a
- * swipe, which who hears the screen has as an action of the row.
+ * The rows of the pantry and of a shopping list, which carry no buttons: a row of the pantry opens what can be done with
+ * it on a press and is taken out by a swipe, which who hears the screen has as an action of the row; a row of a list is
+ * ticked by a press, and the sign at its end opens its amounts.
  */
 @RunWith(AndroidJUnit4::class)
 class OpeningRowsTest {
@@ -59,6 +66,21 @@ class OpeningRowsTest {
     private val oats = PantryRow("oats", "oats", "Rolled oats", "grains", 420.0, "g", null)
 
     private val oatsRow = opening(text(R.string.pantry_change_of, "Rolled oats"))
+
+    private val milk = ShoppingItem(
+        id = "milk",
+        name = "Whole milk",
+        totalQuantity = 1000.0,
+        toBuyQuantity = 700.0,
+        unit = "ml",
+        displayUnit = "ml",
+        atHome = 300.0,
+        purchasedQuantity = null,
+        pantryBestBefore = null,
+        estimatedCalories = 610.0,
+        packs = null,
+        checked = false,
+    )
 
     private fun show(content: @Composable () -> Unit) {
         compose.setContent { DietAppTheme { Column(Modifier.padding(16.dp)) { content() } } }
@@ -271,5 +293,57 @@ class OpeningRowsTest {
         compose.onNode(amount).performTextReplacement("300")
         compose.waitForIdle()
         return { closed }
+    }
+
+    @Test
+    fun aPressOfAListsRowTicksItAndOfTheSignAtItsEndOpensItsAmounts() {
+        val sent = mutableListOf<RowChange>()
+        var opened = 0
+        show { ShoppingItemRow(milk, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, onOpen = { opened++ }) }
+
+        compose.onNode(hasContentDescription(text(R.string.shopping_amounts_of, "Whole milk"))).performClick()
+        assertEquals(1, opened)
+        assertEquals(emptyList<RowChange>(), sent)
+
+        compose.onNode(isToggleable()).performClick()
+        assertEquals("the tick is sent alone", listOf(RowChange(checked = true)), sent)
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun whatIsLeftToBuyFollowsTheAmountsAsTheyAreTyped() {
+        show { ShoppingItemSheet(milk, busy = false, readOnly = false, onChange = {}, onClosed = {}) }
+        fun line(left: Int) = hasShownText(text(R.string.shopping_needed_and_left, text(R.string.amount_ml, "1000"), text(R.string.amount_ml, left.toString())))
+        compose.onNode(line(700)).assertExists()
+
+        compose.onNode(hasText(text(R.string.shopping_at_home_field)) and hasSetTextAction()).performTextReplacement("400")
+        compose.onNode(hasText(text(R.string.shopping_bought_field)) and hasSetTextAction()).performTextReplacement("500")
+        compose.waitForIdle()
+
+        compose.onNode(line(100)).assertExists()
+    }
+
+    @Test
+    fun whatIsTypedOfAListsRowStaysWhenThePhoneIsTurnedUnlessTheServerChangedTheRowMeanwhile() {
+        var turned = 0
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            DietAppTheme {
+                // The second turn finds the row changed on another device: 250 ml at home, not 300.
+                ShoppingItemSheet(if (turned < 2) milk else milk.copy(atHome = 250.0), busy = false, readOnly = false, onChange = {}, onClosed = {})
+            }
+        }
+        val home = hasText(text(R.string.shopping_at_home_field)) and hasSetTextAction()
+        fun holds(amount: String) = compose.onNode(home).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(amount)))
+        holds("300")
+        compose.onNode(home).performTextReplacement("400")
+
+        turned = 1
+        restoration.emulateSavedInstanceStateRestore()
+        holds("400")
+
+        turned = 2
+        restoration.emulateSavedInstanceStateRestore()
+        holds("250")
     }
 }

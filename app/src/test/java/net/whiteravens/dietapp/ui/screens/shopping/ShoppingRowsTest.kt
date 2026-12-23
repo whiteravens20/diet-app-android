@@ -68,6 +68,13 @@ class ShoppingRowsTest {
     }
 
     @Test
+    fun `what is left to buy is the need less what is at home and what was bought, never under nothing`() {
+        assertEquals(250.0, remainingOf(feta, home = 100.0, bought = 150.0), 0.0)
+        assertEquals(500.0, remainingOf(feta, home = 0.0, bought = 0.0), 0.0)
+        assertEquals(0.0, remainingOf(feta, home = 100.0, bought = 1000.0), 0.0)
+    }
+
+    @Test
     fun `an amount nobody touched stays what the server has, though its field shows it rounded`() {
         // Two packs of 400 g of spinach in handfuls of 30 g are 13⅓ of them, and two and a half onions of 33 g weigh 82.5 g.
         val handfuls = 400.0 / 30.0

@@ -500,6 +500,7 @@ class SeamsLinesTest {
                 readOnly = false,
                 waiting = false,
                 onChange = {},
+                onOpen = {},
             )
         }
 

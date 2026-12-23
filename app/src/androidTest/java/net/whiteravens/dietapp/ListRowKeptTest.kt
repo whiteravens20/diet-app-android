@@ -65,7 +65,7 @@ class ListRowKeptTest {
                         // As a caller that names no row: what a row keeps has to be its own all the same.
                         Column {
                             rows().forEach { item ->
-                                ShoppingItemRow(item, busy = false, readOnly = false, waiting = false, onChange = {})
+                                ShoppingItemRow(item, busy = false, readOnly = false, waiting = false, onChange = {}, onOpen = {})
                             }
                         }
                     }

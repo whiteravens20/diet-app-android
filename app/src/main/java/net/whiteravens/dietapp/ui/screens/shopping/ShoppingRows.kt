@@ -15,6 +15,9 @@ fun typed(field: String): Double? =
 /** What was bought for a row beyond what is at home, as the API has it. */
 fun boughtOf(item: ShoppingItem): Double = (item.have - item.atHome).coerceAtLeast(0.0)
 
+/** What is left to buy of a row with [home] of it at home and [bought] bought. */
+fun remainingOf(item: ShoppingItem, home: Double, bought: Double): Double = (item.totalQuantity - home - bought).coerceAtLeast(0.0)
+
 /**
  * What a row sends for its two fields, [home] and [bought] as they are typed, and its box [loose]: what is at home where
  * it changed, sent alone, so that the server leaves what was bought beyond it as it was; where what was bought changed,
