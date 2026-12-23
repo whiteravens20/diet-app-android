@@ -62,7 +62,9 @@ produces — it never computes nutrition itself. The backend is the single sourc
   Folds, the rows of a list, a deeper screen
   and the day's bar move in short motions (`ui/theme/Motion.kt`), which the phone's own setting
   for animations turns off; a tick, an eaten mark, water and an undo answer with a short
-  touch (`ui/components/Touch.kt`), as the phone's setting for touch allows. Every text goes
+  touch (`ui/components/Touch.kt`), as the phone's setting for touch allows. What opens, closes
+  or goes inside a list says that its height is changing, and the cards under it go along with it
+  rather than move on their own and trail behind (`ui/components/ListMotion.kt`). Every text goes
   through the app's `Text` (`ui/components/Text.kt`): it holds a Polish word of one letter to the
   next, and a run of words that the app's texts hold together but that is longer than a whole
   line breaks at its places rather than inside a word or a number (`ui/common/LooseRuns.kt`):

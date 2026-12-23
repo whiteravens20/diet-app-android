@@ -2,12 +2,7 @@
 
 package net.whiteravens.dietapp.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,13 +66,8 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
  * each other.
  */
 @Composable
-internal fun FoldBody(open: Boolean, spacing: Dp = 0.dp, content: @Composable () -> Unit) {
-    AnimatedVisibility(
-        visible = open,
-        enter = expandVertically(Motion.fold()) + fadeIn(Motion.fold()),
-        exit = shrinkVertically(Motion.fold()) + fadeOut(Motion.fold()),
-    ) { Column(verticalArrangement = Arrangement.spacedBy(spacing)) { content() } }
-}
+internal fun FoldBody(open: Boolean, spacing: Dp = 0.dp, content: @Composable () -> Unit) =
+    ChangingHeight(open, Motion.fold(), Motion.fold()) { Column(verticalArrangement = Arrangement.spacedBy(spacing)) { content() } }
 
 /** The arrow of a fold: down while it is closed, turning up as it opens. */
 @Composable
