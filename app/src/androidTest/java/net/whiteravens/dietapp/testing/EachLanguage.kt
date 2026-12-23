@@ -3,28 +3,30 @@
 package net.whiteravens.dietapp.testing
 
 import android.content.res.Configuration
+import android.view.ContextThemeWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCompositionContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import java.util.Locale
 
@@ -44,21 +46,34 @@ class EachLanguage(private val compose: ComposeContentTestRule) {
         compose.setContent {
             DietAppTheme {
                 Surface {
-                    // Clear of the phone's bars, as a screen of the app is.
-                    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        val configuration = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag(language)) }
-                        val context = LocalContext.current.createConfigurationContext(configuration)
-                        CompositionLocalProvider(
-                            LocalContext provides context,
-                            LocalConfiguration provides configuration,
-                            LocalResources provides context.resources,
-                        ) {
-                            key(language, round) { content(language) }
+                    key(language, round) {
+                        OnAPhoneIn(language) {
+                            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content(language) }
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * [content] in a view of a phone in [language]. A window that opens over the content takes its language from the view
+     * under it, so a dialog and a sheet come out as such a phone shows them, down to how their words are held.
+     */
+    @Composable
+    private fun OnAPhoneIn(language: String, content: @Composable () -> Unit) {
+        val configuration = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag(language)) }
+        val composition = rememberCompositionContext()
+        AndroidView(
+            factory = { phone ->
+                ComposeView(ContextThemeWrapper(phone, phone.theme).apply { applyOverrideConfiguration(configuration) }).apply {
+                    setParentCompositionContext(composition)
+                    setContent(content)
+                }
+            },
+            // Clear of the phone's bars, as a screen of the app is.
+            modifier = Modifier.safeDrawingPadding().fillMaxSize(),
+        )
     }
 
     /**

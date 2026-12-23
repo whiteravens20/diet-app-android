@@ -169,8 +169,6 @@ class SeamsLinesTest {
         }
     }
 
-    // The window is one of its own, drawn in the phone's configuration rather than the test's: the names put in it hold
-    // no word of one letter, which only a Polish configuration holds.
     @Test
     fun aMealOfAPlanMadeTogetherSaysWhetherBothEatItAndHowItIsCookedOrWhoseAloneItIs() {
         val ewa = OtherPortion("meal-9", "plan-2", "Ewa", 1.0, 520.0, eaten = false)
@@ -614,9 +612,6 @@ class SeamsLinesTest {
     fun anEntryThatTookFoodAsksBeforeItGoesWhetherToGiveItBack() {
         eye.show { language ->
             EatenPantryDialog(
-                // A window of its own takes the phone's configuration, not the language the look draws in: a name with a
-                // word of one letter would be held only on a phone in Polish. HeldLettersTest sees the window write
-                // through the app's Text, which holds it there.
                 window(PantryQuestion.REMOVE, pantry("Paweł", taken = shakshuka(language)), of = EatenOf.Entry("entry")),
                 onConfirm = {},
                 onRemoveOnly = {},
