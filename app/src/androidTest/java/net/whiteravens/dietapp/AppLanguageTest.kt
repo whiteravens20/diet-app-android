@@ -321,11 +321,19 @@ class AppLanguageTest {
 
     /**
      * Presses, on the page of the phone's settings in front, the row [of] finds among its rows, and waits for the
-     * application to be in front again, in [language].
+     * application to be in front again, in [language]. Android 17 makes the rows of the page anew right after it has shown
+     * them: a row found before that takes no press any more, and the one in its place is found and pressed instead.
      */
     private fun pressOnThePage(language: String, of: (List<Row>) -> Row?) {
-        val row = checkNotNull(of(rowsOf(inFront()))) { "the page has no such row: ${rowsOf(inFront()).map { it.said }}" }
-        assertTrue("the row \"${row.said}\" takes a press", row.pressed.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        waitForThePhone("the row to be pressed takes a press") {
+            val page = inFront()
+            when (page?.packageName) {
+                SETTINGS -> of(rowsOf(page))?.pressed?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+                // A press the page was slow to answer was made all the same.
+                app.packageName -> true
+                else -> false
+            }
+        }
         waitForTheScreenIn(language)
     }
 
@@ -356,7 +364,9 @@ class AppLanguageTest {
     private fun waitForThePhone(what: String, holds: () -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + PAGE_MILLIS
         while (!holds()) {
-            check(SystemClock.uptimeMillis() < deadline) { "$what: not within $PAGE_MILLIS ms, ${inFront()?.packageName} is in front" }
+            check(SystemClock.uptimeMillis() < deadline) {
+                "$what: not within $PAGE_MILLIS ms, ${inFront()?.packageName} is in front with ${rowsOf(inFront()).map { it.said }}"
+            }
             SystemClock.sleep(200)
         }
     }
