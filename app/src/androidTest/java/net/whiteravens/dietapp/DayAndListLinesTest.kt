@@ -177,7 +177,7 @@ class DayAndListLinesTest {
         eye.check("shopping-from-pantries-and-the-freezer") { language, lines ->
             if (language == "en") {
                 assertTrue(lines.toString(), "From the pantry: Adam 700 g" in lines)
-                assertTrue(lines.toString(), "220 g more stays in the freezer: the plan does not thaw it." in lines)
+                assertTrue(lines.toString(), "Still in the freezer: 220 g. The plan does not thaw it." in lines)
             } else {
                 assertTrue(lines.toString(), "Ze spiżarni: Adam 700 g" in lines)
                 assertTrue(lines.toString(), "Jeszcze w zamrażarce: 220 g. Plan tego nie rozmraża." in lines)
