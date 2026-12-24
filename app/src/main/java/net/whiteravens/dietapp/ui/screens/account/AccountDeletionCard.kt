@@ -24,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.errorMessage
-import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.ErrorLine
+import net.whiteravens.dietapp.ui.components.GuardedCard
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.SecondStepCodeField
 import net.whiteravens.dietapp.ui.components.Text
@@ -46,7 +46,7 @@ internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: A
     LaunchedEffect(state.error) { if (state.error != null) code = "" }
     // The instance asking for the code says the account signs in in two steps, whatever the screen knew of it.
     val needsCode = twoStep || state.codeAsked
-    AppCard {
+    GuardedCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.account_delete_what), style = MaterialTheme.typography.bodyMedium)
             Text(

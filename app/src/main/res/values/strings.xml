@@ -1299,6 +1299,7 @@
     <!-- API error codes (same wording as the web client) -->
     <string name="error_generic">Something unexpected happened. Please try again.</string>
     <string name="error_network">Could not reach the server. Check your connection.</string>
+    <string name="covered_by_another">Another app covers this screen, so its buttons and fields do not work. Switch off that app\'s display over other apps (a blue light filter, for example) and try again.</string>
     <plurals name="error_held_up_seconds">
         <item quantity="one">Too many attempts. Try again in %1$d second.</item>
         <item quantity="other">Too many attempts. Try again in %1$d seconds.</item>

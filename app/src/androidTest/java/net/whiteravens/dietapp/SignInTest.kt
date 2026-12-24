@@ -2,6 +2,9 @@
 
 package net.whiteravens.dietapp
 
+import android.os.Build
+import android.os.SystemClock
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -30,6 +33,7 @@ import net.whiteravens.dietapp.testing.waitForText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +71,33 @@ class SignInTest {
         screen.waitForText(text(R.string.dashboard_welcome))
         screen.onNodeWithText(text(R.string.dashboard_no_profiles)).assertIsDisplayed()
         screen.keepScreenshot("signed-in-dashboard-without-profiles")
+    }
+
+    /** From Android 12 on the system refuses such a press itself, and the form leaves it to it. */
+    @Test
+    fun theFormTakesNoPressUnderAnotherAppsWindowOnAndroid10And11() {
+        assumeTrue("the system refuses it", Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+        val account = Instance.newAccount()
+        screen.onNodeWithText(text(R.string.auth_email)).performTextInput(account.email)
+        screen.onNodeWithText(text(R.string.auth_password)).performTextInput(account.password)
+        screen.putKeyboardAway()
+
+        // Where the button stands once it stands still: the form settles for a moment after the keyboard.
+        val button = hasText(text(R.string.auth_sign_in_button)) and hasClickAction()
+        var at = Offset.Unspecified
+        screen.waitUntil(10_000) {
+            val before = at
+            at = screen.onNode(button).performScrollTo().fetchSemanticsNode().boundsInWindow.center
+            SystemClock.sleep(300)
+            at == before
+        }
+        screen.activityRule.scenario.onActivity { it.window.decorView.press(at, covered = true) }
+        screen.waitForText(text(R.string.covered_by_another))
+        screen.keepScreenshot("sign-in-under-another-window")
+
+        // Nothing was sent: the form stands as it was, and signs in once nothing lies over it.
+        screen.pressToSignIn()
+        screen.waitForText(text(R.string.dashboard_welcome))
     }
 
     @Test

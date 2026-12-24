@@ -43,6 +43,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppMark
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.GuardedCard
 import net.whiteravens.dietapp.ui.components.SecondStepCodeField
 import net.whiteravens.dietapp.ui.components.ServerUrlDialog
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
@@ -161,7 +162,7 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
             return@Column
         }
 
-        AppCard(Modifier.fillMaxWidth()) {
+        GuardedCard(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(if (registerMode) R.string.auth_create_account else R.string.auth_sign_in_title),
                 style = MaterialTheme.typography.titleLarge,
@@ -312,7 +313,7 @@ private fun PasswordResetCard(
     onSubmit: () -> Unit,
     onBack: () -> Unit,
 ) {
-    AppCard(Modifier.fillMaxWidth()) {
+    GuardedCard(Modifier.fillMaxWidth()) {
         when {
             // The link arrives by mail: without mail the request would be taken and nothing would reach anybody.
             mailsSent == false -> {
@@ -384,7 +385,7 @@ private fun SecondStepCard(
     onSubmit: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    AppCard(Modifier.fillMaxWidth()) {
+    GuardedCard(Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.auth_second_step_title),
             style = MaterialTheme.typography.titleLarge,

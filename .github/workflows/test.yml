@@ -237,14 +237,15 @@ jobs:
             locale: pl-PL
         include:
           # Android 10, the oldest the app installs on: its update, which the system's own code reads,
-          # asks about and installs, not alike from one Android to the next, and the choice of the app's
-          # language, which Android offers from 13 on and the app's settings do not name before.
+          # asks about and installs, not alike from one Android to the next; the choice of the app's
+          # language, which Android offers from 13 on and the app's settings do not name before; and a
+          # press on the sign-in under another app's window, which Android refuses itself from 12 on.
           - part: 1
             config:
               name: Screens on Android 10
               api-level: 29
               artifact: screens-android-10
-              only: net.whiteravens.dietapp.UpdateTest,net.whiteravens.dietapp.AppLanguageTest
+              only: net.whiteravens.dietapp.UpdateTest,net.whiteravens.dietapp.AppLanguageTest,net.whiteravens.dietapp.GuardedCardTest,net.whiteravens.dietapp.SignInTest
               cores: 4
               ram-size: 4096M
               disk-size: ''

@@ -1403,6 +1403,7 @@
     <!-- API error codes (same wording as the web client) -->
     <string name="error_generic">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="error_network">Nie można połączyć się z serwerem. Sprawdź połączenie.</string>
+    <string name="covered_by_another">Inna aplikacja zasłania ten ekran, więc przyciski i\u00A0pola nie działają. Wyłącz jej wyświetlanie nad innymi aplikacjami (na przykład filtr światła niebieskiego) i\u00A0spróbuj ponownie.</string>
     <plurals name="error_held_up_seconds">
         <item quantity="one">Zbyt wiele prób. Spróbuj ponownie za %1$d sekundę.</item>
         <item quantity="few">Zbyt wiele prób. Spróbuj ponownie za %1$d sekundy.</item>
