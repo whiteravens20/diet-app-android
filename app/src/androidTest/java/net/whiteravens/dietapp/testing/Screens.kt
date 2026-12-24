@@ -125,16 +125,16 @@ fun hasShownText(text: String, substring: Boolean = false): SemanticsMatcher {
 fun asRead(text: String): String = text.replace('\u00A0', ' ').replace("\u2060", "")
 
 /**
- * Waits until the screen titled [title] is up: its bar names it as the screen's heading. What a screen is for stands
- * behind its bar's "Jak to działa" and is no sign of it, and the same words on a button elsewhere are no heading.
+ * Waits until the screen titled [title] is up: the name it is said by as it opens. What a screen is for stands behind
+ * its bar's "Jak to działa" and is no sign of it, and the same words on a card or a button elsewhere are no screen's.
  */
 fun ComposeTestRule.waitForScreen(title: String, timeoutMillis: Long = 20_000) {
     waitUntilInTheApp(timeoutMillis) { screenIsUp(title) }
 }
 
-/** Whether the screen titled [title] is up now: its heading is on the screen. */
+/** Whether the screen titled [title] is up now, by the name it says as it opens. */
 fun ComposeTestRule.screenIsUp(title: String): Boolean =
-    onAllNodes(hasText(shown(title)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().isNotEmpty()
+    onAllNodes(SemanticsMatcher("is the screen $title") { it.config.getOrNull(SemanticsProperties.PaneTitle)?.let(::shown) == shown(title) }).fetchSemanticsNodes().isNotEmpty()
 
 /**
  * Waits until [condition] holds, as [waitUntil] does, also through a moment when the application's screen cannot be

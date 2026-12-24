@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -62,6 +63,8 @@ import net.whiteravens.dietapp.ui.theme.Motion
  * that the edge shows in the light colours too, whose container is barely a shade off the ground.
  *
  * Opened from a card, the screen grows out of it ([from]) and has the card's name for its title until its own is read.
+ *
+ * A screen reader says the title once the screen is up, and once its own name is read.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +80,7 @@ fun AppScreen(
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val name = title.ifBlank { from?.name.orEmpty() }
     // The pinned behaviour only counts how far the content has scrolled. The other moves the row before the content, one
     // way or the other, and settles it whole or gone once the finger is off: the pull that reads a screen anew begins only
     // with the row back.
@@ -91,7 +95,10 @@ fun AppScreen(
     val line by animateColorAsState(if (scrolled) edge else edge.copy(alpha = 0f), Motion.fold(), label = "edge")
     // The screens' scaffold keeps the system's bars off already: this one keeps none.
     Scaffold(
-        modifier = modifier.grows(from, MaterialTheme.colorScheme.background).nestedScroll(behavior.nestedScrollConnection),
+        modifier = modifier
+            .semantics { if (name.isNotBlank()) paneTitle = name }
+            .grows(from, MaterialTheme.colorScheme.background)
+            .nestedScroll(behavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -123,7 +130,6 @@ fun AppScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             leading?.invoke()
-                            val name = title.ifBlank { from?.name.orEmpty() }
                             if (name.isNotBlank()) {
                                 val style = MaterialTheme.typography.titleLarge
                                 Text(name, style = style, modifier = Modifier.nameOf(from, style).title())
