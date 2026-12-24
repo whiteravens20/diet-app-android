@@ -23,13 +23,17 @@ class InstanceRulesTest {
     }
 
     @Test
-    fun `breakfasts without meat or fish are too few on a diet with fewer than the least, never on one that has none at any meal`() {
-        val offer = MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4, "vegan" to 2))
+    fun `breakfasts that keep to a rule are too few on a diet with fewer than the least`() {
+        val offer = BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4))
 
         assertEquals(4, offer.tooFew("keto"))
         assertNull(offer.tooFew("balanced"))
-        assertNull(offer.tooFew("vegan"))
         // A diet the instance said nothing of is not held back.
         assertNull(offer.tooFew("mediterranean"))
+    }
+
+    @Test
+    fun `only the vegetarian and the vegan diet hold neither meat nor fish at any meal`() {
+        assertEquals(listOf("vegetarian", "vegan"), listOf("balanced", "vegetarian", "vegan", "keto", "mediterranean").filter(::meatFreeDiet))
     }
 }

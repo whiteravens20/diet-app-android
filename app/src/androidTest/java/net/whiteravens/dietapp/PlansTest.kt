@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
@@ -119,14 +120,19 @@ class PlansTest {
         // A box to tick is a finger high, whatever its label's length.
         screen.onNode(hasText(text(R.string.plans_honour_avoid)) and isToggleable()).performScrollTo().assertHeightIsAtLeast(48.dp)
         screen.keepScreenshot("plans-a-new-plan")
-        // Among the advanced options, breakfasts without meat or fish as the profile has them, off, to change for this
+        // Among the advanced options, what the breakfasts are held to as the profile has it, nothing, to change for this
         // plan alone.
         screen.onNodeWithText(text(R.string.plans_advanced_toggle)).performScrollTo().performClick()
         screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performScrollTo()
             .assertIsOff().assertIsEnabled().assert(hasText(text(R.string.meatless_plan_hint)))
         screen.keepScreenshot("plans-a-new-plan-meatless")
-        // Ticked here, it goes with this plan alone.
+        // Ticked here, it goes with this plan alone; sweet ones, which have neither, hold it ticked while they are on.
         screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performClick()
+        screen.onNode(hasText(text(R.string.sweet_label)) and isToggleable()).performScrollTo()
+            .assertIsOff().assert(hasText(text(R.string.sweet_plan_hint))).performClick()
+        screen.onNode(hasText(text(R.string.meatless_label)) and isToggleable()).performScrollTo()
+            .assertIsOn().assertIsNotEnabled().assert(hasText(text(R.string.meatless_sweet_already)))
+        screen.keepScreenshot("plans-a-new-plan-sweet")
         screen.onNode(hasText(text(R.string.plans_generate_button)) and hasClickAction()).performScrollTo().performClick()
 
         // The plan is made on the server with what the form chose, and opens in its place.
@@ -136,7 +142,10 @@ class PlansTest {
         assertEquals(4, options.getInt("mealCount"))
         assertTrue(options.getBoolean("mealPrepFriendly"))
         assertTrue(options.getBoolean("meatlessBreakfasts"))
-        assertFalse(Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts"))
+        assertTrue(options.getBoolean("sweetBreakfasts"))
+        val preferences = Instance.profile(account, profileId).getJSONObject("preferences")
+        assertFalse(preferences.getBoolean("meatlessBreakfasts"))
+        assertFalse(preferences.getBoolean("sweetBreakfasts"))
         assertEquals(3, Instance.planStart(account, planId).second)
         // The plan says what it is, on the profile's diet.
         screen.waitForText(plural(R.plurals.plans_plan_summary, 3, 3, text(R.string.diet_balanced)))

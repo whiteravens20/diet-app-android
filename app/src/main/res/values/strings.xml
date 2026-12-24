@@ -2483,6 +2483,7 @@
     <string name="plans_joint_with">Planned together with: %1$s</string>
     <string name="plans_joint_list">Household list</string>
     <string name="plans_joint_apart">Planned apart, as no dish suits both: %1$s.</string>
+    <string name="plans_joint_breakfasts_apart">Breakfasts are planned apart, as only one person has sweet ones.</string>
     <string name="plans_joint_plan_with">Plan together with</string>
     <string name="plans_joint_plan_none">Nobody</string>
     <string name="plans_joint_plan_hint">Each person gets a plan of their own on the same days. At the times of day both have, both plans hold the same dish, a portion for each. The other person\'s diet, meals a day and target come from their profile.</string>
@@ -2912,12 +2913,23 @@
     <string name="meatless_plan_hint">Set as in the profile; a change here applies to this plan alone.</string>
     <string name="meatless_plan_hint_joint">Set where either profile prefers it; it holds for both plans.</string>
     <string name="meatless_already">This diet has no meat or fish anyway.</string>
+    <string name="meatless_sweet_already">Sweet breakfasts have no meat or fish anyway.</string>
     <string name="meatless_too_few">This diet has too few breakfasts without meat or fish: %1$d, and it needs at least %2$d.</string>
+    <string name="sweet_label">Sweet breakfasts</string>
+    <string name="sweet_profile_hint">A plan gives only sweet dishes at breakfast, without meat or fish. The second breakfast and the other meals stay as they are.</string>
+    <string name="sweet_plan_hint">Set as in the profile; a change here applies to this plan alone.</string>
+    <string name="sweet_plan_hint_joint">For %1$s\'s plan alone. The other plan (%2$s) follows its own profile; where only one person has sweet breakfasts, each gets a breakfast of their own.</string>
+    <string name="sweet_too_few">This diet has too few sweet breakfasts: %1$d, and it needs at least %2$d.</string>
     <string name="plans_advanced_legend_meatless">Breakfasts without meat or fish: the plan gives only such dishes at breakfast (eggs and dairy are fine); a meal pinned by hand or from a favourite set stays.</string>
+    <string name="plans_advanced_legend_sweet">Sweet breakfasts: the plan gives only sweet dishes at breakfast, without meat or fish; a meal pinned by hand or from a favourite set stays.</string>
     <string name="plans_conflict_meat_at_breakfast">Breakfast with meat</string>
     <string name="plans_conflict_meat_at_breakfast_hint">This breakfast has meat or fish: it stays because it was chosen by hand. The plan\'s other breakfasts are without meat or fish.</string>
+    <string name="plans_conflict_savoury_breakfast">Savoury breakfast</string>
+    <string name="plans_conflict_savoury_breakfast_hint">This breakfast is savoury: it stays because it was chosen by hand. The plan\'s other breakfasts are sweet.</string>
     <string name="substitute_violation_meat_at_breakfast">This plan\'s breakfasts are without meat or fish.</string>
     <string name="plans_no_meatless_left">The profile\'s allergens, skipped ingredients and avoided recipes rule out every breakfast without meat or fish on the \"%1$s\" diet, so the plan could not be made. Turn off \"Breakfasts without meat or fish\" in the advanced options, or choose another diet.</string>
     <string name="plans_no_meatless_in_catalogue">There is no breakfast without meat or fish on the \"%1$s\" diet, so the plan could not be made. Turn off \"Breakfasts without meat or fish\" in the advanced options, or choose another diet.</string>
+    <string name="plans_no_sweet_left">The profile\'s allergens, skipped ingredients and avoided recipes rule out every sweet breakfast on the \"%1$s\" diet, so the plan could not be made. Turn off \"Sweet breakfasts\" in the advanced options or in the profile, or choose another diet.</string>
+    <string name="plans_no_sweet_in_catalogue">There is no sweet breakfast on the \"%1$s\" diet, so the plan could not be made. Turn off \"Sweet breakfasts\" in the advanced options or in the profile, or choose another diet.</string>
     <string name="about_photos">The photos’ authors and licences</string>
 </resources>

@@ -13,8 +13,8 @@ import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.BreakfastsOffer
 import net.whiteravens.dietapp.domain.InstanceRules
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.LessWasteEffect
 import net.whiteravens.dietapp.domain.MacroKindChoices
 import net.whiteravens.dietapp.domain.cuisinesOffered
@@ -385,21 +385,25 @@ class ServerRepositoryTest {
     }
 
     @Test
-    fun `where breakfasts without meat or fish are offered is kept as the instance says it, and is unknown where it says nothing`() {
+    fun `where breakfasts without meat or fish and sweet ones are offered is kept as the instance says it, and is unknown where it says nothing`() {
         val captured = json.parseToJsonElement(fixture("config")).jsonObject
         val plans = captured.getValue("plans").jsonObject
         val offer = json.parseToJsonElement("""{"least":6,"byDiet":{"balanced":63,"keto":4,"vegan":20}}""")
-        server.enqueue(answer(JsonObject(captured + ("plans" to JsonObject(plans + ("meatlessBreakfasts" to offer)))).toString()))
+        val sweets = json.parseToJsonElement("""{"least":6,"byDiet":{"balanced":44,"keto":11}}""")
+        val both = mapOf("meatlessBreakfasts" to offer, "sweetBreakfasts" to sweets)
+        server.enqueue(answer(JsonObject(captured + ("plans" to JsonObject(plans - both.keys + both))).toString()))
         server.enqueue(answer(fixture("config")))
         val repository = repository()
 
         runBlocking { repository.refresh() }
-        val said = checkNotNull(repository.rules.value).meatlessBreakfasts
+        val said = checkNotNull(repository.rules.value)
         runBlocking { repository.refresh() }
-        val unsaid = checkNotNull(repository.rules.value).meatlessBreakfasts
+        val unsaid = checkNotNull(repository.rules.value)
 
-        assertEquals(MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4, "vegan" to 20)), said)
-        assertNull(unsaid)
+        assertEquals(BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 63, "keto" to 4, "vegan" to 20)), said.meatlessBreakfasts)
+        assertEquals(BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 44, "keto" to 11)), said.sweetBreakfasts)
+        assertNull(unsaid.meatlessBreakfasts)
+        assertNull(unsaid.sweetBreakfasts)
     }
 
     @Test

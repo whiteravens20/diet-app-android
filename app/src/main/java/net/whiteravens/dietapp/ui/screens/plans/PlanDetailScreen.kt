@@ -1139,6 +1139,7 @@ private fun PlanFacts(
                     )
                     LabelLegend(label, nutrients = listOf(LabelNutrient.FIBER, LabelNutrient.SATURATED_FAT))
                 }
+                if (plan.breakfastsApart) Fact(stringResource(R.string.plans_joint_breakfasts_apart))
                 if (plan.apart.isNotEmpty()) {
                     val locale = LocalConfiguration.current.locales[0]
                     Fact(stringResource(R.string.plans_joint_apart, formatList(plan.apart.map { mealTypeLabel(it).lowercase(locale) })))
@@ -2910,6 +2911,7 @@ internal val CONFLICT_TEXTS: Map<String, Pair<Int, Int>> = mapOf(
     "avoided" to (R.string.plans_conflict_avoided to R.string.plans_conflict_avoided_hint),
     "diet" to (R.string.plans_conflict_diet to R.string.plans_conflict_diet_hint),
     "meat_at_breakfast" to (R.string.plans_conflict_meat_at_breakfast to R.string.plans_conflict_meat_at_breakfast_hint),
+    "savoury_breakfast" to (R.string.plans_conflict_savoury_breakfast to R.string.plans_conflict_savoury_breakfast_hint),
 )
 
 /** The chip's and the hint's words of [conflict]: its own, or those of a reason this version of the app does not know. */

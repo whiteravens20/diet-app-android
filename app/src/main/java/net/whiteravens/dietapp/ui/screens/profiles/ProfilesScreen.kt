@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
@@ -63,8 +64,8 @@ import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.BreakfastChoices
 import net.whiteravens.dietapp.ui.components.ErrorBanner
-import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -296,13 +297,15 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
                             onChange = { chosen -> viewModel.edit { it.copy(allergens = chosen.toSet()) } },
                             enabled = !state.saving,
                         )
-                        MeatlessBreakfasts(
+                        BreakfastChoices(
                             diet = form.dietType,
-                            checked = form.meatless,
-                            hint = stringResource(R.string.meatless_profile_hint),
-                            offer = rules?.meatlessBreakfasts,
+                            held = BreakfastChoice(form.meatless, form.sweet),
+                            meatlessHint = stringResource(R.string.meatless_profile_hint),
+                            sweetHint = stringResource(R.string.sweet_profile_hint),
+                            rules = rules,
                             enabled = !state.saving,
-                            onChange = { meatless -> viewModel.edit { it.copy(meatless = meatless) } },
+                            onMeatless = { meatless -> viewModel.edit { it.copy(meatless = meatless) } },
+                            onSweet = { sweet -> viewModel.edit { it.copy(sweet = sweet) } },
                         )
                     }
                 }
@@ -385,7 +388,7 @@ private fun PreferencesCard(
     profile: ProfileDetails,
     state: ProfilesViewModel.UiState,
     viewModel: ProfilesViewModel,
-    /** What the instance says: of breakfasts without meat or fish, the diets it has too few of them for. */
+    /** What the instance says: of breakfasts without meat or fish and of sweet ones, the diets it has too few of them for. */
     rules: InstanceRules?,
 ) {
     val shown = state.preferencesOf(profile)
@@ -402,13 +405,15 @@ private fun PreferencesCard(
                 )
             } else {
                 AllergenChoice(selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
-                MeatlessBreakfasts(
+                BreakfastChoices(
                     diet = profile.figures.dietType,
-                    checked = shown.meatless,
-                    hint = stringResource(R.string.meatless_profile_hint),
-                    offer = rules?.meatlessBreakfasts,
+                    held = shown.breakfasts,
+                    meatlessHint = stringResource(R.string.meatless_profile_hint),
+                    sweetHint = stringResource(R.string.sweet_profile_hint),
+                    rules = rules,
                     enabled = enabled,
-                    onChange = { viewModel.changeMeatless(profile, it) },
+                    onMeatless = { viewModel.changeMeatless(profile, it) },
+                    onSweet = { viewModel.changeSweet(profile, it) },
                 )
                 IngredientPicker(profile, IngredientList.FAVOURITE, R.string.profile_favourites, R.string.profile_favourites_hint, shown, state, enabled, viewModel)
                 CuisineChoice(cuisines = rules.cuisinesOffered, selected = shown.cuisines, onChange = { viewModel.changeCuisines(profile, it) }, enabled = enabled)

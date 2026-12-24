@@ -43,7 +43,9 @@ data class InstanceRules(
     /** The named diets whose carbohydrate the instance counts less its fibre: a target of theirs is named so. None where it does not say. */
     val carbsLessFibre: Set<String> = emptySet(),
     /** The breakfasts without meat or fish of each diet, and the fewest it is offered the setting with; null where the instance does not say. */
-    val meatlessBreakfasts: MeatlessOffer? = null,
+    val meatlessBreakfasts: BreakfastsOffer? = null,
+    /** The sweet breakfasts of each diet, and the fewest it is offered the setting with; null where the instance does not say. */
+    val sweetBreakfasts: BreakfastsOffer? = null,
     /** A profile may keep the diary alone; not where the instance does not say, which refuses it. */
     val diaryOnly: Boolean = false,
     /** A profile may set grams that stand as its macro targets; not where the instance does not say. */
@@ -131,16 +133,16 @@ data class WasteRules(
 enum class SupplyLevel { NONE, THIN, ENOUGH }
 
 /**
- * Where breakfasts without meat or fish are offered: a diet with at least [least] of them in its catalogue ([byDiet]).
- * The vegetarian and vegan diets hold neither at any meal.
+ * Where a rule of breakfasts is offered, without meat or fish or sweet: a diet with at least [least] breakfasts that
+ * keep to it in its catalogue ([byDiet]).
  */
-data class MeatlessOffer(val least: Int, val byDiet: Map<String, Int>) {
-    /** The diet's breakfasts without meat or fish, where it has too few of them to be offered the setting; null where it has enough. */
-    fun tooFew(diet: String): Int? = byDiet[diet]?.takeIf { it < least && !meatlessAlready(diet) }
-
-    companion object {
-        /** The diets whose breakfasts hold neither meat nor fish already: the setting is shown ticked there and does nothing. */
-        fun meatlessAlready(diet: String): Boolean = diet == "vegetarian" || diet == "vegan"
-    }
+data class BreakfastsOffer(val least: Int, val byDiet: Map<String, Int>) {
+    /** The diet's breakfasts that keep to the rule, where it has too few of them to be offered it; null where it has enough. */
+    fun tooFew(diet: String): Int? = byDiet[diet]?.takeIf { it < least }
 }
 
+/** The diets that hold neither meat nor fish at any meal: their breakfasts are without them already. */
+fun meatFreeDiet(diet: String): Boolean = diet == "vegetarian" || diet == "vegan"
+
+/** What breakfasts are held to: dishes without meat or fish, or sweet ones, which have neither. */
+data class BreakfastChoice(val meatless: Boolean = false, val sweet: Boolean = false)

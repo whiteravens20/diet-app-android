@@ -324,6 +324,8 @@ data class ProfileForm(
     val allergens: Set<String> = emptySet(),
     /** Breakfasts without meat or fish, as the first profile's steps set them; a profile's own are changed with its preferences. */
     val meatless: Boolean = false,
+    /** Sweet breakfasts, the same way. */
+    val sweet: Boolean = false,
     val weightReminderCadence: String = "weekly",
     /** The water a day in ml as typed; a new profile starts at the API's 2 l, and an empty one has no target. */
     val waterTarget: String = DEFAULT_WATER_TARGET_ML.toString(),

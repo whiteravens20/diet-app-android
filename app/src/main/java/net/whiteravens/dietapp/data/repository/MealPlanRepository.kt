@@ -257,6 +257,7 @@ class MealPlanRepository @Inject constructor(
                     lessWaste = ask.lessWaste,
                     noWaste = ask.noWaste,
                     meatlessBreakfasts = ask.meatlessBreakfasts,
+                    sweetBreakfasts = ask.sweetBreakfasts,
                     maxRepeatsPerRecipe = ask.maxRepeatsPerRecipe,
                     allowRelaxations = ask.allowRelaxations.takeIf { it.isNotEmpty() },
                     // A joint plan is made without settings of its days: each person changes their own after.

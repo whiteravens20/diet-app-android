@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.data.config.appLanguage
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.PreferencesChange
@@ -100,7 +101,10 @@ class ProfilesViewModel @Inject constructor(
                 disliked = change?.dislikedIngredientIds ?: kept.dislikedIngredientIds,
                 avoided = change?.excludedIngredientIds ?: kept.excludedIngredientIds,
                 cuisines = change?.preferredCuisines ?: kept.preferredCuisines,
-                meatless = change?.meatlessBreakfasts ?: kept.meatlessBreakfasts,
+                breakfasts = BreakfastChoice(
+                    meatless = change?.meatlessBreakfasts ?: kept.meatlessBreakfasts,
+                    sweet = change?.sweetBreakfasts ?: kept.sweetBreakfasts,
+                ),
             )
         }
     }
@@ -112,8 +116,7 @@ class ProfilesViewModel @Inject constructor(
         val disliked: List<String>,
         val avoided: List<String>,
         val cuisines: List<String>,
-        /** Breakfasts without meat or fish. */
-        val meatless: Boolean = false,
+        val breakfasts: BreakfastChoice = BreakfastChoice(),
     ) {
         fun ids(list: IngredientList): List<String> = when (list) {
             IngredientList.FAVOURITE -> favourite
@@ -201,6 +204,9 @@ class ProfilesViewModel @Inject constructor(
 
     fun changeMeatless(profile: ProfileDetails, meatless: Boolean) =
         change(profile, PreferencesChange(meatlessBreakfasts = meatless))
+
+    fun changeSweet(profile: ProfileDetails, sweet: Boolean) =
+        change(profile, PreferencesChange(sweetBreakfasts = sweet))
 
     /** The cuisines in the order the instance lists them, whatever order they were ticked in. */
     fun changeCuisines(profile: ProfileDetails, cuisines: List<String>) =

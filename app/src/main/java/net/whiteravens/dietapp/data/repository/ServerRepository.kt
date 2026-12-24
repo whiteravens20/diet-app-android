@@ -13,11 +13,11 @@ import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.HealthDto
 import net.whiteravens.dietapp.data.remote.LessWasteEffectDto
 import net.whiteravens.dietapp.data.remote.ServerAddress
+import net.whiteravens.dietapp.domain.BreakfastsOffer
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LessWasteEffect
 import net.whiteravens.dietapp.domain.MacroKindChoices
 import net.whiteravens.dietapp.domain.MacroSplit
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.OperatorAiTerms
 import net.whiteravens.dietapp.domain.Supply
 import net.whiteravens.dietapp.domain.SupplyLevel
@@ -135,7 +135,8 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 productAlcohol = config.products.alcohol,
                 dietSplits = config.plans.splits.mapValues { (_, split) -> MacroSplit(split.protein, split.fat, split.carbs) },
                 carbsLessFibre = config.plans.carbsLessFibre.toSet(),
-                meatlessBreakfasts = config.plans.meatlessBreakfasts?.let { MeatlessOffer(it.least, it.byDiet) },
+                meatlessBreakfasts = config.plans.meatlessBreakfasts?.let { BreakfastsOffer(it.least, it.byDiet) },
+                sweetBreakfasts = config.plans.sweetBreakfasts?.let { BreakfastsOffer(it.least, it.byDiet) },
                 diaryOnly = config.profiles.diaryOnly,
                 macroGrams = config.profiles.macroGrams,
                 macroKinds = config.profiles.macroKinds?.let { MacroKindChoices(it.protein, it.fat, it.carbs) },

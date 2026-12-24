@@ -32,10 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MarkedRecipe
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.inGiveWayOrder
 import net.whiteravens.dietapp.domain.SupplyLevel
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
@@ -51,7 +52,6 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.FieldRow
-import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -64,6 +64,7 @@ import net.whiteravens.dietapp.ui.screens.profiles.SupplyNote
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.BreakfastChoices
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
@@ -283,7 +284,13 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
                                 relaxations = rules?.relaxations.orEmpty(),
                                 onEdit = viewModel::edit,
                                 onEditDay = viewModel::editDay,
-                                meatless = Meatless(state.planDiet, state.meatlessShown, rules?.meatlessBreakfasts),
+                                breakfasts = Breakfasts(
+                                    diet = state.planDiet,
+                                    held = state.breakfasts,
+                                    rules = rules,
+                                    names = state.others.firstOrNull { it.first == form.withProfileId }?.let { state.profile?.figures?.name.orEmpty() to it.second },
+                                    sweetForAll = state.sweetForAll,
+                                ),
                             )
                             SupplyNote(rules, state.planDiet, state.planMealCount)
                             state.error?.let { ErrorBanner(errorMessage(it)) }
@@ -325,8 +332,8 @@ private fun AdvancedOptions(
     relaxations: List<String>,
     onEdit: ((NewPlanForm) -> NewPlanForm) -> Unit,
     onEditDay: (LocalDate, (DayDraft) -> DayDraft) -> Unit,
-    /** Breakfasts without meat or fish for the whole plan, as the form shows them. */
-    meatless: Meatless,
+    /** What the breakfasts of the whole plan are held to, as the form holds it. */
+    breakfasts: Breakfasts,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     // A field inside that is marked keeps the options open.
@@ -370,19 +377,24 @@ private fun AdvancedOptions(
                                         R.string.plans_advanced_legend_lock,
                                     ).forEach { line -> Legend(stringResource(line)) }
                                 }
-                                if (meatless.offer != null) Legend(stringResource(R.string.plans_advanced_legend_meatless))
+                                if (breakfasts.rules?.meatlessBreakfasts != null) Legend(stringResource(R.string.plans_advanced_legend_meatless))
+                                if (breakfasts.rules?.sweetBreakfasts != null) Legend(stringResource(R.string.plans_advanced_legend_sweet))
                                 Legend(
                                     defaultMaxRepeats?.let { stringResource(R.string.plans_advanced_legend_variety_most, it.toString()) }
                                         ?: stringResource(R.string.plans_advanced_legend_variety_none),
                                 )
                             }
                         }
-                        MeatlessBreakfasts(
-                            diet = meatless.diet,
-                            checked = meatless.shown,
-                            hint = stringResource(if (withoutDays) R.string.meatless_plan_hint_joint else R.string.meatless_plan_hint),
-                            offer = meatless.offer,
-                            onChange = { ticked -> onEdit { it.copy(meatless = ticked) } },
+                        BreakfastChoices(
+                            diet = breakfasts.diet,
+                            held = breakfasts.held,
+                            meatlessHint = stringResource(if (withoutDays) R.string.meatless_plan_hint_joint else R.string.meatless_plan_hint),
+                            sweetHint = breakfasts.names?.let { (own, other) -> stringResource(R.string.sweet_plan_hint_joint, own, other) }
+                                ?: stringResource(R.string.sweet_plan_hint),
+                            rules = breakfasts.rules,
+                            sweetForAll = breakfasts.sweetForAll,
+                            onMeatless = { ticked -> onEdit { it.copy(meatless = ticked) } },
+                            onSweet = { ticked -> onEdit { it.copy(sweet = ticked) } },
                         )
                         FormField(
                             value = form.maxRepeats,
@@ -533,6 +545,15 @@ private fun DayOptions(
     }
 }
 
-/** Breakfasts without meat or fish in the form of a plan: its diet, what the form shows, and where the instance offers them. */
-private data class Meatless(val diet: String, val shown: Boolean, val offer: MeatlessOffer?)
+/**
+ * What the breakfasts are held to in the form of a plan: its diet, what the form holds, and what the instance offers.
+ * Of a plan made together, the two profiles' names ([names]), and whether the other's breakfasts are sweet as well.
+ */
+private data class Breakfasts(
+    val diet: String,
+    val held: BreakfastChoice,
+    val rules: InstanceRules?,
+    val names: Pair<String, String>?,
+    val sweetForAll: Boolean,
+)
 

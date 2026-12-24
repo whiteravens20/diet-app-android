@@ -35,13 +35,15 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.domain.BreakfastChoice
+import net.whiteravens.dietapp.domain.BreakfastsOffer
+import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.Meal
 import net.whiteravens.dietapp.domain.MealLine
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.testing.EachLanguage
 import net.whiteravens.dietapp.testing.keepScreenshot
-import net.whiteravens.dietapp.ui.components.MeatlessBreakfasts
+import net.whiteravens.dietapp.ui.components.BreakfastChoices
 import net.whiteravens.dietapp.ui.screens.plans.MealCard
 import net.whiteravens.dietapp.ui.screens.plans.MealDialog
 import net.whiteravens.dietapp.ui.screens.plans.MealToCook
@@ -57,14 +59,16 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * The box of breakfasts without meat or fish, as a profile's preferences and a plan's form show it: off and on on a diet
- * with meat, ticked and fixed on the vegetarian diet, off and fixed with the reason on a diet with too few such
- * breakfasts; in Polish and in English, in the light and in the dark. And a breakfast with meat chosen by hand in such a
- * plan, on its card and in its window: said quietly, where what the profile has ruled out is said as a warning. And a
- * reason this version of the app does not know, which a newer server can give: something to check, as a warning.
+ * The boxes of what breakfasts are held to, as a profile's preferences and a plan's form show them: without meat or
+ * fish, and sweet. Off and on on a diet with meat; the first ticked and fixed on the vegetarian diet and while
+ * breakfasts are sweet, and free again beside another plan whose breakfasts are not; each off and fixed with the reason
+ * on a diet with too few of its breakfasts; in Polish and in English, in the light and in the dark. And a breakfast
+ * chosen by hand that is not what its plan holds them to, on its card and in its window: said quietly, where what the
+ * profile has ruled out is said as a warning. And a reason this version of the app does not know, which a newer server
+ * can give: something to check, as a warning.
  */
 @RunWith(AndroidJUnit4::class)
-class MeatlessBreakfastsTest {
+class BreakfastChoicesTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -73,7 +77,14 @@ class MeatlessBreakfastsTest {
     /** The colours of the theme the content is drawn in. */
     private lateinit var scheme: ColorScheme
 
-    private val offer = MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 63, "vegetarian" to 63, "keto" to 4))
+    /** An instance whose catalogue has too few breakfasts of either kind for keto. */
+    private val rules = instance(
+        meatless = BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 63, "vegetarian" to 63, "keto" to 4)),
+        sweet = BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 44, "vegetarian" to 44, "keto" to 1)),
+    )
+
+    private fun instance(meatless: BreakfastsOffer?, sweet: BreakfastsOffer?) =
+        InstanceRules(maxProfiles = 2, catalogueSupply = emptyMap(), meatlessBreakfasts = meatless, sweetBreakfasts = sweet)
 
     private val today = LocalDate.now().toString()
     private val tomorrow = LocalDate.now().plusDays(1).toString()
@@ -88,6 +99,12 @@ class MeatlessBreakfastsTest {
                         listOf(
                             MealLine("egg", if (english) "Eggs" else "Jajka", 3.0, "piece", grams = 150.0),
                             MealLine("ham", if (english) "Ham" else "Szynka", 40.0, "g"),
+                        )
+                "eggs" ->
+                    (if (english) "Scrambled eggs" else "Jajecznica") to
+                        listOf(
+                            MealLine("egg", if (english) "Eggs" else "Jajka", 3.0, "piece", grams = 150.0),
+                            MealLine("butter", if (english) "Butter" else "Masło", 5.0, "g"),
                         )
                 else ->
                     (if (english) "Porridge with peanut butter" else "Owsianka z masłem orzechowym") to
@@ -106,7 +123,7 @@ class MeatlessBreakfastsTest {
             offDiet = false,
             nutrition = Nutrition(430.0, 28.0, 30.0, 12.0),
             lines = lines,
-            allergens = if (dish == "ham") listOf("eggs") else listOf("peanuts"),
+            allergens = if (dish == "peanuts") listOf("peanuts") else listOf("eggs"),
             conflicts = conflicts,
             disliked = emptyList(),
             custom = false,
@@ -159,54 +176,92 @@ class MeatlessBreakfastsTest {
         return points
     }
 
+    @Composable
+    private fun Boxes(diet: String, held: BreakfastChoice, rules: InstanceRules = this.rules, sweetForAll: Boolean = true) = BreakfastChoices(
+        diet = diet,
+        held = held,
+        meatlessHint = stringResource(R.string.meatless_profile_hint),
+        sweetHint = stringResource(R.string.sweet_profile_hint),
+        rules = rules,
+        sweetForAll = sweetForAll,
+        onMeatless = {},
+        onSweet = {},
+    )
+
     /**
-     * The box in its four states, in the language it is shown in: off and on on the balanced diet, ticked and fixed on
-     * the vegetarian one, off and fixed on keto, which has too few such breakfasts. A fifth, on an instance from before
-     * the preference, which offers none, is not shown.
+     * The two boxes in each state, in the language they are shown in: both off and the first on on the balanced diet;
+     * sweet breakfasts, which hold the first ticked and fixed; the vegetarian diet, which does as well; keto, which has
+     * too few of either; and an instance from before each preference, which offers none and shows none.
      */
     @Composable
-    private fun Boxes() {
+    private fun States() {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf("balanced" to false, "balanced" to true, "vegetarian" to false, "keto" to true).forEach { (diet, checked) ->
-                MeatlessBreakfasts(diet = diet, checked = checked, hint = stringResource(R.string.meatless_profile_hint), offer = offer, onChange = {})
-            }
-            MeatlessBreakfasts(diet = "balanced", checked = true, hint = stringResource(R.string.meatless_profile_hint), offer = null, onChange = {})
+            Boxes("balanced", BreakfastChoice())
+            Boxes("balanced", BreakfastChoice(meatless = true))
+            Boxes("balanced", BreakfastChoice(sweet = true))
+            Boxes("vegetarian", BreakfastChoice())
+            Boxes("keto", BreakfastChoice(meatless = true, sweet = true))
+            Boxes("balanced", BreakfastChoice(meatless = true, sweet = true), instance(meatless = null, sweet = null))
         }
     }
 
     @Test
-    fun theBoxIsOffOrOnOnADietWithMeatTickedAndFixedOnAVegetarianOneAndOffWithTheReasonWhereTooFew() {
-        eye.show { _ -> Boxes() }
+    fun theBoxesAreFreeOnADietWithMeatTheFirstFixedWhereItSaysNothingAndEachOffWithTheReasonWhereTooFew() {
+        eye.show { _ -> States() }
 
-        eye.check("meatless-breakfasts") { language, _ ->
-            val (label, already, tooFew) =
-                if (language == "en") {
-                    Triple(
-                        "Breakfasts without meat or fish",
-                        "This diet has no meat or fish anyway.",
-                        "This diet has too few breakfasts without meat or fish: 4, and it needs at least 6.",
-                    )
-                } else {
-                    Triple(
-                        "Śniadania bez mięsa i ryb",
-                        "Ta dieta i tak nie ma mięsa ani ryb.",
-                        "Dla tej diety jest za mało śniadań bez mięsa i ryb: 4, a potrzeba co najmniej 6.",
-                    )
-                }
-            // Four: the instance from before the preference shows none.
-            val boxes = compose.onAllNodes(says(label))
-            boxes.assertCountEquals(4)
-            boxes[0].assertIsOff().assertIsEnabled()
-            boxes[1].assertIsOn().assertIsEnabled()
-            // The vegetarian diet has neither at any meal: ticked, and no choice to make.
-            boxes[2].assertIsOn().assertIsNotEnabled().assert(says(already))
-            // Keto with four such breakfasts of six a week needs: off, fixed, and why.
-            boxes[3].assertIsOff().assertIsNotEnabled().assert(says(tooFew))
+        eye.check("breakfast-choices") { language, _ ->
+            val english = language == "en"
+            // Five of each: the instance from before the preferences shows none.
+            val meatless = compose.onAllNodes(says(if (english) "Breakfasts without meat or fish" else "Śniadania bez mięsa i ryb"))
+            val sweet = compose.onAllNodes(says(if (english) "Sweet breakfasts" else "Śniadania na słodko"))
+            meatless.assertCountEquals(5)
+            sweet.assertCountEquals(5)
+            meatless[0].assertIsOff().assertIsEnabled()
+            sweet[0].assertIsOff().assertIsEnabled()
+            meatless[1].assertIsOn().assertIsEnabled()
+            sweet[1].assertIsOff().assertIsEnabled()
+            // A sweet breakfast has neither: the first is ticked, and no choice to make, though it is kept off.
+            sweet[2].assertIsOn().assertIsEnabled()
+            meatless[2].assertIsOn().assertIsNotEnabled()
+                .assert(says(if (english) "Sweet breakfasts have no meat or fish anyway." else "Słodkie śniadania i tak nie mają mięsa ani ryb."))
+            // Nor has the vegetarian diet, at any meal; its breakfasts may still be sweet or not.
+            meatless[3].assertIsOn().assertIsNotEnabled()
+                .assert(says(if (english) "This diet has no meat or fish anyway." else "Ta dieta i tak nie ma mięsa ani ryb."))
+            sweet[3].assertIsOff().assertIsEnabled()
+            // Keto with four and one of the six a week needs: off, fixed, and why.
+            meatless[4].assertIsOff().assertIsNotEnabled().assert(
+                says(
+                    if (english) {
+                        "This diet has too few breakfasts without meat or fish: 4, and it needs at least 6."
+                    } else {
+                        "Dla tej diety jest za mało śniadań bez mięsa i ryb: 4, a potrzeba co najmniej 6."
+                    },
+                ),
+            )
+            sweet[4].assertIsOff().assertIsNotEnabled().assert(
+                says(
+                    if (english) {
+                        "This diet has too few sweet breakfasts: 1, and it needs at least 6."
+                    } else {
+                        "Dla tej diety jest za mało słodkich śniadań: 1, a potrzeba co najmniej 6."
+                    },
+                ),
+            )
         }
     }
 
     @Test
-    fun theBoxReadsInTheDarkToo() {
+    fun theFirstBoxStaysFreeBesideAnotherPlanWhoseBreakfastsAreNotSweet() {
+        eye.show { _ -> Boxes("balanced", BreakfastChoice(sweet = true), sweetForAll = false) }
+
+        eye.check("breakfast-choices-of-two") { language, _ ->
+            compose.onNode(says(if (language == "en") "Breakfasts without meat or fish" else "Śniadania bez mięsa i ryb")).assertIsOff().assertIsEnabled()
+            compose.onNode(says(if (language == "en") "Sweet breakfasts" else "Śniadania na słodko")).assertIsOn().assertIsEnabled()
+        }
+    }
+
+    @Test
+    fun theBoxesReadInTheDarkToo() {
         // In Polish, whose words of one letter a phone in Polish checks are held to the next.
         compose.setContent {
             DietAppTheme(darkTheme = true) {
@@ -219,30 +274,42 @@ class MeatlessBreakfastsTest {
                             LocalConfiguration provides configuration,
                             LocalResources provides context.resources,
                         ) {
-                            Boxes()
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Boxes("balanced", BreakfastChoice())
+                                Boxes("balanced", BreakfastChoice(sweet = true))
+                                Boxes("keto", BreakfastChoice(meatless = true, sweet = true))
+                            }
                         }
                     }
                 }
             }
         }
-        compose.onAllNodes(says("Śniadania bez mięsa i ryb"))[1].assertIsOn()
-        compose.keepScreenshot("meatless-breakfasts-dark")
+        compose.onAllNodes(says("Śniadania na słodko"))[1].assertIsOn()
+        compose.keepScreenshot("breakfast-choices-dark")
     }
 
     @Test
-    fun aBreakfastWithMeatChosenByHandIsMarkedQuietlyOnItsCardWhereAnAllergenIsMarkedAsAWarning() {
+    fun aBreakfastChosenByHandThatIsNotWhatThePlanHoldsThemToIsMarkedQuietlyOnItsCardWhereAnAllergenIsMarkedAsAWarning() {
         eye.show { language ->
             scheme = MaterialTheme.colorScheme
             Card(breakfast(language, "ham", listOf("meat_at_breakfast")))
+            Card(breakfast(language, "eggs", listOf("savoury_breakfast")))
             Card(breakfast(language, "peanuts", listOf("allergen")))
         }
 
-        eye.check("plans-meat-at-breakfast") { language, lines ->
-            val (meat, allergen) = if (language == "en") "Breakfast with meat" to "Allergen" else "Śniadanie z mięsem" to "Alergen"
+        eye.check("plans-breakfasts-by-hand") { language, lines ->
+            val (meat, savoury, allergen) =
+                if (language == "en") {
+                    Triple("Breakfast with meat", "Savoury breakfast", "Allergen")
+                } else {
+                    Triple("Śniadanie z mięsem", "Wytrawne śniadanie", "Alergen")
+                }
             assertTrue(lines.toString(), meat in lines)
+            assertTrue(lines.toString(), savoury in lines)
             assertTrue(lines.toString(), allergen in lines)
             // Not in the fill of a warning; the allergen's chip is, which shows the fill is found where it is drawn.
             assertEquals(0, pointsIn(says(meat), scheme.errorContainer))
+            assertEquals(0, pointsIn(says(savoury), scheme.errorContainer))
             assertTrue(pointsIn(says(allergen), scheme.errorContainer) > 50)
         }
     }

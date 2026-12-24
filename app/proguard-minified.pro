@@ -180,10 +180,12 @@
 -keep class net.whiteravens.dietapp.domain.ShownAmount { *; }
 -keep class net.whiteravens.dietapp.domain.EatenOf { *; }
 -keep class net.whiteravens.dietapp.domain.EatenOf$* { *; }
-# The box of breakfasts without meat or fish, and a breakfast with meat chosen by hand on its card and in its window,
-# drawn alone by MeatlessBreakfastsTest.
--keep class net.whiteravens.dietapp.ui.components.MeatlessBreakfastsKt { *** MeatlessBreakfasts(...); }
--keep class net.whiteravens.dietapp.domain.MeatlessOffer { *; }
+# The boxes of what breakfasts are held to, and a breakfast chosen by hand that is not that on its card and in its
+# window, drawn alone by BreakfastChoicesTest.
+-keep class net.whiteravens.dietapp.ui.components.BreakfastChoicesKt { *** BreakfastChoices(...); }
+-keep class net.whiteravens.dietapp.domain.BreakfastsOffer { *; }
+-keep class net.whiteravens.dietapp.domain.BreakfastChoice { *; }
+-keep class net.whiteravens.dietapp.domain.InstanceRules { *; }
 -keep class net.whiteravens.dietapp.ui.screens.plans.MealToCook { *; }
 -keep class net.whiteravens.dietapp.ui.screens.plans.PotPortions { *; }
 -keep class net.whiteravens.dietapp.ui.screens.plans.PlateRow { *; }

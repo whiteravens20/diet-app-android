@@ -32,6 +32,7 @@ import net.whiteravens.dietapp.data.repository.toDetails
 import net.whiteravens.dietapp.data.repository.toDomain
 import net.whiteravens.dietapp.data.remote.ProfileDto
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.FieldRefusal
@@ -258,18 +259,18 @@ class ProfileFormViewModelTest {
     }
 
     @Test
-    fun `the first profile is sent with breakfasts without meat or fish as its steps set them`() = runTest(main) {
+    fun `the first profile is sent with what its steps hold its breakfasts to`() = runTest(main) {
         coEvery { profiles.preview(any()) } returns preview("profile-calories-preview-minor-keeping")
         coEvery { profiles.create(any(), any(), any(), any()) } returns Profile("p", "Ala", "balanced", 3, 70.0, null)
         val model = model()
         runCurrent()
 
         model.type()
-        model.edit { it.copy(meatless = true) }
+        model.edit { it.copy(sweet = true) }
         model.make()
         runCurrent()
 
-        coVerify { profiles.create(any(), null, null, true) }
+        coVerify { profiles.create(any(), null, null, BreakfastChoice(meatless = false, sweet = true)) }
     }
 
     @Test
@@ -675,7 +676,7 @@ class ProfileFormViewModelTest {
         runCurrent()
 
         // The allergens chosen, breakfasts without meat or fish as the steps left them, and every other preference the API's own.
-        coVerify { profiles.create(match { it.allergens == listOf("peanuts") && it.weightReminderCadence == "weekly" }, null, null, false) }
+        coVerify { profiles.create(match { it.allergens == listOf("peanuts") && it.weightReminderCadence == "weekly" }, null, null, BreakfastChoice()) }
         assertEquals("p", model.state.value.saved?.id)
 
         model.startOver()

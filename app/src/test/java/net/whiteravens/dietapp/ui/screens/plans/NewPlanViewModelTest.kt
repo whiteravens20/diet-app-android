@@ -32,8 +32,9 @@ import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal.TooBig
 import net.whiteravens.dietapp.domain.FieldRefusal.TooSmall
+import net.whiteravens.dietapp.domain.BreakfastChoice
+import net.whiteravens.dietapp.domain.BreakfastsOffer
 import net.whiteravens.dietapp.domain.InstanceRules
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.MacroSplit
 import net.whiteravens.dietapp.domain.MarkedRecipe
 import net.whiteravens.dietapp.domain.PlanAsk
@@ -152,12 +153,12 @@ class NewPlanViewModelTest {
         coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(meatlessBreakfasts = true))
         val model = model()
 
-        assertTrue(model.state.value.meatlessShown)
+        assertTrue(model.state.value.breakfasts.meatless)
         model.generate()
         assertEquals(true, asked.last().meatlessBreakfasts)
 
         model.edit { it.copy(meatless = false) }
-        assertFalse(model.state.value.meatlessShown)
+        assertFalse(model.state.value.breakfasts.meatless)
         model.generate()
         assertEquals(false, asked.last().meatlessBreakfasts)
     }
@@ -168,11 +169,11 @@ class NewPlanViewModelTest {
         val other = profile.copy(id = "other-profile", preferences = profile.preferences.copy(meatlessBreakfasts = true))
         coEvery { profiles.profiles() } returns listOf(profile, other)
         val model = model()
-        assertFalse(model.state.value.meatlessShown)
+        assertFalse(model.state.value.breakfasts.meatless)
 
         model.edit { it.copy(withProfileId = other.id) }
 
-        assertTrue(model.state.value.meatlessShown)
+        assertTrue(model.state.value.breakfasts.meatless)
         model.generate()
         assertEquals(true, asked.last().meatlessBreakfasts)
     }
@@ -183,7 +184,7 @@ class NewPlanViewModelTest {
         coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(meatlessBreakfasts = true))
         val rules = checkNotNull(server.rules.value)
         every { server.rules } returns MutableStateFlow<InstanceRules?>(
-            rules.copy(meatlessBreakfasts = MeatlessOffer(least = 6, byDiet = mapOf("balanced" to 3, "keto" to 3))),
+            rules.copy(meatlessBreakfasts = BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 3, "keto" to 3, "vegan" to 3))),
         )
         val model = model()
         model.edit { it.copy(dietType = "balanced") }
@@ -191,6 +192,69 @@ class NewPlanViewModelTest {
         model.generate()
 
         assertEquals(false, asked.last().meatlessBreakfasts)
+
+        // The vegan diet has neither at any meal: what the profile keeps goes as it is, however few they are.
+        model.edit { it.copy(dietType = "vegan") }
+        model.generate()
+        assertEquals(true, asked.last().meatlessBreakfasts)
+    }
+
+    @Test
+    fun `sweet breakfasts start as the profile prefers, are sent as the form says, and leave the setting of meat and fish as it is kept`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(sweetBreakfasts = true))
+        val model = model()
+
+        assertEquals(BreakfastChoice(meatless = false, sweet = true), model.state.value.breakfasts)
+        assertTrue(model.state.value.sweetForAll)
+        model.generate()
+        assertEquals(true, asked.last().sweetBreakfasts)
+        assertEquals(false, asked.last().meatlessBreakfasts)
+
+        model.edit { it.copy(sweet = false) }
+        model.generate()
+        assertEquals(false, asked.last().sweetBreakfasts)
+    }
+
+    @Test
+    fun `sweet breakfasts of a plan made together are this profile's alone`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        val savoury = profile.copy(id = "savoury-profile")
+        val sweet = profile.copy(id = "sweet-profile", preferences = profile.preferences.copy(sweetBreakfasts = true))
+        coEvery { profiles.profiles() } returns listOf(profile, savoury, sweet)
+        val model = model()
+
+        // The other's preference is of the other's plan: it neither ticks the box here nor is sent.
+        model.edit { it.copy(withProfileId = sweet.id) }
+        assertFalse(model.state.value.breakfasts.sweet)
+        assertTrue(model.state.value.sweetForAll)
+        model.generate()
+        assertEquals(false, asked.last().sweetBreakfasts)
+
+        // With one whose breakfasts are not sweet, the box of meat and fish still says something of the other plan.
+        model.edit { it.copy(withProfileId = savoury.id, sweet = true) }
+        assertFalse(model.state.value.sweetForAll)
+        model.generate()
+        assertEquals(true, asked.last().sweetBreakfasts)
+    }
+
+    @Test
+    fun `sweet breakfasts are sent off on a diet whose catalogue has too few of them`() {
+        coEvery { plans.generate(capture(asked)) } returns made
+        coEvery { profiles.profile(profile.id) } returns profile.copy(preferences = profile.preferences.copy(sweetBreakfasts = true))
+        val rules = checkNotNull(server.rules.value)
+        every { server.rules } returns MutableStateFlow<InstanceRules?>(
+            rules.copy(sweetBreakfasts = BreakfastsOffer(least = 6, byDiet = mapOf("balanced" to 16, "keto" to 1))),
+        )
+        val model = model()
+
+        model.edit { it.copy(dietType = "keto") }
+        model.generate()
+        assertEquals(false, asked.last().sweetBreakfasts)
+
+        model.edit { it.copy(dietType = "balanced") }
+        model.generate()
+        assertEquals(true, asked.last().sweetBreakfasts)
     }
 
     @Test

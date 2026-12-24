@@ -22,6 +22,7 @@ import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.InstanceRules
@@ -434,7 +435,7 @@ class ProfileFormViewModel @Inject constructor(
             return
         }
         val figures = current.form.figures(current.unit) ?: return
-        send(current.form) { profiles.create(figures, limits = null, meatlessBreakfasts = current.form.meatless) }
+        send(current.form) { profiles.create(figures, limits = null, breakfasts = BreakfastChoice(current.form.meatless, current.form.sweet)) }
     }
 
     /** Sends [form] as [request] asks; a field the API refuses is marked, on the step that shows it. */

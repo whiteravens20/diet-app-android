@@ -29,6 +29,8 @@ data class PlanAsk(
     val allowRelaxations: List<String> = emptyList(),
     /** Breakfasts without meat or fish; null leaves it to the profile's preference (of a plan made together, either profile's). */
     val meatlessBreakfasts: Boolean? = null,
+    /** Sweet breakfasts; null leaves it to the profile's preference. Of a plan made together, this profile's plan alone. */
+    val sweetBreakfasts: Boolean? = null,
     /** The days that differ from the plan; the others follow it. None for a plan made together with [withProfileId]. */
     val days: List<DayAsk> = emptyList(),
     /**

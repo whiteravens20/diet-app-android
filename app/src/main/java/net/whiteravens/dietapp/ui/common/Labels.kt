@@ -451,9 +451,12 @@ private fun unfilledMeal(error: ApiException): String? {
     val ruledOut = details["ruledOut"]?.jsonPrimitive?.intOrNull ?: return null
     val meal = mealTypeLabel(slot)
     val dietName = dietTypeLabel(diet)
-    // A breakfast held to dishes without meat or fish: turning that off would help, which the text says.
+    // A breakfast held to dishes without meat or fish, or to sweet ones: turning that off would help, which the text says.
     val meatless = details["meatless"]?.jsonPrimitive?.booleanOrNull == true
+    val sweet = details["sweet"]?.jsonPrimitive?.booleanOrNull == true
     return when {
+        sweet && ruledOut > 0 -> stringResource(R.string.plans_no_sweet_left, dietName)
+        sweet -> stringResource(R.string.plans_no_sweet_in_catalogue, dietName)
         meatless && ruledOut > 0 -> stringResource(R.string.plans_no_meatless_left, dietName)
         meatless -> stringResource(R.string.plans_no_meatless_in_catalogue, dietName)
         ruledOut > 0 -> pluralStringResource(R.plurals.plans_no_recipe_left, ruledOut, ruledOut, meal, dietName)

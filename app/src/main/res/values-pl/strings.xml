@@ -2652,6 +2652,7 @@
     <string name="plans_joint_with">Wspólny plan z: %1$s</string>
     <string name="plans_joint_list">Lista dla domu</string>
     <string name="plans_joint_apart">Osobno, bo żadne danie nie pasuje obu osobom: %1$s.</string>
+    <string name="plans_joint_breakfasts_apart">Śniadania osobno, bo tylko jedna osoba ma je na słodko.</string>
     <string name="plans_joint_plan_with">Wspólny plan z</string>
     <string name="plans_joint_plan_none">Z\u00A0nikim</string>
     <string name="plans_joint_plan_hint">Każda osoba dostaje swój plan na te same dni. O\u00A0porach, które mają obie osoby, oba plany mają to samo danie, każdy swoją porcję. Druga osoba ma dietę, liczbę posiłków i\u00A0cel ze swojego profilu.</string>
@@ -3105,12 +3106,23 @@
     <string name="meatless_plan_hint">Ustawione jak w profilu; zmiana tutaj dotyczy tylko tego planu.</string>
     <string name="meatless_plan_hint_joint">Włączone, jeśli któryś profil tak woli; obowiązuje oba plany.</string>
     <string name="meatless_already">Ta dieta i tak nie ma mięsa ani ryb.</string>
+    <string name="meatless_sweet_already">Słodkie śniadania i tak nie mają mięsa ani ryb.</string>
     <string name="meatless_too_few">Dla tej diety jest za mało śniadań bez mięsa i ryb: %1$d, a potrzeba co najmniej %2$d.</string>
+    <string name="sweet_label">Śniadania na słodko</string>
+    <string name="sweet_profile_hint">Plan daje na śniadanie tylko słodkie dania, bez mięsa i ryb. Drugie śniadanie i pozostałe posiłki bez zmian.</string>
+    <string name="sweet_plan_hint">Ustawione jak w profilu; zmiana tutaj dotyczy tylko tego planu.</string>
+    <string name="sweet_plan_hint_joint">Dotyczy tylko planu: %1$s. Drugi plan (%2$s) trzyma się swojego profilu; gdy tylko jedna osoba ma słodkie śniadania, każda dostaje swoje.</string>
+    <string name="sweet_too_few">Dla tej diety jest za mało słodkich śniadań: %1$d, a potrzeba co najmniej %2$d.</string>
     <string name="plans_advanced_legend_meatless">Śniadania bez mięsa i ryb: plan daje na śniadanie tylko takie dania (jajka i nabiał mogą być); posiłek przypięty ręcznie albo z zestawu ulubionych zostaje.</string>
+    <string name="plans_advanced_legend_sweet">Śniadania na słodko: plan daje na śniadanie tylko słodkie dania, bez mięsa i ryb; posiłek przypięty ręcznie albo z zestawu ulubionych zostaje.</string>
     <string name="plans_conflict_meat_at_breakfast">Śniadanie z mięsem</string>
     <string name="plans_conflict_meat_at_breakfast_hint">To śniadanie ma mięso albo rybę: zostaje, bo wybrano je ręcznie. Pozostałe śniadania planu są bez mięsa i ryb.</string>
+    <string name="plans_conflict_savoury_breakfast">Wytrawne śniadanie</string>
+    <string name="plans_conflict_savoury_breakfast_hint">To śniadanie jest wytrawne: zostaje, bo wybrano je ręcznie. Pozostałe śniadania planu są słodkie.</string>
     <string name="substitute_violation_meat_at_breakfast">Śniadania tego planu są bez mięsa i ryb.</string>
     <string name="plans_no_meatless_left">Alergeny, pomijane składniki i przepisy oznaczone do unikania wykluczają w tym profilu wszystkie śniadania bez mięsa i ryb w diecie „%1$s”, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
     <string name="plans_no_meatless_in_catalogue">W diecie „%1$s” nie ma śniadania bez mięsa i ryb, więc planu nie udało się ułożyć. Wyłącz „Śniadania bez mięsa i ryb” w opcjach zaawansowanych albo zmień dietę.</string>
+    <string name="plans_no_sweet_left">Alergeny, pomijane składniki i przepisy oznaczone do unikania wykluczają w tym profilu wszystkie słodkie śniadania w diecie „%1$s”, więc planu nie udało się ułożyć. Wyłącz „Śniadania na słodko” w opcjach zaawansowanych albo w profilu, albo zmień dietę.</string>
+    <string name="plans_no_sweet_in_catalogue">W diecie „%1$s” nie ma słodkiego śniadania, więc planu nie udało się ułożyć. Wyłącz „Śniadania na słodko” w opcjach zaawansowanych albo w profilu, albo zmień dietę.</string>
     <string name="about_photos">Autorzy i licencje zdjęć</string>
 </resources>

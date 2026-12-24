@@ -291,6 +291,8 @@ data class ProfilePreferences(
     val labelLimits: LabelLimits = LabelLimits(),
     /** Breakfasts without meat or fish: what the form of a new plan starts from. */
     val meatlessBreakfasts: Boolean = false,
+    /** Sweet breakfasts, the same way: they have neither meat nor fish, and what is kept above says nothing meanwhile. */
+    val sweetBreakfasts: Boolean = false,
 ) {
     val limits: PlanLimits
         get() = PlanLimits(
@@ -326,6 +328,7 @@ data class PreferencesChange(
     val dislikedIngredientIds: List<String>? = null,
     val preferredCuisines: List<String>? = null,
     val meatlessBreakfasts: Boolean? = null,
+    val sweetBreakfasts: Boolean? = null,
 )
 
 /**
@@ -539,7 +542,8 @@ data class Meal(
     /**
      * What the profile has ruled out since the meal was planned (`allergen` | `excluded_ingredient` | `avoided`), that
      * the dish does not fit the diet the profile has now (`diet`), or that a breakfast with meat or fish was chosen by
-     * hand in a plan of breakfasts without them (`meat_at_breakfast`, one of [CHOSEN_BY_HAND]).
+     * hand in a plan of breakfasts without them, or a savoury one in a plan of sweet breakfasts (`meat_at_breakfast`,
+     * `savoury_breakfast`: [CHOSEN_BY_HAND]).
      */
     val conflicts: List<String>,
     /** The names of the meal's ingredients the profile would rather not eat. */
@@ -916,6 +920,8 @@ data class MealPlan(
     val joint: JointPlan? = null,
     /** Of a joint plan, the times of day both have that are planned apart: no dish both may be given was left. */
     val apart: List<String> = emptyList(),
+    /** Of a joint plan, breakfast is each person's own because one of the two alone has sweet breakfasts. */
+    val breakfastsApart: Boolean = false,
     /**
      * Of a plan a change answered with as it left it (a day's settings, a week evened, a target taken, days made again,
      * a day's variant, a favourite set): what the change did to the lists and the freezer; null on a plan only read.
@@ -930,10 +936,11 @@ data class MealPlan(
 }
 
 /**
- * A conflict of a meal that is the user's own choice, not something ruled out since: a breakfast with meat or fish set
- * by hand in a plan whose breakfasts are without them. It is said quietly, and counts for nothing to check.
+ * A conflict of a meal that is the user's own choice, not something ruled out since: a breakfast set by hand that is
+ * not what the plan holds its breakfasts to, one with meat or fish, or a savoury one where they are sweet. It is said
+ * quietly, and counts for nothing to check.
  */
-val CHOSEN_BY_HAND: Set<String> = setOf("meat_at_breakfast")
+val CHOSEN_BY_HAND: Set<String> = setOf("meat_at_breakfast", "savoury_breakfast")
 
 /**
  * What a change of a plan did to the servings of its meals to keep the day, or the week, on its

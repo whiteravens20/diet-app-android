@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.plans
 
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.DayAsk
 import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal
@@ -109,8 +110,9 @@ data class NewPlanForm(
     val cookApart: Boolean = true,
     /** The custom diet's targets, asked for where the plan is made to the custom diet and the profile has none. */
     val own: OwnTargetsTyped = OwnTargetsTyped(),
-    /** Breakfasts without meat or fish as chosen in the form; null while it follows the profile's preference. */
+    /** Breakfasts without meat or fish, and sweet ones, as chosen in the form; null while each follows the profile's preference. */
     val meatless: Boolean? = null,
+    val sweet: Boolean? = null,
 ) {
     /** The plan's days, as many as the duration says, while that is a number of days the form draws. */
     val dates: List<LocalDate>
@@ -152,8 +154,8 @@ data class NewPlanForm(
         profileMealCount: Int,
         sets: List<FavoriteSet>,
         mealSlots: Map<Int, List<String>>,
-        /** Breakfasts without meat or fish, as the form shows them and the diet's catalogue allows (`UiState.meatlessSent`). */
-        meatlessBreakfasts: Boolean = false,
+        /** What the breakfasts are held to, as the form holds it and the diet's catalogue allows (`UiState.breakfastsSent`). */
+        breakfasts: BreakfastChoice = BreakfastChoice(),
     ): PlanAsk? {
         // The settings of days are not asked for a joint plan: what is wrong in them stands in nobody's way.
         if (problems().isNotEmpty() || (withProfileId == null && dayProblems().isNotEmpty())) return null
@@ -189,7 +191,8 @@ data class NewPlanForm(
             noWaste = wasteLevel.noWaste,
             maxRepeatsPerRecipe = maxRepeats.trim().toIntOrNull(),
             allowRelaxations = mayGiveWay,
-            meatlessBreakfasts = meatlessBreakfasts,
+            meatlessBreakfasts = breakfasts.meatless,
+            sweetBreakfasts = breakfasts.sweet,
             days = asked.takeIf { withProfileId == null }.orEmpty(),
             withProfileId = withProfileId,
             cookApart = cookApart,

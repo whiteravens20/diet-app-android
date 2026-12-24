@@ -25,6 +25,7 @@ import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.repository.toDetails
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.PreferencesChange
@@ -143,12 +144,28 @@ class ProfilesViewModelTest {
 
         model.changeMeatless(kept, true)
         runCurrent()
-        assertTrue(model.state.value.preferencesOf(kept).meatless)
+        assertTrue(model.state.value.preferencesOf(kept).breakfasts.meatless)
         coVerify { profiles.updatePreferences(kept.id, PreferencesChange(meatlessBreakfasts = true)) }
 
         answered.complete(saved)
         runCurrent()
-        assertTrue(model.state.value.preferencesOf(saved).meatless)
+        assertTrue(model.state.value.preferencesOf(saved).breakfasts.meatless)
+    }
+
+    @Test
+    fun `sweet breakfasts are shown at once and sent alone, what is kept of meat and fish with them unchanged`() = runTest(main) {
+        val answered = CompletableDeferred<ProfileDetails>()
+        coEvery { profiles.updatePreferences(kept.id, any()) } coAnswers { answered.await() }
+        val model = loaded()
+        runCurrent()
+
+        model.changeSweet(kept, true)
+        runCurrent()
+
+        assertEquals(BreakfastChoice(meatless = false, sweet = true), model.state.value.preferencesOf(kept).breakfasts)
+        coVerify { profiles.updatePreferences(kept.id, PreferencesChange(sweetBreakfasts = true)) }
+        answered.complete(kept.copy(preferences = kept.preferences.copy(sweetBreakfasts = true)))
+        runCurrent()
     }
 
     @Test

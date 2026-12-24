@@ -389,6 +389,15 @@ class MealMappingTest {
     }
 
     @Test
+    fun `a plan made together says that breakfasts are apart because one of the two alone has sweet ones`() {
+        val report = GenerationReportDto(relaxations = emptyList(), singleCandidate = emptyList(), pantry = "empty", breakfastsApart = true)
+
+        assertTrue(plan.copy(report = report).toDomain().breakfastsApart)
+        assertFalse(plan.copy(report = report.copy(breakfastsApart = false)).toDomain().breakfastsApart)
+        assertFalse(plan.copy(report = null).toDomain().breakfastsApart)
+    }
+
+    @Test
     fun `a shared meal says the other person's portion and what the pot takes, and every other meal shares nothing`() {
         val first = plan.days.first()
         val meal = first.meals.first { it.recipe != null }

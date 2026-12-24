@@ -23,11 +23,12 @@ import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.domain.FavoriteSet
 import net.whiteravens.dietapp.domain.FieldRefusal
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.MarkedRecipe
-import net.whiteravens.dietapp.domain.MeatlessOffer
 import net.whiteravens.dietapp.domain.PerKgSplit
 import net.whiteravens.dietapp.domain.inGiveWayOrder
+import net.whiteravens.dietapp.domain.meatFreeDiet
 import net.whiteravens.dietapp.domain.perKgSplit
 import net.whiteravens.dietapp.domain.PlanAsk
 import net.whiteravens.dietapp.domain.ProfileDetails
@@ -85,6 +86,8 @@ class NewPlanViewModel @Inject constructor(
         val others: List<Pair<String, String>> = emptyList(),
         /** Of [others], those that prefer breakfasts without meat or fish: a plan made together with one starts with them. */
         val othersMeatless: Set<String> = emptySet(),
+        /** Of [others], those that prefer sweet breakfasts, which are of their own plan alone. */
+        val othersSweet: Set<String> = emptySet(),
         /** The fields of the custom diet's targets the API refused when they were to be kept, until each is changed. */
         val ownRefusals: Map<ProfileField, FieldRefusal> = emptyMap(),
         /** The custom diet's targets could not be kept in the profile, so no plan was made. */
@@ -94,12 +97,24 @@ class NewPlanViewModel @Inject constructor(
         val planDiet: String get() = form.dietType ?: profile?.figures?.dietType ?: "balanced"
         val planMealCount: Int get() = form.mealCount ?: profile?.figures?.mealCount ?: 3
 
-        /** Breakfasts without meat or fish as the form shows them: as chosen, else as the profile prefers; of a plan made together, either profile. */
-        val meatlessShown: Boolean
-            get() = form.meatless ?: (profile?.preferences?.meatlessBreakfasts == true || form.withProfileId in othersMeatless)
+        /**
+         * What the form holds the breakfasts to: as chosen, else as the profile prefers. Of a plan made together, without
+         * meat or fish is for both plans, on where either profile prefers it, and sweet is this profile's alone.
+         */
+        val breakfasts: BreakfastChoice
+            get() = BreakfastChoice(
+                meatless = form.meatless ?: (profile?.preferences?.meatlessBreakfasts == true || form.withProfileId in othersMeatless),
+                sweet = form.sweet ?: (profile?.preferences?.sweetBreakfasts == true),
+            )
 
-        /** What the plan is asked for: as shown, and off on a diet whose catalogue holds too few such breakfasts for a week. */
-        fun meatlessSent(offer: MeatlessOffer?): Boolean = meatlessShown && offer?.tooFew(planDiet) == null
+        /** Whether every plan made has sweet breakfasts where this one does: of a plan made together, the other's as well. */
+        val sweetForAll: Boolean get() = form.withProfileId == null || form.withProfileId in othersSweet
+
+        /** What the plan is asked for: as the form holds it, and off on a diet whose catalogue has too few such breakfasts for a week. */
+        fun breakfastsSent(rules: InstanceRules?): BreakfastChoice = BreakfastChoice(
+            meatless = breakfasts.meatless && (meatFreeDiet(planDiet) || rules?.meatlessBreakfasts?.tooFew(planDiet) == null),
+            sweet = breakfasts.sweet && rules?.sweetBreakfasts?.tooFew(planDiet) == null,
+        )
 
         /** The plan is made to the custom diet and the profile has no targets for it: the form asks for them. */
         val asksTargets: Boolean get() = form.dietType == "custom" && profile != null && profile.figures.customMacroSplit == null
@@ -192,6 +207,7 @@ class NewPlanViewModel @Inject constructor(
                             sets = sets.await(),
                             others = others.await().map { other -> other.id to other.figures.name },
                             othersMeatless = others.await().filter { other -> other.preferences.meatlessBreakfasts }.map { it.id }.toSet(),
+                            othersSweet = others.await().filter { other -> other.preferences.sweetBreakfasts }.map { it.id }.toSet(),
                         )
                     }
                 }
@@ -252,7 +268,7 @@ class NewPlanViewModel @Inject constructor(
                 current.planMealCount,
                 current.sets,
                 server.rules.value?.mealSlots.orEmpty(),
-                current.meatlessSent(server.rules.value?.meatlessBreakfasts),
+                current.breakfastsSent(server.rules.value),
             )
             if (ask == null) {
                 _state.update { it.copy(generating = false, showProblems = true) }

@@ -537,6 +537,7 @@ fun MealPlanDto.toDomain(syncedAt: Long? = null) = MealPlan(
     weekMoved = weekMoved,
     joint = joint?.toDomain(),
     apart = report?.apart.orEmpty(),
+    breakfastsApart = report?.breakfastsApart == true,
     effects = effects?.toDomain(),
     undo = undo?.toDomain(),
 )

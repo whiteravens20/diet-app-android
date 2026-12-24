@@ -20,6 +20,7 @@ import net.whiteravens.dietapp.data.remote.ProfileDto
 import net.whiteravens.dietapp.data.remote.ProfilePatchDto
 import net.whiteravens.dietapp.data.remote.ProfilePreferencesPatchDto
 import net.whiteravens.dietapp.data.remote.apiCall
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.CaloriePreview
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.IngredientChoice
@@ -64,8 +65,8 @@ class ProfileRepository @Inject constructor(
         figures: ProfileFigures,
         limits: PlanLimits?,
         labelLimits: LabelLimits? = null,
-        /** Breakfasts without meat or fish; left out, the API's own: off. */
-        meatlessBreakfasts: Boolean? = null,
+        /** What its breakfasts are held to; left out, the API's own: nothing. */
+        breakfasts: BreakfastChoice? = null,
     ): Profile =
         apiCall(json) {
             api.createProfile(
@@ -103,7 +104,8 @@ class ProfileRepository @Inject constructor(
                         kindLimits = limits?.kindLimits?.map { it.toDto() },
                         inventoryBiasResetEvery = limits?.inventoryBiasResetEvery,
                         labelLimits = labelLimits?.toDto(),
-                        meatlessBreakfasts = meatlessBreakfasts,
+                        meatlessBreakfasts = breakfasts?.meatless,
+                        sweetBreakfasts = breakfasts?.sweet,
                     ),
                 ),
             )
@@ -191,6 +193,7 @@ class ProfileRepository @Inject constructor(
                     dislikedIngredientIds = change.dislikedIngredientIds,
                     preferredCuisines = change.preferredCuisines,
                     meatlessBreakfasts = change.meatlessBreakfasts,
+                    sweetBreakfasts = change.sweetBreakfasts,
                 ),
             )
         }.toDetails()
@@ -277,6 +280,7 @@ fun ProfileDto.toDetails() = ProfileDetails(
         inventoryBiasResetEvery = preferences.inventoryBiasResetEvery,
         labelLimits = preferences.labelLimits.toDomain(),
         meatlessBreakfasts = preferences.meatlessBreakfasts,
+        sweetBreakfasts = preferences.sweetBreakfasts,
     ),
     expenditureCorrectionKcal = expenditureCorrectionKcal,
 )

@@ -195,12 +195,14 @@ data class PlansConfigDto(
     /** The named diets whose carbohydrate the instance counts less its fibre; none from an API that does not say. */
     val carbsLessFibre: List<String> = emptyList(),
     /** How many breakfasts without meat or fish each diet has, and the fewest it is offered them with; null from an API that does not say. */
-    val meatlessBreakfasts: MeatlessBreakfastsDto? = null,
+    val meatlessBreakfasts: BreakfastsOfferedDto? = null,
+    /** The same of sweet breakfasts; null from an API that does not say. */
+    val sweetBreakfasts: BreakfastsOfferedDto? = null,
 )
 
-/** The breakfasts without meat or fish of each diet's catalogue ([byDiet]), and the fewest a diet is offered the setting with ([least]). */
+/** The breakfasts of each diet's catalogue that keep to a rule ([byDiet]), and the fewest a diet is offered the setting with ([least]). */
 @Serializable
-data class MeatlessBreakfastsDto(val least: Int, val byDiet: Map<String, Int> = emptyMap())
+data class BreakfastsOfferedDto(val least: Int, val byDiet: Map<String, Int> = emptyMap())
 
 /** A share in hundredths, as a plan has it without "less waste" ([now]) and with it ([less]). */
 @Serializable
@@ -753,6 +755,8 @@ data class ProfilePreferencesDto(
     val labelLimits: LabelLimitsDto = LabelLimitsDto.NONE,
     /** Breakfasts without meat or fish: what the form of a new plan starts from; off from an API that does not say. */
     val meatlessBreakfasts: Boolean = false,
+    /** Sweet breakfasts, the same way. */
+    val sweetBreakfasts: Boolean = false,
 )
 
 /**
@@ -889,6 +893,7 @@ data class NewProfilePreferencesDto(
     val labelLimits: LabelLimitsDto? = null,
     val inventoryBiasResetEvery: Int? = null,
     val meatlessBreakfasts: Boolean? = null,
+    val sweetBreakfasts: Boolean? = null,
 )
 
 /**
@@ -911,6 +916,7 @@ data class ProfilePreferencesPatchDto(
     /** The limits from labels it names, each alone: a value, or null where it is turned off. */
     val labelLimits: JsonObject? = null,
     val meatlessBreakfasts: Boolean? = null,
+    val sweetBreakfasts: Boolean? = null,
 )
 
 /**
@@ -2122,6 +2128,8 @@ data class PlanOptionsDto(
     val noWaste: Boolean = false,
     /** Its breakfasts are without meat or fish; false on a plan from before it was offered. */
     val meatlessBreakfasts: Boolean = false,
+    /** Its breakfasts are sweet; false on a plan from before it was offered. */
+    val sweetBreakfasts: Boolean = false,
     val maxRepeatsPerRecipe: Int? = null,
     /** The limits the plan may give way on when no recipe is left inside them. */
     val allowRelaxations: List<String>,
@@ -2149,6 +2157,8 @@ data class GenerationReportDto(
     val pantry: String,
     /** Of a joint plan, the times of day both have that are planned apart: no recipe both may be given was left. */
     val apart: List<String> = emptyList(),
+    /** Of a joint plan, breakfast is planned apart because one of the two alone has sweet breakfasts. */
+    val breakfastsApart: Boolean = false,
 )
 
 /** One plan in the list of a profile's plans: what the list shows, without its days. */
@@ -2201,6 +2211,8 @@ data class GeneratePlanRequest(
      * plan made together, either profile's).
      */
     val meatlessBreakfasts: Boolean? = null,
+    /** Sweet breakfasts, which have neither meat nor fish; left out, the profile's preference. Of a plan made together, this one's alone. */
+    val sweetBreakfasts: Boolean? = null,
     val maxRepeatsPerRecipe: Int? = null,
     /** The limits that may give way when no recipe is left inside them, in the order they do. */
     val allowRelaxations: List<String>? = null,

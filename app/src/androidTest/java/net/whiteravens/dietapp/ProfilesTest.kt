@@ -189,8 +189,9 @@ class ProfilesTest {
         screen.waitForText(text(R.string.profile_wizard_food_lead))
         press(text(R.string.allergen_peanuts))
         screen.keepScreenshot("profiles-first-food")
-        // Breakfasts without meat or fish ticked on the same step go with the profile it makes.
+        // Breakfasts without meat or fish and sweet ones ticked on the same step go with the profile it makes.
         press(text(R.string.meatless_label))
+        press(text(R.string.sweet_label))
         press(text(R.string.profile_create))
 
         screen.waitForText(text(R.string.profile_wizard_made, "Ala"))
@@ -201,6 +202,7 @@ class ProfilesTest {
         assertEquals("0.5", made.getString("weeklyLossTarget"))
         assertEquals("peanuts", made.getJSONObject("preferences").getJSONArray("allergens").getString(0))
         assertEquals(true, made.getJSONObject("preferences").getBoolean("meatlessBreakfasts"))
+        assertEquals(true, made.getJSONObject("preferences").getBoolean("sweetBreakfasts"))
 
         // The dashboard shows the target the profile now has, as the day's figure ("0 z 2298 kcal").
         val target = Instance.dailyTarget(account, made.getString("id"))
@@ -231,6 +233,7 @@ class ProfilesTest {
         screen.waitForText(text(R.string.profile_wizard_food_lead_diary))
         screen.onAllNodesWithText(text(R.string.allergen_peanuts)).assertCountEquals(0)
         screen.onAllNodesWithText(text(R.string.meatless_label)).assertCountEquals(0)
+        screen.onAllNodesWithText(text(R.string.sweet_label)).assertCountEquals(0)
         screen.onNodeWithText(text(R.string.profile_use)).performScrollTo()
         screen.keepScreenshot("profiles-first-food-diary")
         press(text(R.string.profile_create))
@@ -334,6 +337,8 @@ class ProfilesTest {
         }
         press(text(R.string.meatless_label))
         screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("meatlessBreakfasts") }
+        press(text(R.string.sweet_label))
+        screen.waitForTheApi(20_000) { Instance.profile(account, profileId).getJSONObject("preferences").getBoolean("sweetBreakfasts") }
         screen.keepScreenshot("profiles-preferences")
 
         // Deleting stands in the card's menu, and asks first.
@@ -357,8 +362,8 @@ class ProfilesTest {
         screen.onNode(hasSetTextAction() and hasText(text(R.string.profile_favourites)))
             .performScrollTo()
             .performTextInput(if (text(R.string.api_language) == "pl") "ser" else "cheese")
-        // A result is a box to tick, as the preference of breakfasts without meat or fish above it is.
-        val result = isToggleable() and !hasText(text(R.string.meatless_label))
+        // A result is a box to tick, as the preferences of breakfasts above it are.
+        val result = isToggleable() and !hasText(text(R.string.meatless_label)) and !hasText(text(R.string.sweet_label))
         screen.waitUntil(20_000) { screen.onAllNodes(result).fetchSemanticsNodes().size >= 2 }
         screen.putKeyboardAway()
 

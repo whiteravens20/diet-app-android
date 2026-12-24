@@ -16,6 +16,7 @@ import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.data.remote.ProfileDto
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.LabelLimits
+import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.CalorieQuestion
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.KindLimit
@@ -92,6 +93,17 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun `a new profile is sent with what its steps hold its breakfasts to`() {
+        server.enqueue(answer(fixture("profile"), 201))
+
+        runBlocking { repository().create(figures, limits = null, breakfasts = BreakfastChoice(meatless = false, sweet = true)) }
+
+        val preferences = json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject.getValue("preferences").jsonObject
+        assertEquals("false", preferences.getValue("meatlessBreakfasts").jsonPrimitive.content)
+        assertEquals("true", preferences.getValue("sweetBreakfasts").jsonPrimitive.content)
+    }
+
+    @Test
     fun `a new profile made in the form is sent with the limits on repeats it chose`() {
         server.enqueue(answer(fixture("profile"), 201))
         val limits = PlanLimits(
@@ -142,6 +154,22 @@ class ProfileRepositoryTest {
         assertEquals("/api/profiles/p/preferences", sent.path)
         val body = json.parseToJsonElement(sent.body.readUtf8()).jsonObject
         assertEquals(setOf("favoriteIngredientIds"), body.keys)
+    }
+
+    @Test
+    fun `sweet breakfasts are sent alone and read back, off where the instance says nothing of them`() {
+        val captured = json.parseToJsonElement(fixture("profile")).jsonObject
+        val kept = captured.getValue("preferences").jsonObject - "sweetBreakfasts"
+        server.enqueue(answer(JsonObject(captured + ("preferences" to JsonObject(kept + ("sweetBreakfasts" to JsonPrimitive(true))))).toString()))
+        server.enqueue(answer(JsonObject(captured + ("preferences" to JsonObject(kept))).toString()))
+        val repository = repository()
+
+        val on = runBlocking { repository.updatePreferences("p", PreferencesChange(sweetBreakfasts = true)) }
+        val unsaid = runBlocking { repository.updatePreferences("p", PreferencesChange(sweetBreakfasts = false)) }
+
+        assertEquals("""{"sweetBreakfasts":true}""", server.takeRequest().body.readUtf8())
+        assertTrue(on.preferences.sweetBreakfasts)
+        assertFalse(unsaid.preferences.sweetBreakfasts)
     }
 
     @Test
