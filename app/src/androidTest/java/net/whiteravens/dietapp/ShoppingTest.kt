@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.asRead
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.boxOf
 import net.whiteravens.dietapp.testing.joined
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
@@ -79,7 +81,7 @@ class ShoppingTest {
         val list = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
         screen.waitUntil(30_000) { runCatching { list.performScrollToNode(isToggleable()) }.isSuccess }
         val name = Instance.shoppingRows(account, planId, language).keys.first()
-        val row = hasText(shown(name)) and isToggleable()
+        val row = boxOf(name)
 
         // Without a network the row is ticked all the same, and says that it waits to be sent; the
         // screen says it is offline, and how many changes wait.
@@ -141,9 +143,8 @@ class ShoppingTest {
         // hold the same row: the household's own says under its name what each profile needs of it, Ala, Ola or both,
         // as the two plans came out.
         val name = Instance.householdRows(account, language).keys.first()
-        val row = hasText(shown(name)) and isToggleable() and (hasText("Ala", substring = true) or hasText("Ola", substring = true))
-        list.performScrollToNode(row)
-        screen.onNode(row).performClick()
+        list.performScrollToNode(hasText(shown(name)) and hasClickAction() and (hasText("Ala", substring = true) or hasText("Ola", substring = true)))
+        screen.onAllNodes(boxOf(name)).onLast().performClick()
         screen.waitForTheApi(30_000) { Instance.householdRows(account, language)[name] == true }
 
         // Ala's plan's list says it is a part of the household list.
@@ -208,7 +209,7 @@ class ShoppingTest {
         val sentence = if (later.all) text(R.string.shopping_buy_all_later, on, day) else plural(R.plurals.shopping_buy_later, later.packs, later.packs, on, day)
         val list = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
         screen.waitUntil(30_000) { runCatching { list.performScrollToNode(hasText(shown(sentence))) }.isSuccess }
-        screen.onNode(hasText(shown(name)) and isToggleable()).assertExists()
+        screen.onNode(boxOf(name)).assertExists()
         screen.keepScreenshot("shopping-fresh-meat-bought-later")
     }
 
@@ -234,7 +235,7 @@ class ShoppingTest {
         assertEquals(false, rows[name])
         screen.keepScreenshot("shopping-a-list-made")
 
-        val row = hasText(shown(name)) and isToggleable()
+        val row = boxOf(name)
         list.performScrollToNode(row)
         screen.onNode(row).performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(row and isOn()).fetchSemanticsNodes().isNotEmpty() }
@@ -243,11 +244,13 @@ class ShoppingTest {
         assertEquals(true, Instance.shoppingRows(account, planId, language)[name])
         screen.keepScreenshot("shopping-a-row-ticked")
 
-        // What is at home of another row is told in what the sign at its end opens, and the server counts it.
+        // What is at home of another row is told in what a press of the row opens, which ticks nothing, and the server counts it.
         val other = rows.keys.elementAt(1)
-        val amounts = hasContentDescription(text(R.string.shopping_amounts_of, other))
-        list.performScrollToNode(amounts)
-        screen.onNode(amounts).performClick()
+        val opens = hasText(shown(other)) and hasClickAction()
+        list.performScrollToNode(opens)
+        screen.onNode(opens).performClick()
+        screen.waitUntil(10_000) { screen.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(rows[other], Instance.shoppingRows(account, planId, language)[other])
         screen.onNode(hasText(text(R.string.shopping_at_home_field)) and hasSetTextAction()).performTextReplacement("1")
         screen.keepScreenshot("shopping-the-amounts-of-a-row")
         screen.putKeyboardAway()
@@ -264,18 +267,18 @@ class ShoppingTest {
         screen.onNode(field).performTextInput(other)
         screen.putKeyboardAway()
         // Under the field, below the screen's edge at a large font.
-        screen.scrollTo(hasText(other) and isToggleable())
+        screen.scrollTo(boxOf(other))
         screen.waitUntil(20_000) {
             val shown = screen.onAllNodes(isToggleable()).fetchSemanticsNodes()
-            shown.isNotEmpty() && shown.all { node -> node.config[SemanticsProperties.Text].any { asRead(other).lowercase() in asRead(it.text).lowercase() } }
+            shown.isNotEmpty() && shown.all { node -> node.config[SemanticsProperties.ContentDescription].any { asRead(other).lowercase() in asRead(it).lowercase() } }
         }
-        screen.onNode(hasText(other) and isToggleable()).assertExists()
+        screen.onNode(boxOf(other)).assertExists()
         screen.keepScreenshot("shopping-an-entry-looked-for")
         // The magnifier closes the field, and the whole list is there again.
         list.performScrollToNode(magnifier)
         screen.onNode(magnifier).performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(field).fetchSemanticsNodes().isEmpty() }
-        screen.waitUntil(20_000) { runCatching { list.performScrollToNode(hasText(shown(name)) and isToggleable()) }.isSuccess }
+        screen.waitUntil(20_000) { runCatching { list.performScrollToNode(boxOf(name)) }.isSuccess }
 
         // What the list could do without is what the API finds for it, and each leads to the plan.
         val proposals = Instance.listProposals(account, Instance.shoppingListIds(account, planId).first())

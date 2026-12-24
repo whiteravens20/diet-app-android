@@ -1101,7 +1101,7 @@
         <item>w sobotę</item>
         <item>w niedzielę</item>
     </string-array>
-    <string name="shopping_amounts_of">Ilości: %1$s</string>
+    <string name="shopping_amounts_of">zmienić ilości: %1$s</string>
     <string name="shopping_proposals_ask">Bez czego ta lista mogłaby się obejść?</string>
     <string name="shopping_proposals_asking">Szukam…</string>
     <string name="shopping_proposals_none">Nic: żaden wiersz nie zastąpi innego i z żadnego opakowania nie zostanie ponad jedna piąta.</string>

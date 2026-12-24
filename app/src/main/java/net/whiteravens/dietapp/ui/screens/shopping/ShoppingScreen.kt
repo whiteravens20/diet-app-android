@@ -669,9 +669,9 @@ internal fun PastInPantryBanner(onUpdate: (() -> Unit)?, busy: Boolean) {
 }
 
 /**
- * A row of the list: what is still to be bought of it, ticked with a press anywhere on it; the packs it takes, taken
- * for bought with a press; and the sign at its end, which opens what is at home and what was bought
- * ([ShoppingItemSheet]). The API keeps one number for everything the user has for a row; the row shows it as its two
+ * A row of the list: what is still to be bought of it. Its box alone ticks it; a press anywhere else on it opens what is
+ * at home and what was bought ([ShoppingItemSheet]), as a row of the pantry opens; and the packs it takes are taken for
+ * bought with a press. The API keeps one number for everything the user has for a row; the row shows it as its two
  * parts. A row whose change waits to be sent says so.
  */
 @Composable
@@ -688,10 +688,10 @@ internal fun ShoppingItemRow(
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val haptics = LocalHapticFeedback.current
-            Row(
+            val called = "${item.name}, ${remainingLabel(item)}"
+            Box(
                 Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
+                    .size(48.dp)
                     .toggleable(
                         value = item.checked,
                         enabled = !readOnly && !busy,
@@ -701,16 +701,24 @@ internal fun ShoppingItemRow(
                             onChange(RowChange(checked = checked))
                         },
                     )
-                    .calledWhereCut("${item.name}, ${remainingLabel(item)}"),
-                verticalAlignment = Alignment.CenterVertically,
+                    .semantics { contentDescription = called },
+                contentAlignment = Alignment.Center,
             ) {
                 if (busy) {
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    }
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
-                    Checkbox(checked = item.checked, onCheckedChange = null, enabled = !readOnly, modifier = Modifier.size(48.dp))
+                    Checkbox(checked = item.checked, onCheckedChange = null, enabled = !readOnly)
                 }
+            }
+            Row(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clickable(enabled = !readOnly, role = Role.Button, onClickLabel = stringResource(R.string.shopping_amounts_of, item.name), onClick = onOpen)
+                    .calledWhereCut(called)
+                    .padding(end = ROW_SIDE),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 // The amount goes under the name where the name needs the line, as with a large font.
                 NameAndTrail(
                     Modifier.weight(1f).padding(start = 4.dp),
@@ -773,24 +781,22 @@ internal fun ShoppingItemRow(
                         }
                     },
                 ) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(remainingLabel(item), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (home > 0 || bought > 0) {
-                            // Of how much, by the number alone: it is in the unit said above it, and "z 3" fits any word counted.
-                            Text(
-                                stringResource(R.string.shopping_of_total, formatNumber(item.totalQuantity, 2)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(remainingLabel(item), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (home > 0 || bought > 0) {
+                                // Of how much, by the number alone: it is in the unit said above it, and "z 3" fits any word counted.
+                                Text(
+                                    stringResource(R.string.shopping_of_total, formatNumber(item.totalQuantity, 2)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
+                        OpensSign()
                     }
                 }
             }
-            // A press of its own beside the tick: in a shop the row is ticked with one hand, and what opens is needed at home.
-            Box(
-                Modifier.size(48.dp).clickable(enabled = !readOnly, role = Role.Button, onClick = onOpen).padding(end = ROW_SIDE),
-                contentAlignment = Alignment.CenterEnd,
-            ) { OpensSign(stringResource(R.string.shopping_amounts_of, item.name)) }
         }
         val packs = item.packs
         if (packs != null && item.packsStand) {

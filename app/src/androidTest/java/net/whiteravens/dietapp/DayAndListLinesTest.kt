@@ -9,9 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +27,7 @@ import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.RowPantry
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.EachLanguage
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.ui.common.carbsAgainst
 import net.whiteravens.dietapp.ui.common.carbsAim
 import net.whiteravens.dietapp.ui.common.carbsTarget
@@ -303,11 +304,11 @@ class DayAndListLinesTest {
 
         eye.check("shopping-bought-by-weight") { language, lines ->
             val name = names.getValue(language)
-            val (closed, box, amounts) =
-                if (language == "en") Triple("bought by weight 1000 g", "Bought by weight", "Amounts of $name")
-                else Triple("kupione na wagę 1000 g", "Kupione na wagę", "Ilości: $name")
+            val (closed, box) =
+                if (language == "en") "bought by weight 1000 g" to "Bought by weight"
+                else "kupione na wagę 1000 g" to "Kupione na wagę"
             assertTrue(lines.toString(), closed in lines)
-            compose.onNodeWithContentDescription(amounts).performClick()
+            compose.onNode(hasShownText(name) and hasClickAction()).performClick()
             compose.onNodeWithText(box).assertIsDisplayed().assertIsOn()
         }
     }

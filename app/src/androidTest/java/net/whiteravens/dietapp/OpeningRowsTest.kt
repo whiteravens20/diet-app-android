@@ -15,14 +15,16 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -37,6 +39,7 @@ import net.whiteravens.dietapp.domain.PantryRow
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
+import net.whiteravens.dietapp.testing.boxOf
 import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keyboardOpen
 import net.whiteravens.dietapp.testing.opening
@@ -296,18 +299,22 @@ class OpeningRowsTest {
     }
 
     @Test
-    fun aPressOfAListsRowTicksItAndOfTheSignAtItsEndOpensItsAmounts() {
+    fun aPressOfAListsRowOpensItsAmountsAndOfItsBoxAloneTicksIt() {
         val sent = mutableListOf<RowChange>()
         var opened = 0
         show { ShoppingItemRow(milk, busy = false, readOnly = false, waiting = false, onChange = { sent += it }, onOpen = { opened++ }) }
 
-        compose.onNode(hasContentDescription(text(R.string.shopping_amounts_of, "Whole milk"))).performClick()
-        assertEquals(1, opened)
+        // As a row of the pantry does: at its name, in its middle and at the sign at its end alike.
+        val row = compose.onNode(hasText("Whole milk") and opening(text(R.string.shopping_amounts_of, "Whole milk")))
+        for (at in listOf(0.02f, 0.5f, 0.98f)) row.performTouchInput { click(percentOffset(at, 0.5f)) }
+        assertEquals(3, opened)
         assertEquals(emptyList<RowChange>(), sent)
 
-        compose.onNode(isToggleable()).performClick()
+        val box = compose.onNode(boxOf("Whole milk"))
+        box.assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        box.performClick()
         assertEquals("the tick is sent alone", listOf(RowChange(checked = true)), sent)
-        assertEquals(1, opened)
+        assertEquals(3, opened)
     }
 
     @Test

@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -32,6 +31,7 @@ import net.whiteravens.dietapp.notify.PhoneNotifier
 import net.whiteravens.dietapp.testing.Account
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.boxOf
 import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openAccountSection
@@ -244,7 +244,7 @@ class AppLanguageTest {
         screen.openTab(text(R.string.nav_shopping))
         // The list itself is scrolled, not the row of plans above it, which scrolls sideways.
         val list = hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-        val row = hasText(shown(names.bought)) and isToggleable()
+        val row = boxOf(names.bought)
         screen.waitUntilInTheApp(30_000) { runCatching { screen.onNode(list).performScrollToNode(row) }.isSuccess }
         screen.keepScreenshot("language-$language-shopping")
 

@@ -1013,7 +1013,7 @@
         <item>on Saturday</item>
         <item>on Sunday</item>
     </string-array>
-    <string name="shopping_amounts_of">Amounts of %1$s</string>
+    <string name="shopping_amounts_of">change the amounts of %1$s</string>
     <string name="shopping_proposals_ask">What could this list do without?</string>
     <string name="shopping_proposals_asking">Looking…</string>
     <string name="shopping_proposals_none">Nothing: no row could stand for another, and no pack would be left more than a fifth full.</string>

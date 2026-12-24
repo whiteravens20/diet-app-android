@@ -34,6 +34,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot as isComposeRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performClick
@@ -394,6 +395,11 @@ internal fun ComposeTestRule.assertLaidOutAs(row: FieldRow, vararg fields: Seman
 fun takingBack(label: String): SemanticsMatcher = SemanticsMatcher("takes back the last entry in one run of words") { node ->
     val texts = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { asRead(it.text) }
     texts.size == 1 && texts[0].startsWith(asRead(label) + " (") && texts[0].endsWith(")")
+}
+
+/** The box that ticks the row of a shopping list named [name]. A press of the row beside it opens what is at home of it. */
+fun boxOf(name: String): SemanticsMatcher = isToggleable() and SemanticsMatcher("the box of $name") { node ->
+    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { asRead(it).startsWith(asRead(name) + ", ") }
 }
 
 /** Opens the fold of the dashboard under which the seven days, the split a day aims at and the favourite sets stand. */

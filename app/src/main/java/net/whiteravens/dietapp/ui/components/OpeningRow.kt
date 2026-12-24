@@ -78,12 +78,12 @@ fun OpeningRow(called: String, opens: String, onOpen: () -> Unit, modifier: Modi
     )
 }
 
-/** The sign that a row opens, at the end of its line. Where it is pressed apart from the row, it says what it opens. */
+/** The sign that a row opens, at the end of its line: the row itself is pressed. */
 @Composable
-fun OpensSign(description: String? = null) {
+fun OpensSign() {
     Icon(
         AppIcons.KeyboardArrowRight,
-        contentDescription = description,
+        contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         // The drawing keeps room of its own at its sides: moved over by it, its tip ends where the lines of the card end.
         modifier = Modifier.padding(start = 4.dp).size(20.dp).offset(x = 6.dp),

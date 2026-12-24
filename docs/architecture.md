@@ -93,8 +93,8 @@ produces — it never computes nutrition itself. The backend is the single sourc
   whose buttons stay in sight over the keyboard, and a swipe towards its start takes it out, by how
   far the row was drawn and not how fast, so that a gesture back that missed the screen's edge
   takes nothing; a screen reader has it as an action of the row (`ui/components/OpeningRow.kt`,
-  `ui/components/RowSheet.kt`). A row of a shopping list is ticked by a press anywhere on it, and
-  the arrow at its end, pressed apart, opens its amounts in a sheet of the same kind. What is open
+  `ui/components/RowSheet.kt`). A press of a row of a shopping list opens its amounts in a sheet of
+  the same kind, and its box, pressed apart, ticks it. What is open
   belongs to the screen and is known by the row's id: it stays, with what is typed in it, while the
   list is read anew and when the phone is turned, and closes once the row is gone. That a row was
   swiped away is not kept with the screen: a row taken back would be taken away again. A card over
