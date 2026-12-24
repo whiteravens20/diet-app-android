@@ -101,6 +101,7 @@ import net.whiteravens.dietapp.ui.common.sexLabel
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.FieldRow
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -793,7 +794,7 @@ private fun MacroKindsFields(form: ProfileForm, onEdit: FormEdit, choices: Macro
             onSelect = { chosen -> onEdit { it.copy(kinds = it.kinds.copy(fat = chosen)) } },
         )
         if (bandRulesCarbs) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).saidTogether()) {
                 Text(stringResource(R.string.profile_kinds_carbs), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.profile_kinds_band), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -1301,7 +1302,7 @@ internal fun CaloriePreviewCard(
                 c != null && withoutTarget -> Column(Modifier.alpha(if (behind) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // A figure that does not fit beside the other goes under it, as with a large font: no word breaks.
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column {
+                        Column(Modifier.saidTogether()) {
                             Text(
                                 stringResource(R.string.calorie_preview_maintenance),
                                 style = MaterialTheme.typography.labelSmall,
@@ -1309,7 +1310,7 @@ internal fun CaloriePreviewCard(
                             )
                             Text(kcal(c.maintenance), style = MaterialTheme.typography.headlineSmall)
                         }
-                        Column {
+                        Column(Modifier.saidTogether()) {
                             Text(
                                 stringResource(R.string.calorie_preview_at_rest),
                                 style = MaterialTheme.typography.labelSmall,
@@ -1453,7 +1454,7 @@ private fun NotAdvice(onTerms: () -> Unit) {
 
 @Composable
 private fun Figure(label: String, value: String) {
-    Column {
+    Column(Modifier.saidTogether()) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall)
     }

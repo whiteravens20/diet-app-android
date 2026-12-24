@@ -49,6 +49,7 @@ import net.whiteravens.dietapp.ui.common.formatPercent
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
@@ -213,7 +214,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
             portions.forEachIndexed { index, portion ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).saidTogether(),
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(portion.label, style = MaterialTheme.typography.bodyMedium)

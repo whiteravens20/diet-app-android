@@ -54,6 +54,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Folded
 import net.whiteravens.dietapp.ui.components.HowItWorks
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.title
@@ -367,7 +368,7 @@ private fun MealsTable(meals: List<MealFate>, added: List<String>) {
 /** A row of the table of meals: the meal's name, or the head of the column of names, then the rest of the row. */
 @Composable
 private fun TableLine(name: String, head: Boolean = false, rest: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).saidTogether(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             name,
             style = if (head) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,

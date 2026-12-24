@@ -95,6 +95,7 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
@@ -608,17 +609,20 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
     val tint = LocalEatenColors.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val eaten = formatNumber(day.eaten.calories.roundToInt()).let { if (day.estimated) "≈ $it" else it }
-        // Read as a scale reads: the figure of what was eaten large and in its colour, the words as the language puts them
-        // a step down, wherever they place it.
-        Reading(
-            stringResource(R.string.diary_eaten_line, FIGURE_PLACE, formatNumber(day.target.calories.roundToInt())),
-            figure = eaten,
-            figureColor = tint.color,
-            wordsColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        // The line above in a bar, as a kitchen scale draws it: the mark of the target, its bounds around it (the week's
-        // "on target"), and a fifth past it, so that a day over them shows as one. Read out as the share of the target eaten.
-        ScaleBar(dayScale(day.eaten.calories, day.target.calories), fill = tint.color, line = tint.line, thick = true, progress = share)
+        // The figures and their bar are read out as one: what was eaten of what, and the share it comes to.
+        Column(Modifier.saidTogether(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Read as a scale reads: the figure of what was eaten large and in its colour, the words as the language puts
+            // them a step down, wherever they place it.
+            Reading(
+                stringResource(R.string.diary_eaten_line, FIGURE_PLACE, formatNumber(day.target.calories.roundToInt())),
+                figure = eaten,
+                figureColor = tint.color,
+                wordsColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // The line above in a bar, as a kitchen scale draws it: the mark of the target, its bounds around it (the week's
+            // "on target"), and a fifth past it, so that a day over them shows as one.
+            ScaleBar(dayScale(day.eaten.calories, day.target.calories), fill = tint.color, line = tint.line, thick = true, progress = share)
+        }
         // What of the day's energy is alcohol, from the labels that give it: in none of its macronutrients.
         if (alcoholLine) {
             day.eatenAlcohol?.let { alcohol ->

@@ -49,7 +49,7 @@ fun LabelGrid(totals: LabelTotals, modifier: Modifier = Modifier) {
         LabelNutrient.entries.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth()) {
                 pair.forEach { nutrient ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(1f).saidTogether(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(labelFigureText(totals[nutrient]), style = MaterialTheme.typography.labelLarge)
                         Text(
                             labelNutrientName(nutrient),

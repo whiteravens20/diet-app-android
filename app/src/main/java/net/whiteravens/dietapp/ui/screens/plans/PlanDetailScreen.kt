@@ -99,6 +99,7 @@ import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
 import net.whiteravens.dietapp.ui.components.GrowingCard
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.navigation.wideWindow
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeShareMenu
@@ -2552,7 +2553,7 @@ internal fun MealDialog(
                         // A cooking of several portions is split once it is cooked: in the pot it is weighed in, empty first.
                         if (toCook.whole) Hint(stringResource(R.string.split_empty_pot_hint))
                         toCook.lines.forEach { line ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Row(Modifier.fillMaxWidth().saidTogether(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column(Modifier.weight(1f)) {
                                     Text(line.name, style = MaterialTheme.typography.bodyMedium)
                                     line.note?.let {
@@ -2579,7 +2580,7 @@ internal fun MealDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.recipes_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                         meal.steps.forEachIndexed { index, step ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.saidTogether(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     "${index + 1}.",
                                     style = MaterialTheme.typography.bodyMedium,
@@ -2619,7 +2620,7 @@ internal fun MealDialog(
 /** A figure of a meal over what it is a figure of. */
 @Composable
 private fun Figure(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.saidTogether(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.titleMedium)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -2682,7 +2683,7 @@ private fun Plates(name: String, plates: List<PlateRow>, pot: Boolean, apart: Bo
 private fun PlateRowLine(name: String, mine: String, theirs: String, head: Boolean = false) {
     val style = if (head) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
     val color = if (head) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).saidTogether(), verticalAlignment = Alignment.CenterVertically) {
         Text(name, style = style, color = color, modifier = Modifier.weight(1f))
         Text(mine, style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.width(96.dp).padding(start = 8.dp))
         Text(theirs, style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.width(96.dp).padding(start = 8.dp))

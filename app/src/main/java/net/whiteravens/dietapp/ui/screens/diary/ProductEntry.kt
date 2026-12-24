@@ -36,6 +36,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.unitName
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -198,7 +199,7 @@ private fun grams(value: Double?): String =
 
 @Composable
 private fun LabelRow(label: String, value: String, inner: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(start = if (inner) 12.dp else 0.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = if (inner) 12.dp else 0.dp).saidTogether()) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = if (inner) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodySmall)
     }

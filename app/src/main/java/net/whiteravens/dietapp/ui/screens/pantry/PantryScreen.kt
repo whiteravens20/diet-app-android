@@ -72,6 +72,7 @@ import net.whiteravens.dietapp.ui.components.OpensSign
 import net.whiteravens.dietapp.ui.components.ROW_SIDE
 import net.whiteravens.dietapp.ui.components.RowAction
 import net.whiteravens.dietapp.ui.components.RowSheet
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.SwipedAway
 import net.whiteravens.dietapp.ui.components.rememberRowSheetState
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -384,7 +385,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                 } else {
                     if (picked != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
+                            Column(Modifier.weight(1f).saidTogether()) {
                                 Text(
                                     stringResource(R.string.pantry_ingredient),
                                     style = MaterialTheme.typography.bodySmall,

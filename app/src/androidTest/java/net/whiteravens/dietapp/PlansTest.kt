@@ -4,6 +4,7 @@ package net.whiteravens.dietapp
 
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -457,13 +458,10 @@ class PlansTest {
         val profileId = Instance.newProfile(account)
         val planId = Instance.newPlan(account, profileId, days = 2, cookAhead = true)
         screen.startSignedIn(account)
-        val grams = SemanticsMatcher("an amount in grams") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { Regex("^\\d+\u00A0g$").matches(it.text) }
-        }
         // The amounts of the window in front alone: a meal's window under it lists its lines in grams too.
         val inFront = { window: SemanticsMatcher -> hasAnyAncestor(isDialog() and hasAnyDescendant(window)) }
         val amountsIn = { within: SemanticsMatcher ->
-            screen.onAllNodes(grams and within).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text.substringBefore('\u00A0').toLong() }
+            screen.onAllNodes(grams and within).fetchSemanticsNodes().map(::gramsOf)
         }
         val amounts = { amountsIn(SemanticsMatcher("anywhere") { true }) }
 
@@ -1332,13 +1330,7 @@ class PlansTest {
         screen.onNode(hasText(shown(line.name)) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
         screen.onNode(hasText(text(R.string.split_on_scale)) and hasSetTextAction() and inSplit).performScrollTo().performTextInput("400")
         val mine = Math.round(400 * line.quantity / (line.quantity + theirs.quantity))
-        val grams = SemanticsMatcher("an amount in grams") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { Regex("^\\d+\u00A0g$").matches(it.text) }
-        }
-        val amounts = {
-            screen.onAllNodes(grams and inSplit).fetchSemanticsNodes()
-                .map { it.config[SemanticsProperties.Text].single().text.substringBefore('\u00A0').toLong() }
-        }
+        val amounts = { screen.onAllNodes(grams and inSplit).fetchSemanticsNodes().map(::gramsOf) }
         screen.waitUntil(10_000) { amounts() == listOf(mine, 400 - mine) }
         screen.putKeyboardAway()
         screen.onNode(hasText(text(R.string.split_part_risk)) and inSplit).performScrollTo()
@@ -1466,6 +1458,15 @@ class PlansTest {
         // It goes in as that recipe, beside the day's meals.
         screen.waitForTheApi(20_000) { Instance.firstDayRecipes(account, planId, language).count { it == recipe } == before + 1 }
     }
+
+    /** An amount in whole grams, as a split gives a portion: said in one go with whose it is and its share. */
+    private val inGrams = Regex("^\\d+\u00A0g$")
+    private val grams = SemanticsMatcher("an amount in grams") { node ->
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { inGrams.matches(it.text) }
+    }
+
+    private fun gramsOf(portion: SemanticsNode): Long =
+        portion.config[SemanticsProperties.Text].single { inGrams.matches(it.text) }.text.substringBefore('\u00A0').toLong()
 }
 
 /**

@@ -40,6 +40,7 @@ import net.whiteravens.dietapp.ui.common.fallbackText
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.AiOffNote
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.aiOffText
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -210,7 +211,7 @@ private fun Delta(label: String, before: Double, after: Double, grams: Boolean) 
     val unit = if (grams) "\u00A0g" else ""
     val diff = ((after - before) * 10).roundToInt() / 10.0
     val sign = if (diff > 0) "+" else ""
-    Row {
+    Row(Modifier.saidTogether()) {
         Text("$label: ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("${formatNumber(before, digits)}$unit → ${formatNumber(after, digits)}$unit ", style = MaterialTheme.typography.bodySmall)
         Text(

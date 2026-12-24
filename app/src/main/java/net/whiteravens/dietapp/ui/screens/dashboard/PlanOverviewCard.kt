@@ -61,6 +61,7 @@ import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.Folded
 import net.whiteravens.dietapp.ui.components.GrowingCard
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.screens.plans.planSummary
@@ -181,7 +182,8 @@ private fun Details(overview: PlanOverview) {
         // On a diet whose carbohydrate is a ceiling, carbohydrate reads as the diet's band, its target as the ceiling.
         val floor = overview.macrosTarget.carbsFloor.takeIf { name == R.string.macro_carbs }
         val share = if (target <= 0.0) 0f else (planned / target).toFloat().coerceIn(0f, 1f)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Read out as one: the macronutrient and its amount against its target.
+        Column(Modifier.saidTogether(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // The name at the start and its amount at the end; where a large font leaves no room beside it, the amount
             // goes under the name, so that neither is squeezed into a column that cuts its words.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -296,7 +298,7 @@ private fun Figures(figures: List<Figure>) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().saidTogether(),
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(figure.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

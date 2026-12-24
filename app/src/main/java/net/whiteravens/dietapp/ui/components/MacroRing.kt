@@ -81,7 +81,7 @@ fun MacroRing(
                     }
                 }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.saidTogether(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${nutrition.calories.roundToInt()}", style = MaterialTheme.typography.titleLarge)
                 Text(
                     centerLabel,
@@ -122,7 +122,7 @@ fun MacroLegend(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         labels.forEachIndexed { i, label ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.saidTogether(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(colors[i]))
                 Column(Modifier.padding(start = 6.dp)) {
                     Text(amounts?.getOrNull(i) ?: "${grams[i].roundToInt()}\u00A0g", style = MaterialTheme.typography.labelLarge)

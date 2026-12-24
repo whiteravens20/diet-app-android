@@ -42,6 +42,9 @@ fun Modifier.title(): Modifier = semantics { heading() }
  */
 fun Modifier.saidAs(words: String): Modifier = clearAndSetSemantics { text = AnnotatedString(words) }
 
+/** Has a screen reader say in one go what means something only together: a figure and its name, a food and its amount, a step and its number. */
+fun Modifier.saidTogether(): Modifier = semantics(mergeDescendants = true) {}
+
 /** Has a screen reader pass over what is for the eye alone: a sign, a bar or a short word whose meaning is said beside it. */
 fun Modifier.unsaid(): Modifier = clearAndSetSemantics {}
 

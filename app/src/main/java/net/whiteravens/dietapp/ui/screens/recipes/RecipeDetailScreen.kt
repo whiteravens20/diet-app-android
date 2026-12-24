@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.components.DishDrawing
 import net.whiteravens.dietapp.ui.components.GrowingCard
+import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.dishOf
 import net.whiteravens.dietapp.ui.components.onceInPlace
@@ -470,7 +471,7 @@ private fun RecipeBody(
             recipe.ingredients.forEachIndexed { index, ingredient ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = if (lineMarks != null) 2.dp else 10.dp),
+                    Modifier.fillMaxWidth().padding(vertical = if (lineMarks != null) 2.dp else 10.dp).saidTogether(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -506,7 +507,7 @@ private fun RecipeBody(
             val measurer = rememberTextMeasurer()
             val widest = with(LocalDensity.current) { measurer.measure("${recipe.steps.size}.", numbers).size.width.toDp() }
             recipe.steps.forEachIndexed { index, step ->
-                Row(Modifier.padding(vertical = 6.dp)) {
+                Row(Modifier.padding(vertical = 6.dp).saidTogether()) {
                     Text(
                         "${index + 1}.",
                         style = numbers,
