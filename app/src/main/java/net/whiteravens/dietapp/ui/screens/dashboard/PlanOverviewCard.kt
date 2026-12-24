@@ -38,9 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -71,6 +69,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.title
+import net.whiteravens.dietapp.ui.components.unsaid
 
 /**
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
@@ -233,9 +232,9 @@ private fun Details(overview: PlanOverview) {
                 )
             }
             // The bar is full at the target, or at the ceiling with the band drawn under it; what the plan holds beyond it does
-            // not make it longer.
+            // not make it longer. It says nothing of its own: full, it would name a share less than the plan holds.
             if (floor == null) {
-                LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth().unsaid())
             } else {
                 BandBar(share = share, from = if (target <= 0.0) 0f else (floor / target).toFloat().coerceIn(0f, 1f))
             }
@@ -272,8 +271,7 @@ private fun BandBar(share: Float, from: Float) {
             .fillMaxWidth()
             .height(4.dp)
             .clip(shape)
-            .background(fillApart())
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(share, 0f..1f) },
+            .background(fillApart()),
     ) {
         Box(Modifier.fillMaxWidth(1f - from).fillMaxHeight().align(Alignment.CenterEnd).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)))
         Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(shape).background(MaterialTheme.colorScheme.primary))
@@ -354,11 +352,12 @@ private fun DaysChart(days: List<OverviewDay>) {
             drawLine(line, Offset(left, y), Offset(left + slot, y), strokeWidth = 2.dp.toPx(), pathEffect = dash)
         }
     }
-    Row {
+    // The chart says its days itself: its ends and its keys are for the eye.
+    Row(Modifier.unsaid()) {
         Text(formatDayDate(days.first().date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         if (days.size > 1) Text(formatDayDate(days.last().date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.unsaid(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Key(bar, stringResource(R.string.overview_series_planned), dashed = false)
         Key(line, stringResource(R.string.overview_series_target), dashed = true)
     }

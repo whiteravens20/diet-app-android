@@ -76,6 +76,7 @@ import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.title
+import net.whiteravens.dietapp.ui.components.unsaid
 
 private val GAP = 3.dp
 private val CELL = RoundedCornerShape(6.dp)
@@ -171,8 +172,8 @@ internal fun PlanCalendar(
                 Mark(stringResource(R.string.plans_calendar_mark_eaten)) {
                     Icon(AppIcons.Check, contentDescription = null, tint = quiet, modifier = Modifier.size(12.dp))
                 }
-                Mark(stringResource(R.string.plans_calendar_mark_skipped)) { Text("—", style = MaterialTheme.typography.labelSmall, color = quiet) }
-                Mark(stringResource(R.string.plans_calendar_mark_more)) { Text("+1", style = MaterialTheme.typography.labelSmall, color = quiet) }
+                Mark(stringResource(R.string.plans_calendar_mark_skipped)) { Text("—", Modifier.unsaid(), style = MaterialTheme.typography.labelSmall, color = quiet) }
+                Mark(stringResource(R.string.plans_calendar_mark_more)) { Text("+1", Modifier.unsaid(), style = MaterialTheme.typography.labelSmall, color = quiet) }
             }
             val help = stringResource(R.string.plans_calendar_marks_help)
             IconButton(
@@ -183,7 +184,7 @@ internal fun PlanCalendar(
                 },
             ) {
                 Box(Modifier.size(24.dp).border(1.dp, colors.outline, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("?", style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                    Text("?", Modifier.unsaid(), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
                 }
             }
         }

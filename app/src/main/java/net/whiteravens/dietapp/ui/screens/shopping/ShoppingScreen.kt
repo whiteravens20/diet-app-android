@@ -106,6 +106,7 @@ import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
+import net.whiteravens.dietapp.ui.components.unsaid
 
 /**
  * The shopping lists of a plan: made for the whole plan or for some of its days, grouped by aisle,

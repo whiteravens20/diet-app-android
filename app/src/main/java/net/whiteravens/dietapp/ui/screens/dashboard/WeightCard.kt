@@ -42,6 +42,7 @@ import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.TakeBackLast
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
@@ -175,7 +176,8 @@ private fun WeightChart(points: List<WeightPoint>, targetKg: Double?, unit: Weig
     }.joinToString("; ")
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.height(CHART_HEIGHT), verticalArrangement = Arrangement.SpaceBetween) {
+        // The chart says its weights itself: its scale, its ends and its keys are for the eye.
+        Column(Modifier.height(CHART_HEIGHT).unsaid(), verticalArrangement = Arrangement.SpaceBetween) {
             Text(formatNumber(top), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(formatNumber(bottom), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -206,11 +208,11 @@ private fun WeightChart(points: List<WeightPoint>, targetKg: Double?, unit: Weig
             drawPath(through { it.mean }, mean, style = Stroke(width = 2.5.dp.toPx()))
         }
     }
-    Row {
+    Row(Modifier.unsaid()) {
         Text(formatDate(points.first().date.toString()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         if (points.size > 1) Text(formatDate(points.last().date.toString()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(Modifier.unsaid(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Key(logged, stringResource(R.string.weight_series_entry), thickness = 1, dashed = false)
         Key(mean, stringResource(R.string.weight_series_mean), thickness = 3, dashed = false)
         if (targetKg != null) Key(line, stringResource(R.string.weight_target_label), thickness = 2, dashed = true)

@@ -130,7 +130,8 @@ internal fun WaterCardContent(
                         fontWeight = FontWeight.SemiBold,
                     )
                     shown.target?.let { target ->
-                        LinearProgressIndicator(progress = { (shown.ml.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                        // The line above says it in words.
+                        LinearProgressIndicator(progress = { (shown.ml.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().unsaid())
                     }
                 }
             }

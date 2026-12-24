@@ -116,7 +116,8 @@ private fun NewerBuild(
     when (val now = step) {
         is UpdateStep.Downloading -> {
             val share = if (now.of > 0) (now.done.toFloat() / now.of).coerceIn(0f, 1f) else 0f
-            LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+            // How far it is stands in words under the bar.
+            LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).unsaid())
             Said(stringResource(R.string.update_downloading, (share * 100).toInt()))
         }
         UpdateStep.Checking -> Said(stringResource(R.string.update_checking))

@@ -179,7 +179,9 @@ import net.whiteravens.dietapp.ui.components.inOneLine
 import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.components.onceInPlace
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.saidAs
 import net.whiteravens.dietapp.ui.screens.diary.entryLine
+import net.whiteravens.dietapp.ui.screens.diary.entryMacros
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.components.DOT
@@ -1010,7 +1012,7 @@ private fun DayRow(day: PlanDay, chosen: Boolean, today: Boolean, thawing: Boole
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (!day.skipped && day.offTarget != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 4.dp).then(if (day.skipped) Modifier else Modifier.saidAs(dayCalories(day))),
         )
     }
 }
@@ -1369,7 +1371,7 @@ private fun DaySummary(
                 figure = formatNumber(day.nutrition.calories.roundToInt()),
                 figureColor = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 wordsColor = if (off) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).saidAs(dayCalories(day)),
             )
             DayChanges(day, onOtherWays, onChange, onSettings, onToday, onHelp = onHelp, onCookDay = onCookDay)
         }
@@ -1601,6 +1603,13 @@ private fun DayMacros(day: PlanDay) {
     }
 }
 
+/** What a day holds of the energy it aims at, as it is read out: with no stroke between the two, and by how much it is off where it is. */
+@Composable
+private fun dayCalories(day: PlanDay): String {
+    val held = stringResource(R.string.overview_day_of, formatNumber(day.nutrition.calories.roundToInt()), formatNumber(day.calorieTarget.roundToInt()))
+    return if (day.calorieDelta.roundToInt() == 0) held else "$held, ${formatSigned(day.calorieDelta)}"
+}
+
 /** The settings a day has of its own, in words: what makes it differ from the plan's other days; null where none does. */
 @Composable
 private fun daySettingsLine(day: PlanDay): String? {
@@ -1828,7 +1837,7 @@ private fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
             entryLine(entry),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 4.dp).saidAs(entryLine(entry, inFull = true)),
         )
     }
 }
@@ -1854,17 +1863,11 @@ internal fun OtherPlanMealCard(other: EatenElsewhere, onOpen: () -> Unit) {
             modifier = Modifier.padding(top = 6.dp),
         )
         val kcal = meal.calories?.let { held(stringResource(R.string.diary_meal_kcal, formatNumber(it.roundToInt()))) }
-        val macros = stringResource(
-            R.string.diary_entry_macros,
-            formatNumber(other.macros.protein.roundToInt()),
-            formatNumber(other.macros.fat.roundToInt()),
-            formatNumber(other.macros.carbs.roundToInt()),
-        )
         Text(
-            listOfNotNull(kcal, macros).joinToString(DOT),
+            listOfNotNull(kcal, entryMacros(other.macros)).joinToString(DOT),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 4.dp).saidAs(listOfNotNull(kcal, entryMacros(other.macros, inFull = true)).joinToString(DOT)),
         )
     }
 }

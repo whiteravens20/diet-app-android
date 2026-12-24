@@ -9,8 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +36,14 @@ import net.whiteravens.dietapp.ui.common.UNIT
 /** A title of a card, of a part of a screen or of a window: a screen reader goes from one to the next. */
 fun Modifier.title(): Modifier = semantics { heading() }
 
+/**
+ * Has a screen reader say [words] in the place of a text written short for the room it has: nothing cut to a letter, and
+ * no sign that is read out as one.
+ */
+fun Modifier.saidAs(words: String): Modifier = clearAndSetSemantics { text = AnnotatedString(words) }
+
+/** Has a screen reader pass over what is for the eye alone: a sign, a bar or a short word whose meaning is said beside it. */
+fun Modifier.unsaid(): Modifier = clearAndSetSemantics {}
 
 /**
  * The app's text: Material's, with its words of one letter held to the next in Polish ([holdLetters]), whatever the

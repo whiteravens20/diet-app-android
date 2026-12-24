@@ -63,6 +63,7 @@ import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
+import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.navigation.wideWindow
 
 /**
@@ -206,11 +207,13 @@ fun AccountScreen(
         val user = state.user!!
         AppCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // The letters of the name beside them are for the eye.
                 Box(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .unsaid(),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

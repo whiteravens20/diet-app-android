@@ -63,6 +63,7 @@ import net.whiteravens.dietapp.domain.EatenElsewhere
 import net.whiteravens.dietapp.domain.FIRST_DIARY_DAY
 import net.whiteravens.dietapp.domain.LAST_DIARY_DAY
 import net.whiteravens.dietapp.domain.MOST_DIARY_ENTRIES
+import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.ProductSource
 import net.whiteravens.dietapp.ui.common.CarbsStanding
 import net.whiteravens.dietapp.ui.common.KindStanding
@@ -131,6 +132,7 @@ import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.ScaleBar
 import net.whiteravens.dietapp.ui.components.dayScale
 import net.whiteravens.dietapp.ui.components.macroScale
+import net.whiteravens.dietapp.ui.components.saidAs
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -829,7 +831,7 @@ private fun EntryRow(entry: DiaryEntry, waiting: Boolean, added: Boolean, enable
             }
         }
         // The figures on a line of their own, the width of the row, so that a narrow screen does not break them.
-        Note(entryLine(entry))
+        Note(entryLine(entry), Modifier.saidAs(entryLine(entry, inFull = true)))
         if (entry.kind == "product") {
             Note(
                 stringResource(
@@ -850,15 +852,21 @@ private fun EntryRow(entry: DiaryEntry, waiting: Boolean, added: Boolean, enable
     }
 }
 
-/** How much of an entry there was and what it comes to: what is known of it. */
+/** How much of an entry there was and what it comes to: what is known of it, its macronutrients by a letter each, or [inFull]. */
 @Composable
-internal fun entryLine(entry: DiaryEntry): String {
+internal fun entryLine(entry: DiaryEntry, inFull: Boolean = false): String {
     val amount = entry.amount?.let { amountLabel(it.shown, it.shownUnit) } ?: servingsLabel(entry.servings ?: 1.0)
     val kcal = entry.calories?.let { stringResource(R.string.diary_meal_kcal, formatNumber(it.roundToInt())) }
-    val macros = entry.macros?.let {
-        stringResource(R.string.diary_entry_macros, formatNumber(it.protein.roundToInt()), formatNumber(it.fat.roundToInt()), formatNumber(it.carbs.roundToInt()))
-    }
-    return listOfNotNull(held(amount), kcal?.let(::held), macros).joinToString(DOT)
+    return listOfNotNull(held(amount), kcal?.let(::held), entry.macros?.let { entryMacros(it, inFull) }).joinToString(DOT)
+}
+
+/** What was eaten of each macronutrient, named by its letter as the line has room for, or [inFull] as it is read out. */
+@Composable
+internal fun entryMacros(macros: Macros, inFull: Boolean = false): String {
+    val grams = listOf(macros.protein, macros.fat, macros.carbs).map { formatNumber(it.roundToInt()) }
+    if (!inFull) return stringResource(R.string.diary_entry_macros, grams[0], grams[1], grams[2])
+    val names = listOf(stringResource(R.string.macros_protein), stringResource(R.string.macros_fat), stringResource(R.string.macros_carbs))
+    return names.zip(grams).joinToString(DOT) { (name, of) -> "$name $of\u00A0g" }
 }
 
 /** Servings as a person reads them: whole ones counted in the language's own forms, a part of one to the hundredth. */
@@ -1001,6 +1009,6 @@ private fun CopyDay(state: DiaryViewModel.UiState, onChoose: (LocalDate) -> Unit
 
 /** A small line of what there is to know, under what it is said of. */
 @Composable
-internal fun Note(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun Note(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }

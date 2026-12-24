@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -56,6 +55,7 @@ import java.time.LocalDate
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.unsaid
 
 /**
  * The account's notifications not read yet, the newest first, each with the profile it is for. One
@@ -281,7 +281,7 @@ fun NotificationsBell(unread: Int, onClick: () -> Unit) {
     val said = if (unread > 0) pluralStringResource(R.plurals.notifications_unread, unread, unread) else stringResource(R.string.notifications_title)
     IconButton(onClick = onClick) {
         // The badge's number is in what the button says already.
-        BadgedBox(badge = { if (unread > 0) Badge(Modifier.clearAndSetSemantics {}) { Text(if (unread > MOST_COUNTED) "$MOST_COUNTED+" else "$unread") } }) {
+        BadgedBox(badge = { if (unread > 0) Badge(Modifier.unsaid()) { Text(if (unread > MOST_COUNTED) "$MOST_COUNTED+" else "$unread") } }) {
             Icon(AppIcons.Notifications, contentDescription = said)
         }
     }
