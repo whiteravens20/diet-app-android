@@ -18,8 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.ListProposal
@@ -33,6 +31,8 @@ import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.AiOffNote
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
+import net.whiteravens.dietapp.ui.components.saidByItself
 
 /**
  * What a shopping list could do without, asked for on the list: rows that one ingredient could
@@ -68,14 +68,14 @@ internal fun ListProposalsPanel(
             if (aiOn == false) AiOffNote(onTurnAiOn) else Note(stringResource(R.string.weigh_tooltip))
         }
         // How asking a model went, said where the proposals are and read out.
-        Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.saidAsItChanges(found?.let { it.weighed to it.fallbackReason })) {
             when {
                 found == null -> Unit
                 found.weighed -> Note(stringResource(R.string.weigh_weighed))
-                found.fallbackReason != null -> fallbackText(found.fallbackReason)?.let { Note(it, MaterialTheme.colorScheme.tertiary) }
+                found.fallbackReason != null -> fallbackText(found.fallbackReason)?.let { Note(it, color = MaterialTheme.colorScheme.tertiary) }
             }
         }
-        if (found != null && !any) Note(stringResource(R.string.shopping_proposals_none))
+        if (found != null && !any) Note(stringResource(R.string.shopping_proposals_none), Modifier.saidByItself())
         found?.proposals?.forEach { proposal ->
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -112,6 +112,6 @@ internal fun ListProposalsPanel(
 }
 
 @Composable
-private fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier) {
+private fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = modifier)
 }

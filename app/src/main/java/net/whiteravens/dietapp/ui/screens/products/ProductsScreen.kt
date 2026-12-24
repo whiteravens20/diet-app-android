@@ -58,6 +58,7 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.offProductPage
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.screens.diary.Note
 import net.whiteravens.dietapp.ui.screens.diary.plainNumber
 import net.whiteravens.dietapp.ui.components.DOT
@@ -116,7 +117,7 @@ fun ProductsScreen(onBack: () -> Unit, viewModel: ProductsViewModel = hiltViewMo
                         ),
                     )
                 }
-                if (state.fileSaved) Note(stringResource(R.string.products_file_saved))
+                if (state.fileSaved) Note(stringResource(R.string.products_file_saved), Modifier.saidByItself())
             }
             state.refused?.takeIf { state.refusedOn == null }?.let { refused ->
                 item { ErrorBanner(if (refused is IOException) stringResource(R.string.products_offline) else errorMessage(refused)) }

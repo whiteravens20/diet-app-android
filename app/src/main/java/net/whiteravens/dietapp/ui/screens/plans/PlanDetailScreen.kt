@@ -68,11 +68,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -182,6 +180,8 @@ import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.components.onceInPlace
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.saidAs
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.screens.diary.entryLine
 import net.whiteravens.dietapp.ui.screens.diary.entryMacros
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
@@ -628,7 +628,7 @@ fun PlanDetailScreen(
             )
         }
         if (plan.conflicts > 0) {
-            item { ErrorBanner(pluralStringResource(R.plurals.plans_conflicts_notice, plan.conflicts, plan.conflicts)) }
+            item { ErrorBanner(pluralStringResource(R.plurals.plans_conflicts_notice, plan.conflicts, plan.conflicts), news = false) }
         }
         // The profile moved away from the plan since it was made: what moved said, and taken from today at a press.
         if (plan.targetMoved != null || plan.splitMoved || plan.dietMoved != null || plan.mealCountMoved != null || plan.weekMoved) {
@@ -1266,14 +1266,14 @@ private fun UseUpPanel(
         if (found?.swaps?.isNotEmpty() == true) {
             if (aiOn == false) AiOffNote(onTurnAiOn) else Fact(stringResource(R.string.weigh_tooltip))
         }
-        Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.saidAsItChanges(found?.let { it.weighed to it.fallbackReason })) {
             when {
                 found == null -> Unit
                 found.weighed -> Fact(stringResource(R.string.weigh_weighed))
                 found.fallbackReason != null -> fallbackText(found.fallbackReason)?.let { Fact(it, color = MaterialTheme.colorScheme.tertiary) }
             }
         }
-        if (found != null && found.swaps.isEmpty()) Fact(stringResource(R.string.plans_use_up_none))
+        if (found != null && found.swaps.isEmpty()) Fact(stringResource(R.string.plans_use_up_none), Modifier.saidByItself())
         found?.swaps?.forEach { swap ->
             val takes = swap.takes.map { useUpTakeText(it) }
             Surface(
@@ -1488,7 +1488,7 @@ private fun DaySummary(
                         else -> stringResource(R.string.plans_rebalance_left_under, formatNumber(abs(left).roundToInt()))
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier = Modifier.padding(top = 4.dp).saidByItself(left),
                 )
             }
         }
@@ -2026,7 +2026,7 @@ private fun CustomMealDialog(
                         picking.adds()?.let { stringResource(R.string.diary_adds_line, formatNumber(it)) }
                             ?: stringResource(R.string.plans_custom_total_pending_chosen),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.saidAsItChanges(picking.adds()),
                     )
                 }
                 if (typed) {
@@ -2063,7 +2063,7 @@ private fun CustomMealDialog(
                             stringResource(R.string.plans_custom_total_pending)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.saidAsItChanges(adds),
                     )
                 }
                 // What adding it does to the day, said before it is added.

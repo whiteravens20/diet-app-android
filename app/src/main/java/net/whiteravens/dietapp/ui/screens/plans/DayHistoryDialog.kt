@@ -41,6 +41,7 @@ import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.Instant
@@ -205,7 +206,7 @@ private fun Actions(
             OutlinedButton(onClick = onRelease, enabled = !busy) { Text(stringResource(R.string.history_release)) }
             Hint(stringResource(R.string.history_release_note))
         }
-        if (failed) Hint(stringResource(R.string.history_action_failed), MaterialTheme.colorScheme.error)
+        if (failed) ErrorLine(stringResource(R.string.history_action_failed))
     }
 }
 

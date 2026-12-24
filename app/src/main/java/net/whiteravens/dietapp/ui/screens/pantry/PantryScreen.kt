@@ -41,11 +41,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -75,6 +73,7 @@ import net.whiteravens.dietapp.ui.components.RowSheet
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.SwipedAway
 import net.whiteravens.dietapp.ui.components.rememberRowSheetState
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
@@ -202,7 +201,7 @@ fun PantryScreen(
                                             PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
                                         },
                                     )
-                                    ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                    ErrorBanner("$lead ${errorMessage(error)}")
                                 }
                             }
                             // The rows first: what is put in is put in in a window over them.
@@ -361,7 +360,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Read out as it comes: the focus is back in the search by then.
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                Column(Modifier.saidAsItChanges(state.lastAdded)) {
                     state.lastAdded?.let { added ->
                         Text(
                             addedLine(added),
@@ -502,10 +501,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                         )
                     }
                     state.failed?.takeIf { (what, _) -> what == PantryViewModel.Failure.ADD }?.let { (_, error) ->
-                        ErrorBanner(
-                            "${stringResource(R.string.pantry_err_add)} ${errorMessage(error)}",
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        )
+                        ErrorBanner("${stringResource(R.string.pantry_err_add)} ${errorMessage(error)}")
                     }
                 }
             }
@@ -846,10 +842,7 @@ internal fun ClearPantryDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 clearing.failure?.let { error ->
-                    ErrorBanner(
-                        "${stringResource(R.string.pantry_err_clear)} ${errorMessage(error)}",
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    ErrorBanner("${stringResource(R.string.pantry_err_clear)} ${errorMessage(error)}")
                 }
             }
         },
@@ -912,10 +905,7 @@ private fun FreezeDialog(state: PantryViewModel.UiState, viewModel: PantryViewMo
                     onValue = viewModel::typeFreezePortions,
                 )
                 state.freezeFailure?.let { error ->
-                    ErrorBanner(
-                        "${stringResource(R.string.pantry_err_freeze)} ${errorMessage(error)}",
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    ErrorBanner("${stringResource(R.string.pantry_err_freeze)} ${errorMessage(error)}")
                 }
             }
         },
@@ -959,10 +949,7 @@ internal fun StillGoodDialog(
                 Text(stringResource(R.string.pantry_still_good_intro), style = MaterialTheme.typography.bodyMedium)
                 DateField(stringResource(R.string.pantry_still_good_date), day, onPick = onDay, enabled = !sending, onClear = { onDay(null) })
                 failure?.let { error ->
-                    ErrorBanner(
-                        "${stringResource(R.string.pantry_err_still_good)} ${errorMessage(error)}",
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    ErrorBanner("${stringResource(R.string.pantry_err_still_good)} ${errorMessage(error)}")
                 }
             }
         },

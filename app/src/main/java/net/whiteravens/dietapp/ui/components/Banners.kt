@@ -26,17 +26,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.ServerVersion
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatSyncedAt
 
-/** Inline error strip (destructive tint), matching the web's error notices. */
+/**
+ * Inline error strip (destructive tint), matching the web's error notices. A screen reader says it as it comes, as the
+ * web's alerts are said; [news] is false for one that stands with what it is about, there to be read.
+ */
 @Composable
-fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
+fun ErrorBanner(text: String, modifier: Modifier = Modifier, news: Boolean = true) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(if (news) Modifier.saidByItself(text) else Modifier),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
@@ -59,6 +63,14 @@ fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * What went wrong with a thing asked for on a card, in a line under it, in the colour of an error; said by a screen
+ * reader as it comes, as [ErrorBanner] is.
+ */
+@Composable
+fun ErrorLine(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodySmall) =
+    Text(text, modifier.saidByItself(text), color = MaterialTheme.colorScheme.error, style = style)
 
 /**
  * Muted "offline — showing cached data" strip for the offline-first screens: one line, and where the screen says
@@ -175,12 +187,9 @@ fun ConfirmEmailNotice(state: ConfirmEmailViewModel.UiState, onResend: () -> Uni
                         stringResource(R.string.confirm_email_sent),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.saidByItself(),
                     )
-                    state.error != null -> Text(
-                        errorMessage(state.error),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    state.error != null -> ErrorLine(errorMessage(state.error))
                 }
                 // Its three buttons take a second line on a narrow phone, where a row would squeeze the last one.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -48,6 +48,7 @@ import net.whiteravens.dietapp.ui.components.ServerUrlDialog
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateCard
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.OutlinedSecretField
 import net.whiteravens.dietapp.ui.components.title
@@ -337,7 +338,7 @@ private fun PasswordResetCard(
             }
 
             sent -> {
-                Text(stringResource(R.string.auth_reset_sent), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.auth_reset_sent), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title().saidByItself())
                 Text(
                     stringResource(R.string.auth_reset_sent_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -399,7 +400,8 @@ private fun SecondStepCard(
         Text(
             stringResource(R.string.auth_second_step_title),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(bottom = 8.dp),
+            // The form it stands in the place of is gone, with whatever a screen reader was on.
+            modifier = Modifier.padding(bottom = 8.dp).title().saidByItself(),
         )
         Text(
             stringResource(R.string.auth_second_step_body),

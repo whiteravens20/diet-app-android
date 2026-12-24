@@ -92,7 +92,7 @@ fun ServerUrlDialog(
                     singleLine = true,
                     enabled = state !is State.Checking,
                     isError = state is State.Wrong || state is State.Doubtful || state is State.LocalNetworkRefused,
-                    supportingText = { Text(note ?: stringResource(R.string.server_address_hint)) },
+                    supportingText = { Text(note ?: stringResource(R.string.server_address_hint), Modifier.saidAsItChanges(note)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth(),

@@ -36,8 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -70,6 +68,7 @@ import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.components.screenPadding
 
@@ -197,7 +196,7 @@ fun RecipesScreen(
                             sent.exceptionOrNull()?.let { stringResource(R.string.recipes_submit_failed) + " " + errorMessage(it) } ?: stringResource(R.string.recipes_submit_done),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (sent.isSuccess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            modifier = Modifier.saidByItself(sent),
                         )
                     }
                 }

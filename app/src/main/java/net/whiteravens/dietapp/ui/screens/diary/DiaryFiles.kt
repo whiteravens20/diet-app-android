@@ -37,6 +37,7 @@ import net.whiteravens.dietapp.ui.common.numberIn
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DateField
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.components.title
@@ -151,7 +152,7 @@ fun DiaryFilesCard(profileId: String, viewModel: DiaryViewModel) {
                 Text(stringResource(R.string.diary_files_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DateField(stringResource(R.string.diary_files_from), first, onPick = { from = it.toString() }, years = earliest.year..today.year, latest = today)
                 DateField(stringResource(R.string.diary_files_to), last, onPick = { to = it.toString() }, years = earliest.year..today.year, latest = today)
-                if (!fits) Text(stringResource(R.string.diary_files_wrong_span, DIARY_DAYS_BACK), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (!fits) ErrorLine(stringResource(R.string.diary_files_wrong_span, DIARY_DAYS_BACK))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { asked = "entries"; save.launch("$entriesName-${from}_$to.csv") }, enabled = fits, shape = MaterialTheme.shapes.medium) {
                         Text(stringResource(R.string.diary_files_entries))
@@ -160,7 +161,7 @@ fun DiaryFilesCard(profileId: String, viewModel: DiaryViewModel) {
                         Text(stringResource(R.string.diary_files_days))
                     }
                 }
-                if (failed) Text(stringResource(R.string.diary_files_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (failed) ErrorLine(stringResource(R.string.diary_files_failed))
             }
         }
     }

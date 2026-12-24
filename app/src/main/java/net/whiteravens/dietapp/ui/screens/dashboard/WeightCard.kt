@@ -40,10 +40,12 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.TakeBackLast
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.components.WaitingMark
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -128,6 +130,8 @@ internal fun WeightCard(
                         which = stringResource(R.string.weight_remove_latest_label, latestWeight, latestDate),
                         onClick = { confirming = true },
                         enabled = !log.removing,
+                        // The entry just written, which nothing else on the card names.
+                        modifier = Modifier.saidAsItChanges(latestWeight to latestDate),
                     )
                     if (waiting) WaitingMark()
                 }
@@ -136,7 +140,7 @@ internal fun WeightCard(
             val days = stats.days
             when {
                 stats.weightsError != null -> {
-                    Text(stringResource(R.string.weight_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    ErrorLine(stringResource(R.string.weight_read_failed), style = MaterialTheme.typography.bodyMedium)
                     Text(errorMessage(stats.weightsError), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // A trend is drawn from two weights on: one is a point, which says nothing a line of words does not.
@@ -152,7 +156,7 @@ internal fun WeightCard(
 }
 
 @Composable
-private fun Failure(said: String) = Text(said, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+private fun Failure(said: String) = ErrorLine(said)
 
 /**
  * The weights in the account's unit, a day to a step: what was logged as a thin line with dots, the

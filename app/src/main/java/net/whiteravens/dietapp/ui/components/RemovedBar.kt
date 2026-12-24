@@ -12,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.UNDO_FOR_MILLIS
@@ -30,7 +28,7 @@ fun RemovedBar(name: String, onUndo: () -> Unit, modifier: Modifier = Modifier) 
     ) {
         // The button goes under the words where they need the line, as with a large font.
         NameAndTrail(
-            Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).saidByItself(name),
             name = { Text(stringResource(R.string.removed_named, name), style = MaterialTheme.typography.bodyMedium) },
         ) {
             TextButton(onClick = { haptics.confirmed(); onUndo() }) { Text(stringResource(R.string.common_undo)) }

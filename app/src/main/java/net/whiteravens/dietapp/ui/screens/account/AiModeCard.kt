@@ -32,10 +32,12 @@ import net.whiteravens.dietapp.domain.AiStatus
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 
 /**
@@ -56,12 +58,7 @@ internal fun AiModeCard(state: AiViewModel.UiState, contact: String?, onChoose: 
         )
         if (state.statusFailed != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    stringResource(R.string.account_ai_status_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
-                )
+                ErrorLine(stringResource(R.string.account_ai_status_failed), Modifier.weight(1f))
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
             }
         }
@@ -101,11 +98,11 @@ internal fun AiModeCard(state: AiViewModel.UiState, contact: String?, onChoose: 
         }
         if (mode == AiModes.INSTANCE) Allowance(status)
         when {
-            state.choosing != null -> Note(stringResource(R.string.account_ai_mode_saving))
-            state.modeSaved -> Note(stringResource(R.string.account_ai_mode_saved), MaterialTheme.colorScheme.primary)
+            state.choosing != null -> Note(stringResource(R.string.account_ai_mode_saving), Modifier.saidByItself())
+            state.modeSaved -> Note(stringResource(R.string.account_ai_mode_saved), Modifier.saidByItself(), MaterialTheme.colorScheme.primary)
         }
         state.modeError?.let {
-            Note("${stringResource(R.string.account_ai_mode_failed)} ${errorMessage(it)}", MaterialTheme.colorScheme.error)
+            ErrorLine("${stringResource(R.string.account_ai_mode_failed)} ${errorMessage(it)}", Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -225,6 +222,6 @@ private fun AccessNote(access: String, contact: String?) {
 }
 
 @Composable
-private fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier) {
+private fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.padding(top = 8.dp).then(modifier))
 }

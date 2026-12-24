@@ -116,7 +116,7 @@ internal fun WaterCardContent(
             Text(stringResource(R.string.water_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             when {
                 shown == null && state.error != null -> {
-                    Text(stringResource(R.string.water_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    ErrorLine(stringResource(R.string.water_read_failed), style = MaterialTheme.typography.bodyMedium)
                     Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // Added without a network all the same: what waits is said, the rest of the day comes with the answer.
                     state.waitingOnly?.let { Text(stringResource(R.string.water_waiting_only, liters(it.ml)), style = MaterialTheme.typography.bodyMedium) }
@@ -128,6 +128,8 @@ internal fun WaterCardContent(
                         shown.target?.let { stringResource(R.string.water_drunk, drunk, liters(it)) } ?: stringResource(R.string.water_drunk_no_target, drunk),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
+                        // What a press of an amount came to.
+                        modifier = Modifier.saidAsItChanges(shown.ml),
                     )
                     shown.target?.let { target ->
                         // The line above says it in words.
@@ -207,7 +209,7 @@ private fun TurnOffNote(onClose: () -> Unit, onOpenProfile: (() -> Unit)?) {
 }
 
 @Composable
-private fun Failure(said: String) = Text(said, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+private fun Failure(said: String) = ErrorLine(said)
 
 /** Millilitres as the language writes a volume in litres, kept with its unit: `0,6 l`. */
 @Composable

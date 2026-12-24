@@ -19,14 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidByItself
 
 /** How long a wait lasts before it is said: an answer sooner than that changes nothing on the screen. As the web says it. */
 const val WAIT_SAID_AFTER_MS = 300L
@@ -50,7 +49,7 @@ fun rememberShownAfter(active: Boolean, millis: Long = WAIT_SAID_AFTER_MS): Bool
 fun Waiting(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Turning()
-        Text(label, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        Text(label, modifier = Modifier.saidByItself(label))
     }
 }
 
@@ -65,10 +64,7 @@ fun WaitingIn(waiting: Boolean, label: String, words: @Composable () -> Unit) {
         if (waiting) {
             // In the colour of the app, not the faded one of a button that waits: the ring alone says the wait.
             Turning(
-                Modifier.semantics {
-                    contentDescription = label
-                    liveRegion = LiveRegionMode.Polite
-                },
+                Modifier.saidByItself(label).semantics { contentDescription = label },
                 MaterialTheme.colorScheme.primary,
             )
         }

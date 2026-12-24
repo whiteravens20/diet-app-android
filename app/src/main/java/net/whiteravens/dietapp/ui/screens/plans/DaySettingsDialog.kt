@@ -29,8 +29,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,6 +55,7 @@ import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -145,13 +144,13 @@ fun DaySettingsDialog(
                     )
                 }
                 // What the change would do, said before it is made and read out as it changes.
-                Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val preview = state.preview
                     when {
                         state.settings == null || state.refused.isNotEmpty() -> Note(stringResource(R.string.plans_settings_fix_fields))
                         preview == null && state.previewError != null -> ErrorBanner(errorMessage(state.previewError!!))
                         preview == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                        else -> Column(Modifier.alpha(if (state.current) 1f else 0.6f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        else -> Column(Modifier.alpha(if (state.current) 1f else 0.6f).saidByItself(preview), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val spreading = state.spread && (preview.short?.days ?: 0) > 0
                             Outcome(preview, skipped, state.week?.takeIf { it.uneven }, state.unit, spreading, carbsLessFibre = day.countedCarbs != null)
                             if (!preview.unchanged) CookingNote(preview.cooking, state.only, onOnly = viewModel::setOnly)

@@ -88,7 +88,7 @@ fun KeepWeightCard(
                 OutlinedButton(onClick = { viewModel.decide(profile.id, keep = false) }, enabled = !state.deciding) { Text(stringResource(R.string.keep_weight_later)) }
             }
             state.failed?.let {
-                Text("${stringResource(R.string.keep_weight_act_failed)} ${errorMessage(it)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                ErrorLine("${stringResource(R.string.keep_weight_act_failed)} ${errorMessage(it)}")
             }
         }
     }

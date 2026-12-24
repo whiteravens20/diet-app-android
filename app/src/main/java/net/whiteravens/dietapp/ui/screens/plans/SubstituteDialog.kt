@@ -48,6 +48,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.modelPartText
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.screens.profiles.WarningBox
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
@@ -150,7 +151,12 @@ fun SubstituteDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.substitute_step_delta), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                         if (state.previewing) Note(stringResource(R.string.substitute_computing))
-                        state.preview?.let { preview -> PreviewOf(preview, state.acceptChange, viewModel::setAcceptChange, state.only, viewModel::setOnly) }
+                        // What the exchange comes to, said once it is worked out.
+                        state.preview?.let { preview ->
+                            Column(Modifier.saidByItself(preview), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                PreviewOf(preview, state.acceptChange, viewModel::setAcceptChange, state.only, viewModel::setOnly)
+                            }
+                        }
                         CheckRow(
                             label = stringResource(R.string.substitute_rewrite_with_ai),
                             hint = if (state.aiOn == false) aiOffText() else stringResource(R.string.substitute_rewrite_with_ai_hint),

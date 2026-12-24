@@ -95,7 +95,7 @@ internal fun ExpenditureProposal(shown: Expenditure, deciding: Boolean, failed: 
                 Button(onClick = onAccept, enabled = !deciding) { Text(stringResource(R.string.expenditure_accept)) }
                 OutlinedButton(onClick = onLater, enabled = !deciding) { Text(stringResource(R.string.expenditure_later)) }
             }
-            failed?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+            failed?.let { ErrorLine(it) }
         }
     }
 }
@@ -139,7 +139,7 @@ fun KeptCorrection(
                 Text(stringResource(R.string.expenditure_drop))
             }
             state.failed?.let {
-                Text("${stringResource(R.string.expenditure_act_failed)} ${errorMessage(it)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                ErrorLine("${stringResource(R.string.expenditure_act_failed)} ${errorMessage(it)}")
             }
         }
     }

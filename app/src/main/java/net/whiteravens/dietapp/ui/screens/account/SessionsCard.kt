@@ -23,6 +23,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Text
 
@@ -46,12 +47,7 @@ internal fun SessionsCard(
         )
         if (state.readFailed != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    stringResource(R.string.account_sessions_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
-                )
+                ErrorLine(stringResource(R.string.account_sessions_failed), Modifier.weight(1f))
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
             }
         }
@@ -69,12 +65,7 @@ internal fun SessionsCard(
             }
         }
         state.endFailed?.let {
-            Text(
-                errorMessage(it),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            ErrorLine(errorMessage(it), Modifier.padding(top = 8.dp))
         }
         OutlinedButton(
             onClick = onEndAll,

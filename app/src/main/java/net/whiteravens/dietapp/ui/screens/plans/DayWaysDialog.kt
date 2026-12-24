@@ -27,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +48,7 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.title
 
 /**
@@ -115,7 +114,7 @@ fun DayWaysDialog(
                 ways.ways.forEachIndexed { index, way -> Way(index, way, target, busy = state.busy) { viewModel.take(way.offer, together = !only && ways.cooking?.changes?.isNotEmpty() == true) } }
 
                 // How asking a model went, said where the ways are and read out.
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                Column(Modifier.saidAsItChanges(ways.weighed to ways.fallbackReason)) {
                     when {
                         ways.weighed -> Note(stringResource(R.string.weigh_weighed))
                         ways.fallbackReason != null -> fallbackText(ways.fallbackReason)?.let { Note(it, MaterialTheme.colorScheme.tertiary) }

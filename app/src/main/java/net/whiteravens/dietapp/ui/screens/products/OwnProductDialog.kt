@@ -24,8 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -222,7 +220,7 @@ fun OwnProductDialog(
                     }
                 }
                 if (product?.state == OwnProductState.SENT) Note(stringResource(R.string.products_change_leaves_queue))
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.refused?.let { refused ->
                         ErrorBanner(if (refused is IOException) stringResource(R.string.products_offline) else errorMessage(refused))
                         if (refused is IOException && onOwnMeal != null) {

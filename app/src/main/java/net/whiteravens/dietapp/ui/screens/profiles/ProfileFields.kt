@@ -49,10 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -106,6 +104,8 @@ import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.choiceBorder
@@ -309,7 +309,7 @@ internal fun BodyFields(form: ProfileForm, unit: WeightUnit, marks: ProfileMarks
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.fillMaxWidth().saidAsItChanges(meaning),
         ) {
             Text(meaning, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         }
@@ -528,7 +528,7 @@ internal fun GoalAdviceNote(advice: GoalAdvice?, unit: WeightUnit, onPace: (Stri
         else -> null
     }
     // Said as the form changes it, for whoever cannot see it change.
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.saidAsItChanges(lines), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         if (offered != null) {
             OutlinedButton(onClick = { onPace(offered) }, shape = MaterialTheme.shapes.medium) {
@@ -883,7 +883,7 @@ private fun StandingGramsFields(form: ProfileForm, marks: ProfileMarks, onEdit: 
             standingRefusal(ProfileField.STANDING, refusal) ?: stringResource(R.string.refusal_other),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.saidByItself(refusal),
         )
     }
     if (form.dietType in CARB_CEILING_DIETS) {
@@ -1328,7 +1328,8 @@ internal fun CaloriePreviewCard(
                     NotAdvice(onTerms = { web.openPublic("terms") })
                 }
                 c != null -> Column(Modifier.alpha(if (behind) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column {
+                    // The target is read out when it changes; the rest is there to be read.
+                    Column(Modifier.saidTogether().saidAsItChanges(c.dailyTarget)) {
                         Text(
                             stringResource(R.string.calorie_preview_daily_target),
                             style = MaterialTheme.typography.labelSmall,
@@ -1410,17 +1411,6 @@ internal fun CaloriePreviewCard(
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            // The target is read out when it changes; the rest is there to be read.
-            if (c != null && !behind) {
-                val said = stringResource(R.string.calorie_preview_said, formatNumber(c.dailyTarget))
-                Text(
-                    "",
-                    modifier = Modifier.semantics {
-                        liveRegion = LiveRegionMode.Polite
-                        contentDescription = said
-                    },
                 )
             }
         }

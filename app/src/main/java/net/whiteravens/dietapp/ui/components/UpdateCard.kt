@@ -120,17 +120,12 @@ private fun NewerBuild(
             LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).unsaid())
             Said(stringResource(R.string.update_downloading, (share * 100).toInt()))
         }
-        UpdateStep.Checking -> Said(stringResource(R.string.update_checking))
+        UpdateStep.Checking -> Said(stringResource(R.string.update_checking), Modifier.saidByItself())
         // The system's question may be left open: getting it again, or later, stays offered.
         UpdateStep.Idle, UpdateStep.Handed, is UpdateStep.Failed -> {
-            if (now == UpdateStep.Handed) Said(stringResource(R.string.update_handed))
+            if (now == UpdateStep.Handed) Said(stringResource(R.string.update_handed), Modifier.saidByItself())
             if (now is UpdateStep.Failed) {
-                Text(
-                    failureText(now),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                ErrorLine(failureText(now), Modifier.padding(top = 8.dp), MaterialTheme.typography.bodyMedium)
             }
             val why = (now as? UpdateStep.Failed)?.why
             when {
@@ -171,8 +166,8 @@ private fun Context.openAutoBlocker(itsPage: Intent?) {
 }
 
 @Composable
-private fun Said(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+private fun Said(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = modifier.padding(top = 8.dp))
 }
 
 @Composable

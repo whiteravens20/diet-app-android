@@ -59,6 +59,7 @@ import net.whiteravens.dietapp.ui.common.formatPercent
 import net.whiteravens.dietapp.ui.common.kindStanding
 import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Folded
 import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.saidTogether
@@ -86,7 +87,7 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 failed != null -> {
-                    Text(stringResource(R.string.overview_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    ErrorLine(stringResource(R.string.overview_failed), style = MaterialTheme.typography.bodyMedium)
                     Text(errorMessage(failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 overview == null -> {

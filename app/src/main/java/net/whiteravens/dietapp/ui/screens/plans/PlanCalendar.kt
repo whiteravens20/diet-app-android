@@ -47,13 +47,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -75,6 +73,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.unsaid
 
@@ -113,10 +112,7 @@ internal fun PlanCalendar(
                 Text(
                     calendar.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)),
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.semantics {
-                        heading()
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                    modifier = Modifier.title().saidAsItChanges(calendar.month),
                 )
             },
         ) {

@@ -43,10 +43,12 @@ import net.whiteravens.dietapp.domain.SecondFactorSetup
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.QrCode
 import net.whiteravens.dietapp.ui.components.SECOND_STEP_CODE_MAX
 import net.whiteravens.dietapp.ui.components.SecondStepCodeField
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.screens.account.SecondFactorViewModel.Purpose
 import net.whiteravens.dietapp.ui.screens.account.SecondFactorViewModel.Step
 import java.time.ZoneId
@@ -80,12 +82,7 @@ internal fun SecondFactorCard(
         )
         if (state.readFailed != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    stringResource(R.string.account_second_factor_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
-                )
+                ErrorLine(stringResource(R.string.account_second_factor_failed), Modifier.weight(1f))
                 TextButton(onClick = actions.load) { Text(stringResource(R.string.common_retry)) }
             }
         }
@@ -190,11 +187,7 @@ private fun ScanStep(setup: SecondFactorSetup, state: SecondFactorViewModel.UiSt
         Text(stringResource(R.string.account_second_factor_open))
     }
     if (noApp) {
-        Text(
-            stringResource(R.string.account_second_factor_no_app),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+        ErrorLine(stringResource(R.string.account_second_factor_no_app))
     }
     Text(stringResource(R.string.account_second_factor_type_instead), style = MaterialTheme.typography.bodyMedium)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -236,6 +229,7 @@ private fun CodesStep(step: Step.Codes, actions: SecondFactorActions) {
             stringResource(R.string.account_second_factor_on_now),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.saidByItself(),
         )
     }
     Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
@@ -282,6 +276,7 @@ private fun CodesStep(step: Step.Codes, actions: SecondFactorActions) {
             stringResource(R.string.account_second_factor_copied),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.saidByItself(),
         )
     }
 }
@@ -333,7 +328,7 @@ private fun Buttons(submit: String, enabled: Boolean, onSubmit: () -> Unit, busy
 @Composable
 private fun Problem(error: Throwable?) {
     error?.let {
-        Text(errorMessage(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        ErrorLine(errorMessage(it))
     }
 }
 

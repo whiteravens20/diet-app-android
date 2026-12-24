@@ -44,11 +44,13 @@ import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.DOT
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Secret
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -88,12 +90,7 @@ internal fun AiProvidersCard(state: AiViewModel.UiState, actions: AiProviderActi
         )
         if (state.readFailed != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Text(
-                    stringResource(R.string.account_ai_providers_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
-                )
+                ErrorLine(stringResource(R.string.account_ai_providers_failed), Modifier.weight(1f))
                 TextButton(onClick = actions.retry) { Text(stringResource(R.string.common_retry)) }
             }
         }
@@ -126,12 +123,7 @@ internal fun AiProvidersCard(state: AiViewModel.UiState, actions: AiProviderActi
             }
         }
         state.removeError?.let {
-            Text(
-                errorMessage(it),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            ErrorLine(errorMessage(it), Modifier.padding(top = 8.dp))
         }
         if (state.form == null) {
             OutlinedButton(onClick = actions.open, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 12.dp)) {
@@ -309,6 +301,7 @@ private fun ProviderFormFields(state: AiViewModel.UiState, form: ProviderForm, a
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (tested.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                modifier = Modifier.saidByItself(tested),
             )
             // Under the choice of no retention: how many of the model's providers it leaves, as OpenRouter lists them.
             tested.noRetentionProviders?.takeIf { form.openRouter && form.dataPolicy == AiDataPolicies.NO_RETENTION }?.let { names ->
@@ -324,7 +317,7 @@ private fun ProviderFormFields(state: AiViewModel.UiState, form: ProviderForm, a
             }
         }
         (state.testError ?: state.saveError)?.let {
-            Text(errorMessage(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            ErrorLine(errorMessage(it))
         }
     }
 }

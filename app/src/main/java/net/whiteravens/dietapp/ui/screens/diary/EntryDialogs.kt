@@ -32,9 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -67,6 +65,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.products.OwnProductDialog
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
@@ -123,10 +122,10 @@ internal fun AddEntryDialog(form: EntryForm, date: LocalDate, window: EntryWindo
                     onSelect = host::chooseSlot,
                 )
                 if (form.kind == EntryKind.MEAL) MealFields(form, problems, window, host) else EntryPick(form, problems, window, host, rules)
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                Column(Modifier.saidAsItChanges(form.adds())) {
                     form.adds()?.let { Text(stringResource(R.string.diary_adds_line, formatNumber(it)), style = MaterialTheme.typography.bodySmall) }
                 }
-                window.windowError?.let { ErrorBanner(errorMessage(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                window.windowError?.let { ErrorBanner(errorMessage(it)) }
             }
             // What is missing stands over the buttons, not squeezed beside them: with a large font the buttons take
             // the width, and a note beside them broke a letter a line and pushed the whole form out of the window.
@@ -402,7 +401,10 @@ private fun Search(label: String, form: EntryForm, host: EntryWindow, found: @Co
         modifier = Modifier.fillMaxWidth(),
     )
     val searching = form.search.trim().length >= ProfilesViewModel.SEARCH_FROM
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        Modifier.saidAsItChanges(listOf(form.searched, form.searchFailed, form.recipes, form.ingredients)),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         when {
             !searching || !form.searched -> Unit
             form.searchFailed is IOException -> {
@@ -548,7 +550,7 @@ internal fun EditEntryDialog(edit: EntryEdit, state: DiaryViewModel.UiState, vie
                         }
                     }
                 }
-                state.windowError?.let { ErrorBanner(errorMessage(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                state.windowError?.let { ErrorBanner(errorMessage(it)) }
             }
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = viewModel::closeWindow) { Text(stringResource(R.string.common_cancel)) }

@@ -37,6 +37,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.Meal
 import net.whiteravens.dietapp.domain.Portion
 import net.whiteravens.dietapp.ui.components.DOT
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.formatNumber
@@ -161,7 +162,7 @@ internal fun LeftoverDialog(
                 )
                 when {
                     offer == null && window.error != null ->
-                        Text(errorMessage(window.error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        ErrorLine(errorMessage(window.error), style = MaterialTheme.typography.bodyMedium)
                     offer == null -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     else -> {
                         if (!pot) PortionLeft(stringResource(R.string.plans_leftover_eaten_legend), offer.portion, mine) { mine = it }
@@ -218,7 +219,7 @@ internal fun LeftoverDialog(
                                 ),
                             )
                         }
-                        window.error?.let { Text(errorMessage(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+                        window.error?.let { ErrorLine(errorMessage(it), style = MaterialTheme.typography.bodyMedium) }
                     }
                 }
             }

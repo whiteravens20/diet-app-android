@@ -34,9 +34,7 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -66,6 +64,7 @@ import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.confirmed
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 
 /**
@@ -126,7 +125,8 @@ internal fun RebalanceCard(
         // Over the screen by its shadow, so with no edge of its own.
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 6.dp,
-        modifier = modifier.fillMaxWidth().atMostTwoThirdsOfTheHeight().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().atMostTwoThirdsOfTheHeight()
+            .saidByItself(listOf(rebalance, swapRevision, changeUndo, notice, said, cause, effects, same)),
     ) {
         CompositionLocalProvider(LocalOnCard provides true) {
             // Over a screen the card has a height to keep to, and what the change said scrolls in it; in a list that

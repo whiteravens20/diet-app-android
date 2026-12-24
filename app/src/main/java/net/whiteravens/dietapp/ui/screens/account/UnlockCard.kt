@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Text
 
 /**
@@ -46,12 +47,7 @@ internal fun UnlockCard(viewModel: UnlockViewModel) {
             onChange = { wanted -> if (wanted) viewModel.turnOn() else viewModel.turnOff() },
         )
         if (failed) {
-            Text(
-                stringResource(R.string.unlock_turn_on_failed),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            ErrorLine(stringResource(R.string.unlock_turn_on_failed), Modifier.padding(top = 8.dp))
         }
     }
 }

@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.SecondStepCodeField
 import net.whiteravens.dietapp.ui.components.Text
@@ -70,11 +71,7 @@ internal fun AccountDeletionCard(address: String, twoStep: Boolean, viewModel: A
             PasswordField(password, { password = it }, stringResource(R.string.account_delete_password), sending = state.deleting)
             if (needsCode) SecondStepCodeField(code, { code = it })
             state.error?.let {
-                Text(
-                    "${stringResource(R.string.account_delete_failed)} ${errorMessage(it)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                ErrorLine("${stringResource(R.string.account_delete_failed)} ${errorMessage(it)}")
             }
             Button(
                 onClick = { viewModel.delete(typed, address, password, code.takeIf { needsCode }) },

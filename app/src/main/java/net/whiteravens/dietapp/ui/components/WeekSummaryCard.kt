@@ -115,7 +115,7 @@ internal fun WeekSummaryContent(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     when {
                         week == null && state.error != null -> {
-                            Text(stringResource(R.string.week_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            ErrorLine(stringResource(R.string.week_read_failed), style = MaterialTheme.typography.bodyMedium)
                             Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         week == null -> LinearProgressIndicator(Modifier.fillMaxWidth())

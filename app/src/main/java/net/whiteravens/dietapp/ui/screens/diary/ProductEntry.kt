@@ -19,8 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,6 +37,7 @@ import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.held
@@ -80,7 +79,10 @@ internal fun ProductSearch(form: EntryForm, lookups: Boolean, host: EntryWindow)
             OutlinedButton(onClick = host::checkCode, enabled = !form.checkingCode) { Text(stringResource(R.string.diary_product_check)) }
         }
     }
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        Modifier.saidAsItChanges(listOf(form.codeBad, form.codeFailed, form.searched, form.searchFailed, form.products)),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         if (form.codeBad) Text(stringResource(R.string.diary_product_code_bad), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         form.codeFailed?.let { failure ->
             val text = when {

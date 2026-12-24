@@ -15,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -28,6 +26,7 @@ import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.segmentColors
 import net.whiteravens.dietapp.ui.components.title
 import kotlin.math.roundToInt
@@ -136,7 +135,7 @@ private fun PercentFields(
         stringResource(R.string.profile_split_sum, own.percent.sum),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.saidAsItChanges(own.percent.sum),
     )
 }
 
@@ -156,7 +155,7 @@ private fun GramsFields(
     val shares = own.ofGrams()
     val kcal = own.kcalOfGrams()
     if (shares != null && kcal != null) {
-        Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.saidAsItChanges(shares to kcal.roundToInt())) {
             Text(
                 stringResource(R.string.profile_grams_shares, formatNumber(kcal.roundToInt()), shares.protein, shares.fat, shares.carbs),
                 style = MaterialTheme.typography.bodySmall,
@@ -212,8 +211,8 @@ private fun PerKgFields(
             problem = marks.of(ProfileField.SPLIT_FAT),
         )
     }
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        val at = own.perKgAt(target, weightKg)
+    val at = own.perKgAt(target, weightKg)
+    Column(Modifier.saidAsItChanges(at)) {
         if (at == null || target == null) {
             // Waited for only while the figures typed are good: a wrong one is said by its field.
             if (own.perKgTypedFits()) {

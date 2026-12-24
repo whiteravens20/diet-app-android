@@ -38,12 +38,11 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.KeptCorrection
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.folds
+import net.whiteravens.dietapp.ui.components.saidByItself
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
 import java.time.LocalDate
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
@@ -263,7 +262,7 @@ private fun AutosaveStatus(status: Autosave, modifier: Modifier = Modifier) {
         stringResource(text),
         style = MaterialTheme.typography.bodyMedium,
         color = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.saidByItself(status),
     )
 }
 

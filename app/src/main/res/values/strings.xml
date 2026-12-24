@@ -1697,7 +1697,6 @@
     <string name="calorie_preview_under">%1$s kcal a day under your maintenance.</string>
     <string name="calorie_preview_over">%1$s kcal a day over your maintenance.</string>
     <string name="calorie_preview_macros">Per day: protein %1$s g · fat %2$s g · %3$s.</string>
-    <string name="calorie_preview_said">Daily target: %1$s kcal.</string>
     <string name="calorie_preview_not_advice">An approximation for a healthy adult, not medical advice. More in the %1$s.</string>
     <string name="calorie_preview_terms">terms</string>
     <string name="calculator_title">Calculator</string>

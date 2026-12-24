@@ -107,7 +107,7 @@ fun EatenPantryDialog(window: PantryWindow, onConfirm: () -> Unit, onRemoveOnly:
                     }
                 }
                 window.error?.let {
-                    Text(errorMessage(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    ErrorLine(errorMessage(it))
                 }
             }
         },

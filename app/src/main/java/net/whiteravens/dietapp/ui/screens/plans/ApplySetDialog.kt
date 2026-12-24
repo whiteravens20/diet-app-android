@@ -28,6 +28,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.title
@@ -123,7 +124,7 @@ internal fun ApplySetDialog(
                     }
                     CheckRow(label = stringResource(R.string.plans_cooking_only_chosen), checked = only, onChange = { only = it })
                 }
-                missing?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                missing?.let { ErrorLine(stringResource(it)) }
                 window.error?.let { ErrorBanner("${stringResource(R.string.favorite_sets_err_apply)} ${errorMessage(it)}") }
             }
         },

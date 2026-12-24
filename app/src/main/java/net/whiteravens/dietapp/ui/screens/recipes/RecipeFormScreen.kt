@@ -41,10 +41,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,6 +77,7 @@ import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel
@@ -496,7 +495,7 @@ private fun StepsCard(form: RecipeForm, marks: RecipeMarks, onEdit: RecipeEdit) 
 @Composable
 private fun ServingCard(state: RecipeFormViewModel.UiState) {
     val preview = state.preview
-    AppCard(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+    AppCard(Modifier.saidAsItChanges(preview)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle(stringResource(R.string.recipes_nutrition_per_serving))
             when {
@@ -539,12 +538,11 @@ private fun ServingCard(state: RecipeFormViewModel.UiState) {
 @Composable
 private fun SaveFailure(state: RecipeFormViewModel.UiState, marks: RecipeMarks, onOpenRecipe: (String) -> Unit) {
     val failed = stringResource(R.string.own_recipe_failed)
-    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val error = state.error
     when {
-        error != null -> ErrorBanner("$failed ${errorMessage(error)}", live)
+        error != null -> ErrorBanner("$failed ${errorMessage(error)}")
         state.saveRefusals.marked || marks.notWhole.isNotEmpty() || marks.notNumbers.isNotEmpty() ->
-            ErrorBanner("$failed ${stringResource(R.string.own_recipe_fix_fields)}", live)
+            ErrorBanner("$failed ${stringResource(R.string.own_recipe_fix_fields)}")
     }
     state.yours?.let { id -> TextButton(onClick = { onOpenRecipe(id) }) { Text(stringResource(R.string.own_recipe_open_yours)) } }
 }

@@ -47,10 +47,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -97,6 +95,7 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -137,6 +136,7 @@ import net.whiteravens.dietapp.ui.components.ScaleBar
 import net.whiteravens.dietapp.ui.components.dayScale
 import net.whiteravens.dietapp.ui.components.macroScale
 import net.whiteravens.dietapp.ui.components.saidAs
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -286,7 +286,7 @@ fun DiaryScreen(
                                     Text(
                                         if (copied.count == 0) stringResource(R.string.diary_copied_nothing) else pluralStringResource(R.plurals.diary_copied, copied.count, copied.count),
                                         style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                        modifier = Modifier.saidByItself(copied),
                                     )
                                 }
                             }
@@ -300,7 +300,7 @@ fun DiaryScreen(
                                             DiaryViewModel.Failure.COPY -> R.string.diary_err_copy
                                         },
                                     )
-                                    ErrorBanner("$lead ${errorMessage(error)}", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                    ErrorBanner("$lead ${errorMessage(error)}")
                                 }
                             }
                             when {
@@ -471,7 +471,7 @@ internal fun DayPicker(date: LocalDate, onPick: (LocalDate) -> Unit, onCopy: (()
             }
         }
         val name: @Composable (Modifier) -> Unit = { modifier ->
-            Text(formatDayDate(date.toString()), style = MaterialTheme.typography.titleSmall, modifier = modifier.padding(start = 12.dp))
+            Text(formatDayDate(date.toString()), style = MaterialTheme.typography.titleSmall, modifier = modifier.padding(start = 12.dp).title().saidAsItChanges(date))
         }
         val buttons: @Composable () -> Unit = {
             onCopy?.let { copy -> TextButton(onClick = copy) { Text(stringResource(R.string.diary_copy_title)) } }
@@ -561,7 +561,7 @@ private fun DaySummary(
                             else -> stringResource(R.string.plans_rebalance_left_under, formatNumber(abs(left).roundToInt()))
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.saidByItself(left),
                     )
                 }
                 FlowRow {

@@ -47,10 +47,12 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import java.time.LocalDate
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
@@ -229,6 +231,7 @@ internal fun NotificationCard(
                     append(said)
                 },
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.saidAsItChanges(said),
             )
         }
         if (water != null && water.added == null) {
@@ -240,7 +243,7 @@ internal fun NotificationCard(
                 }
             }
             if (water.failed) {
-                Text(stringResource(R.string.water_add_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                ErrorLine(stringResource(R.string.water_add_failed))
             }
             onOpen?.let { open ->
                 TextButton(onClick = open, enabled = enabled && !water.adding) { Text(stringResource(R.string.notifications_water_go)) }
@@ -256,7 +259,7 @@ internal fun NotificationCard(
                 }
             }
             if (thaw.failed) {
-                Text(stringResource(R.string.notifications_thaw_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                ErrorLine(stringResource(R.string.notifications_thaw_failed))
             }
             TextButton(onClick = thaw.onPick, enabled = enabled && !thaw.answering) { Text(stringResource(R.string.notifications_thaw_pick)) }
         }

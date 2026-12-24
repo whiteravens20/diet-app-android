@@ -28,9 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +44,7 @@ import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import java.time.LocalDate
@@ -217,7 +216,7 @@ internal fun RerollDialog(
                 }
 
                 // Said before the plan is made again, and again whenever the choice changes: the API works it out, this says it.
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     state.error?.let { error ->
                         ErrorBanner("${stringResource(R.string.plans_reroll_preview_failed)} ${errorMessage(error)}")
                         TextButton(onClick = viewModel::retry) { Text(stringResource(R.string.common_retry)) }
@@ -231,7 +230,7 @@ internal fun RerollDialog(
                     }
                     if (preview != null) {
                         // An answer to an earlier choice is shown faint while the newer one is on its way.
-                        Column(Modifier.alpha(if (state.current) 1f else 0.6f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(Modifier.alpha(if (state.current) 1f else 0.6f).saidByItself(preview), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Outcome(preview)
                             if (preview.days > 0 && heldGo) {
                                 Text(

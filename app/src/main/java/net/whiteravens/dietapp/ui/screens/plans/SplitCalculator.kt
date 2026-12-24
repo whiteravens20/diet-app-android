@@ -28,9 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -60,6 +58,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 
@@ -210,7 +209,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
 
         Text(stringResource(R.string.split_portions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         // The portions are said again as the figures typed change them.
-        Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.fillMaxWidth().saidAsItChanges(listOf(way, shares, amounts))) {
             portions.forEachIndexed { index, portion ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

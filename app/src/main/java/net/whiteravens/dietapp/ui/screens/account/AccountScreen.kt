@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -51,6 +52,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
@@ -61,6 +63,7 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.unsaid
@@ -250,7 +253,7 @@ fun AccountScreen(
                         stringResource(R.string.account_resend_sent),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier.padding(top = 12.dp).saidByItself(),
                     )
                 } else {
                     OutlinedButton(
@@ -480,11 +483,7 @@ private fun WeightUnitChoice(chosen: String?, saving: Boolean, failed: Throwable
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         failed?.let {
-            Text(
-                "${stringResource(R.string.account_weight_unit_failed)} ${errorMessage(it)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            ErrorLine("${stringResource(R.string.account_weight_unit_failed)} ${errorMessage(it)}")
         }
     }
 }
@@ -501,7 +500,7 @@ private fun LeaveWithChangesDialog(asked: AccountViewModel.Asked, onSend: () -> 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(pluralStringResource(R.plurals.account_leave_waiting, asked.count, asked.count))
-                if (asked.notSent) Text(stringResource(R.string.account_leave_not_sent), color = MaterialTheme.colorScheme.error)
+                if (asked.notSent) ErrorLine(stringResource(R.string.account_leave_not_sent), style = LocalTextStyle.current)
             }
         },
         confirmButton = {

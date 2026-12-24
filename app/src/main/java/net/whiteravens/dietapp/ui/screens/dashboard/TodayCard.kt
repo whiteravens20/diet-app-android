@@ -18,6 +18,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.diary.DayFigures
@@ -49,11 +50,7 @@ internal fun TodayCard(
             Text(stringResource(R.string.diary_today_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             when {
                 day != null -> DayFigures(day, leftOut, labelLine = false, alcoholLine = false)
-                stats.todayError != null -> Text(
-                    errorMessage(stats.todayError),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                stats.todayError != null -> ErrorLine(errorMessage(stats.todayError))
                 offline || stats.keptOnly -> Text(
                     stringResource(R.string.diary_not_on_the_phone),
                     style = MaterialTheme.typography.bodySmall,
