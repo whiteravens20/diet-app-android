@@ -107,6 +107,7 @@ import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.held
 import net.whiteravens.dietapp.ui.components.WaterCard
 import net.whiteravens.dietapp.ui.components.WeekSummaryCard
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -775,7 +776,7 @@ private fun PlanMealRow(meal: DiaryPlanMeal, waiting: Boolean, enabled: Boolean,
     val opens = stringResource(R.string.diary_open_meal)
     Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         // A press on what it is opens it as the plan shows it: its amounts, its steps, its label.
-        Column(Modifier.weight(1f).then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen) else Modifier)) {
+        Column(Modifier.weight(1f).then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen).calledWhereCut(meal.name) else Modifier)) {
             // Green where it opens, as the app's text buttons and the web's names are.
             Text(meal.name, style = MaterialTheme.typography.bodyMedium, color = if (onOpen != null) MaterialTheme.colorScheme.primary else Color.Unspecified)
             // A portion of a shared pot is the plan's, which a split by weight comes only near; its words hold its figure
@@ -804,7 +805,7 @@ private fun PlanMealRow(meal: DiaryPlanMeal, waiting: Boolean, enabled: Boolean,
 @Composable
 internal fun OtherPlanMealRow(meal: DiaryPlanMeal, onOpen: () -> Unit) {
     val opens = stringResource(R.string.diary_open_meal)
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen).padding(vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen).calledWhereCut(meal.name).padding(vertical = 4.dp)) {
         Text(meal.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         val kcal = meal.calories?.let {
             if (meal.fromPot) stringResource(R.string.diary_meal_kcal_from_pot, formatNumber(it.roundToInt()))

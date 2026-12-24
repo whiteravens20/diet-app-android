@@ -61,14 +61,16 @@ private const val STAYS_AFTER_MILLIS = 500L
 
 /**
  * A row of a card that a press opens, over the whole width of the card, whose own room at the sides is then left out
- * ([AppCard]'s padding). What the press does is [opens], said to who hears the screen.
+ * ([AppCard]'s padding). What the press does is [opens], and the row is [called] so where the screen cuts it, said to who
+ * hears the screen.
  */
 @Composable
-fun OpeningRow(opens: String, onOpen: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun OpeningRow(called: String, opens: String, onOpen: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen)
+            .calledWhereCut(called)
             .heightIn(min = 48.dp)
             .padding(horizontal = ROW_SIDE, vertical = 10.dp),
         verticalArrangement = Arrangement.Center,

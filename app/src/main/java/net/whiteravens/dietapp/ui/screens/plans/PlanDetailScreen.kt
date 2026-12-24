@@ -979,7 +979,7 @@ fun PlanDetailScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayRow(day: PlanDay, chosen: Boolean, today: Boolean, thawing: Boolean, onOpen: () -> Unit) {
-    AppCard(onClick = onOpen, chosen = chosen) {
+    AppCard(onClick = onOpen, chosen = chosen, called = formatDayDate(day.date)) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1688,7 +1688,7 @@ internal fun MealCard(
 ) {
     val markEaten = stringResource(R.string.plans_action_for, stringResource(R.string.plans_mark_eaten), mealName(meal))
     val haptics = LocalHapticFeedback.current
-    AppCard(onClick = onOpen) {
+    AppCard(onClick = onOpen, called = "${mealTypeLabel(meal.slot)}: ${mealName(meal)}") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = meal.eaten,
@@ -1822,7 +1822,7 @@ internal fun sameAgainHint(meal: Meal): String? =
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
-    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp)) {
+    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp), called = "${mealTypeLabel(entry.slot)}: ${entry.name}") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LabelChip(mealTypeLabel(entry.slot))
             PlainChip(stringResource(R.string.plans_from_diary_chip))
@@ -1852,7 +1852,7 @@ private fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
 @Composable
 internal fun OtherPlanMealCard(other: EatenElsewhere, onOpen: () -> Unit) {
     val meal = other.meal
-    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp)) {
+    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp), called = "${mealTypeLabel(meal.slot)}: ${meal.name}") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LabelChip(mealTypeLabel(meal.slot))
             PlainChip(stringResource(R.string.plans_from_other_plan_chip))

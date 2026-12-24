@@ -85,6 +85,7 @@ import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.rememberWebPages
@@ -705,7 +706,8 @@ internal fun ShoppingItemRow(
                             haptics.toggled(checked)
                             onChange(RowChange(checked = checked))
                         },
-                    ),
+                    )
+                    .calledWhereCut("${item.name}, ${remainingLabel(item)}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (busy) {
@@ -778,8 +780,7 @@ internal fun ShoppingItemRow(
                     },
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
-                        val remaining = remainingOf(item, home, bought)
-                        Text(amountLabel(remaining, item.displayUnit, item.gramsOf(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(remainingLabel(item), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (home > 0 || bought > 0) {
                             // Of how much, by the number alone: it is in the unit said above it, and "z 3" fits any word counted.
                             Text(
@@ -809,6 +810,13 @@ internal fun ShoppingItemRow(
             )
         }
     }
+}
+
+/** What is left to buy of a row, in its unit and, where it is counted, by its weight as well. */
+@Composable
+private fun remainingLabel(item: ShoppingItem): String {
+    val remaining = remainingOf(item, item.atHome, boughtOf(item))
+    return amountLabel(remaining, item.displayUnit, item.gramsOf(remaining))
 }
 
 /**

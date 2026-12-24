@@ -28,6 +28,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.navigation.AboutRoute
@@ -88,7 +89,7 @@ private fun Entry(icon: ImageVector, label: String, elsewhere: String? = null, o
         supportingContent = elsewhere?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = { Icon(AppIcons.KeyboardArrowRight, contentDescription = null) },
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).calledWhereCut(label),
         // In the card's own colour: a list's default is the ground's tone, which would frame the card's rows.
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )

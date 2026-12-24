@@ -25,7 +25,8 @@ import androidx.compose.ui.unit.dp
  * does). What the day has eaten is told by its colour on the bars and figures inside, not by a card's tint. Beside
  * what is open of its list, in a wide window, [chosen] says whether the card is the one open, which is marked with an
  * edge in the primary colour; null elsewhere. A card that grows into the screen it opens says which it is ([grows]). One
- * whose rows are pressed over its whole width leaves them its room at the sides ([padding]).
+ * whose rows are pressed over its whole width leaves them its room at the sides ([padding]). A card that is pressed is
+ * [called] so where the screen cuts it ([calledWhereCut]).
  */
 @Composable
 fun AppCard(
@@ -33,6 +34,7 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     chosen: Boolean? = null,
     grows: GrowingCard? = null,
+    called: String? = grows?.name,
     padding: PaddingValues = PaddingValues(12.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -40,8 +42,10 @@ fun AppCard(
     val color = if (chosen == true) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val border = if (chosen == true) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     val marked = (if (chosen != null) modifier.semantics { selected = chosen } else modifier).grows(grows, color)
+    // A card may hold a box or a button pressed apart from it.
+    val name = if (onClick != null && called != null) Modifier.calledWhereCut(called, alone = false) else Modifier
     val inner: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalOnCard provides true) { Column(Modifier.fillMaxWidth().padding(padding), content = content) }
+        CompositionLocalProvider(LocalOnCard provides true) { Column(Modifier.fillMaxWidth().then(name).padding(padding), content = content) }
     }
     if (onClick != null) {
         Surface(

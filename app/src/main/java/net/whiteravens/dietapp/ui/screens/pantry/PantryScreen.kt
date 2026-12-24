@@ -580,6 +580,7 @@ internal fun RowItem(
     val remove = stringResource(R.string.pantry_remove_of, name)
     SwipedAway(onRemove) {
         OpeningRow(
+            called = "$name, ${amountLabel(row.shown, row.shownUnit, row.shownGrams)}",
             opens = stringResource(R.string.pantry_change_of, name),
             onOpen = onOpen,
             modifier = Modifier.semantics {

@@ -22,7 +22,7 @@ fun CheckRow(label: String, hint: String? = null, checked: Boolean, enabled: Boo
     Row(
         verticalAlignment = Alignment.CenterVertically,
         // A finger high, as the rows of a list are, whatever the label's length.
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange).calledWhereCut(label),
     ) {
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Column(Modifier.padding(start = 8.dp)) {

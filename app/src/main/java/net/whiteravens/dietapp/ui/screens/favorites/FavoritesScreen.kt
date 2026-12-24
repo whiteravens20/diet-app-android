@@ -70,6 +70,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.nameOf
 import net.whiteravens.dietapp.ui.components.undoForMillis
@@ -327,7 +328,7 @@ private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: (GrowingCard?)
     val card = growingCard(item.recipeId, item.title)
     AppCard(grows = card) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(role = Role.Button) { onOpen(card) }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f).clickable(role = Role.Button) { onOpen(card) }.calledWhereCut(item.title), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val name = MaterialTheme.typography.titleMedium
                 Text(item.title, style = name, color = MaterialTheme.colorScheme.primary, modifier = Modifier.nameOf(card, name))
                 Text(

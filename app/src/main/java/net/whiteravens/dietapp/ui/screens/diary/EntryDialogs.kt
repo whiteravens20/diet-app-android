@@ -65,6 +65,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.saidAsItChanges
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.products.OwnProductDialog
@@ -432,6 +433,7 @@ internal fun Found(name: String, about: String?, onPick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onPick)
+            .calledWhereCut(name)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(name, style = MaterialTheme.typography.bodyMedium)
@@ -598,7 +600,7 @@ private fun EatenBeforePart(title: String, items: List<EatenBefore>, onPick: (Ea
             items.forEachIndexed { at, item ->
                 if (at > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(item) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onPick(item) }.calledWhereCut(eatenName(item)).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

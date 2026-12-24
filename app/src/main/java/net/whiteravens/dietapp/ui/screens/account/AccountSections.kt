@@ -32,6 +32,7 @@ import net.whiteravens.dietapp.domain.AiModes
 import net.whiteravens.dietapp.notify.PhoneNotifier
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.title
 
 /**
@@ -77,6 +78,7 @@ internal fun SettingRow(name: String, value: String?, chosen: Boolean? = null, o
                 if (chosen == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small) else Modifier,
             )
             .clickable(role = Role.Button, onClick = onOpen)
+            .calledWhereCut(listOfNotNull(name, value).joinToString())
             .then(if (chosen != null) Modifier.semantics { selected = chosen }.padding(horizontal = 8.dp) else Modifier)
             .padding(vertical = 8.dp),
     ) {
