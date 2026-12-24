@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The build for Google Play (-Pplay in app/build.gradle.kts), as an App Bundle, unsigned and sent nowhere, beside
+  # The build for the stores (-Pstore in app/build.gradle.kts), as Google Play's App Bundle, unsigned and sent nowhere, beside
   # `build` so that its own R8 run adds nothing to the wait. With no cache of its own yet, setup-gradle restores the
   # newest another job saved.
   play:
@@ -100,21 +100,21 @@ jobs:
         with:
           cache-cleanup: never
 
-      # The manifest of the release built without -Pplay, the build handed out on GitHub, kept before the bundle's
-      # build writes the Play build's in its place.
+      # The manifest of the release built without -Pstore, the build handed out on GitHub, kept before the bundle's
+      # build writes its own in that place.
       - name: Merge the release's manifest
         run: |
           .github/scripts/gradle-again.sh :app:processReleaseMainManifest
           cp app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml "$RUNNER_TEMP/release-manifest.xml"
 
       - name: Build the Play bundle
-        run: .github/scripts/gradle-again.sh bundleRelease -Pplay
+        run: .github/scripts/gradle-again.sh bundleRelease -Pstore
 
       # No updater of its own, no permission the app never uses, no Google library and native code for 16 KB pages in
-      # the Play build; the release keeps its updater.
+      # the stores' build; the release keeps its updater.
       - name: Check the Play bundle
         run: >-
-          .github/scripts/check-play-bundle.sh
+          .github/scripts/check-store-build.sh
           app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
           "$RUNNER_TEMP/release-manifest.xml"
           app/build/outputs/bundle/release/app-release.aab

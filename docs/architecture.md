@@ -135,11 +135,11 @@ produces — it never computes nutrition itself. The backend is the single sourc
   icon's shortcuts that add water (`WaterShortcuts`, started through `WaterShortcutActivity`, an
   activity with nothing to show).
 - `data/update/` asks the build's channel for the version file beside its APK (`Updates`).
-  Every build but the one for Google Play downloads, checks and hands a newer build to
+  Every build but the one for the stores downloads, checks and hands a newer build to
   Android's installer (`UpdateInstaller`, with the receiver of its answers, in
-  `src/selfUpdate`); the Play build (`-Pplay`) has `NoInstaller` (`src/play`) behind the same
-  `Installer`, for Google Play updates it, and its manifest drops the permission to install
-  packages. Android calls aborted the user's no, a session the app dropped itself and one the
+  `src/selfUpdate`); the stores' build (`-Pstore`) has `NoInstaller` (`src/store`) behind the
+  same `Installer`, for Google Play and F-Droid update it, and its manifest drops the
+  permission to install packages. Android calls aborted the user's no, a session the app dropped itself and one the
   phone's protection stopped alike, so the installer's answer is read by its words as well
   (`installAnswer`). A build's channel is a `BuildConfig` field set per build type in
   `app/build.gradle.kts`.

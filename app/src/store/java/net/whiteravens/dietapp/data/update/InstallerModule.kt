@@ -15,8 +15,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The Play build's: Google Play updates the application, which downloads and installs nothing itself. The Play build
- * asks no channel, so nothing offers a build to get, and none of this is ever asked.
+ * The stores' build has this one: the store updates the application, which downloads and installs nothing itself. The
+ * build asks no channel, so nothing offers a build to get, and none of this is ever asked.
  */
 @Singleton
 class NoInstaller @Inject constructor() : Installer {
@@ -37,7 +37,7 @@ class NoInstaller @Inject constructor() : Installer {
     override fun reset() = Unit
 }
 
-/** The Play build gets no builds of its own. */
+/** The stores' build gets no builds of its own. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class InstallerModule {

@@ -149,7 +149,7 @@ fun AboutScreen(
                         Said(stringResource(R.string.about_privacy_permissions))
                         Said(stringResource(R.string.about_privacy_none))
                         Said(stringResource(R.string.about_privacy_session))
-                        // A build that asks nowhere for a newer one, as the Play build, which Google Play updates, says nothing of it.
+                        // A build that asks nowhere for a newer one, as the stores' build, which its store updates, says nothing of it.
                         if (update.hasChannel) Said(stringResource(R.string.about_privacy_updates))
                         Said(stringResource(R.string.about_privacy_unlock))
                     }

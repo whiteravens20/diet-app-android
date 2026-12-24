@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Play build's (`-Pplay`, app/build.gradle.kts): what Google Play allows no application on it, and what no code of
-     the application uses, leaves the merged manifest. -->
+<!-- The build for the stores (`-Pstore`, app/build.gradle.kts): what an application a store updates has no use for, and
+     what no code of the application uses, leaves the merged manifest. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Google Play updates the application: it installs no build of its own, nor takes the system's answers about one. -->
+    <!-- The store updates the application: it installs no build of its own, nor takes the system's answers about one. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
     <queries>
         <package

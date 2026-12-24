@@ -138,10 +138,10 @@ independent security review.
   letter that a line could end on.
   Their report, the app's log of every test, the screenshots they take and the instance's
   log are kept with the run ([test.yml](.github/workflows/test.yml)).
-- The build for Google Play is made on every push and pull request and checked to hold no
+- The build for the stores is made on every push and pull request and checked to hold no
   updater of its own, no permission the app never uses and no Google library, with its
   native code aligned for phones with 16 KB pages, while the release handed out here keeps
-  its updater ([check-play-bundle.sh](.github/scripts/check-play-bundle.sh)).
+  its updater ([check-store-build.sh](.github/scripts/check-store-build.sh)).
 - CodeQL and a Trivy scan of the repository run on every push and pull request, and again
   every week; Trivy fails the run on a high or critical vulnerability in a version the
   release build ships. Every action a workflow uses is pinned to a commit: a run fails

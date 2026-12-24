@@ -59,15 +59,17 @@ host's LAN IP:
 The debug build allows cleartext HTTP so a plain `http://…:4000` backend works during
 development; release builds do not.
 
-The build for Google Play is the release made as an App Bundle, without the app's own
-updater and its permission to install packages, which Play does not allow:
+The build for the stores is the release without the app's own updater and its permission to
+install packages, for a store updates what it installed: an App Bundle for Google Play, an
+APK for F-Droid.
 
 ```bash
-./gradlew bundleRelease -Pplay   # -> app/build/outputs/bundle/release/app-release.aab
+./gradlew bundleRelease -Pstore     # -> app/build/outputs/bundle/release/app-release.aab
+./gradlew assembleRelease -Pstore   # -> app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-It is built unsigned; CI builds it on every push, in a job of its own, and checks it with
-`.github/scripts/check-play-bundle.sh`.
+Both are built unsigned. CI builds the bundle on every push, in a job of its own, and checks
+it with `.github/scripts/check-store-build.sh`.
 
 The baked-in value is only the default: the server address is editable **in the app**
 — the **Server:** button under the sign-in form, which shows the address, or More →

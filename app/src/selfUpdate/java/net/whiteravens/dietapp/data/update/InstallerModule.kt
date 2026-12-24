@@ -7,7 +7,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/** A build handed out outside Google Play gets its newer builds itself. */
+/** A build handed out outside the stores gets its newer builds itself. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class InstallerModule {

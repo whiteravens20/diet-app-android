@@ -113,11 +113,11 @@ android {
     // alone. The release has its own `UnlockStandIn` (src/release/java), which does nothing.
     sourceSets.getByName("debug").kotlin.srcDir("src/standIn/java")
     sourceSets.getByName("minified").kotlin.srcDir("src/standIn/java")
-    // The application's own updater (src/selfUpdate), in every build but the Play build, which Google Play updates.
-    val play = providers.gradleProperty("play").isPresent
+    // The application's own updater (src/selfUpdate), in every build but the one for the stores, which update it.
+    val store = providers.gradleProperty("store").isPresent
     sourceSets.getByName("debug").kotlin.srcDir("src/selfUpdate/java")
     sourceSets.getByName("minified").kotlin.srcDir("src/selfUpdate/java")
-    sourceSets.getByName("release").kotlin.srcDir(if (play) "src/play/java" else "src/selfUpdate/java")
+    sourceSets.getByName("release").kotlin.srcDir(if (store) "src/store/java" else "src/selfUpdate/java")
     // `-Pedge` makes the release build Diet App Edge, the build the testers try: an application of
     // its own beside the release, named so on the phone and signed with the edge key, which the
     // workflow gives the build in EDGE_KEYSTORE and EDGE_KEYSTORE_PASSWORD (.github/workflows/edge-apk.yml).
@@ -138,19 +138,19 @@ android {
         }
         sourceSets.getByName("release").res.srcDir("src/edge/res")
     }
-    // `-Pplay` makes the release build the one for Google Play, made as an App Bundle (`bundleRelease -Pplay`): without
-    // the application's own updater, its permission to install packages and its receiver, for an application on Google
-    // Play updates through Play alone, and without a permission no code of the application uses
-    // (src/play/AndroidManifest.xml). Its texts say what holds for it (src/play/res). It is built unsigned: the key it
-    // is uploaded with belongs to a release.
-    if (play) {
-        check(!providers.gradleProperty("edge").isPresent) { "-Pplay and -Pedge make two different builds: give one of them" }
+    // `-Pstore` makes the release build the one for the stores: an App Bundle for Google Play (`bundleRelease -Pstore`)
+    // and an APK for F-Droid (`assembleRelease -Pstore`). It has no updater of the application's own, no permission to
+    // install packages and no receiver of the answers, for a store updates what it installed, and no permission that no
+    // code of the application uses (src/store/AndroidManifest.xml). Its texts say what holds for it (src/store/res). It
+    // is built unsigned: the key belongs to a release.
+    if (store) {
+        check(!providers.gradleProperty("edge").isPresent) { "-Pstore and -Pedge make two different builds: give one of them" }
         buildTypes.getByName("release") {
             buildConfigField("String", "UPDATES_URL", "\"\"")
             buildConfigField("String", "UPDATES_FROM", "\"\"")
         }
-        sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
-        sourceSets.getByName("release").res.srcDir("src/play/res")
+        sourceSets.getByName("release").manifest.srcFile("src/store/AndroidManifest.xml")
+        sourceSets.getByName("release").res.srcDir("src/store/res")
         // Both languages in every install, as in the APK the screens' tests run on: the phone's language can change
         // after Google Play installed the application, and nothing in it asks Play for another language's part.
         bundle {

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Checks the build for Google Play (`bundleRelease -Pplay`, app/build.gradle.kts) against what Google Play asks of an
+# Checks the build for the stores (`bundleRelease -Pstore`, app/build.gradle.kts) against what Google Play asks of an
 # application and what the project promises of every build: no updater of its own (no permission to install packages,
 # no receiver of the installer's answers, no look for Samsung's Auto Blocker, which stops such an update, no code that
 # hands a package to the system's installer), no permission the application never uses, no Google library in what it
-# ships, and native code aligned for phones with 16 KB pages. And that the release built without -Pplay, the build
+# ships, and native code aligned for phones with 16 KB pages. And that the release built without -Pstore, the build
 # handed out on GitHub, still holds its updater. Used by .github/workflows/test.yml.
 #
-# Usage: .github/scripts/check-play-bundle.sh <Play build's merged manifest> <release's merged manifest> <bundle> <lockfile>
+# Usage: .github/scripts/check-store-build.sh <stores' build's merged manifest> <release's merged manifest> <bundle> <lockfile>
 set -euo pipefail
 
-play=$1
+store=$1
 release=$2
 bundle=$3
 lockfile=$4
@@ -21,11 +21,11 @@ fail() {
 
 for gone in android.permission.REQUEST_INSTALL_PACKAGES android.permission.FOREGROUND_SERVICE android.permission.USE_FINGERPRINT \
   net.whiteravens.dietapp.data.update.UpdateStatusReceiver com.samsung.android.rampart; do
-  if grep -q "android:name=\"$gone\"" "$play"; then fail "The Play build's manifest holds $gone."; fi
+  if grep -q "android:name=\"$gone\"" "$store"; then fail "The manifest of the stores' build holds $gone."; fi
 done
 for kept in android.permission.REQUEST_INSTALL_PACKAGES net.whiteravens.dietapp.data.update.UpdateStatusReceiver \
   com.samsung.android.rampart; do
-  if ! grep -q "android:name=\"$kept\"" "$release"; then fail "The release built without -Pplay lost $kept: the build handed out on GitHub updates itself."; fi
+  if ! grep -q "android:name=\"$kept\"" "$release"; then fail "The release built without -Pstore lost $kept: the build handed out on GitHub updates itself."; fi
 done
 
 work=$(mktemp -d)
@@ -40,7 +40,7 @@ fi
 
 # The installer's API and the updater's own action appear in the code only where the application installs a build.
 if grep -a -q -e 'Landroid/content/pm/PackageInstaller' -e 'net.whiteravens.dietapp.UPDATE_STATUS' "$work"/base/dex/*.dex; then
-  fail "The Play bundle's code hands packages to the system's installer."
+  fail "The bundle's code hands packages to the system's installer."
 fi
 
 # What the release ships, as the lockfile pins it: no Google Play services, Firebase, Play libraries, install referrer,
@@ -78,9 +78,9 @@ for line in bad:
 sys.exit(1 if bad else 0)
 PY
   then
-    fail "Native code in the Play bundle is not aligned for 16 KB pages (above)."
+    fail "Native code in the bundle is not aligned for 16 KB pages (above)."
   fi
 fi
 
 if [ "$failed" -ne 0 ]; then exit 1; fi
-echo "The Play bundle holds no updater, no unused permission and no Google library; its native code is aligned for 16 KB pages."
+echo "The stores' build holds no updater, no unused permission and no Google library; its native code is aligned for 16 KB pages."

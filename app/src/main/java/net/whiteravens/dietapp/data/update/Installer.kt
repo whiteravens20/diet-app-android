@@ -48,8 +48,8 @@ sealed interface UpdateStep {
 
 /**
  * Gets a newer build the channel named and hands it to the system's installer, which always asks the user before it
- * installs. Every build handed out outside Google Play has one, `UpdateInstaller` (src/selfUpdate); the Play build
- * (`-Pplay`) has `NoInstaller` (src/play), for Google Play updates an application itself and allows no other way.
+ * installs. Every build handed out outside the stores has one, `UpdateInstaller` (src/selfUpdate); the stores' build
+ * (`-Pstore`) has `NoInstaller` (src/store), for Google Play and F-Droid update an application themselves.
  */
 interface Installer {
     val step: StateFlow<UpdateStep>
