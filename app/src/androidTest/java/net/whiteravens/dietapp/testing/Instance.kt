@@ -33,13 +33,16 @@ data class Account(
  * request says the day it is on the phone, as the app's own do.
  */
 object Instance {
-    private val client = OkHttpClient()
+    /**
+     * Gives the instance a minute to answer: it shares its machine with the emulator, and on a busy one the ten seconds
+     * OkHttp gives by itself run out.
+     */
+    private val client = OkHttpClient().newBuilder().readTimeout(1, TimeUnit.MINUTES).build()
 
     /**
      * [client] with the time the app's own client gives the routes that may wait on a model
-     * (`AppModule.modelClient`, two minutes): the API tries a provider for ten seconds before it
-     * answers, as long as [client] waits for an answer to begin. Its own, as the minified build
-     * keeps nothing of the app's module for a test to call.
+     * (`AppModule.modelClient`, two minutes). Its own, as the minified build keeps nothing of the
+     * app's module for a test to call.
      */
     private val modelClient = client.newBuilder().callTimeout(2, TimeUnit.MINUTES).readTimeout(2, TimeUnit.MINUTES).build()
     private val json = "application/json".toMediaType()
