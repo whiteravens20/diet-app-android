@@ -1,0 +1,23 @@
+Diet App plans your meals, keeps your food diary and writes your shopping list, and all of it stays on a server you choose: your own, or one run by somebody you trust.
+
+This is the app for the phone. To use it you need the address of a Diet App server and an account on it. The server is free, open source software that anyone can run at home or on a rented machine: https://github.com/whiteravens20/diet-app
+
+MEAL PLANS
+Plans of up to 28 days, to your calorie target and your diet: balanced, high protein, low carb, keto, Mediterranean, vegetarian, vegan or a split of your own. Swap a meal, give one day a target of its own, cook once for two days, or make a plan together with somebody whose target is another one. Recipes with the allergens you mark stay out of your plans.
+
+FOOD DIARY
+Write down what you ate: a recipe, an ingredient, a product by its barcode, or a meal by its calories alone. The day shows how it stands against its target, and the plan can take what you wrote into account.
+
+SHOPPING LIST AND PANTRY
+A list made from the plan, by the shop's sections, with what you have at home taken off. The plan can use up what is in your pantry and finish the packs it opens.
+
+RECIPES
+A library with the steps, the amounts and the nutrition of a serving, recipes of your own, favourites and foods you avoid.
+
+WITHOUT A SIGNAL
+The plans, lists and diary days you opened stay on the phone. What you change offline is sent once the network is back.
+
+YOUR DATA
+The app sends what you enter to the server you chose and nowhere else. It has no ads, no analytics and no Google services, and its code is open under the AGPL-3.0: https://github.com/whiteravens20/diet-app-android
+
+Diet App is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Its calorie targets are an approximation for a healthy adult. Ask a doctor or a dietitian for medical advice, and before you change your diet if you are pregnant, under 18 or ill, or have had an eating disorder.

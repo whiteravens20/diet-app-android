@@ -1,0 +1,23 @@
+Diet App układa plan posiłków, prowadzi dziennik jedzenia i pisze listę zakupów, a wszystko zostaje na serwerze, który wybierasz: własnym albo prowadzonym przez kogoś, komu ufasz.
+
+To aplikacja na telefon. Do korzystania z niej potrzebujesz adresu serwera Diet App i konta na nim. Serwer to wolne oprogramowanie z otwartym kodem, które każdy może uruchomić w domu albo na wynajętej maszynie: https://github.com/whiteravens20/diet-app
+
+PLANY POSIŁKÓW
+Plany do 28 dni, dopasowane do celu kalorycznego i diety: zbilansowanej, wysokobiałkowej, niskowęglowodanowej, keto, śródziemnomorskiej, wegetariańskiej, wegańskiej albo z własnym podziałem makro. Możesz zamienić danie, dać jednemu dniowi inny cel, gotować raz na dwa dni albo ułożyć wspólny plan z osobą, która ma inny cel. Przepisy z zaznaczonymi alergenami nie trafiają do Twoich planów.
+
+DZIENNIK JEDZENIA
+Zapisuj, co jesz: przepis, składnik, produkt po kodzie kreskowym albo posiłek z samymi kaloriami. Dzień pokazuje, jak stoi wobec celu, a plan może uwzględnić to, co zapiszesz.
+
+LISTA ZAKUPÓW I SPIŻARNIA
+Lista powstaje z planu, jest podzielona na działy sklepu i pomija to, co masz w domu. Plan może zużywać zapasy ze spiżarni i kończyć otwarte opakowania.
+
+PRZEPISY
+Biblioteka z krokami, ilościami i wartościami odżywczymi porcji, własne przepisy, ulubione i składniki, których unikasz.
+
+BEZ ZASIĘGU
+Plany, listy i dni dziennika, które masz już otwarte, zostają na telefonie. To, co zmienisz bez sieci, wysyła się, gdy sieć wróci.
+
+TWOJE DANE
+Aplikacja wysyła to, co wpisujesz, tylko na serwer, który wybierasz. Nie ma reklam, analityki ani usług Google, a jej kod jest otwarty na licencji AGPL-3.0: https://github.com/whiteravens20/diet-app-android
+
+Diet App nie jest wyrobem medycznym i nie diagnozuje, nie leczy ani nie zapobiega żadnym chorobom. Cele kaloryczne to przybliżenie dla zdrowej osoby dorosłej. O poradę medyczną zapytaj lekarza albo dietetyka, także przed zmianą diety w ciąży, przed ukończeniem 18 lat, w chorobie albo po zaburzeniach odżywiania.

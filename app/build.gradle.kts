@@ -210,6 +210,8 @@ tasks.withType<Test>().configureEach {
     systemProperty("app.languages", languages.joinToString(","))
     // TranslationsTest reads the strings from the sources: a change of them runs the tests again.
     inputs.dir(layout.projectDirectory.dir("src/main/res")).withPropertyName("res").withPathSensitivity(PathSensitivity.RELATIVE)
+    // And StoreListingTest the texts of the stores' pages.
+    inputs.dir(rootProject.layout.projectDirectory.dir("fastlane")).withPropertyName("listing").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Compiled for Java 17 by whichever JDK runs Gradle (17 or newer): no toolchain, so
