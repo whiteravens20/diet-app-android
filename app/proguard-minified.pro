@@ -61,6 +61,7 @@
 -keep class net.whiteravens.dietapp.ui.components.SideBySideKt { *** SideBySide(...); }
 -keep class net.whiteravens.dietapp.ui.components.ListMotionKt { *** RowMotion(...); *** GoingRow(...); }
 -keep class net.whiteravens.dietapp.ui.components.HowItWorksKt { *** FoldBody*(...); }
+-keep class net.whiteravens.dietapp.ui.components.AppScreenKt { *** AppScreen(...); }
 -keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); *** MacroLegend(...); }
 -keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
 -keep class net.whiteravens.dietapp.ui.components.FieldRow { *; }

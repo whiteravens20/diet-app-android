@@ -22,10 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -98,7 +102,7 @@ fun AppScreen(
         modifier = modifier
             .semantics { if (name.isNotBlank()) paneTitle = name }
             .grows(from, MaterialTheme.colorScheme.background)
-            .nestedScroll(behavior.nestedScrollConnection),
+            .nestedScroll(remember(behavior) { OnlyByWhatItMoves(behavior) }),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -160,6 +164,20 @@ fun AppScreen(
             }
         },
     ) { padding -> Box(Modifier.padding(padding)) { content() } }
+}
+
+/**
+ * A bar that goes and comes back, taking of a scroll what it moves by: Material's takes the whole of the scroll it moves
+ * in. A finger's scrolls are short and lose little by it. A screen reader's, to the next page, comes in one step where the
+ * phone's animations are off: the bar went, the list stayed where it was, and the reader took the list for read to its end.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private class OnlyByWhatItMoves(private val bar: TopAppBarScrollBehavior) : NestedScrollConnection by bar.nestedScrollConnection {
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        val before = bar.state.heightOffset
+        bar.nestedScrollConnection.onPreScroll(available, source)
+        return Offset(0f, bar.state.heightOffset - before)
+    }
 }
 
 /**
