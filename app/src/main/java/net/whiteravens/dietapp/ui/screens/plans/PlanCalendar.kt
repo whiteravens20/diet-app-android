@@ -53,7 +53,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +75,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.NameAndTrail
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 
 private val GAP = 3.dp
 private val CELL = RoundedCornerShape(6.dp)
@@ -98,7 +98,7 @@ internal fun PlanCalendar(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     AppCard {
-        Text(stringResource(R.string.plans_calendar_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.plans_calendar_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
         Text(
             stringResource(R.string.plans_calendar_lead),
             style = MaterialTheme.typography.bodySmall,

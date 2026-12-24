@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * How a day of a plan is changed with the user's own meals kept: what stays, which way to choose when, from when, and
@@ -86,7 +87,7 @@ private fun HelpPart(@StringRes title: Int, said: List<Int>, listed: Boolean = t
     Text(
         stringResource(title),
         style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = Modifier.padding(top = 8.dp).title(),
     )
     said.forEach { one ->
         val text = stringResource(one)

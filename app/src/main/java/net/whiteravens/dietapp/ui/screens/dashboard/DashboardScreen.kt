@@ -38,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -81,6 +80,7 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * A profile's day, its target, what its plan of the moment comes to, its water and its weights, one
@@ -285,7 +285,7 @@ private fun ProfileSummary(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(profile.name, style = MaterialTheme.typography.titleMedium)
+            Text(profile.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             AccentChip(dietTypeLabel(profile.dietType))
         }
 
@@ -331,7 +331,7 @@ private fun ProfileSummary(
                     Text(
                         stringResource(R.string.dashboard_macro_split),
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 12.dp),
+                        modifier = Modifier.padding(bottom = 12.dp).title(),
                     )
                     Column(
                         Modifier.fillMaxWidth(),
@@ -401,7 +401,7 @@ private fun More(label: String, content: @Composable () -> Unit) {
 @Composable
 private fun KeptSummary(stats: DashboardViewModel.ProfileStats, today: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stats.profile.name, style = MaterialTheme.typography.titleMedium)
+        Text(stats.profile.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
         today()
     }
 }
@@ -410,7 +410,7 @@ private fun KeptSummary(stats: DashboardViewModel.ProfileStats, today: @Composab
 @Composable
 private fun FavoriteSetsInTheBrowser(onOpen: () -> Unit) {
     AppCard {
-        Text(stringResource(R.string.favorite_sets_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.favorite_sets_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
         Text(
             stringResource(R.string.favorite_sets_in_the_browser),
             style = MaterialTheme.typography.bodySmall,

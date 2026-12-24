@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -79,7 +80,7 @@ fun KeepWeightCard(
     if (!profile.offersToKeep(LocalDate.now()) || target == null) return
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.keep_weight_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.keep_weight_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(stringResource(R.string.keep_weight_reached, held("${formatNumber(unit.shown(target), 1)}\u00A0${unit.code}")), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.keep_weight_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

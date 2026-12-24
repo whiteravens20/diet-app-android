@@ -70,6 +70,7 @@ import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
@@ -89,7 +90,7 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
                     Text(errorMessage(failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 overview == null -> {
-                    Text(stringResource(R.string.overview_none), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.overview_none), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                     Text(stringResource(R.string.overview_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
                 }
@@ -114,6 +115,7 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit, onNewPlan: () -
                 },
             ),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.title(),
         )
         Text(
             stringResource(R.string.overview_span, formatDates(first.toString(), last.toString()), dietTypeLabel(overview.dietType)),
@@ -168,7 +170,7 @@ private fun Details(overview: PlanOverview) {
         ),
     )
 
-    Text(stringResource(R.string.overview_macros), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.overview_macros), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
     // Each macro by its kind, as the profile keeps them now.
     val kinds = overview.macroKinds.ofDay(overview.macrosTarget.carbsFloor)
     listOf(
@@ -244,7 +246,7 @@ private fun Details(overview: PlanOverview) {
     // it by a line.
     if (daysDiffer(overview.days)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Text(stringResource(R.string.overview_days), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.overview_days), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         DaysChart(overview.days)
     }
 }

@@ -29,7 +29,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +50,7 @@ import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * The window that offers other ways to fill a day of a plan, as the web's: the day as it is to hold
@@ -85,7 +85,7 @@ fun DayWaysDialog(
                 Text(
                     stringResource(R.string.plans_ways_title, formatDayDate(day.date)),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).title(),
                 )
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
@@ -139,7 +139,7 @@ private fun Way(index: Int, way: DayWay, target: String, busy: Boolean, onTake: 
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.plans_ways_way, (index + 1).toString()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.plans_ways_way, (index + 1).toString()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).title())
                 FilledTonalButton(onClick = onTake, enabled = !busy) { Text(stringResource(R.string.plans_ways_take)) }
             }
             way.reason?.let { AiMark(stringResource(R.string.ai_mark_weighed, it), spelledOut = true) }

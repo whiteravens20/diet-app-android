@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -127,7 +126,7 @@ fun AppScreen(
                             val name = title.ifBlank { from?.name.orEmpty() }
                             if (name.isNotBlank()) {
                                 val style = MaterialTheme.typography.titleLarge
-                                Text(name, style = style, modifier = Modifier.nameOf(from, style).semantics { heading() })
+                                Text(name, style = style, modifier = Modifier.nameOf(from, style).title())
                             }
                         }
                         if (note != null) NoteButton(open, Modifier.alignBy { it.measuredHeight / 2 }) { open = it }

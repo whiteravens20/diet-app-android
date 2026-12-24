@@ -104,6 +104,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.platform.LocalHapticFeedback
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
 
 /**
@@ -464,7 +465,7 @@ fun ShoppingScreen(
                         groups.forEach { group ->
                             item(key = "header-${group.category}") {
                                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom) {
-                                    Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                    Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
                                     // What the whole aisle comes to, whatever part of it is looked for.
                                     val aisle = list.groups.first { it.category == group.category }
                                     Text(
@@ -575,7 +576,7 @@ private fun ListHeader(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(formatDates(list.fromDate, list.toDate), style = MaterialTheme.typography.titleMedium)
+            Text(formatDates(list.fromDate, list.toDate), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(
                 stringResource(R.string.shopping_summary, formatNumber(list.ticked), formatNumber(list.rows), formatNumber(list.totalEstimatedCalories.roundToInt())),
                 style = MaterialTheme.typography.bodySmall,

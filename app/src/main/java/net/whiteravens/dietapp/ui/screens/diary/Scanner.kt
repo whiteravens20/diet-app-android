@@ -54,6 +54,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 
 /** Whether this phone has let the application use its camera. */
 private fun Context.mayUseCamera(): Boolean =
@@ -79,7 +80,7 @@ internal fun ScannerDialog(onCode: (String) -> Unit, onClose: () -> Unit) {
     }
     ScreenDialog(onClose) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.scanner_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.scanner_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
             if (allowed) {
                 Text(stringResource(R.string.scanner_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (noCamera) {

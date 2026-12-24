@@ -26,8 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -60,6 +58,7 @@ import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.nameOf
 import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /** Plans per profile: profile chips, a new plan, the profile's plans as a calendar, and the offline-first list of them. */
 @Composable
@@ -144,7 +143,7 @@ fun MealPlansScreen(
                             Text(
                                 state.profiles.find { it.id == profileId }?.let { stringResource(R.string.plans_for, it.name) } ?: stringResource(R.string.nav_meal_plans),
                                 style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                                modifier = Modifier.padding(top = 8.dp).title(),
                             )
                         }
                     }

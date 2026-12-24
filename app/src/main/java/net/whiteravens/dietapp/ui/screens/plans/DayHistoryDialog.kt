@@ -23,8 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +45,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import java.time.Instant
 import net.whiteravens.dietapp.ui.components.confirmed
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * The history of a day of a plan ("Historia dnia"), opened from the plan's day, from the diary of its date and from
@@ -82,7 +81,7 @@ fun DayHistoryDialog(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                     Hint(formatDayDate(date))
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
@@ -111,7 +110,7 @@ fun DayHistoryDialog(
                 Text(
                     stringResource(R.string.history_changes_title),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.title(),
                 )
                 if (history.events.isEmpty()) Hint(stringResource(R.string.history_no_changes))
                 history.events.forEachIndexed { index, event ->
@@ -135,7 +134,7 @@ private fun Holds(history: DayHistory) {
         Text(
             stringResource(R.string.history_holds_title),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.title(),
         )
         val spreadAt = history.spreadAt
         if (spreadAt == null) {
@@ -215,7 +214,7 @@ private fun Actions(
 private fun Event(event: DayEvent) {
     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Hint(formatMoment(Instant.parse(event.at)))
-        Text(causeLabel(event.cause), style = MaterialTheme.typography.titleSmall)
+        Text(causeLabel(event.cause), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         if (!event.own) {
             Hint(
                 if (event.from.isEmpty()) stringResource(R.string.history_from_list)

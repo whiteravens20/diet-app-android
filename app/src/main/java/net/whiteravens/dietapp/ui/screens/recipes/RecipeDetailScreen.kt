@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,6 +91,7 @@ import net.whiteravens.dietapp.ui.components.DOT
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import java.io.IOException
 
 /**
@@ -424,7 +424,7 @@ private fun RecipeBody(
             Text(
                 stringResource(R.string.recipes_nutrition_per_serving),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier.padding(bottom = 12.dp).title(),
             )
             Column(
                 Modifier.fillMaxWidth(),
@@ -463,7 +463,7 @@ private fun RecipeBody(
             Text(
                 stringResource(R.string.recipes_ingredients),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(bottom = 4.dp).title(),
             )
             prefsFor()
             recipe.ingredients.forEachIndexed { index, ingredient ->
@@ -497,7 +497,7 @@ private fun RecipeBody(
             Text(
                 stringResource(R.string.recipes_steps),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp),
+                modifier = Modifier.padding(bottom = 8.dp).title(),
             )
             // Every number as wide as the widest, in figures of one width, against its dot: the text of each step begins at
             // the same place, the first's as well, whatever the typeface and its size.

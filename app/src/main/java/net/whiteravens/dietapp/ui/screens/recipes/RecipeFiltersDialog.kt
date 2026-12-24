@@ -37,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -62,6 +61,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * Every way the library can be narrowed, as the web's page has them: the diet, the meal, the
@@ -110,7 +110,7 @@ internal fun RecipeFiltersDialog(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.recipes_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.recipes_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).title())
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
             ChipChoice(stringResource(R.string.recipes_diet_type), RECIPE_DIET_TAGS.toList(), draft.dietType, { dietTypeLabel(it) }) { draft = draft.copy(dietType = it) }
@@ -226,7 +226,7 @@ internal fun ChipChoice(
     onSelect: (String?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (any) FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(anyLabel) })
             options.forEach { option ->
@@ -278,7 +278,7 @@ private fun IngredientChooser(
     onRemove: (String) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.recipes_with_ingredients), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.recipes_with_ingredients), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Text(
             stringResource(R.string.recipes_with_ingredients_hint, RecipeFilter.MAX_INGREDIENTS.toString()),
             style = MaterialTheme.typography.bodySmall,

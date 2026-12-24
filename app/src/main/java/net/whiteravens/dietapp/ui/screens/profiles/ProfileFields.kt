@@ -110,6 +110,7 @@ import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
 import net.whiteravens.dietapp.ui.components.segmentColors
+import net.whiteravens.dietapp.ui.components.title
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -362,7 +363,7 @@ internal fun PaceChoice(
     onEdit: FormEdit,
 ) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_pace), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_pace), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         ProfileChoices.PACES.forEachIndexed { index, pace ->
             val at = paces?.getOrNull(index)
             val chosen = pace == form.weeklyLossTarget
@@ -421,7 +422,7 @@ internal fun PaceChoice(
 @Composable
 internal fun UseChoice(form: ProfileForm, onEdit: FormEdit) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_use), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_use), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         listOf(false, true).forEach { diary ->
             val chosen = form.diaryOnly == diary
             // The whole row chooses; its name is its title, and the line under it is what it says of it.
@@ -669,7 +670,7 @@ internal fun DietFields(
     )
     if (meals) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.profile_meals_per_day), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.profile_meals_per_day), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
             val counts = ProfileChoices.MEAL_COUNT.toList()
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 counts.forEachIndexed { index, count ->
@@ -720,7 +721,7 @@ internal fun DietFields(
 @Composable
 private fun TargetsWayChoice(form: ProfileForm, onEdit: FormEdit, now: Nutrition?) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_targets_way), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_targets_way), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         TargetsWay.entries.forEach { way ->
             val chosen = form.targetsWay == way
             Surface(
@@ -776,7 +777,7 @@ private val PLANT_DIETS = setOf("vegan", "vegetarian")
 private fun MacroKindsFields(form: ProfileForm, onEdit: FormEdit, choices: MacroKindChoices, bandRulesCarbs: Boolean) {
     val kinds = form.kinds
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_kinds_title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_kinds_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         ChoiceField(
             label = stringResource(R.string.profile_kinds_protein),
             options = choices.protein,
@@ -820,7 +821,7 @@ private fun MacroKindsFields(form: ProfileForm, onEdit: FormEdit, choices: Macro
 @Composable
 internal fun WeekKindsFields(form: ProfileForm, onEdit: FormEdit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_week_title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_week_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         form.week.forEachIndexed { day, kind ->
             ChoiceField(
                 label = weekdayName(day),
@@ -938,7 +939,7 @@ internal fun AllergenChoice(
     hint: String = stringResource(R.string.profile_allergens_hint),
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Text(
             hint,
             style = MaterialTheme.typography.bodySmall,
@@ -1203,7 +1204,7 @@ private fun KindLimitRows(rows: List<KindLimitTyped>, marks: ProfileMarks, onEdi
     val change = { index: Int, edit: (KindLimitTyped) -> KindLimitTyped ->
         onEdit { form -> form.copy(limits = form.limits.copy(kindLimits = form.limits.kindLimits.mapIndexed { at, row -> if (at == index) edit(row) else row })) }
     }
-    Text(stringResource(R.string.profile_kind_limits), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.profile_kind_limits), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
     Text(
         stringResource(R.string.profile_kind_limits_hint),
         style = MaterialTheme.typography.bodySmall,
@@ -1294,7 +1295,7 @@ internal fun CaloriePreviewCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.calorie_preview_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.calorie_preview_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
             val c = preview?.calculation
             when {
                 c != null && withoutTarget -> Column(Modifier.alpha(if (behind) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {

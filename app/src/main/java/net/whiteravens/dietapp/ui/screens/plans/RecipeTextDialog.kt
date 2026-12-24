@@ -34,6 +34,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * The window the words of [recipeId], a recipe a substitution made, are corrected in: its title,
@@ -51,7 +52,7 @@ internal fun RecipeTextDialog(
     LaunchedEffect(state.done) { if (state.done) onDone() }
     ScreenDialog(onDismiss) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.plans_reword_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.plans_reword_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val failed = state.loadError
                 when {
@@ -88,7 +89,7 @@ private fun Words(state: RecipeTextViewModel.UiState, viewModel: RecipeTextViewM
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
     )
-    Text(stringResource(R.string.recipes_steps), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.recipes_steps), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
     state.steps.forEachIndexed { index, step ->
         val number = index + 1
         Row(verticalAlignment = Alignment.Top) {

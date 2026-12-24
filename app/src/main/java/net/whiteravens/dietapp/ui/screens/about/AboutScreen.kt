@@ -63,6 +63,7 @@ import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * What the instance publishes of itself, which version of the application this is, and the legal
@@ -103,7 +104,7 @@ fun AboutScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         AppMark(size = 40.dp)
-                        Text(stringResource(R.string.about_app), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.about_app), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                     }
                     Fact(stringResource(R.string.about_app_version), BuildConfig.VERSION_NAME)
                     Said(stringResource(R.string.about_api_checked, BuildConfig.API_VERSION))
@@ -244,7 +245,7 @@ internal val AI_POLICY_TEXTS: Map<String, Int> = mapOf(
  */
 @Composable
 private fun OperatorAi(terms: OperatorAiTerms) {
-    Text(stringResource(R.string.about_ai), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+    Text(stringResource(R.string.about_ai), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp).title())
     AI_ACCESS_TEXTS[terms.access]?.let { Said(stringResource(it)) }
     Said(pluralStringResource(R.plurals.about_ai_limits, terms.monthlyLimit, terms.monthlyLimit, terms.instanceMonthlyLimit))
     terms.dataPolicy?.let { policy -> AI_POLICY_TEXTS[policy]?.let { Said(stringResource(it)) } }
@@ -252,7 +253,7 @@ private fun OperatorAi(terms: OperatorAiTerms) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp).title())
 }
 
 /** A fact of the instance or of the application: what it is, and its value. */

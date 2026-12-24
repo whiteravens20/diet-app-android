@@ -44,8 +44,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -74,6 +72,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel.IngredientList
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * The account's profiles: each with what it is, to edit or delete; a new one up to what the
@@ -155,7 +154,7 @@ fun ProfilesScreen(
                             Text(
                                 stringResource(R.string.profile_preferences_title),
                                 style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                                modifier = Modifier.padding(top = 8.dp).title(),
                             )
                             Text(
                                 stringResource(R.string.profile_preferences_subhead),
@@ -198,7 +197,7 @@ private fun ProfileCard(profile: ProfileDetails, unit: WeightUnit, deleting: Boo
     val figures = profile.figures
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(figures.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(figures.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
             // Deleting stands apart from editing, in the card's menu: what cannot be undone is not a press away.
             var menu by remember { mutableStateOf(false) }
             Box {
@@ -253,7 +252,7 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
 
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.profile_wizard_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.profile_wizard_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(
                 stringResource(R.string.profile_wizard_intro),
                 style = MaterialTheme.typography.bodySmall,
@@ -262,7 +261,7 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
             Text(
                 stringResource(R.string.profile_wizard_progress, state.step + 1, steps.size, stringResource(steps[state.step])),
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                modifier = Modifier.padding(top = 4.dp).title(),
             )
             when (state.step) {
                 0 -> {
@@ -361,7 +360,7 @@ private fun MadeCard(made: Profile, onFirstPlan: () -> Unit, onOpenDiary: (profi
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.profile_wizard_made, made.name), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.profile_wizard_made, made.name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(
                 stringResource(if (made.diaryOnly) R.string.profile_wizard_made_next_diary else R.string.profile_wizard_made_next),
                 style = MaterialTheme.typography.bodySmall,
@@ -393,7 +392,7 @@ private fun PreferencesCard(
     val enabled = state.sending == null
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(profile.figures.name, style = MaterialTheme.typography.titleMedium)
+            Text(profile.figures.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             // A profile that keeps the diary alone has the planner's preferences out of sight, kept as they are.
             if (profile.figures.diaryOnly) {
                 Text(
@@ -424,7 +423,7 @@ private fun PreferencesCard(
 @Composable
 private fun CuisineChoice(cuisines: List<String>, selected: List<String>, onChange: (List<String>) -> Unit, enabled: Boolean) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_cuisines), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_cuisines), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         // Where the instance names Greek, a liking for Mediterranean takes Greek dishes in: said after the rest.
         val greek = if ("greek" in cuisines) " " + stringResource(R.string.profile_cuisines_greek) else ""
         Text(
@@ -465,7 +464,7 @@ private fun IngredientPicker(
     val ids = shown.ids(list)
     val search = state.searches[profile.id to list] ?: ProfilesViewModel.Search()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(label), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (ids.isEmpty()) {
             Text(

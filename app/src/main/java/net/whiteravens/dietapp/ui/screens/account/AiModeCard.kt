@@ -36,6 +36,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * What AI the account has, as the web's settings show it: the mode it chose among those the
@@ -67,7 +68,7 @@ internal fun AiModeCard(state: AiViewModel.UiState, contact: String?, onChoose: 
         val status = state.status ?: return@AppCard
         val mode = state.mode
         Column(Modifier.padding(top = 12.dp).fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.account_ai_mode), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.account_ai_mode), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
             state.modes.forEach { option ->
                 ModeRow(
                     option,

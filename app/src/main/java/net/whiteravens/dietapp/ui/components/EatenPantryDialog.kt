@@ -13,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -72,7 +70,7 @@ fun EatenPantryDialog(window: PantryWindow, onConfirm: () -> Unit, onRemoveOnly:
                                     pantry.profileName,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.semantics { heading() },
+                                    modifier = Modifier.title(),
                                 )
                             }
                             for (food in window.foods(pantry)) {

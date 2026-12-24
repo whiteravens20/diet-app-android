@@ -113,7 +113,7 @@ internal fun WaterCardContent(
     val ready = state.ready
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.water_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.water_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             when {
                 shown == null && state.error != null -> {
                     Text(stringResource(R.string.water_read_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

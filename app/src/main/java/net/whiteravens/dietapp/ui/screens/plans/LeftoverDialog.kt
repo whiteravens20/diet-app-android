@@ -44,6 +44,7 @@ import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -145,6 +146,7 @@ internal fun LeftoverDialog(
                     Text(
                         stringResource(if (pot) R.string.plans_leftover_pot_title else R.string.plans_leftover_title),
                         style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.title(),
                     )
                     Text(
                         "${mealTypeLabel(meal.slot)}$DOT${formatDayDate(window.date)}",
@@ -173,7 +175,7 @@ internal fun LeftoverDialog(
                         if (other != null && forAll) {
                             PortionLeft(stringResource(R.string.plans_leftover_eaten_legend_of, other.profileName), other.portion, theirs) { theirs = it }
                         }
-                        Text(stringResource(R.string.plans_leftover_place_legend, formatDayDate(offer.date)), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.plans_leftover_place_legend, formatDayDate(offer.date)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                         Column(Modifier.selectableGroup()) {
                             places.forEach { place ->
                                 Choice(
@@ -234,7 +236,7 @@ internal fun LeftoverDialog(
 @Composable
 private fun PortionLeft(legend: String, portion: Portion, said: Left, onSay: (Left) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(legend, style = MaterialTheme.typography.titleSmall)
+        Text(legend, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Column(Modifier.selectableGroup()) {
             Choice(stringResource(R.string.plans_leftover_nothing), selected = !said.eaten) { onSay(said.copy(eaten = false)) }
             Choice(stringResource(R.string.plans_leftover_part), selected = said.eaten) { onSay(said.copy(eaten = true)) }

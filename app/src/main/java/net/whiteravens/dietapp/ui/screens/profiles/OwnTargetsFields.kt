@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -30,6 +29,7 @@ import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.segmentColors
+import net.whiteravens.dietapp.ui.components.title
 import kotlin.math.roundToInt
 
 /**
@@ -52,7 +52,7 @@ internal fun OwnTargetsFields(
 ) {
     val marks = OwnMarks(notNumbers, refusals)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.profile_custom_split), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.profile_custom_split), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Text(
             stringResource(R.string.profile_custom_split_hint),
             style = MaterialTheme.typography.bodySmall,

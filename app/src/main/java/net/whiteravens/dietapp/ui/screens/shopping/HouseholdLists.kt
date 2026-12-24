@@ -40,6 +40,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
@@ -59,7 +60,7 @@ import androidx.compose.runtime.setValue
 internal fun HouseholdCard(state: HouseholdViewModel.UiState, profiles: List<Profile>, viewModel: HouseholdViewModel) {
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.household_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.household_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(stringResource(R.string.household_subhead), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (state.lists.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,7 +147,7 @@ internal fun LazyListScope.householdList(
         val words = householdWords(list)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.household_for_whom, formatList(list.profiles)), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.household_for_whom, formatList(list.profiles)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                 Text(formatDates(list.fromDate, list.toDate), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     stringResource(R.string.shopping_summary, formatNumber(list.ticked), formatNumber(list.rows), formatNumber(list.totalEstimatedCalories.roundToInt())),
@@ -182,7 +183,7 @@ internal fun LazyListScope.householdList(
     list.groups.forEach { group ->
         item(key = "household-header-${group.category}") {
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom) {
-                Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
                 Text(
                     stringResource(R.string.shopping_aisle_energy, formatNumber(group.estimatedCalories.roundToInt())),
                     style = MaterialTheme.typography.bodySmall,

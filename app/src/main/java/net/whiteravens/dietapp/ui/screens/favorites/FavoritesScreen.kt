@@ -77,6 +77,7 @@ import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
 import net.whiteravens.dietapp.ui.screens.recipes.Listed
 
@@ -297,7 +298,7 @@ private fun FavoriteFiltersDialog(filter: FavoriteFilter, tags: List<String>, on
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.recipes_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.recipes_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).title())
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
             ChipChoice(stringResource(R.string.favorites_meal_type), MEAL_TYPES, draft.mealType, { mealTypeLabel(it) }, anyLabel = any) { draft = draft.copy(mealType = it) }

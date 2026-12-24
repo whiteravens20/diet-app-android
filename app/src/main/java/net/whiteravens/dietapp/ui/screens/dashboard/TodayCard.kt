@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -18,6 +19,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.diary.DayFigures
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -44,7 +46,7 @@ internal fun TodayCard(
     // A card as every card: what the day has eaten is told by its colour on the bar and the figures (DayFigures).
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.diary_today_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.diary_today_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             when {
                 day != null -> DayFigures(day, leftOut, labelLine = false, alcoholLine = false)
                 stats.todayError != null -> Text(

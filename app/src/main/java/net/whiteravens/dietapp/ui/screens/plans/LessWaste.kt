@@ -31,6 +31,7 @@ import net.whiteravens.dietapp.domain.WasteRules
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 
 /** A profile's own limits on repeats: the most days running and times in seven days of one recipe. */
 data class Repeats(val daysInARow: Int, val timesAWeek: Int) {
@@ -56,7 +57,7 @@ internal fun WasteLevelChoice(
     onChange: (WasteLevel) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().selectableGroup()) {
-        Text(stringResource(R.string.plans_waste_level), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.plans_waste_level), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp).title())
         Level(
             stringResource(R.string.plans_waste_usual),
             stringResource(R.string.plans_waste_usual_says),

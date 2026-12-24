@@ -71,7 +71,7 @@ fun EmptyState(
             title,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = 16.dp).title(),
         )
         Text(
             description,

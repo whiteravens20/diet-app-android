@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +46,7 @@ import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import java.time.LocalDate
 
@@ -136,7 +136,7 @@ internal fun RerollDialog(
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.plans_reroll_scope), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.plans_reroll_scope), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                 Scope(stringResource(R.string.plans_reroll_whole), stringResource(R.string.plans_reroll_whole_hint), scope == RerollScope.WHOLE) { scope = RerollScope.WHOLE }
                 if (scope == RerollScope.WHOLE) {
                     // Under the whole plan's label: a radio button and its gap to the label.
@@ -202,13 +202,13 @@ internal fun RerollDialog(
                 }
 
                 if (couldGo.past || couldGo.eaten || couldGo.custom) {
-                    Text(stringResource(R.string.plans_reroll_also), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.plans_reroll_also), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                     if (couldGo.past) CheckRow(label = stringResource(R.string.plans_reroll_include_past), checked = includePast) { includePast = it }
                     if (couldGo.eaten) CheckRow(label = stringResource(R.string.plans_reroll_replace_eaten), checked = replaceEaten) { replaceEaten = it }
                     if (couldGo.custom) CheckRow(label = stringResource(R.string.plans_reroll_replace_custom), checked = replaceCustom) { replaceCustom = it }
                 }
                 plan.joint?.let { joint ->
-                    Text(stringResource(R.string.plans_reroll_for_whom), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.plans_reroll_for_whom), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                     Scope(stringResource(R.string.plans_reroll_for_all, joint.profileName), stringResource(R.string.plans_reroll_for_all_hint), forAll) { forAll = true }
                     Scope(stringResource(R.string.plans_reroll_for_me), stringResource(R.string.plans_reroll_for_me_hint), !forAll) { forAll = false }
                 }

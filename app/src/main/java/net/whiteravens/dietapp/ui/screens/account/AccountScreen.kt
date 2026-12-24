@@ -40,8 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,6 +62,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.navigation.wideWindow
 
 /**
@@ -418,7 +417,7 @@ fun AccountScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 // The section open beside the list, named as its heading: the bar names the screen.
-                                shown?.let { Text(stringResource(it.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) }
+                                shown?.let { Text(stringResource(it.title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title()) }
                                 if (!state.loading) shown?.let { sectionBody(it) }
                             }
                         }

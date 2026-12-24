@@ -46,6 +46,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import kotlin.math.roundToInt
 
 /**
@@ -95,7 +96,7 @@ fun RecipeDraftDialog(onDrafted: (recipeId: String) -> Unit, onDismiss: () -> Un
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.draft_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.draft_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).title())
                 TextButton(onClick = close) { Text(stringResource(R.string.common_close)) }
             }
             Note(stringResource(R.string.draft_subhead))
@@ -115,14 +116,14 @@ fun RecipeDraftDialog(onDrafted: (recipeId: String) -> Unit, onDismiss: () -> Un
                 Choice(stringResource(R.string.draft_cooking_method), COOKING_METHODS, cookingMethod, { cookingLabel(it) }) { cookingMethod = it }
                 Choice(stringResource(R.string.draft_complexity), COMPLEXITIES, complexity, { complexityLabel(it) }) { complexity = it }
 
-                Text(stringResource(R.string.draft_targets), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.draft_targets), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                 Target(stringResource(R.string.draft_kcal_target), kcalOn, { kcalOn = it }, kcal, { kcal = it }, 200f..1200f, steps = 19, stringResource(R.string.draft_kcal_value, formatNumber(kcal.roundToInt())))
                 Target(stringResource(R.string.draft_prep_time_max), timeOn, { timeOn = it }, minutes, { minutes = it }, 5f..120f, steps = 22, stringResource(R.string.draft_minutes_value, formatNumber(minutes.roundToInt())))
 
                 val favourites = profile.preferences.favoriteIngredientIds.size
                 val excluded = profile.preferences.excludedIngredientIds.size
                 val allergens = profile.figures.allergens.size
-                Text(stringResource(R.string.draft_profile_prefs), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.draft_profile_prefs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                 CheckRow(
                     stringResource(R.string.draft_use_favorites),
                     hint = if (favourites == 0) stringResource(R.string.draft_use_favorites_empty) else pluralStringResource(R.plurals.draft_use_favorites_count, favourites, favourites),
@@ -199,7 +200,7 @@ private fun complexityLabel(code: String): String = when (code) {
 @Composable
 private fun Choice(title: String, options: List<String>, selected: String?, label: @Composable (String) -> String, any: Boolean = true, onSelect: (String?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (any) FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.draft_any)) })
             options.forEach { option ->

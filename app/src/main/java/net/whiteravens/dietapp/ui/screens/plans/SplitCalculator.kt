@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -61,6 +60,7 @@ import kotlin.math.roundToLong
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * A portion a dish is split into: what it is called, the energy it is planned to hold where that is known, and
@@ -146,7 +146,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
             }
         }
 
-        Text(stringResource(R.string.split_way_legend), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.split_way_legend), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Way.entries.forEach { option ->
                 WayRow(
@@ -207,7 +207,7 @@ internal fun SplitCalculator(planned: List<SplitPortion>?, plated: Boolean = fal
             }
         }
 
-        Text(stringResource(R.string.split_portions), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.split_portions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         // The portions are said again as the figures typed change them.
         Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
             portions.forEachIndexed { index, portion ->
@@ -374,7 +374,7 @@ internal fun SplitDialog(cooked: List<Pair<Meal, String>>, ownName: String, onDi
     ScreenDialog(onDismiss) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.split_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.split_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).title())
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

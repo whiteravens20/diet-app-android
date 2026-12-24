@@ -216,6 +216,7 @@ import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
 import net.whiteravens.dietapp.ui.components.wordsOf
 
@@ -1353,7 +1354,7 @@ private fun DaySummary(
         if (day.skipped) {
             // A day the user skips is no shortfall, and there is nothing in it to fill; its settings can bring it back.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.plans_day_skipped), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.plans_day_skipped), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
                 DayChanges(day, onOtherWays = null, onChange = null, onSettings, onToday)
             }
             DayLinks(onDiary, onHistory)
@@ -1976,7 +1977,7 @@ private fun CustomMealDialog(
     ScreenDialog(onDismiss) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(stringResource(R.string.plans_custom_modal_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.plans_custom_modal_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                 Text(formatDayDate(date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // Figures typed first, as the window always had them; what the diary chooses beside them.
@@ -2027,7 +2028,7 @@ private fun CustomMealDialog(
                     )
                 }
                 if (typed) {
-                    Text(stringResource(R.string.plans_custom_per_serving), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.plans_custom_per_serving), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                     Hint(stringResource(R.string.plans_custom_macros_optional))
                     Amount(form.calories, stringResource(R.string.plans_custom_calories), CustomMealField.CALORIES, { f, v -> f.copy(calories = v) })
                     // The three macronutrients side by side, in grams, where they fit at the font's size; one under another where not.
@@ -2475,7 +2476,7 @@ internal fun MealDialog(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(mealName(meal), style = MaterialTheme.typography.titleLarge)
+                        Text(mealName(meal), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                         Text(
                             "${mealTypeLabel(meal.slot)}$DOT${formatDayDate(date)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -2544,7 +2545,7 @@ internal fun MealDialog(
                 if (meal.custom) Hint(stringResource(if (meal.estimated) R.string.plans_custom_estimated_note else R.string.plans_custom_macros_note))
                 if (toCook.lines.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.recipes_ingredients), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.recipes_ingredients), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                         meal.recipeServings?.let { servings ->
                             Hint(toCook.pot?.let { potNote(servings, toCook.servings, it) } ?: portionNote(servings, toCook.servings, toCook.whole))
                         }
@@ -2576,7 +2577,7 @@ internal fun MealDialog(
                 }
                 if (meal.steps.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.recipes_steps), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.recipes_steps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                         meal.steps.forEachIndexed { index, step ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
@@ -2642,7 +2643,7 @@ internal fun servingsWord(servings: Double, fractionDigits: Int = 1): String =
 @Composable
 private fun Plates(name: String, plates: List<PlateRow>, pot: Boolean, apart: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.plans_plates_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.plans_plates_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
         // A dish each person cooks apart has no pot to split.
         Hint(
             when {

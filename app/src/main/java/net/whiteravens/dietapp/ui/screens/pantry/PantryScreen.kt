@@ -114,6 +114,7 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * What a profile has at home, as the web's page keeps it: something of the catalogue put in, with
@@ -248,7 +249,7 @@ fun PantryScreen(
                                             Text(
                                                 categoryLabel(category),
                                                 style = MaterialTheme.typography.titleMedium,
-                                                modifier = Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 4.dp),
+                                                modifier = Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 4.dp).title(),
                                             )
                                             val first = rows.firstOrNull { it.id !in hidden }?.id
                                             rows.forEach { row ->
@@ -353,7 +354,7 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
     ScreenDialog(viewModel::closeAdd) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.pantry_add_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.pantry_add_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).title())
                 TextButton(onClick = viewModel::closeAdd) { Text(stringResource(R.string.common_close)) }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

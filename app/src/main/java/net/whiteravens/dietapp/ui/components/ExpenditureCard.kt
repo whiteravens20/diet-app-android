@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,7 @@ internal fun ExpenditureProposal(shown: Expenditure, deciding: Boolean, failed: 
     val correction = shown.correction ?: return
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.expenditure_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.expenditure_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(
                 stringResource(
                     if (correction > 0) R.string.expenditure_proposed_more else R.string.expenditure_proposed_less,
@@ -105,7 +106,7 @@ internal fun ExpenditureTooFast(shown: Expenditure, unit: WeightUnit) {
     val pace = shown.kgPerWeek ?: return
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.expenditure_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.expenditure_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             Text(
                 stringResource(
                     if (pace < 0) R.string.expenditure_too_fast_falling else R.string.expenditure_too_fast_rising,

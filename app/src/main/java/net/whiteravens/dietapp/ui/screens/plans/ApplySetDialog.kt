@@ -30,6 +30,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import java.time.LocalDate
 
@@ -75,7 +76,7 @@ internal fun ApplySetDialog(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.favorite_sets_apply_pick_days), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.favorite_sets_apply_pick_days), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).title())
                     TextButton(
                         onClick = {
                             chosen = days

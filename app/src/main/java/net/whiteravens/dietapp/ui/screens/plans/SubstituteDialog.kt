@@ -50,6 +50,7 @@ import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.screens.profiles.WarningBox
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * The window one ingredient of a meal is substituted in, as the web's: 1. the line that leaves,
@@ -82,14 +83,14 @@ fun SubstituteDialog(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.substitute_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.substitute_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                     Text(meal.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
             state.error?.let { ErrorBanner(errorMessage(it)) }
 
-            Text(stringResource(R.string.substitute_step_pick), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.substitute_step_pick), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
             meal.lines.forEach { line ->
                 Choice(
                     label = line.name,
@@ -101,7 +102,7 @@ fun SubstituteDialog(
 
             val from = meal.lines.find { it.ingredientId == state.fromId }
             if (from != null) {
-                Text(emphasized(stringResource(R.string.substitute_step_replace, MARK), from.name), style = MaterialTheme.typography.titleSmall)
+                Text(emphasized(stringResource(R.string.substitute_step_replace, MARK), from.name), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedField(
                         value = state.search,
@@ -146,7 +147,7 @@ fun SubstituteDialog(
             if (from != null && state.to != null) {
                 AppCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.substitute_step_delta), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.substitute_step_delta), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                         if (state.previewing) Note(stringResource(R.string.substitute_computing))
                         state.preview?.let { preview -> PreviewOf(preview, state.acceptChange, viewModel::setAcceptChange, state.only, viewModel::setOnly) }
                         CheckRow(

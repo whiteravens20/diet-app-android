@@ -134,6 +134,7 @@ import net.whiteravens.dietapp.ui.components.macroScale
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 
@@ -508,7 +509,7 @@ private fun DaySummary(
     // A card as every card: what the day has eaten is told by its colour on the bar and the figures (DayFigures).
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.diary_eaten_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.diary_eaten_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             DayFigures(day, state.leftOut)
             if (plan != null) {
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -712,7 +713,7 @@ private fun MealSection(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                 if (share != null) {
                     val eaten = entries.sumOf { it.calories ?: 0.0 } + others.sumOf { it.meal.calories ?: 0.0 }
                     val said = (if (entries.any { it.estimated }) "\u2248 " else "") + formatNumber(eaten.roundToInt().toDouble())

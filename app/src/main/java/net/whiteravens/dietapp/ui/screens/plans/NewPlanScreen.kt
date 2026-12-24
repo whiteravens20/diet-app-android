@@ -70,6 +70,7 @@ import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.components.title
 
 /** When a plan begins and for how long: the width both need side by side at the font's usual size, the date taking more. */
 internal val DATE_AND_LENGTH = FieldRow(296.dp, 3f, 2f)
@@ -239,7 +240,7 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
                                 state.targetsFailed?.let { ErrorBanner(stringResource(R.string.plans_save_targets_failed)) }
                             }
 
-                            Text(stringResource(R.string.plans_apply_prefs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                            Text(stringResource(R.string.plans_apply_prefs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp).title())
                             Text(
                                 stringResource(R.string.plans_apply_prefs_hint),
                                 style = MaterialTheme.typography.bodySmall,
@@ -393,7 +394,7 @@ private fun AdvancedOptions(
                                 ?: stringResource(R.string.plans_advanced_variety_floor_hint_none),
                             problem = numberProblem(PlanField.MAX_REPEATS in problems, refusals.plan[PlanField.MAX_REPEATS]),
                         )
-                        Text(stringResource(R.string.plans_advanced_may_give_way), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.plans_advanced_may_give_way), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                         // The limits as the instance names them, in the order in which they give way.
                         relaxations.forEach { limit ->
                             // Each limit says where it is set: not all of them are set in this form.
@@ -403,7 +404,7 @@ private fun AdvancedOptions(
                         }
                         Text(stringResource(R.string.plans_advanced_may_give_way_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (!withoutDays) {
-                            Text(stringResource(R.string.plans_advanced_per_day), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.plans_advanced_per_day), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                             form.dates.forEach { date ->
                                 DayOptions(date, form.day(date), dayProblems[date].orEmpty(), refusals.days[date].orEmpty(), liked, sets, planMealCount, mealSlots) { change ->
                                     onEditDay(date, change)

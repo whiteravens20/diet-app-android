@@ -43,6 +43,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.TakeBackLast
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
@@ -95,7 +96,7 @@ internal fun WeightCard(
 
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.weight_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.weight_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
             val registered = weightLabel(profile.weightKg, unit.code)
             FormField(
                 value = log.typed,

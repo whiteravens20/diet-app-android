@@ -109,7 +109,7 @@ private fun NewerBuild(
     val autoBlocker = remember { viewModel.autoBlocker() }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(AppIcons.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-        Text(stringResource(R.string.update_available, shown.versionName), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.update_available, shown.versionName), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
     }
     val size = stringResource(R.string.update_size, formatNumber(shown.size / 1_048_576.0, 1))
     Text(listOfNotNull(size, note).joinToString(" "), style = MaterialTheme.typography.bodySmall)

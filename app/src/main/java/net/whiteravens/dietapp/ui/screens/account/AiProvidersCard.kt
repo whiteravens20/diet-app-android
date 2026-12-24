@@ -31,7 +31,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +49,7 @@ import net.whiteravens.dietapp.ui.components.Secret
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
 import net.whiteravens.dietapp.ui.components.choiceColor
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 
@@ -79,7 +79,7 @@ internal fun AiProvidersCard(state: AiViewModel.UiState, actions: AiProviderActi
     }
 
     AppCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.account_ai_providers), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.account_ai_providers), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
         Text(
             stringResource(R.string.account_ai_providers_body),
             style = MaterialTheme.typography.bodySmall,
@@ -340,7 +340,7 @@ private fun ProviderFormFields(state: AiViewModel.UiState, form: ProviderForm, a
 @Composable
 private fun DataPolicyChoice(chosen: String, onChoose: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.account_ai_data_policy), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.account_ai_data_policy), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         POLICY_TEXTS.forEach { (policy, texts) ->
             val (label, hint) = texts
             val selected = policy == chosen

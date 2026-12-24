@@ -36,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -68,6 +67,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.products.OwnProductDialog
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -103,7 +103,7 @@ internal fun AddEntryDialog(form: EntryForm, date: LocalDate, window: EntryWindo
     ScreenDialog(host.close) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(stringResource(R.string.diary_add_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.diary_add_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                 Text(formatDayDate(date.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -263,7 +263,7 @@ private fun MealFields(form: EntryForm, problems: Map<EntryField, EntryProblem>,
         keyboardType = KeyboardType.Text,
         capitalization = KeyboardCapitalization.Sentences,
     )
-    Text(stringResource(R.string.diary_one_portion), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.diary_one_portion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
     FigureRows(
         calories = form.calories,
         protein = form.protein,
@@ -448,7 +448,7 @@ internal fun EditEntryDialog(edit: EntryEdit, state: DiaryViewModel.UiState, vie
     ScreenDialog(viewModel::closeWindow) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(stringResource(R.string.diary_edit_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.diary_edit_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                 Text(edit.entry.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -469,7 +469,7 @@ internal fun EditEntryDialog(edit: EntryEdit, state: DiaryViewModel.UiState, vie
                         keyboardType = KeyboardType.Text,
                         capitalization = KeyboardCapitalization.Sentences,
                     )
-                    Text(stringResource(R.string.diary_one_portion), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.diary_one_portion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
                     FigureRows(
                         calories = edit.calories,
                         protein = edit.protein,
@@ -591,7 +591,7 @@ private fun EatenBeforeList(offered: EatenOftenAndLately, onPick: (EatenBefore) 
 private fun EatenBeforePart(title: String, items: List<EatenBefore>, onPick: (EatenBefore) -> Unit) {
     if (items.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)) {
             items.forEachIndexed { at, item ->
                 if (at > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

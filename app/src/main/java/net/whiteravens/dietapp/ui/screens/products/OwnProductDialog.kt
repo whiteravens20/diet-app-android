@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -44,6 +43,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.offProductPage
 import net.whiteravens.dietapp.ui.components.rememberWebPages
+import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.diary.Note
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
@@ -119,6 +119,7 @@ fun OwnProductDialog(
                     },
                 ),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.title(),
             )
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 from?.code?.let { corrected ->
@@ -194,6 +195,7 @@ fun OwnProductDialog(
                     stringResource(R.string.products_in_100, unit),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.title(),
                 )
                 Note(stringResource(R.string.products_figures_hint))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

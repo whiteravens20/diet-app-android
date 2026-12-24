@@ -43,7 +43,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 
 /**
@@ -112,7 +111,7 @@ internal fun WeekSummaryContent(
                     FoldArrow(open)
                 }
             } else {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
                 dates?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             // Folded, the card is its line alone; a card that does not fold always shows its week.

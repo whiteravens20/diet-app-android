@@ -50,6 +50,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.UpdateCard
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.OutlinedSecretField
+import net.whiteravens.dietapp.ui.components.title
 
 /**
  * Login / registration — the mobile twin of the web `AuthForm`: centered
@@ -108,7 +109,7 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
         Text(
             stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).title(),
         )
         Text(
             stringResource(R.string.auth_slogan),
@@ -163,7 +164,7 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
             Text(
                 stringResource(if (registerMode) R.string.auth_create_account else R.string.auth_sign_in_title),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 16.dp),
+                modifier = Modifier.padding(bottom = 16.dp).title(),
             )
             if (registerMode) {
                 OutlinedField(
@@ -326,7 +327,7 @@ private fun PasswordResetCard(
         when {
             // The link arrives by mail: without mail the request would be taken and nothing would reach anybody.
             mailsSent == false -> {
-                Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                 Text(
                     stringResource(R.string.auth_reset_unavailable),
                     style = MaterialTheme.typography.bodyMedium,
@@ -346,7 +347,7 @@ private fun PasswordResetCard(
             }
 
             else -> {
-                Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                 Text(
                     stringResource(R.string.auth_forgot_intro),
                     style = MaterialTheme.typography.bodyMedium,
@@ -437,7 +438,7 @@ private fun ChooseServerCard(onChoose: () -> Unit) {
         Text(
             stringResource(R.string.server_first_title),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 8.dp).title(),
         )
         Text(
             stringResource(R.string.server_first_body),
