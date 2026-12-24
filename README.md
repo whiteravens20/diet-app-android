@@ -141,7 +141,9 @@ independent security review.
 - The build for the stores is made on every push and pull request and checked to hold no
   updater of its own, no permission the app never uses and no Google library, with its
   native code aligned for phones with 16 KB pages, while the release handed out here keeps
-  its updater ([check-store-build.sh](.github/scripts/check-store-build.sh)).
+  its updater ([check-store-build.sh](.github/scripts/check-store-build.sh)). Its APK is
+  built twice every week and on every push to `main`, on two machines, and the two have to be
+  the same to the last byte ([repeatable-build.yml](.github/workflows/repeatable-build.yml)).
 - CodeQL and a Trivy scan of the repository run on every push and pull request, and again
   every week; Trivy fails the run on a high or critical vulnerability in a version the
   release build ships. Every action a workflow uses is pinned to a commit: a run fails

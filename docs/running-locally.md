@@ -69,7 +69,9 @@ APK for F-Droid.
 ```
 
 Both are built unsigned. CI builds the bundle on every push, in a job of its own, and checks
-it with `.github/scripts/check-store-build.sh`.
+it with `.github/scripts/check-store-build.sh`. The APK repeats: built twice from one commit,
+on two machines, it comes out the same to the last byte, which F-Droid needs to publish it
+with the project's own signature. `.github/workflows/repeatable-build.yml` checks that.
 
 The baked-in value is only the default: the server address is editable **in the app**
 — the **Server:** button under the sign-in form, which shows the address, or More →

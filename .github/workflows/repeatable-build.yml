@@ -1,0 +1,78 @@
+# ── Repeatable build ──────────────────────────────────────────────────────────
+# F-Droid builds an application from its source, and publishes the APK the project signed, with the project's own
+# signature, where the two are the same to the last byte. So the stores' APK (`-Pstore`, app/build.gradle.kts) is built
+# here twice from one commit, on two systems, with two JDKs and in two places, from no cache, and the two are compared.
+# A newer plugin or tool can end that without anything else showing it: this runs every week, on every push to `main`
+# and by hand.
+name: Repeatable build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    strategy:
+      matrix:
+        include:
+          - system: ubuntu-24.04
+            jdk: temurin
+            place: diet-app-android
+          - system: ubuntu-22.04
+            jdk: zulu
+            place: another/place/for/it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: ${{ matrix.place }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: ${{ matrix.jdk }}
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      - name: Build the stores' APK
+        working-directory: ${{ matrix.place }}
+        run: .github/scripts/gradle-again.sh assembleRelease -Pstore --no-build-cache
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-${{ matrix.system }}
+          path: ${{ matrix.place }}/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    name: The two are the same
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: apk-*
+          path: built
+
+      - name: Compare the two
+        run: >-
+          .github/scripts/compare-apks.py
+          built/apk-ubuntu-24.04/app-release-unsigned.apk
+          built/apk-ubuntu-22.04/app-release-unsigned.apk
