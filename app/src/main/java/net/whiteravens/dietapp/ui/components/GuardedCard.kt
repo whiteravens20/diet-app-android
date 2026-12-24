@@ -47,4 +47,4 @@ fun GuardedCard(modifier: Modifier = Modifier, sdk: Int = Build.VERSION.SDK_INT,
 }
 
 /** Whether another application's window lies over the place pressed, as the system says of the press. */
-private val MotionEvent.obscured: Boolean get() = flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
+private val MotionEvent.obscured: Boolean get() = (flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0
