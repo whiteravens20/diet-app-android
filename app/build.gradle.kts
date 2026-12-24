@@ -159,6 +159,11 @@ android {
             }
         }
     }
+    // The libraries a release ships are listed in its lockfile and in the application's legal notices. The Android plugin
+    // would put the list into an APK once more, encrypted for Google alone, and F-Droid takes no APK that holds it.
+    dependenciesInfo {
+        includeInApk = false
+    }
     // The build type the screens' tests run on: `-PtestBuildType=minified` for the shrunk one.
     testBuildType = providers.gradleProperty("testBuildType").getOrElse("debug")
 
