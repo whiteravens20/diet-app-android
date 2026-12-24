@@ -77,7 +77,7 @@ jobs:
           # instance. Without it the build asks for one on its first screen, as a release does.
           EDGE_SERVER: ${{ vars.EDGE_SERVER }}
         run: |
-          ./gradlew assembleRelease -Pedge \
+          .github/scripts/gradle-again.sh assembleRelease -Pedge \
             -PappVersionName="edge-${GITHUB_SHA::7}" \
             -PappVersionCode="$(git rev-list --count HEAD)" \
             ${EDGE_SERVER:+"-PapiBaseUrl=$EDGE_SERVER"}
