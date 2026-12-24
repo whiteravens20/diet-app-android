@@ -218,6 +218,7 @@ import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.folds
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
@@ -917,7 +918,7 @@ fun PlanDetailScreen(
                         start = {
                             LazyColumn(
                                 state = days,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().goesAlong(days),
                                 contentPadding = screenPadding(),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
@@ -929,7 +930,7 @@ fun PlanDetailScreen(
                             Box(Modifier.fillMaxSize()) {
                                 LazyColumn(
                                     state = list,
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxSize().goesAlong(list),
                                     contentPadding = screenPadding(underCard),
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
@@ -942,7 +943,7 @@ fun PlanDetailScreen(
                 } else {
                     LazyColumn(
                         state = list,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().goesAlong(list),
                         contentPadding = screenPadding(underCard),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

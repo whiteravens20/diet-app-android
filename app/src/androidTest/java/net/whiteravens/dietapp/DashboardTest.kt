@@ -4,6 +4,7 @@ package net.whiteravens.dietapp
 
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -58,6 +60,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -245,8 +248,27 @@ class DashboardTest {
         Instance.newProfile(account, name = "Ala")
         screen.signIn(account)
 
-        // Opened, the fold holds its three cards one under another, none drawn over another.
+        // Its week is read as it opens for the first time. Once it is there, the fold is closed, to be opened with all it
+        // holds in it from the first.
         screen.openTheDashboardsMore()
+        screen.waitForText(text(R.string.week_nothing))
+        val opened = hasText(shown(text(R.string.dashboard_more))) and SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)
+        screen.onNode(opened).performScrollTo().performClick()
+
+        // The screen went along with the fold as it opened: all it holds is in sight, or its line stands at the top.
+        screen.openTheDashboardsMore()
+        screen.waitForIdle()
+        fun SemanticsNode.end() = positionInRoot.y + size.height
+        val seen = screen.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).fetchSemanticsNode()
+        val line = screen.onNode(opened).fetchSemanticsNode()
+        val last = screen.onNode(hasShownText(text(R.string.web_open)) and hasClickAction()).fetchSemanticsNode()
+        assertTrue(
+            "the line at ${line.positionInRoot.y}, the last button's end at ${last.end()}, the list from ${seen.positionInRoot.y} to ${seen.end()}",
+            last.end() <= seen.end() + 1f || abs(line.positionInRoot.y - seen.positionInRoot.y) <= 1f,
+        )
+        screen.keepScreenshot("dashboard-the-fold-just-opened")
+
+        // The fold holds its three cards one under another, none drawn over another.
         screen.scrollToText(text(R.string.favorite_sets_title))
         val tops = listOf(R.string.week_title, R.string.dashboard_macro_split, R.string.favorite_sets_title).map { title ->
             screen.onAllNodes(hasShownText(text(title))).fetchSemanticsNodes().first().boundsInRoot

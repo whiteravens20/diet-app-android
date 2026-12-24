@@ -68,6 +68,7 @@ import net.whiteravens.dietapp.ui.components.UpdateViewModel
 import net.whiteravens.dietapp.ui.components.WaterCard
 import net.whiteravens.dietapp.ui.components.WeekSummaryCard
 import net.whiteravens.dietapp.ui.components.folds
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.rememberWebPages
 import net.whiteravens.dietapp.ui.screens.notifications.NotificationsBell
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
@@ -163,7 +164,7 @@ fun DashboardScreen(
                 }
 
                 else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().goesAlong(list),
                     state = list,
                     contentPadding = screenPadding(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

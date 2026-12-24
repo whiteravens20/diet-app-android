@@ -53,9 +53,16 @@ fun GoingRow(here: Boolean, content: @Composable () -> Unit) = ChangingHeight(he
  * [fade]. The rows of a list go along with the height ([RowMotion]).
  */
 @Composable
-internal fun ChangingHeight(here: Boolean, size: FiniteAnimationSpec<IntSize>, fade: FiniteAnimationSpec<Float>, content: @Composable () -> Unit) {
+internal fun ChangingHeight(
+    here: Boolean,
+    size: FiniteAnimationSpec<IntSize>,
+    fade: FiniteAnimationSpec<Float>,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     AnimatedVisibility(
         visible = here,
+        modifier = modifier,
         enter = expandVertically(size) + fadeIn(fade),
         exit = shrinkVertically(size) + fadeOut(fade),
     ) {

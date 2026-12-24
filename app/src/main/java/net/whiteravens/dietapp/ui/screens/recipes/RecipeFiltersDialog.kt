@@ -60,6 +60,7 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
 import net.whiteravens.dietapp.ui.components.OutlinedField
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.title
 
 /**
@@ -104,8 +105,9 @@ internal fun RecipeFiltersDialog(
     )
 
     ScreenDialog(onDismiss) {
+        val scroll = rememberScrollState()
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().goesAlong(scroll).verticalScroll(scroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

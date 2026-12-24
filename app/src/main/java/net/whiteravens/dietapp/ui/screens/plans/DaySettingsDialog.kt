@@ -55,6 +55,7 @@ import net.whiteravens.dietapp.ui.components.HowItWorks
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
@@ -99,7 +100,8 @@ fun DaySettingsDialog(
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val scroll = rememberScrollState()
+            Column(Modifier.weight(1f).goesAlong(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceField(
                     label = stringResource(R.string.plans_settings_kind),
                     options = DaySettingsViewModel.KINDS,

@@ -64,12 +64,24 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
  */
 @Composable
 internal fun FoldBody(open: Boolean, spacing: Dp = 0.dp, content: @Composable () -> Unit) =
-    ChangingHeight(open, Motion.fold(), Motion.fold()) { Column(verticalArrangement = Arrangement.spacedBy(spacing)) { content() } }
+    ChangingHeight(open, Motion.fold(), Motion.fold(), Unfolds(open)) {
+        Column(FoldHeld, verticalArrangement = Arrangement.spacedBy(spacing)) { content() }
+    }
 
-/** A row that a press folds and unfolds: a button, which tells a screen reader whether what is under it is [open]. */
-internal fun Modifier.folds(open: Boolean, onOpen: (Boolean) -> Unit): Modifier =
-    clickable(role = Role.Button) { onOpen(!open) }
-        .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } }
+/**
+ * A row that a press folds and unfolds: a button, which tells a screen reader whether what is under it is [open]. What
+ * scrolls around it goes along as a press opens it ([goesAlong]).
+ */
+internal fun Modifier.folds(open: Boolean, onOpen: (Boolean) -> Unit): Modifier {
+    val line = FoldLine()
+    fun turn(opens: Boolean) {
+        if (opens) line.pressedOpen()
+        onOpen(opens)
+    }
+    return this then line
+        .clickable(role = Role.Button) { turn(!open) }
+        .semantics { if (open) collapse { turn(false); true } else expand { turn(true); true } }
+}
 
 /** The arrow of a fold: down while it is closed, turning up as it opens. */
 @Composable

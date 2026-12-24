@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -77,6 +78,7 @@ import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.recipes.ChipChoice
@@ -113,8 +115,10 @@ fun FavoritesScreen(
     AppScreen(title = stringResource(R.string.favorites_title), onBack = onBack, note = stringResource(R.string.favorites_subhead)) {
         Box(Modifier.fillMaxSize()) {
             PullToRead(state.pulled, viewModel::pull) {
+                val list = rememberLazyListState()
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().goesAlong(list),
+                    state = list,
                     contentPadding = screenPadding(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

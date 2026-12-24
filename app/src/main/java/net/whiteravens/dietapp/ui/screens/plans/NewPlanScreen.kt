@@ -70,6 +70,7 @@ import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.fillApart
 import net.whiteravens.dietapp.ui.components.folds
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 
@@ -91,10 +92,12 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
     val profile = state.profile
 
     AppScreen(title = profile?.let { stringResource(R.string.plans_generate_for, it.figures.name) } ?: stringResource(R.string.plans_generate), onBack = onBack) {
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .goesAlong(scroll)
+                .verticalScroll(scroll)
                 .padding(screenPadding()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

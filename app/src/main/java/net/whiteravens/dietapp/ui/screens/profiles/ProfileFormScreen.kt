@@ -47,6 +47,7 @@ import java.time.LocalDate
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldColumn
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 
@@ -84,10 +85,12 @@ fun ProfileFormScreen(
     if (state.askLeaving) LeaveBehind(offline = state.autosave == Autosave.OFFLINE, onStay = viewModel::stay, onLeave = viewModel::leaveBehind)
 
     AppScreen(title = state.editing?.let { stringResource(R.string.profiles_editing, it) } ?: stringResource(R.string.profiles_new), onBack = if (keeping) leave else onBack) {
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .goesAlong(scroll)
+                .verticalScroll(scroll)
                 .padding(screenPadding()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

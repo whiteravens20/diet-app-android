@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -140,6 +141,7 @@ import net.whiteravens.dietapp.ui.components.saidAs
 import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
+import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
@@ -222,8 +224,10 @@ fun DiaryScreen(
     AppScreen(title = stringResource(R.string.diary_title), onBack = onBack, note = stringResource(R.string.diary_subhead)) {
         Box(Modifier.fillMaxSize()) {
             PullToRead(state.pulled, viewModel::pull) {
+                val list = rememberLazyListState()
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().goesAlong(list),
+                    state = list,
                     contentPadding = screenPadding(underCard),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
