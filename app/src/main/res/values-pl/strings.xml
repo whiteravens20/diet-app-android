@@ -282,7 +282,7 @@
         <item quantity="many">Plan na %1$d dni · %2$s</item>
         <item quantity="other">Plan na %1$d dnia · %2$s</item>
     </plurals>
-    <string name="plans_plan_meta">Od %1$s · śr. %2$s kcal/dzień · %3$s%% ponownego użycia składników</string>
+    <string name="plans_plan_meta">Od %1$s · średnio %2$s kcal/dzień · %3$s%% ponownego użycia składników</string>
     <string name="plans_plan_macros">Dzień tego planu ma średnio: białko %1$s · tłuszcz %2$s · %3$s.</string>
     <string name="plans_plan_label_average">Średnio błonnik %1$s, tłuszcze nasycone %2$s.</string>
     <string name="plans_may_give_way">Ten plan może wychodzić poza limit: %1$s.</string>

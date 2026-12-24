@@ -269,7 +269,7 @@
         <item quantity="one">%1$d-day plan · %2$s</item>
         <item quantity="other">%1$d-day plan · %2$s</item>
     </plurals>
-    <string name="plans_plan_meta">From %1$s · %2$s kcal/day avg · %3$s%% ingredient reuse</string>
+    <string name="plans_plan_meta">From %1$s · %2$s kcal/day on average · %3$s%% ingredient reuse</string>
     <string name="plans_plan_macros">A day of this plan holds on average: protein %1$s · fat %2$s · %3$s.</string>
     <string name="plans_plan_label_average">On average fibre %1$s, saturated fat %2$s.</string>
     <string name="plans_may_give_way">This plan may go outside: %1$s.</string>
