@@ -40,7 +40,6 @@ import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.pressTheBackArrow
 import net.whiteravens.dietapp.testing.pullDown
-import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.startSignedIn
@@ -237,7 +236,9 @@ class AppLanguageTest {
         screen.pressTheBackArrow()
 
         screen.openTab(text(R.string.nav_recipes))
-        screen.scrollTo(hasText(shown(names.recipe)) and hasClickAction())
+        // The list's first, at its top as the tab opens: waited for while the list is read anew in the language, for a scroll
+        // that looks for it before that goes through the whole list, a page at a time, and outlasts any wait.
+        screen.waitUntilInTheApp(30_000) { screen.onAllNodes(hasText(shown(names.recipe)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         screen.keepScreenshot("language-$language-recipes")
 
         screen.openTab(text(R.string.nav_shopping))
