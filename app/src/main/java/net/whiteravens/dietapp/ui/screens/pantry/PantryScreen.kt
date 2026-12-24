@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -111,6 +110,7 @@ import net.whiteravens.dietapp.ui.common.FarBeyondDialog
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -179,7 +179,7 @@ fun PantryScreen(
                                 item {
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         state.profiles.forEach { profile ->
-                                            FilterChip(
+                                            ChoiceChip(
                                                 selected = profile.id == state.profileId,
                                                 onClick = { viewModel.pickProfile(profile.id) },
                                                 enabled = !state.busy,

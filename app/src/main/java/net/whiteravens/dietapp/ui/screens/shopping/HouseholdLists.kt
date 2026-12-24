@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -35,6 +34,7 @@ import net.whiteravens.dietapp.ui.common.formatList
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.HowItWorks
@@ -65,7 +65,7 @@ internal fun HouseholdCard(state: HouseholdViewModel.UiState, profiles: List<Pro
             if (state.lists.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.lists.forEach { list ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = list.id == state.openedId,
                             onClick = { viewModel.open(list.id) },
                             label = { Text(stringResource(R.string.household_pick, formatDates(list.fromDate, list.toDate), formatList(list.profiles))) },

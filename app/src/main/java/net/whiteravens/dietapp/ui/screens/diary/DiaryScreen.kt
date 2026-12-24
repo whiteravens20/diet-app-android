@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -125,6 +124,7 @@ import net.whiteravens.dietapp.domain.DaySetting
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FIGURE_PLACE
 import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.Reading
@@ -249,7 +249,7 @@ fun DiaryScreen(
                                 item {
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         state.profiles.forEach { profile ->
-                                            FilterChip(
+                                            ChoiceChip(
                                                 selected = profile.id == state.profileId,
                                                 onClick = { viewModel.pickProfile(profile.id) },
                                                 label = { Text(profile.name) },

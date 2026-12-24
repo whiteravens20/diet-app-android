@@ -22,7 +22,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -50,6 +49,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
@@ -463,7 +463,7 @@ private fun WeightUnitChoice(chosen: String?, saving: Boolean, failed: Throwable
                 "kg" to R.string.account_weight_unit_kg,
                 "lb" to R.string.account_weight_unit_lb,
             ).forEach { (unit, label) ->
-                FilterChip(
+                ChoiceChip(
                     selected = chosen == unit,
                     onClick = { onChoose(unit) },
                     label = { Text(stringResource(label)) },

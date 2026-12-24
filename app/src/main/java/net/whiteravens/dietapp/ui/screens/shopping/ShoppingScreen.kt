@@ -32,7 +32,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -103,6 +102,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.platform.LocalHapticFeedback
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
@@ -276,7 +276,7 @@ fun ShoppingScreen(
                 if (state.profiles.size > 1) item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(state.profiles, key = { it.id }) { profile ->
-                            FilterChip(
+                            ChoiceChip(
                                 selected = profile.id == state.selectedProfileId,
                                 onClick = { viewModel.selectProfile(profile.id) },
                                 label = { Text(profile.name) },
@@ -288,7 +288,7 @@ fun ShoppingScreen(
                     item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(state.plans, key = { it.id }) { plan ->
-                                FilterChip(
+                                ChoiceChip(
                                     selected = plan.id == state.selectedPlanId,
                                     onClick = { viewModel.selectPlan(plan.id) },
                                     label = { Text(pluralStringResource(R.plurals.plans_card_title, plan.durationDays, formatDate(plan.startDate), plan.durationDays)) },
@@ -361,7 +361,7 @@ fun ShoppingScreen(
                             item(key = "lists") {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(state.lists, key = { it.id }) { other ->
-                                        FilterChip(
+                                        ChoiceChip(
                                             selected = other.id == list.id,
                                             onClick = { viewModel.selectList(other.id) },
                                             label = { Text(formatDates(other.fromDate, other.toDate)) },

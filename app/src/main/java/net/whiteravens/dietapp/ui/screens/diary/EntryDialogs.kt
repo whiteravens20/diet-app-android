@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -63,6 +62,7 @@ import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.unitName
 import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.components.AppIcons
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.ScreenDialog
@@ -226,7 +226,7 @@ internal fun missingOf(form: EntryForm): Int? = when {
 
 @Composable
 internal fun KindChip(kind: EntryKind, label: Int, form: EntryForm, host: EntryWindow) {
-    FilterChip(selected = form.kind == kind, onClick = { host.chooseKind(kind) }, label = { Text(stringResource(label)) })
+    ChoiceChip(selected = form.kind == kind, onClick = { host.chooseKind(kind) }, label = { Text(stringResource(label)) })
 }
 
 @Composable

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.Palette
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.theme.colorSchemeOf
 
@@ -58,7 +58,7 @@ fun PaletteCard(state: AppearanceState, onChoose: (Palette?) -> Unit) {
 private fun PaletteChip(label: String, palette: Palette, selected: Boolean, onClick: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val dot = remember(palette, dark) { colorSchemeOf(palette, dark).primary }
-    FilterChip(
+    ChoiceChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },

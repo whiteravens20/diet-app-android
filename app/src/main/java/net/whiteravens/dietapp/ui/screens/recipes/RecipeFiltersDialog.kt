@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +52,7 @@ import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.ScreenDialog
@@ -226,9 +226,9 @@ internal fun ChipChoice(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (any) FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(anyLabel) })
+            if (any) ChoiceChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(anyLabel) })
             options.forEach { option ->
-                FilterChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(label(option)) })
+                ChoiceChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(label(option)) })
             }
         }
     }

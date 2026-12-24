@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +51,7 @@ import net.whiteravens.dietapp.ui.components.Skeleton
 import java.time.LocalDate
 import java.time.YearMonth
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.growingCard
@@ -102,7 +102,7 @@ fun MealPlansScreen(
                     item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(state.profiles, key = { it.id }) { profile ->
-                                FilterChip(
+                                ChoiceChip(
                                     selected = profile.id == state.selectedProfileId,
                                     onClick = { viewModel.selectProfile(profile.id) },
                                     label = { Text(profile.name) },

@@ -19,7 +19,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -74,6 +73,7 @@ import net.whiteravens.dietapp.ui.screens.notifications.NotificationsBell
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -175,7 +175,7 @@ fun DashboardScreen(
                         item(key = "profiles") {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 state.shown.forEach { stats ->
-                                    FilterChip(
+                                    ChoiceChip(
                                         selected = stats.profile.id == state.active?.profile?.id,
                                         onClick = { viewModel.pickProfile(stats.profile.id) },
                                         label = { Text(stats.profile.name) },

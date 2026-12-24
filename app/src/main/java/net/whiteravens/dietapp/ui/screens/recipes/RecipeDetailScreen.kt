@@ -90,6 +90,7 @@ import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailViewModel.ProfileM
 import net.whiteravens.dietapp.ui.components.DOT
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import java.io.IOException
@@ -284,7 +285,7 @@ private fun PrefsFor(profiles: List<String>, chosen: Int, read: Boolean, saving:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 profiles.forEachIndexed { index, name ->
-                    FilterChip(selected = index == chosen, onClick = { onPick(index) }, enabled = read && !saving, label = { Text(name) })
+                    ChoiceChip(selected = index == chosen, onClick = { onPick(index) }, enabled = read && !saving, label = { Text(name) })
                 }
             }
         }

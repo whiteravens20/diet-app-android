@@ -39,7 +39,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -205,6 +204,7 @@ import net.whiteravens.dietapp.ui.screens.diary.KindChip
 import net.whiteravens.dietapp.ui.screens.diary.missingOf
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
@@ -659,7 +659,7 @@ fun PlanDetailScreen(
             val thawToday = LocalDate.now().toString()
             LazyRow(state = chips, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(plan.days, key = { _, day -> day.id }) { index, day ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = index == state.selectedDay,
                         onClick = { viewModel.selectDay(index) },
                         label = {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -43,6 +42,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.CheckRow
+import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
@@ -202,9 +202,9 @@ private fun Choice(title: String, options: List<String>, selected: String?, labe
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (any) FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.draft_any)) })
+            if (any) ChoiceChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.draft_any)) })
             options.forEach { option ->
-                FilterChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(label(option)) })
+                ChoiceChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(label(option)) })
             }
         }
     }
