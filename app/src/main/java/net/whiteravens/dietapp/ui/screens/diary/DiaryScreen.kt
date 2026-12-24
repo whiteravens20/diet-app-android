@@ -51,7 +51,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -821,14 +823,16 @@ internal fun OtherPlanMealRow(meal: DiaryPlanMeal, onOpen: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EntryRow(entry: DiaryEntry, waiting: Boolean, added: Boolean, enabled: Boolean, onEdit: () -> Unit, onRemove: () -> Unit) {
-    Column(Modifier.padding(vertical = 4.dp)) {
+    // Read as a whole before its buttons, which stand beside its name.
+    Column(Modifier.padding(vertical = 4.dp).semantics { isTraversalGroup = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(entry.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             val muted = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
-            IconButton(onClick = onEdit, enabled = enabled && !added, colors = muted) {
+            val after = Modifier.semantics { traversalIndex = 1f }
+            IconButton(onClick = onEdit, modifier = after, enabled = enabled && !added, colors = muted) {
                 Icon(AppIcons.Edit, contentDescription = stringResource(R.string.diary_edit_label, entry.name))
             }
-            IconButton(onClick = onRemove, enabled = enabled, colors = muted) {
+            IconButton(onClick = onRemove, modifier = after, enabled = enabled, colors = muted) {
                 Icon(AppIcons.Delete, contentDescription = stringResource(R.string.diary_remove_label, entry.name))
             }
         }
