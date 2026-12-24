@@ -160,6 +160,10 @@ Everything the app does, in more words than the [README](../README.md) has room 
   hands it to Android, which asks before it installs. Where the phone stops it after that, as
   Auto Blocker does on a Samsung, the app says what stopped it and what to do. Asking can be
   turned off in the account's settings.
+- **Read aloud.** With TalkBack, or another screen reader, each screen says its name as it
+  opens, the titles on it are headings to go by, a figure comes with its name and a short form
+  in full words, and what a press came to is said by itself: an error, something taken out
+  that can be taken back, a day gone to.
 - **English and Polish**, as the phone speaks, or as chosen for the app alone from Android 13
   on, refusals of the server included: a request the server refuses is explained in the app's
   language, in the words the web application uses. The names of dishes and foods, the dates and

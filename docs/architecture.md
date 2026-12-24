@@ -101,6 +101,17 @@ produces — it never computes nutrition itself. The backend is the single sourc
   widget is made for, its window as high as the widget is drawn (`ui/components/AntiAbuseCheck.kt`);
   a text held together and let go where a line broke it stays let go on a narrower line, and is
   held again on a wider one alone (`ui/components/Text.kt`).
+  What a screen reader is told comes from a few shared parts. A title is a heading, a screen's
+  name is said as it opens, a figure is said with its name and a short form in full words
+  (`ui/components/Text.kt`, `ui/components/AppScreen.kt`). What comes after a press, an error, a
+  removal or a result, is said by itself (`ui/components/SaidByItself.kt`), a row that the
+  screen's edge cuts is called by its name (`ui/components/CalledWhereCut.kt`), and a row's button
+  says which row it is of (`ui/components/NamedButton.kt`). A test reads the sources for a title,
+  a press or a region marked in another way (`ScreenReaderTest`). The bar that goes as a recipe or
+  a plan is read on takes of a scroll what it moves by and no more, so that a screen reader's step
+  to the next page reaches the list. The forms that take a password take no press while another
+  application's window lies over them, and say why (`ui/components/GuardedCard.kt`): Android 12
+  and later refuse such a press themselves.
 - `domain/` holds the app's own models, which do not depend on the wire format.
 - `data/remote/` holds the Retrofit services: `DietApiService` for the signed-in calls,
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
