@@ -61,7 +61,7 @@
 -keep class net.whiteravens.dietapp.ui.components.SideBySideKt { *** SideBySide(...); }
 -keep class net.whiteravens.dietapp.ui.components.ListMotionKt { *** RowMotion(...); *** GoingRow(...); }
 -keep class net.whiteravens.dietapp.ui.components.HowItWorksKt { *** FoldBody*(...); }
--keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); }
+-keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); *** MacroLegend(...); }
 -keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
 -keep class net.whiteravens.dietapp.ui.components.FieldRow { *; }
 -keep class net.whiteravens.dietapp.ui.components.DateFieldKt { *** DateField(...); *** getDAY_AND_CLEAR(); }
@@ -82,6 +82,12 @@
 -keep class net.whiteravens.dietapp.ui.theme.ThemeKt { *** DietAppTheme(...); }
 -keep class net.whiteravens.dietapp.ui.components.NameAndTrailKt { *** NameAndTrail*(...); }
 -keep class net.whiteravens.dietapp.ui.components.TextKt { *** Text*(...); }
+-keep class net.whiteravens.dietapp.ui.components.NamedButtonKt { *** NamedButton*(...); }
+-keep class net.whiteravens.dietapp.ui.components.ChipsKt { *** ChoiceChip(...); }
+-keep class net.whiteravens.dietapp.ui.components.GuardedCardKt { *** GuardedCard(...); }
+-keep class net.whiteravens.dietapp.ui.components.SaidByItselfKt { *** saidByItself(...); *** saidAsItChanges(...); *** getTIMES_TOLD(); }
+-keep class net.whiteravens.dietapp.ui.components.BannersKt { *** ErrorBanner(...); }
+-keep class net.whiteravens.dietapp.ui.components.CalledWhereCutKt { *** calledWhereCut(...); }
 -keep class net.whiteravens.dietapp.ui.common.ScreenStateKt { *** asScreenState(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.TabBarKt { *** TabBar*(...); *** TabRail(...); }
 -keep class net.whiteravens.dietapp.ui.navigation.WideWindowKt { *** isWide*(...); *** getWIDE_FROM*(...); }
