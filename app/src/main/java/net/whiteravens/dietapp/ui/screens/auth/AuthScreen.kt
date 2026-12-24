@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -37,6 +36,7 @@ import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.data.config.serverAddress
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.domain.ServerVersion
+import net.whiteravens.dietapp.ui.common.RingFor
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AntiAbuseCheckDialog
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -243,20 +243,8 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             ) {
-                if (state.busy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Text(
-                        stringResource(
-                            if (registerMode) R.string.auth_create_account_button
-                            else R.string.auth_sign_in_button,
-                        ),
-                    )
-                }
+                val words = stringResource(if (registerMode) R.string.auth_create_account_button else R.string.auth_sign_in_button)
+                if (state.busy) RingFor(words, MaterialTheme.colorScheme.onPrimary) else Text(words)
             }
         }
 
@@ -417,15 +405,8 @@ private fun SecondStepCard(
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            } else {
-                Text(stringResource(R.string.auth_sign_in_button))
-            }
+            val words = stringResource(R.string.auth_sign_in_button)
+            if (busy) RingFor(words, MaterialTheme.colorScheme.onPrimary) else Text(words)
         }
         TextButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
             Text(stringResource(R.string.common_back))

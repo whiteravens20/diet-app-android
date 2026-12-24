@@ -71,6 +71,11 @@ fun WaitingIn(waiting: Boolean, label: String, words: @Composable () -> Unit) {
     }
 }
 
+/** The ring in the place of a button's [words] while what it asked for lasts; a screen reader still calls the button by them. */
+@Composable
+fun RingFor(words: String, color: Color) =
+    CircularProgressIndicator(Modifier.size(18.dp).semantics { contentDescription = words }, color = color, strokeWidth = 2.dp)
+
 /** A ring that turns while something lasts, over the faint whole of it, in [color]. */
 @Composable
 private fun Turning(modifier: Modifier = Modifier, color: Color = LocalContentColor.current) {

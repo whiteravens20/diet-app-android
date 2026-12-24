@@ -63,6 +63,7 @@ import net.whiteravens.dietapp.domain.MealPlanSummary
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.domain.ShoppingList
+import net.whiteravens.dietapp.ui.common.RingFor
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.common.categoryLabel
@@ -340,15 +341,8 @@ fun ShoppingScreen(
                             cta = {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Button(onClick = { viewModel.generate() }, enabled = !busy && !state.offline) {
-                                        if (state.generating) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(18.dp),
-                                                strokeWidth = 2.dp,
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                            )
-                                        } else {
-                                            Text(stringResource(R.string.shopping_make_list))
-                                        }
+                                        val words = stringResource(R.string.shopping_make_list)
+                                        if (state.generating) RingFor(words, MaterialTheme.colorScheme.onPrimary) else Text(words)
                                     }
                                     TextButton(onClick = { choosingDays = true }, enabled = !busy && !state.offline) {
                                         Text(stringResource(R.string.shopping_choose_days))

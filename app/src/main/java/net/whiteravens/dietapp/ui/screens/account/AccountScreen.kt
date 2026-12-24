@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.data.config.serverAddress
+import net.whiteravens.dietapp.ui.common.RingFor
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.components.AccentChip
@@ -365,15 +365,8 @@ fun AccountScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            if (state.signingOut) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            } else {
-                Text(stringResource(R.string.account_sign_out))
-            }
+            val words = stringResource(R.string.account_sign_out)
+            if (state.signingOut) RingFor(words, MaterialTheme.colorScheme.onErrorContainer) else Text(words)
         }
     }
     // Over the settings: that they are as read before the network went, or that they could not be read.
