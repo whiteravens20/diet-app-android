@@ -3,7 +3,6 @@
 package net.whiteravens.dietapp.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,9 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.ServerVersion
@@ -74,15 +70,7 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier, more: String? = n
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (more == null) {
-                    Modifier
-                } else {
-                    Modifier
-                        .clickable(role = Role.Button) { open = !open }
-                        .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
-                },
-            ),
+            .then(if (more == null) Modifier else Modifier.folds(open) { open = it }),
         shape = MaterialTheme.shapes.medium,
         color = fillApart(),
     ) {

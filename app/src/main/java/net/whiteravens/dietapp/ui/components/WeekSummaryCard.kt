@@ -39,10 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.material3.Icon
 
 /**
@@ -101,8 +97,8 @@ internal fun WeekSummaryContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button) { onOpen(!open) }
-                        .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } },
+                        .folds(open, onOpen)
+                        .title(),
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.titleMedium)

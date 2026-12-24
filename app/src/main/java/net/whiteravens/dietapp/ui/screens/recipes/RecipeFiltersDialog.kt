@@ -35,8 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -59,6 +57,7 @@ import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.title
@@ -133,8 +132,7 @@ internal fun RecipeFiltersDialog(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(role = Role.Button) { more = !more }
-                    .semantics { if (more) collapse { more = false; true } else expand { more = true; true } }
+                    .folds(more) { more = it }
                     .padding(vertical = 8.dp),
             ) {
                 Text(
@@ -322,7 +320,7 @@ private fun IngredientChooser(
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onAdd(ingredient) }
+                                        .clickable(role = Role.Button) { onAdd(ingredient) }
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                 )
                             }

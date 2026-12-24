@@ -4,7 +4,6 @@
 
 package net.whiteravens.dietapp.ui.screens.plans
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,6 +68,7 @@ import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 
@@ -343,7 +343,7 @@ private fun AdvancedOptions(
             Column {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().folds(open || marked) { open = it }.padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     Text(stringResource(R.string.plans_advanced_toggle), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                     FoldArrow(open || marked)
@@ -455,7 +455,7 @@ private fun DayOptions(
             Column {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().folds(open || marked) { open = it }.padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Text(formatDayDate(date.toString()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     if (day != DayDraft()) {

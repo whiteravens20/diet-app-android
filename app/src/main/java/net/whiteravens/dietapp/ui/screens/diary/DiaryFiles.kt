@@ -4,7 +4,6 @@ package net.whiteravens.dietapp.ui.screens.diary
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,9 +24,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.R
@@ -42,6 +38,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.components.title
 import java.time.LocalDate
 import net.whiteravens.dietapp.ui.components.FoldArrow
@@ -141,8 +138,8 @@ fun DiaryFilesCard(profileId: String, viewModel: DiaryViewModel) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button) { open = !open }
-                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
+                .folds(open) { open = it }
+                .title()
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

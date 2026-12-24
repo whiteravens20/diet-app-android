@@ -72,9 +72,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -215,6 +213,7 @@ import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
+import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
@@ -1091,8 +1090,7 @@ private fun PlanFacts(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button) { open = !open }
-                        .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
+                        .folds(open) { open = it },
                 ) {
                     Text(stringResource(R.string.plans_facts), style = MaterialTheme.typography.titleSmall)
                     FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1175,8 +1173,7 @@ private fun PacksLine(packs: PlanPacks, together: String?, useUp: (@Composable (
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button) { open = !open }
-                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
+                .folds(open) { open = it },
         ) {
             Fact(
                 when {

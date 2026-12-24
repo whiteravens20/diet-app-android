@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.profiles
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,9 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +37,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.KeptCorrection
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.folds
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.CompositionLocalProvider
@@ -199,8 +196,8 @@ private fun FormSection(section: ProfileSection, line: String, open: Boolean, fi
             .fillMaxWidth()
             .padding(top = if (first) 0.dp else 8.dp)
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Button) { onOpen(!open) }
-            .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } },
+            .folds(open, onOpen)
+            .title(),
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(section.title), style = MaterialTheme.typography.titleMedium)

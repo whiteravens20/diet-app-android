@@ -44,10 +44,7 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.Button) { onOpen(!open) }
-                .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } },
+            modifier = Modifier.heightIn(min = 48.dp).folds(open, onOpen),
         ) {
             Text(
                 label,
@@ -68,6 +65,11 @@ internal fun Folded(label: String, open: Boolean, onOpen: (Boolean) -> Unit, con
 @Composable
 internal fun FoldBody(open: Boolean, spacing: Dp = 0.dp, content: @Composable () -> Unit) =
     ChangingHeight(open, Motion.fold(), Motion.fold()) { Column(verticalArrangement = Arrangement.spacedBy(spacing)) { content() } }
+
+/** A row that a press folds and unfolds: a button, which tells a screen reader whether what is under it is [open]. */
+internal fun Modifier.folds(open: Boolean, onOpen: (Boolean) -> Unit): Modifier =
+    clickable(role = Role.Button) { onOpen(!open) }
+        .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } }
 
 /** The arrow of a fold: down while it is closed, turning up as it opens. */
 @Composable
