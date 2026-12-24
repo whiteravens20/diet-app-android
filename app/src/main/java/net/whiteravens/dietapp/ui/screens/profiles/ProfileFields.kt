@@ -33,7 +33,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +100,7 @@ import net.whiteravens.dietapp.ui.common.sexLabel
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.FieldRow
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -1243,10 +1243,11 @@ private fun KindLimitRows(rows: List<KindLimitTyped>, marks: ProfileMarks, onEdi
                     problem = numberProblem(KindPart.WEEK in marks.kindNotNumbers[row.kind].orEmpty(), marks.refusals.kinds[row.kind]?.get(KindPart.WEEK)),
                 )
                 val removing = stringResource(R.string.profile_remove_kind_limit, proteinKindLabel(row.kind))
-                TextButton(
+                NamedButton(
+                    stringResource(R.string.profile_remove_kind_limit_short),
+                    removing,
                     onClick = { onEdit { form -> form.copy(limits = form.limits.copy(kindLimits = form.limits.kindLimits.filterIndexed { at, _ -> at != index })) } },
-                    modifier = Modifier.semantics { contentDescription = removing },
-                ) { Text(stringResource(R.string.profile_remove_kind_limit_short)) }
+                )
             }
         }
     }

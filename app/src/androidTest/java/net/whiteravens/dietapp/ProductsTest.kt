@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -100,7 +101,7 @@ class ProductsTest {
         screen.waitForText(text(R.string.products_send_needs))
         screen.keepScreenshot("products-a-product")
 
-        screen.onNode(hasText(text(R.string.products_edit)) and hasClickAction()).performScrollTo().performClick()
+        screen.onNodeWithContentDescription(text(R.string.plans_action_for, text(R.string.products_edit), "Chleb babci")).performScrollTo().performClick()
         screen.waitForText(text(R.string.products_edit_title))
         type(R.string.products_brand, "Babcia")
         save()

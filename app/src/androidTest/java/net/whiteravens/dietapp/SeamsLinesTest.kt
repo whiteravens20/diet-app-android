@@ -443,11 +443,12 @@ class SeamsLinesTest {
         }
 
         eye.check("pantry-past-date") { language, lines ->
+            // Its button says which row it is of.
             val (past, still, kept) =
-                if (language == "en") Triple("past its date", "Still good", "past its date, still good")
-                else Triple("termin minął", "Nadal dobre", "po terminie, nadal dobre")
+                if (language == "en") Triple("past its date", "Still good: Wholemeal bread", "past its date, still good")
+                else Triple("termin minął", "Nadal dobre: Chleb pełnoziarnisty", "po terminie, nadal dobre")
             assertTrue(lines.toString(), past in lines)
-            assertTrue(lines.toString(), still in lines)
+            compose.onNode(hasContentDescription(still) and hasClickAction()).assertIsDisplayed()
             assertTrue(lines.toString(), kept in lines)
         }
     }

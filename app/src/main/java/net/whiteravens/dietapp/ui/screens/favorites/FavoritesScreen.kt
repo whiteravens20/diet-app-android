@@ -64,6 +64,7 @@ import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.HowItWorks
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.RemovedBar
@@ -351,10 +352,7 @@ private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: (GrowingCard?)
                 }
                 if (waiting) WaitingMark(Modifier.padding(top = 2.dp))
             }
-            val changeLabel = stringResource(R.string.favorites_change_of, item.title)
-            TextButton(onClick = onChange, modifier = Modifier.semantics { contentDescription = changeLabel }) {
-                Text(stringResource(R.string.favorites_change))
-            }
+            NamedButton(stringResource(R.string.favorites_change), stringResource(R.string.favorites_change_of, item.title), onClick = onChange)
         }
     }
 }
@@ -389,10 +387,13 @@ private fun MarkDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
         dismissButton = {
-            val removeLabel = stringResource(R.string.favorites_remove_of, item.title)
-            TextButton(onClick = onRemove, enabled = !busy, modifier = Modifier.semantics { contentDescription = removeLabel }) {
-                Text(stringResource(R.string.favorites_remove), color = MaterialTheme.colorScheme.error)
-            }
+            NamedButton(
+                stringResource(R.string.favorites_remove),
+                stringResource(R.string.favorites_remove_of, item.title),
+                onClick = onRemove,
+                enabled = !busy,
+                color = MaterialTheme.colorScheme.error,
+            )
         },
     )
 }
@@ -420,7 +421,7 @@ private fun Tags(item: MarkedRecipe, busy: Boolean, onAdd: (String) -> Unit, onR
                     selected = false,
                     onClick = { onRemove(tag) },
                     enabled = !busy,
-                    label = { Text(tag) },
+                    label = { Text(tag, Modifier.unsaid()) },
                     trailingIcon = { Icon(AppIcons.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) },
                     modifier = Modifier.semantics { contentDescription = removeTag },
                 )

@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -137,7 +138,8 @@ class FreezeLineTest {
 
     @Test
     fun aRestIsOfferedToThePantryFromTheDayThePlanFreezesIt() {
-        val keep = text(R.string.plans_freeze_keep)
+        // Said with what goes in and how much, as its short word alone does not say.
+        val keep = hasContentDescription(text(R.string.plans_freeze_keep_for, "Chicken breast", text(R.string.amount_g, "300")))
         // The rest goes in the freezer on 2026-11-17.
         var today by mutableStateOf("2026-11-16")
         compose.setContent {
@@ -146,9 +148,9 @@ class FreezeLineTest {
             }
         }
         // The day before: given then, the pantry would hold what was not even bought.
-        compose.onAllNodesWithText(keep).assertCountEquals(0)
+        compose.onAllNodes(keep).assertCountEquals(0)
         compose.keepScreenshot("plans-freeze-a-rest-of-a-later-day")
         today = "2026-11-17"
-        compose.onNodeWithText(keep).assertIsDisplayed()
+        compose.onNode(keep).assertIsDisplayed()
     }
 }

@@ -803,7 +803,7 @@ internal fun ShoppingItemRow(
             val said = stringResource(R.string.shopping_buy_packs, counted, item.name)
             AssistChip(
                 onClick = { packsBought(item)?.let(onChange) },
-                label = { Text(counted) },
+                label = { Text(counted, Modifier.unsaid()) },
                 enabled = !readOnly && !busy,
                 modifier = Modifier.padding(start = 52.dp).semantics { contentDescription = said },
             )

@@ -129,6 +129,7 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FIGURE_PLACE
 import net.whiteravens.dietapp.ui.components.MacroName
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.ScaleBar
 import net.whiteravens.dietapp.ui.components.dayScale
@@ -731,10 +732,7 @@ private fun MealSection(
                 }
             }
             if (state.canAdd) {
-                val addTo = stringResource(R.string.diary_add_to, name)
-                TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = addTo }) {
-                    Text(stringResource(R.string.diary_add))
-                }
+                NamedButton(stringResource(R.string.diary_add), stringResource(R.string.diary_add_to, name), onClick = onAdd)
             }
         }
         // A meal of the profile with nothing in it yet is its name and its button alone.

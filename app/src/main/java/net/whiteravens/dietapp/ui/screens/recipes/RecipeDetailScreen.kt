@@ -240,6 +240,7 @@ fun RecipeDetailScreen(
                         } else {
                             { line ->
                                 LineMarks(
+                                    line.name,
                                     favourite = prefs != null && line.ingredientId in prefs.preferences.favoriteIngredientIds,
                                     avoided = prefs != null && line.ingredientId in prefs.preferences.excludedIngredientIds,
                                     read = prefs != null,
@@ -294,21 +295,21 @@ private fun PrefsFor(profiles: List<String>, chosen: Int, read: Boolean, saving:
     failed?.let { ErrorBanner("${stringResource(R.string.recipe_prefs_save_failed)} ${errorMessage(it)}", Modifier.padding(bottom = 4.dp)) }
 }
 
-/** A line's ingredient marked as a favourite of the profile, or as one it avoids: each a toggle, as the web's two buttons are. */
+/** A line's ingredient, [name], marked as a favourite of the profile, or as one it avoids: each a toggle, as the web's two buttons are. */
 @Composable
-private fun LineMarks(favourite: Boolean, avoided: Boolean, read: Boolean, saving: Boolean, onToggle: (avoid: Boolean) -> Unit) {
+private fun LineMarks(name: String, favourite: Boolean, avoided: Boolean, read: Boolean, saving: Boolean, onToggle: (avoid: Boolean) -> Unit) {
     Row(Modifier.onceRead(read)) {
         IconToggleButton(checked = favourite, onCheckedChange = { onToggle(false) }, enabled = read && !saving) {
             Icon(
                 if (favourite) AppIcons.Star else AppIcons.StarOutline,
-                contentDescription = stringResource(R.string.recipe_mark_favorite),
+                contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.recipe_mark_favorite), name),
                 tint = if (favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         IconToggleButton(checked = avoided, onCheckedChange = { onToggle(true) }, enabled = read && !saving) {
             Icon(
                 AppIcons.Block,
-                contentDescription = stringResource(R.string.recipe_mark_avoid),
+                contentDescription = stringResource(R.string.plans_action_for, stringResource(R.string.recipe_mark_avoid), name),
                 tint = if (avoided) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

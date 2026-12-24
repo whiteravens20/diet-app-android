@@ -63,6 +63,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.LocalOnCard
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.confirmed
 import net.whiteravens.dietapp.ui.components.title
@@ -225,9 +226,7 @@ private fun Effects(effects: PlanEffects, onOpenList: (EffectList) -> Unit, onSh
             Text(stringResource(said), style = MaterialTheme.typography.bodyMedium)
             days.forEach { day ->
                 val named = stringResource(R.string.plans_effect_day, formatDayDate(day))
-                TextButton(onClick = { onShowDay(day) }, modifier = Modifier.semantics { contentDescription = named }) {
-                    Text(formatDayMonth(day))
-                }
+                NamedButton(formatDayMonth(day), named, onClick = { onShowDay(day) })
             }
         }
     }

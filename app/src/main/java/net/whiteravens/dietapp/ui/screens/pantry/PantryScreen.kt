@@ -652,7 +652,7 @@ private fun RowLines(row: PantryRow, name: String, waiting: Boolean, canKeep: Bo
             onClick = onKeep,
             enabled = canKeep,
             modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = label },
-        ) { Text(stringResource(R.string.pantry_still_good)) }
+        ) { Text(stringResource(R.string.pantry_still_good), Modifier.unsaid()) }
     }
     if (waiting) WaitingMark(Modifier.padding(top = 4.dp))
 }

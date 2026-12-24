@@ -15,7 +15,6 @@ import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -137,12 +136,13 @@ class RecipesTest {
 
         // The first line's ingredient marked as a favourite of the profile, then as one it avoids.
         val ingredient = Instance.recipeIngredients(account, recipeId).first()
-        val favourite = text(R.string.recipe_mark_favorite)
-        val avoid = text(R.string.recipe_mark_avoid)
-        screen.onAllNodesWithContentDescription(favourite)[0].performScrollTo().performClick()
+        // Each toggle says which ingredient it is of.
+        val favourite = hasContentDescription(text(R.string.plans_action_for, text(R.string.recipe_mark_favorite), ""), substring = true)
+        val avoid = hasContentDescription(text(R.string.plans_action_for, text(R.string.recipe_mark_avoid), ""), substring = true)
+        screen.onAllNodes(favourite)[0].performScrollTo().performClick()
         screen.waitForTheApi(30_000) { ingredient in Instance.preferredIngredients(account, profileId, "favoriteIngredientIds") }
-        screen.waitUntil(30_000) { screen.onAllNodes(hasContentDescription(avoid) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        screen.onAllNodesWithContentDescription(avoid)[0].performScrollTo().performClick()
+        screen.waitUntil(30_000) { screen.onAllNodes(avoid and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        screen.onAllNodes(avoid)[0].performScrollTo().performClick()
         screen.waitForTheApi(30_000) {
             ingredient in Instance.preferredIngredients(account, profileId, "excludedIngredientIds") &&
                 ingredient !in Instance.preferredIngredients(account, profileId, "favoriteIngredientIds")

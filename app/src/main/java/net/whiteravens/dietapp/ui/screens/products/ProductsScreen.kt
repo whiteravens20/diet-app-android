@@ -52,6 +52,7 @@ import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LabelChip
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.OPEN_FOOD_FACTS
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -209,7 +210,12 @@ private fun OwnProductCard(own: OwnProduct, asking: ProductsViewModel.Ask?, busy
             }
             // One named action, the change; sending, taking back and removing in the card's menu.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { viewModel.openOn(own) }, enabled = !busy) { Text(stringResource(R.string.products_edit)) }
+                NamedButton(
+                    stringResource(R.string.products_edit),
+                    stringResource(R.string.plans_action_for, stringResource(R.string.products_edit), product.name),
+                    onClick = { viewModel.openOn(own) },
+                    enabled = !busy,
+                )
                 Spacer(Modifier.weight(1f))
                 var menu by remember { mutableStateOf(false) }
                 Box {

@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,6 +44,7 @@ import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.DOT
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Secret
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.choiceBorder
@@ -175,12 +175,8 @@ private fun ProviderRow(provider: AiProviderConfig, enabled: Boolean, onChange: 
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onChange, modifier = Modifier.semantics { contentDescription = changing }) {
-                Text(stringResource(R.string.account_ai_change))
-            }
-            TextButton(onClick = onRemove, enabled = enabled, modifier = Modifier.semantics { contentDescription = described }) {
-                Text(stringResource(R.string.account_ai_remove), color = MaterialTheme.colorScheme.error)
-            }
+            NamedButton(stringResource(R.string.account_ai_change), changing, onClick = onChange)
+            NamedButton(stringResource(R.string.account_ai_remove), described, onClick = onRemove, enabled = enabled, color = MaterialTheme.colorScheme.error)
         }
         provider.baseUrl?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

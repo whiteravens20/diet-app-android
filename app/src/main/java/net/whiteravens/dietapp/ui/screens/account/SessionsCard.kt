@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
@@ -24,6 +23,7 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatMoment
 import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Text
 
 /**
@@ -109,9 +109,7 @@ private fun SessionRow(session: AccountSession, enabled: Boolean, onEnd: () -> U
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onEnd, enabled = enabled, modifier = Modifier.semantics { contentDescription = described }) {
-                Text(stringResource(R.string.account_session_end))
-            }
+            NamedButton(stringResource(R.string.account_session_end), described, onClick = onEnd, enabled = enabled)
         }
         if (session.current) AccentChip(stringResource(R.string.account_session_current), Modifier.padding(bottom = 4.dp))
         Text(

@@ -167,6 +167,7 @@ import net.whiteravens.dietapp.ui.components.Folded
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.NameAndTrail
+import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.PullToRead
@@ -3085,9 +3086,7 @@ internal fun FoodLeftLine(food: FoodLeft, onKeep: ((List<OpenPack>) -> Unit)? = 
             if (food.given) Fact(stringResource(R.string.plans_packs_in_pantry))
         } else {
             val giving = stringResource(R.string.plans_packs_keep_for, food.name, amountLabel(food.toGive.sumOf { it.left }.toDouble(), food.unit))
-            TextButton(onClick = { onKeep(food.toGive) }, modifier = Modifier.semantics { contentDescription = giving }) {
-                Text(stringResource(R.string.plans_packs_keep))
-            }
+            NamedButton(stringResource(R.string.plans_packs_keep), giving, onClick = { onKeep(food.toGive) })
         }
     }
 }
@@ -3129,11 +3128,7 @@ internal fun FreezeLine(rest: FrozenRest, onKeep: ((FrozenRest) -> Unit)?, today
                 Hint(stringResource(R.string.plans_freeze_in_pantry))
             } else if (rest.date <= today) {
                 val named = stringResource(R.string.plans_freeze_keep_for, rest.name, left)
-                TextButton(
-                    onClick = { onKeep?.invoke(rest) },
-                    enabled = onKeep != null,
-                    modifier = Modifier.semantics { contentDescription = named },
-                ) { Text(stringResource(R.string.plans_freeze_keep)) }
+                NamedButton(stringResource(R.string.plans_freeze_keep), named, onClick = { onKeep?.invoke(rest) }, enabled = onKeep != null)
             }
         }
         val portion = rest.portion?.takeIf { rest.left > it }
