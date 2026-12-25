@@ -87,6 +87,21 @@ class RecipeDetailViewModelTest {
         RecipeDetailViewModel(SavedStateHandle(mapOf("recipeId" to "soup")), recipes, profiles, favorites, queue)
 
     @Test
+    fun `the marks read again while an earlier read is on its way are the later answer's`() {
+        val favorites = favorites()
+        val (first, later) = CompletableDeferred<List<MarkedRecipe>>() to CompletableDeferred<List<MarkedRecipe>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { favorites.marked("bo", any()) } coAnswers { asked.removeFirst().await() }
+        val model = model(favorites)
+        model.shownAgain(cameToTheFront = false)
+
+        first.complete(listOf(marked("soup", "avoid")))
+        later.complete(emptyList())
+
+        assertNull(model.state.value.marks.single { it.profileId == "bo" }.sentiment)
+    }
+
+    @Test
     fun `a recipe of one's own is deleted once, and the screen is told to go back`() {
         coEvery { recipes.delete("soup") } returns Unit
         val model = model()

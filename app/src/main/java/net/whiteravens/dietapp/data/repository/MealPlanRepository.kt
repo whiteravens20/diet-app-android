@@ -162,10 +162,12 @@ class MealPlanRepository @Inject constructor(
     /**
      * Fetch one plan from the API and mirror it. A plan the API says is not there is gone, or is not
      * the account's: the copies of it and of its shopping lists go. A change of the plan answered while this was on its
-     * way is the newer of the two, and is what stays. Throws when offline.
+     * way, or an answer asked for after this one, is the newer of the two, and is what stays. It is kept as of when it was
+     * asked for: an application that speaks another language since has it named in the one before. Throws when offline.
      */
     suspend fun refreshPlan(id: String): MealPlan {
         val had = atHand[id]
+        val asked = System.currentTimeMillis()
         val plan = try {
             apiCall(json) { api.mealPlan(id) }
         } catch (e: ApiException) {
@@ -175,7 +177,7 @@ class MealPlanRepository @Inject constructor(
             }
             throw e
         }
-        return atHand[id]?.takeIf { it !== had && it.revision > plan.revision } ?: keep(plan)
+        return atHand[id]?.takeIf { it !== had && (it.revision > plan.revision || (it.syncedAt ?: 0L) > asked) } ?: keep(plan, asked)
     }
 
     /**
@@ -849,14 +851,13 @@ class MealPlanRepository @Inject constructor(
     }
 
     /**
-     * Keeps [plan] for offline use, and at hand, and gives it back as the app shows it, with what the change it answers did
-     * to the lists and the freezer and its undo; what is kept says nothing of a change.
+     * Keeps [plan] for offline use, and at hand, as it was [at], and gives it back as the app shows it, with what the change
+     * it answers did to the lists and the freezer and its undo; what is kept says nothing of a change.
      */
-    private suspend fun keep(plan: MealPlanDto): MealPlan {
-        val now = System.currentTimeMillis()
+    private suspend fun keep(plan: MealPlanDto, at: Long = System.currentTimeMillis()): MealPlan {
         val (written, shown) = withContext(work) { json.encodeToString(plan.copy(effects = null, undo = null)) to plan.toDomain() }
-        cache.upsertMealPlan(CachedMealPlan(id = plan.id, profileId = plan.profileId, json = written, syncedAt = now))
-        atHand.take(shown.copy(syncedAt = now, effects = null, undo = null))
+        cache.upsertMealPlan(CachedMealPlan(id = plan.id, profileId = plan.profileId, json = written, syncedAt = at))
+        atHand.take(shown.copy(syncedAt = at, effects = null, undo = null))
         return shown
     }
 

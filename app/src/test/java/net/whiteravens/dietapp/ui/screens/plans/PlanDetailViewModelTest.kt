@@ -378,6 +378,25 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `read again in another language while the first read is on its way, the plan stays as the later answer names it, whichever comes first`() {
+        val renamed = plan.copy(days = plan.days.map { day -> day.copy(meals = day.meals.map { it.copy(recipe = it.recipe?.copy(title = "Owsianka")) }) })
+        for (inTheirOrder in listOf(true, false)) {
+            val api = mockk<DietApiService>()
+            val (first, later) = CompletableDeferred<MealPlanDto>() to CompletableDeferred<MealPlanDto>()
+            val asked = ArrayDeque(listOf(first, later))
+            coEvery { api.mealPlan(plan.id) } coAnswers { asked.removeFirst().await() }
+            val model = speaking("en") { model(api, atHand = PlansAtHand().apply { take(plan.toDomain()) }) }
+            speaking("pl") { model.shownAgain(cameToTheFront = true) }
+            coVerify(exactly = 2) { api.mealPlan(plan.id) }
+
+            val answers = listOf({ first.complete(plan) }, { later.complete(renamed) })
+            (if (inTheirOrder) answers else answers.asReversed()).forEach { it() }
+
+            assertEquals(renamed.toDomain(), model.state.value.plan)
+        }
+    }
+
+    @Test
     fun `shown again after another screen, the plan is read again, and one that cannot be reached stays with changes waiting`() {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan

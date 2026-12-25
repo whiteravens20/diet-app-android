@@ -178,6 +178,25 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun `read again while an earlier read is on its way, the dashboard shows the later answer`() {
+        val users = mockk<UserRepository>()
+        val target = json.decodeFromString<CalorieCalculationDto>(fixture("profile-calories")).toDomain()
+        val (ala, made) = listOf(Profile("a", "Ala", "balanced", 4, 70.0, null), Profile("b", "Olek", "vegan", 3, 70.0, null))
+        coEvery { users.profiles() } returns listOf(ala)
+        coEvery { users.calorieTarget(any()) } returns target
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server)
+
+        val (first, later) = CompletableDeferred<List<Profile>>() to CompletableDeferred<List<Profile>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { users.profiles() } coAnswers { asked.removeFirst().await() }
+        repeat(2) { model.shownAgain(cameToTheFront = false) }
+        first.complete(listOf(ala))
+        later.complete(listOf(ala, made))
+
+        assertEquals(listOf(ala, made), model.state.value.profiles.map { it.profile })
+    }
+
+    @Test
     fun `coming back to the front right after the last read reads nothing, while a pull reads at once and ends with the answer`() {
         val users = mockk<UserRepository>()
         coEvery { users.profiles() } returns emptyList()

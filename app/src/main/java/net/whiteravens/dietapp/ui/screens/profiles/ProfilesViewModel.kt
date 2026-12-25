@@ -136,6 +136,9 @@ class ProfilesViewModel @Inject constructor(
     private val searching = mutableMapOf<Pair<String, IngredientList>, Job>()
     private val again = ReadingAnew()
 
+    /** The read of the profiles under way, which one asked for later ends: the older answer is not what is shown last. */
+    private var reading: Job? = null
+
     init {
         load()
     }
@@ -143,7 +146,8 @@ class ProfilesViewModel @Inject constructor(
     /** Reads the profiles again: on opening, on coming back from a form, and on asking. */
     fun load() {
         again.begun()
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             if (server.rules.value == null) launch { server.refresh() }
             val before = _state.value.list
             val unit = attempt { users.me() }.getOrNull()?.let { units.of(it.weightUnit) }

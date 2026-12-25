@@ -208,6 +208,20 @@ class NotificationsViewModelTest {
     }
 
     @Test
+    fun `read again while an earlier read is on its way, the list is the later answer's`() {
+        val model = NotificationsViewModel(notifications, users, queue, water, plans)
+        val (first, later) = CompletableDeferred<List<AccountNotification>>() to CompletableDeferred<List<AccountNotification>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { notifications.unread() } coAnswers { asked.removeFirst().await() }
+
+        repeat(2) { model.shownAgain(cameToTheFront = false) }
+        first.complete(listOf(alasReminder, olasReminder))
+        later.complete(listOf(olasReminder))
+
+        assertEquals(listOf(olasReminder), model.state.value.items)
+    }
+
+    @Test
     fun `shown again after another screen the list is read again, and a list that cannot be read keeps what was shown`() {
         val model = NotificationsViewModel(notifications, users, queue, water, plans)
         coEvery { notifications.unread() } returns listOf(olasReminder)

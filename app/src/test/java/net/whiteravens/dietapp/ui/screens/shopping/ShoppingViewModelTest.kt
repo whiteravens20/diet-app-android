@@ -191,6 +191,38 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun `the lists read again before the first answer for their plan came are those of the later answer`() {
+        val (first, later) = CompletableDeferred<List<ShoppingList>>() to CompletableDeferred<List<ShoppingList>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { lists.cachedForPlan("plan") } returns listOf(early)
+        coEvery { lists.refreshForPlan("plan") } coAnswers { asked.removeFirst().await() }
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
+        assertEquals(listOf(early), model.state.value.lists)
+
+        model.shownAgain(cameToTheFront = false)
+        val renamed = early.copy(totalEstimatedCalories = 1.0)
+        first.complete(listOf(early))
+        later.complete(listOf(renamed))
+
+        assertEquals(listOf(renamed), model.state.value.lists)
+    }
+
+    @Test
+    fun `the lists read again while an earlier read of them is on its way are those of the later answer`() {
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
+        val (first, later) = CompletableDeferred<List<ShoppingList>>() to CompletableDeferred<List<ShoppingList>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { lists.refreshForPlan("plan") } coAnswers { asked.removeFirst().await() }
+
+        repeat(2) { model.shownAgain(cameToTheFront = false) }
+        val renamed = early.copy(totalEstimatedCalories = 1.0)
+        first.complete(listOf(early))
+        later.complete(listOf(renamed))
+
+        assertEquals(listOf(renamed), model.state.value.lists)
+    }
+
+    @Test
     fun `read again, a plan the profile no longer has gives way to its newest, whose lists are read`() {
         val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
         val newer = MealPlanSummary("newer", "2026-10-20", 7, "balanced", Nutrition(2000.0, 100.0, 70.0, 220.0), 0.4, false)

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,6 +105,12 @@ class ShoppingViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val again = ReadingAnew()
+
+    /** The first read of the chosen plan's lists: one of all that is shown waits for it, so that its answer is the later. */
+    private var opening: Job? = null
+
+    /** The read of all that is shown under way, which one asked for later ends. */
+    private var reading: Job? = null
 
     // The list a link leads to, read by the route's names (`toRoute` needs Android's own classes, which the tests on
     // the JVM do not have): its profile, plan and list are chosen once they are read, the first opening only.
@@ -208,7 +215,8 @@ class ShoppingViewModel @Inject constructor(
         if (current.selectedProfileId == null && current.readError != null) return load()
         readProfilesAnew()
         val profileId = current.selectedProfileId ?: return
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             attempt { plans.plans(profileId) }.onSuccess { fresh ->
                 // The plans could be read: a failure said before goes, and the lists below say their own.
                 _state.update { if (it.selectedProfileId == profileId) it.copy(readError = null) else it }
@@ -222,6 +230,7 @@ class ShoppingViewModel @Inject constructor(
                 }
             }
             val planId = _state.value.selectedPlanId ?: return@launch _state.update { it.copy(pulled = false) }
+            opening?.join()
             val before = _state.value.lists
             attempt { lists.refreshForPlan(planId) }
                 .onSuccess { fresh ->
@@ -281,7 +290,7 @@ class ShoppingViewModel @Inject constructor(
 
     fun selectPlan(planId: String) {
         _state.update { it.copy(selectedPlanId = planId, lists = emptyList(), selectedListId = null, readError = null, error = null) }
-        viewModelScope.launch {
+        opening = viewModelScope.launch {
             _state.update { it.copy(listLoading = true) }
             val cached = lists.cachedForPlan(planId).newestFirst()
             if (cached.isNotEmpty()) {

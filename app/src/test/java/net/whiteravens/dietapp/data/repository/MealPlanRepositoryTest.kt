@@ -72,6 +72,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -80,11 +81,13 @@ import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
@@ -663,6 +666,66 @@ class MealPlanRepositoryTest {
         repeat(2) { runBlocking { plans.makeReady(kept.id) } }
         assertEquals(2, server.requestCount)
         assertFalse(atHand.inAnotherLanguage(atHand[kept.id]!!))
+    }
+
+    @Test
+    fun `an answer asked for before the application went over to another language is named in the one before, whenever it came`() {
+        val kept = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
+        val asked = CountDownLatch(1)
+        val spoken = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                asked.countDown()
+                spoken.await(10, TimeUnit.SECONDS)
+                return answer("meal-plan-target-moved")
+            }
+        }
+        var language = "en"
+        val atHand = PlansAtHand({ language }, System::currentTimeMillis)
+        val plans = repository(Cache(), atHand = atHand)
+
+        runBlocking {
+            val reading = async(Dispatchers.IO) { plans.refreshPlan(kept.id) }
+            asked.await(10, TimeUnit.SECONDS)
+            delay(2)
+            language = "pl"
+            assertNull(atHand[kept.id])
+            spoken.countDown()
+            reading.await()
+        }
+
+        assertTrue(atHand.inAnotherLanguage(atHand[kept.id]!!))
+    }
+
+    @Test
+    fun `an answer that comes after the answer of a later request gives way to it`() {
+        val kept = json.decodeFromString<MealPlanDto>(fixture("meal-plan-target-moved"))
+        val asked = CountDownLatch(1)
+        val later = CountDownLatch(1)
+        val first = AtomicBoolean(true)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (first.getAndSet(false)) {
+                    asked.countDown()
+                    later.await(10, TimeUnit.SECONDS)
+                }
+                return answer("meal-plan-target-moved")
+            }
+        }
+        val atHand = PlansAtHand()
+        val plans = repository(Cache(), atHand = atHand)
+
+        runBlocking {
+            val reading = async(Dispatchers.IO) { plans.refreshPlan(kept.id) }
+            asked.await(10, TimeUnit.SECONDS)
+            delay(2)
+            plans.refreshPlan(kept.id)
+            val shown = atHand[kept.id]
+            later.countDown()
+
+            assertSame(shown, reading.await())
+            assertSame(shown, atHand[kept.id])
+        }
     }
 
     @Test

@@ -112,6 +112,26 @@ class ProfilesViewModelTest {
     }
 
     @Test
+    fun `read again from a form while the first read is on its way, the profiles are those of the later answer`() = runTest(main) {
+        val (first, later) = CompletableDeferred<List<ProfileDetails>>() to CompletableDeferred<List<ProfileDetails>>()
+        val asked = ArrayDeque(listOf(first, later))
+        coEvery { profiles.profiles() } coAnswers { asked.removeFirst().await() }
+        val model = loaded()
+        runCurrent()
+        model.load()
+        runCurrent()
+
+        val renamed = kept.copy(figures = kept.figures.copy(name = "Ola"))
+        first.complete(listOf(kept))
+        runCurrent()
+        later.complete(listOf(renamed))
+        runCurrent()
+
+        assertEquals(listOf(renamed), model.state.value.list)
+        assertFalse(model.state.value.loading)
+    }
+
+    @Test
     fun `a change of preferences is shown at once, sends the part that changed alone and keeps the profile as the API answered`() = runTest(main) {
         val answered = CompletableDeferred<ProfileDetails>()
         val saved = kept.copy(figures = kept.figures.copy(allergens = listOf("dairy", "eggs")))

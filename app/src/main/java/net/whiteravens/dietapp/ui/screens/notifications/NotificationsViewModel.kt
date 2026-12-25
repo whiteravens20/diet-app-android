@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.notifications
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,6 +83,9 @@ class NotificationsViewModel @Inject constructor(
 
     private val again = ReadingAnew()
 
+    /** The read of the list under way, which one asked for later ends: the older answer is not what is shown last. */
+    private var reading: Job? = null
+
     init {
         load()
         followWaiting()
@@ -122,7 +126,8 @@ class NotificationsViewModel @Inject constructor(
 
     private fun read(showLoading: Boolean) {
         again.begun()
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             if (showLoading) _state.update { it.copy(loading = true, error = null) }
             val before = _state.value.items
             // A profile whose name cannot be read leaves its notifications without one, nothing more.
@@ -137,7 +142,7 @@ class NotificationsViewModel @Inject constructor(
                     }
                 }
                 .onFailure { e ->
-                    _state.update { if (showLoading || it.items.isEmpty()) it.copy(loading = false, error = e, pulled = false) else it.copy(pulled = false, offline = e is IOException) }
+                    _state.update { if (showLoading || it.items.isEmpty()) it.copy(loading = false, error = e, pulled = false) else it.copy(loading = false, pulled = false, offline = e is IOException) }
                 }
         }
     }

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -111,6 +112,9 @@ class RecipeDetailViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val again = ReadingAnew()
+
+    /** The read of the marks under way, which one asked for later ends: the older answer is not what is shown last. */
+    private var readingMarks: Job? = null
 
     init {
         load()
@@ -260,7 +264,8 @@ class RecipeDetailViewModel @Inject constructor(
      * read is not offered, so that no mark is written over unseen.
      */
     private fun readProfiles() {
-        viewModelScope.launch {
+        readingMarks?.cancel()
+        readingMarks = viewModelScope.launch {
             val before = _state.value.marks
             val kept = _state.value.profiles
             val found = attempt { profiles.profiles() }.getOrNull()

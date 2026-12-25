@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -163,6 +164,9 @@ class DashboardViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val again = ReadingAnew()
+
+    /** The read of the profiles under way, which one asked for later ends: the older answer is not what is shown last. */
+    private var reading: Job? = null
 
     /** How many times each profile's weights by day were read again after a change, by the profile's id. */
     private val daysRead = mutableMapOf<String, Int>()
@@ -449,7 +453,8 @@ class DashboardViewModel @Inject constructor(
 
     private fun read(showLoading: Boolean) {
         again.begun()
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             if (showLoading) _state.update { it.copy(loading = true, profiles = emptyList(), error = null) }
             val before = _state.value.profiles
             val account = async { attempt { users.me() }.getOrNull() }

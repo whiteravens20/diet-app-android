@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -268,6 +269,9 @@ class PlanDetailViewModel @Inject constructor(
 
     private val again = ReadingAnew()
 
+    /** The read of the plan under way, which one asked for later ends: the older answer is not what is shown last. */
+    private var reading: Job? = null
+
     /** The meals of one's own taken back while they waited: they leave the queue unsent. */
     private val withdrawn = mutableSetOf<Long>()
 
@@ -312,7 +316,8 @@ class PlanDetailViewModel @Inject constructor(
     private fun readAnew() {
         again.begun()
         val before = _state.value.plan
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             attempt { plans.refreshPlan(planId) }
                 .onSuccess { fresh ->
                     _state.update {
@@ -320,6 +325,7 @@ class PlanDetailViewModel @Inject constructor(
                         it.copy(plan = fresh, selectedDay = it.selectedDay.coerceIn(0, (fresh.days.size - 1).coerceAtLeast(0)), offline = false, pulled = false, readAt = System.currentTimeMillis())
                     }
                     if (likedIn != appLanguage()) readSwapChoices(fresh.profileId)
+                    if (fresh.joint != null) readProfileName(fresh.profileId)
                 }
                 .onFailure { e ->
                     _state.update {
@@ -386,7 +392,8 @@ class PlanDetailViewModel @Inject constructor(
      */
     fun load() {
         again.begun()
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             // The queue says what waits to be sent when it changes, and not again for a screen begun anew: that stays.
             _state.update { UiState(loading = true, aiOn = it.aiOn, waiting = it.waiting) }
             val cached = plans.cachedPlan(planId)
