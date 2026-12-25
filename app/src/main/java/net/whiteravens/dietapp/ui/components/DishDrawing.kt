@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -28,21 +29,27 @@ import net.whiteravens.dietapp.ui.theme.Motion
  * mask that takes the palette's colour.
  */
 enum class Dish(@param:DrawableRes val line: Int, @param:DrawableRes val fill: Int) {
-    PLATE(R.drawable.dish_plate_line, R.drawable.dish_plate_fill),
     SOUP(R.drawable.dish_soup_line, R.drawable.dish_soup_fill),
     SALAD(R.drawable.dish_salad_line, R.drawable.dish_salad_fill),
     SANDWICH(R.drawable.dish_sandwich_line, R.drawable.dish_sandwich_fill),
-    PORRIDGE_OR_DESSERT(R.drawable.dish_porridge_line, R.drawable.dish_porridge_fill),
+    PANCAKES(R.drawable.dish_pancakes_line, R.drawable.dish_pancakes_fill),
+    STEW(R.drawable.dish_stew_line, R.drawable.dish_stew_fill),
+    PASTA(R.drawable.dish_pasta_line, R.drawable.dish_pasta_fill),
+    PORRIDGE(R.drawable.dish_porridge_line, R.drawable.dish_porridge_fill),
+    YOGURT(R.drawable.dish_yogurt_line, R.drawable.dish_yogurt_fill),
+    FISH(R.drawable.dish_fish_line, R.drawable.dish_fish_fill),
+    MEAT(R.drawable.dish_meat_line, R.drawable.dish_meat_fill),
+    EGGS(R.drawable.dish_eggs_line, R.drawable.dish_eggs_fill),
+    PULSES(R.drawable.dish_pulses_line, R.drawable.dish_pulses_fill),
+    GRAINS(R.drawable.dish_grains_line, R.drawable.dish_grains_fill),
 }
 
-/** The dish of a recipe's [form] as the server gives it (`plate`, `soup`, `salad`, `sandwich`, `porridge_dessert`): a plate where it gives none, as the web has it. */
-fun dishOf(form: String?): Dish = when (form) {
-    "soup" -> Dish.SOUP
-    "salad" -> Dish.SALAD
-    "sandwich" -> Dish.SANDWICH
-    "porridge_dessert" -> Dish.PORRIDGE_OR_DESSERT
-    else -> Dish.PLATE
-}
+/**
+ * The drawing for a kind of dish as the server names it (the contract's `DishKind`). One of no kind of its own (`plate`:
+ * vegetables, cheese), one this version does not know and one an older instance does not name have the bowl of vegetables,
+ * which passes for no food the dish may not hold.
+ */
+fun dishOf(kind: String?): Dish = Dish.entries.firstOrNull { it.name.equals(kind, ignoreCase = true) } ?: Dish.SALAD
 
 /**
  * Where the web's window of a recipe has the drawing of its kind of dish: a field of the card's colour with the drawing
@@ -63,20 +70,18 @@ fun DishDrawing(dish: Dish?, modifier: Modifier = Modifier) {
             .padding(12.dp)
             .graphicsLayer { alpha = drawn },
     ) {
-        if (dish == null) return@Box
-        Image(
-            painterResource(dish.fill),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            colorFilter = ColorFilter.tint(primary.copy(alpha = 0.15f)),
-            modifier = Modifier.matchParentSize(),
-        )
-        Image(
-            painterResource(dish.line),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            colorFilter = ColorFilter.tint(primary.copy(alpha = 0.7f)),
-            modifier = Modifier.matchParentSize(),
-        )
+        if (dish != null) DishSketch(dish, primary.copy(alpha = 0.15f), primary.copy(alpha = 0.7f), Modifier.matchParentSize())
+    }
+}
+
+/**
+ * A [dish]'s drawing alone, on whatever it lies on: what the dish holds in [fill] and its line in [line], whole within
+ * the size its [modifier] gives. Decorative: a screen reader passes it by.
+ */
+@Composable
+fun DishSketch(dish: Dish, fill: Color, line: Color, modifier: Modifier = Modifier) {
+    Box(modifier) {
+        Image(painterResource(dish.fill), contentDescription = null, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(fill), modifier = Modifier.matchParentSize())
+        Image(painterResource(dish.line), contentDescription = null, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(line), modifier = Modifier.matchParentSize())
     }
 }

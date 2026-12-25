@@ -1355,6 +1355,8 @@ data class RecipeDto(
      * one the instance's model wrote, by itself as it was written.
      */
     val submitted: Boolean = false,
+    /** What is drawn for the dish, one of the contract's `DishKind`; null from an instance that does not say. */
+    val dish: String? = null,
     /** What the dish is: as set on it, or as its ingredients and title suggest; null from an instance that does not say. */
     val traits: DishTraitsDto? = null,
 )
@@ -3358,6 +3360,8 @@ data class DiaryPlanMealDto(
     val name: String,
     /** The recipe it is of; null for a meal of one's own. */
     val recipeId: String? = null,
+    /** What is drawn for its dish, as its recipe says it; null for a meal of one's own, and from an instance that does not say. */
+    val dish: String? = null,
     val eaten: Boolean,
     val nutrition: NutritionDto,
     /** A meal of a joint plan cooked in one pot: its figures are the planned portion, which a split comes only near. */

@@ -11,30 +11,22 @@ import org.junit.Test
 import java.io.File
 
 class DishTest {
-    /** The kinds of dish the API's contract says a recipe may be. */
-    private val forms = Json.parseToJsonElement(
+    /** The kinds of dish the API's contract may name. */
+    private val kinds = Json.parseToJsonElement(
         File(checkNotNull(System.getProperty("contract.dir")) { "The build sets contract.dir" }, "openapi.json").readText(),
     ).jsonObject.getValue("components").jsonObject.getValue("schemas").jsonObject
-        .getValue("RecipeForm").jsonObject.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
+        .getValue("DishKind").jsonObject.getValue("enum").jsonArray.map { it.jsonPrimitive.content }
 
     @Test
-    fun `each kind of dish the API's contract names has a drawing of its own`() {
-        assertEquals(Dish.entries.size, forms.size)
-        assertEquals(Dish.entries.toSet(), forms.map(::dishOf).toSet())
+    fun `each kind of dish the API's contract names has a drawing of its own, but a plate of none of the others`() {
+        assertEquals(kinds.toSet() - "plate", Dish.entries.map { it.name.lowercase() }.toSet())
+        assertEquals(Dish.entries.toSet(), (kinds - "plate").map(::dishOf).toSet())
     }
 
     @Test
-    fun `each kind is drawn as the web draws it`() {
-        assertEquals(Dish.PLATE, dishOf("plate"))
-        assertEquals(Dish.SOUP, dishOf("soup"))
-        assertEquals(Dish.SALAD, dishOf("salad"))
-        assertEquals(Dish.SANDWICH, dishOf("sandwich"))
-        assertEquals(Dish.PORRIDGE_OR_DESSERT, dishOf("porridge_dessert"))
-    }
-
-    @Test
-    fun `a recipe of no kind the server gives, or of one it does not know, is a plate`() {
-        assertEquals(Dish.PLATE, dishOf(null))
-        assertEquals(Dish.PLATE, dishOf("stew"))
+    fun `a dish of no kind of its own, of one this version does not know or of an older server has the bowl of vegetables`() {
+        assertEquals(Dish.SALAD, dishOf("plate"))
+        assertEquals(Dish.SALAD, dishOf("dumplings"))
+        assertEquals(Dish.SALAD, dishOf(null))
     }
 }
