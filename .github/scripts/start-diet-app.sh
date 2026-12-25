@@ -39,9 +39,14 @@ DIET_APP_IMAGE_TAG=${3:-$DIET_APP_IMAGE_TAG}
 mkdir -p "$dir"
 cd "$dir"
 
-raw="https://raw.githubusercontent.com/whiteravens20/diet-app/$DIET_APP_COMMIT"
-curl -fsSL "$raw/infra/docker-compose.prod.yml" -o docker-compose.yml
-curl -fsSL "$raw/.env.example" -o .env.example
+# A file of diet-app at that commit, with what else curl is told. GitHub answers with an error now and then: it is
+# asked again.
+file_of() {
+  curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "${@:2}" \
+    "https://raw.githubusercontent.com/whiteravens20/diet-app/$DIET_APP_COMMIT/$1"
+}
+file_of infra/docker-compose.prod.yml -o docker-compose.yml
+file_of .env.example -o .env.example
 
 admin_password=$(openssl rand -hex 16)
 sed -e "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(openssl rand -hex 32)|" \
@@ -95,7 +100,7 @@ fi
 
 # The products the journeys look for, in the table an import fills: no journey leaves the instance,
 # whose Open Food Facts is an address where nothing answers.
-curl -fsSL "$raw/apps/web/e2e/products.sql" |
+file_of apps/web/e2e/products.sql |
   compose exec -T postgres psql -U "$(sed -n 's/^POSTGRES_USER=//p' .env)" -d "$(sed -n 's/^POSTGRES_DB=//p' .env)" -v ON_ERROR_STOP=1 > /dev/null
 
 # Two accounts with notifications, their weights in kilograms: the bell's journey reads the first
