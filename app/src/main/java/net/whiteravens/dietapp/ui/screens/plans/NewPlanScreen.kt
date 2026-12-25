@@ -52,6 +52,7 @@ import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.FieldRow
+import net.whiteravens.dietapp.ui.components.ReadFailed
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -281,6 +282,8 @@ fun NewPlanScreen(onBack: () -> Unit, onMade: (String) -> Unit, viewModel: NewPl
                                 refusals = refusals,
                                 liked = state.liked,
                                 sets = state.sets,
+                                favoritesFailed = state.favoritesFailed,
+                                onReadFavorites = viewModel::readFavorites,
                                 defaultMaxRepeats = rules?.maxRepeatsPerRecipe,
                                 planMealCount = state.planMealCount,
                                 mealSlots = rules?.mealSlots.orEmpty(),
@@ -329,6 +332,8 @@ private fun AdvancedOptions(
     refusals: PlanRefusals,
     liked: List<MarkedRecipe>,
     sets: List<FavoriteSet>,
+    favoritesFailed: Throwable?,
+    onReadFavorites: () -> Unit,
     defaultMaxRepeats: Int?,
     planMealCount: Int,
     mealSlots: Map<Int, List<String>>,
@@ -420,10 +425,19 @@ private fun AdvancedOptions(
                         Text(stringResource(R.string.plans_advanced_may_give_way_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (!withoutDays) {
                             Text(stringResource(R.string.plans_advanced_per_day), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
+                            // Favourites that could not be read are not none: said once, over the days they are chosen in.
+                            favoritesFailed?.let { ReadFailed(it, onReadFavorites) }
                             form.dates.forEach { date ->
-                                DayOptions(date, form.day(date), dayProblems[date].orEmpty(), refusals.days[date].orEmpty(), liked, sets, planMealCount, mealSlots) { change ->
-                                    onEditDay(date, change)
-                                }
+                                DayOptions(
+                                    date,
+                                    form.day(date),
+                                    dayProblems[date].orEmpty(),
+                                    refusals.days[date].orEmpty(),
+                                    liked.takeIf { favoritesFailed == null || it.isNotEmpty() },
+                                    sets,
+                                    planMealCount,
+                                    mealSlots,
+                                ) { change -> onEditDay(date, change) }
                             }
                         }
                     }
@@ -453,7 +467,8 @@ private fun DayOptions(
     day: DayDraft,
     problems: Set<DayField>,
     refused: Map<DayField, FieldRefusal>,
-    liked: List<MarkedRecipe>,
+    /** The recipes a meal can be locked to; null where they could not be read. */
+    liked: List<MarkedRecipe>?,
     sets: List<FavoriteSet>,
     planMealCount: Int,
     mealSlots: Map<Int, List<String>>,
@@ -527,7 +542,7 @@ private fun DayOptions(
                             onSelect = { slot -> onEdit { it.copy(lockSlot = slot, lockRecipeId = null) } },
                         )
                         val slot = day.lockSlot
-                        if (slot != null) {
+                        if (slot != null && liked != null) {
                             val forSlot = liked.filter { slot in it.mealTypes }
                             if (forSlot.isEmpty()) {
                                 Text(stringResource(R.string.plans_advanced_no_favorites_for_lock), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

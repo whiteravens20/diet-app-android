@@ -113,6 +113,30 @@ class NewPlanViewModelTest {
     }
 
     @Test
+    fun `favourites or their sets that could not be read are said, not taken for none, until they are read again`() {
+        val failure = IOException("no network")
+        coEvery { favorites.sets(profile.id) } throws failure
+        val model = model()
+
+        assertFalse(model.state.value.loading)
+        assertEquals(failure, model.state.value.favoritesFailed)
+        assertEquals(listOf("oats"), model.state.value.liked.map { it.recipeId })
+
+        coEvery { favorites.marked(profile.id) } throws failure
+        coEvery { favorites.sets(profile.id) } returns listOf(FavoriteSet("s", "Weekday", mapOf("breakfast" to "oats")))
+        model.readFavorites()
+        assertEquals(failure, model.state.value.favoritesFailed)
+        // What was read before stays.
+        assertEquals(listOf("oats"), model.state.value.liked.map { it.recipeId })
+        assertEquals(listOf("Weekday"), model.state.value.sets.map { it.label })
+
+        coEvery { favorites.marked(profile.id) } returns listOf(MarkedRecipe("soup", "Soup", listOf("lunch"), "favorite", emptyList()))
+        model.readFavorites()
+        assertNull(model.state.value.favoritesFailed)
+        assertEquals(listOf("soup"), model.state.value.liked.map { it.recipeId })
+    }
+
+    @Test
     fun `the form shown again names the favourites in the language the application went over to, and keeps what it holds`() {
         val model = speaking("en") { model() }
         model.edit { it.copy(durationDays = "5") }

@@ -52,6 +52,8 @@ class HouseholdViewModel @Inject constructor(
         val profiles: List<Profile>,
         val plans: Map<String, List<MealPlanSummary>?> = emptyMap(),
         val chosen: Map<String, String?> = emptyMap(),
+        /** Why the plans of a profile could not be read, by its id. */
+        val unread: Map<String, Throwable> = emptyMap(),
     ) {
         /** The plans of [profileId] that have a day of the form's days; null while they are read. */
         fun offered(profileId: String): List<MealPlanSummary>? = plans[profileId]?.filter { plan ->
@@ -129,12 +131,18 @@ class HouseholdViewModel @Inject constructor(
      */
     fun startForm(profiles: List<Profile>, from: LocalDate = LocalDate.now(), to: LocalDate = from.plusDays(6), chosen: Map<String, String?> = emptyMap()) {
         _state.update { it.copy(form = Form(from, to, profiles, chosen = chosen), error = null) }
-        profiles.forEach { profile ->
-            viewModelScope.launch {
-                val read = attempt { plans.plans(profile.id).plans }.getOrDefault(emptyList())
-                    .sortedByDescending { it.startDate }
-                _state.update { it.copy(form = it.form?.let { form -> form.copy(plans = form.plans + (profile.id to read)) }) }
-            }
+        profiles.forEach { readPlans(it.id) }
+    }
+
+    /** Reads the plans of [profileId] for the form: those that could not be read are not none. */
+    fun readPlans(profileId: String) {
+        _state.update { it.copy(form = it.form?.let { form -> form.copy(unread = form.unread - profileId) }) }
+        viewModelScope.launch {
+            attempt { plans.plans(profileId).plans }
+                .onSuccess { read ->
+                    _state.update { it.copy(form = it.form?.let { form -> form.copy(plans = form.plans + (profileId to read.sortedByDescending { plan -> plan.startDate })) }) }
+                }
+                .onFailure { e -> _state.update { it.copy(form = it.form?.let { form -> form.copy(unread = form.unread + (profileId to e)) }) } }
         }
     }
 

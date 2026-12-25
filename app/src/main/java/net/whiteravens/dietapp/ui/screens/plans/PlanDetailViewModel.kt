@@ -177,6 +177,8 @@ class PlanDetailViewModel @Inject constructor(
         val swapWithPantry: Boolean = true,
         /** The recipes the profile marked and did not mark to avoid: the favourites a meal can be swapped to. */
         val liked: List<MarkedRecipe> = emptyList(),
+        /** Why the favourites could not be read, where none were before. */
+        val likedFailed: Throwable? = null,
         /** Whether the account has a model to ask; null until that is known. */
         val aiOn: Boolean? = null,
         /** The name of the plan's profile, of a joint plan: what its portion of a pot is called beside the other's; null until known. */
@@ -431,16 +433,23 @@ class PlanDetailViewModel @Inject constructor(
 
     /**
      * The favourites a meal can be swapped to, and whether a model can be asked: what fails to come
-     * leaves the picker as it is and the model's ask off, nothing more, until the plan is read again.
+     * leaves the picker as it is, saying why where it has none to show, and the model's ask off, until
+     * the plan is read again.
      */
     private fun readSwapChoices(profileId: String) {
         viewModelScope.launch {
             val language = appLanguage()
-            val liked = attempt { favorites.marked(profileId) }.getOrNull()?.filter { it.sentiment != "avoid" }
+            val marked = attempt { favorites.marked(profileId) }
+            val liked = marked.getOrNull()?.filter { it.sentiment != "avoid" }
             if (liked != null) likedIn = language
             val aiOn = attempt { users.me() }.getOrNull()?.let { it.aiMode != AiModes.NONE }
-            _state.update { it.copy(liked = liked ?: it.liked, aiOn = aiOn) }
+            _state.update { it.copy(liked = liked ?: it.liked, likedFailed = marked.exceptionOrNull().takeIf { likedIn == null }, aiOn = aiOn) }
         }
+    }
+
+    /** Reads the favourites again, asked where they could not be read. */
+    fun readFavorites() {
+        _state.value.plan?.let { readSwapChoices(it.profileId) }
     }
 
     /**

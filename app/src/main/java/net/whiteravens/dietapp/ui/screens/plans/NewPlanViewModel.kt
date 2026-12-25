@@ -71,6 +71,8 @@ class NewPlanViewModel @Inject constructor(
         /** The recipes the profile marked and did not mark to avoid: what a meal can be locked to. */
         val liked: List<MarkedRecipe> = emptyList(),
         val sets: List<FavoriteSet> = emptyList(),
+        /** Why the favourites or their sets could not be read. */
+        val favoritesFailed: Throwable? = null,
         val form: NewPlanForm = NewPlanForm(startDate = LocalDate.now()),
         val showProblems: Boolean = false,
         /** The fields the API refused in the last plan asked for, until each is changed. */
@@ -180,7 +182,26 @@ class NewPlanViewModel @Inject constructor(
         viewModelScope.launch {
             val marked = attempt { favorites.marked(profileId) }.getOrNull() ?: return@launch
             likedIn = language
-            _state.update { it.copy(liked = marked.filter { recipe -> recipe.sentiment != "avoid" }) }
+            _state.update { it.copy(liked = marked.filter(::mayBePlanned)) }
+        }
+    }
+
+    /** What a profile marked to avoid is nothing to put into a plan: the API would refuse it. */
+    private fun mayBePlanned(marked: MarkedRecipe) = marked.sentiment != "avoid"
+
+    /** Reads the favourites and their sets again, which the form could not read with the profile. */
+    fun readFavorites() {
+        _state.update { it.copy(favoritesFailed = null) }
+        viewModelScope.launch {
+            val sets = async { attempt { favorites.sets(profileId) } }
+            val marked = attempt { favorites.marked(profileId) }
+            _state.update {
+                it.copy(
+                    liked = marked.getOrNull()?.filter(::mayBePlanned) ?: it.liked,
+                    sets = sets.await().getOrDefault(it.sets),
+                    favoritesFailed = marked.exceptionOrNull() ?: sets.await().exceptionOrNull(),
+                )
+            }
         }
     }
 
@@ -189,8 +210,8 @@ class NewPlanViewModel @Inject constructor(
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             val target = async { attempt { users.calorieTarget(profileId) }.getOrNull() }
-            val marked = async { attempt { favorites.marked(profileId) }.getOrDefault(emptyList()) }
-            val sets = async { attempt { favorites.sets(profileId) }.getOrDefault(emptyList()) }
+            val marked = async { attempt { favorites.marked(profileId) } }
+            val sets = async { attempt { favorites.sets(profileId) } }
             // Whom the plan can be made together with: what fails to come leaves the field out.
             val others = async { attempt { profiles.profiles() }.getOrDefault(emptyList()).filter { it.id != profileId } }
             attempt { profiles.profile(profileId) }
@@ -202,9 +223,9 @@ class NewPlanViewModel @Inject constructor(
                             // The days start from the kinds of the profile's week.
                             form = it.form.copy(week = profile.figures.weekKinds),
                             profileTarget = target.await()?.dailyTarget?.roundToInt(),
-                            // What a profile marked to avoid is nothing to put into a plan: the API would refuse it.
-                            liked = marked.await().filter { recipe -> recipe.sentiment != "avoid" },
-                            sets = sets.await(),
+                            liked = marked.await().getOrDefault(emptyList()).filter(::mayBePlanned),
+                            sets = sets.await().getOrDefault(emptyList()),
+                            favoritesFailed = marked.await().exceptionOrNull() ?: sets.await().exceptionOrNull(),
                             others = others.await().map { other -> other.id to other.figures.name },
                             othersMeatless = others.await().filter { other -> other.preferences.meatlessBreakfasts }.map { it.id }.toSet(),
                             othersSweet = others.await().filter { other -> other.preferences.sweetBreakfasts }.map { it.id }.toSet(),

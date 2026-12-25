@@ -96,6 +96,29 @@ class HouseholdViewModelTest {
     }
 
     @Test
+    fun `a profile whose plans could not be read says why, not that it has none, until they are read again`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        coEvery { households.refresh() } returns emptyList()
+        val plans = mockk<MealPlanRepository>()
+        val failure = IOException("no network")
+        coEvery { plans.plans("adam") } returns MealPlanPage(listOf(plan("adams", today)), 1, 1, null)
+        coEvery { plans.plans("ewa") } throws failure
+        val model = HouseholdViewModel(households, plans, changeQueue())
+
+        model.startForm(listOf(adam, ewa))
+
+        assertEquals(mapOf("ewa" to failure), model.state.value.form!!.unread)
+        assertNull(model.state.value.form!!.offered("ewa"))
+        assertEquals(listOf("adams"), model.state.value.form!!.planIds)
+
+        coEvery { plans.plans("ewa") } returns MealPlanPage(listOf(plan("ewas", today)), 1, 1, null)
+        model.readPlans("ewa")
+
+        assertEquals(emptyMap<String, Throwable>(), model.state.value.form!!.unread)
+        assertEquals(listOf("adams", "ewas"), model.state.value.form!!.planIds)
+    }
+
+    @Test
     fun `a plan made together proposes the form on its days with its two plans chosen, and no plan of another profile`() {
         val households = mockk<HouseholdListRepository>(relaxed = true)
         coEvery { households.refresh() } returns emptyList()

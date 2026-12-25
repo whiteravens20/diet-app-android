@@ -38,6 +38,7 @@ import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.DateField
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.HowItWorks
+import net.whiteravens.dietapp.ui.components.ReadFailed
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.title
@@ -99,7 +100,9 @@ private fun HouseholdForm(form: HouseholdViewModel.Form, making: Boolean, viewMo
             enabled = !offered.isNullOrEmpty(),
             onChange = { ticked -> viewModel.choose(profile.id, if (ticked) offered?.firstOrNull()?.id else null) },
         )
+        val unread = form.unread[profile.id]
         when {
+            unread != null -> ReadFailed(unread, onAgain = { viewModel.readPlans(profile.id) })
             offered == null -> Skeleton(Modifier.fillMaxWidth().height(48.dp))
             offered.isEmpty() -> Text(stringResource(R.string.household_no_plan), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> ChoiceField(

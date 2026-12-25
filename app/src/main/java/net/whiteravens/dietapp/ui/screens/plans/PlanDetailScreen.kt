@@ -92,6 +92,7 @@ import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.domain.ThawParcel
+import net.whiteravens.dietapp.ui.components.ReadFailed
 import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
@@ -510,6 +511,8 @@ fun PlanDetailScreen(
             meal = meal,
             planDiet = plan.dietType,
             liked = state.liked,
+            failed = state.likedFailed,
+            onReadAgain = viewModel::readFavorites,
             onPick = { recipeId, showingAll ->
                 pickingFor = null
                 viewModel.offerSwap(meal.id, SwapAsk("favorite", favoriteRecipeId = recipeId, allowOffDiet = showingAll))
@@ -1915,6 +1918,9 @@ private val CustomMealFormSaver = listSaver<CustomMealForm, String>(
     restore = { CustomMealForm(it[0], it[1], it[2], it[3], it[4], it[5], it[6]) },
 )
 
+/** The three macronutrients of a meal of one's own: the width their fields of grams need side by side at the font's usual size. */
+internal val MACROS_SIDE_BY_SIDE = FieldRow(288.dp, 1f, 1f, 1f)
+
 /**
  * A meal of the user's own added to a day: its name, its time of day, what one serving holds and
  * how many servings it is, and whether it comes beside the day's [meals] or in the place of one of
@@ -1922,9 +1928,6 @@ private val CustomMealFormSaver = listSaver<CustomMealForm, String>(
  * anything is sent, so that nobody types the whole meal as one serving of several. A field the API
  * refused says why, from what came of the meal [sent] last.
  */
-/** The three macronutrients of a meal of one's own: the width their fields of grams need side by side at the font's usual size. */
-internal val MACROS_SIDE_BY_SIDE = FieldRow(288.dp, 1f, 1f, 1f)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CustomMealDialog(
@@ -2238,9 +2241,18 @@ private fun Change(label: String, hint: String?, enabled: Boolean = true, onClic
  * The profile's favourites a meal can be swapped to: those of the meal's time of day and the plan's
  * diet, or all of them where the user asks, each saying where it is of another time of day or off
  * the diet. Allergens, skipped ingredients and the mark to avoid hold either way; the API sees to it.
+ * Where they could not be read, why ([failed]).
  */
 @Composable
-private fun FavoritePicker(meal: Meal, planDiet: String, liked: List<MarkedRecipe>, onPick: (recipeId: String, showingAll: Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun FavoritePicker(
+    meal: Meal,
+    planDiet: String,
+    liked: List<MarkedRecipe>,
+    failed: Throwable?,
+    onReadAgain: () -> Unit,
+    onPick: (recipeId: String, showingAll: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var showingAll by rememberSaveable { mutableStateOf(false) }
     val offered = liked.filter { showingAll || (meal.slot in it.mealTypes && fitsDiet(it.dietTags, planDiet)) }
     AlertDialog(
@@ -2249,7 +2261,9 @@ private fun FavoritePicker(meal: Meal, planDiet: String, liked: List<MarkedRecip
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 CheckRow(label = stringResource(R.string.plans_show_all_favorites), checked = showingAll, onChange = { showingAll = it })
-                if (offered.isEmpty()) {
+                if (failed != null) {
+                    ReadFailed(failed, onReadAgain)
+                } else if (offered.isEmpty()) {
                     Hint(
                         if (showingAll) stringResource(R.string.plans_no_favorites)
                         else stringResource(R.string.plans_no_favorites_for_slot, mealTypeLabel(meal.slot)),

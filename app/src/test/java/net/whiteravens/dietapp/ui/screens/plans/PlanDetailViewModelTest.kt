@@ -803,6 +803,27 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `favourites that could not be read say why, not that there are none, until they are read again`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val failure = IOException("no network")
+        coEvery { favorites.marked(plan.profileId) } throws failure
+        val model = model(api)
+        assertEquals(failure, model.state.value.likedFailed)
+
+        coEvery { favorites.marked(plan.profileId) } returns liked
+        model.readFavorites()
+        assertNull(model.state.value.likedFailed)
+        assertEquals(listOf("oats"), model.state.value.liked.map { it.recipeId })
+
+        // Read once, they stay whatever comes of a later read.
+        coEvery { favorites.marked(plan.profileId) } throws failure
+        model.readFavorites()
+        assertNull(model.state.value.likedFailed)
+        assertEquals(listOf("oats"), model.state.value.liked.map { it.recipeId })
+    }
+
+    @Test
     fun `the favourites a meal can be swapped to are read again once the application speaks another language, as often as it takes, and no more`() {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan
