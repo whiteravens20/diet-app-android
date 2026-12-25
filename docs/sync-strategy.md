@@ -14,6 +14,9 @@ when one returns.
   switching between apps does not spend the API's limit of requests; at once as well where the
   app went over to another language since the last read, for the API names dishes and foods in the
   language asked for. There are no change cursors: one account's data is a few small pages.
+- Of two reads of a screen on their way at once the one asked for later says what is shown,
+  whichever is answered first: it ends the one before it. An answer that comes after a change made
+  on the screen meanwhile is left aside, since the change was answered after it was asked for.
 - What was read before the app went over to another language stays on the screen, its dishes and
   foods named in the earlier one, until the answer in the new one comes: without a network, until
   the next read that has one. A copy on the phone keeps the names it was read with in the same way.
