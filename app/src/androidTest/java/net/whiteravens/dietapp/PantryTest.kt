@@ -23,6 +23,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.opening
@@ -78,7 +79,7 @@ class PantryTest {
     /** Finds [name] in the window's search by a part of it, and picks it. */
     private fun pick(name: String) {
         screen.onNode(hasText(text(R.string.pantry_ingredient)) and hasSetTextAction()).performTextInput(name.take(4))
-        val found = hasText(name) and hasClickAction() and hasAnyAncestor(isDialog())
+        val found = hasShownText(name) and hasClickAction() and hasAnyAncestor(isDialog())
         screen.waitUntil(20_000) { screen.onAllNodes(found).fetchSemanticsNodes().isNotEmpty() }
         screen.putKeyboardAway()
         screen.onNode(found).performScrollTo().performClick()
@@ -173,7 +174,7 @@ class PantryTest {
         // row a food, changed there.
         screen.onNode(hasText(text(R.string.pantry_ingredient)) and hasSetTextAction()).performTextInput(egg.take(4))
         val heldNote = text(R.string.pantry_held_fresh, "").substringBefore("(").trim()
-        val held = hasText(egg) and hasText(heldNote, substring = true) and hasClickAction() and hasAnyAncestor(isDialog())
+        val held = hasShownText(egg) and hasText(heldNote, substring = true) and hasClickAction() and hasAnyAncestor(isDialog())
         screen.waitUntil(20_000) { screen.onAllNodes(held).fetchSemanticsNodes().isNotEmpty() }
         screen.putKeyboardAway()
         screen.keepScreenshot("pantry-held-fresh-found")
@@ -239,7 +240,7 @@ class PantryTest {
         awaitTheRows()
         screen.keepScreenshot("pantry-a-row-taken-out")
         screen.waitForTheApi { eggId !in Instance.pantry(account, profileId) }
-        screen.waitUntil(20_000) { screen.onAllNodesWithText(egg).fetchSemanticsNodes().isEmpty() }
+        screen.waitUntil(20_000) { screen.onAllNodes(hasShownText(egg)).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

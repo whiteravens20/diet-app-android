@@ -31,6 +31,7 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertLaidOutAs
 import net.whiteravens.dietapp.ui.screens.recipes.SERVINGS_AND_TIMES
 import net.whiteravens.dietapp.testing.clickFirst
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
@@ -94,7 +95,7 @@ class RecipesTest {
         screen.clickFirst(card)
 
         screen.waitForText(text(R.string.recipes_ingredients))
-        screen.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(ingredient))
+        screen.onNode(hasScrollToNodeAction()).performScrollToNode(hasShownText(ingredient))
         screen.waitForText(ingredient)
         screen.keepScreenshot("recipes-a-recipe")
 

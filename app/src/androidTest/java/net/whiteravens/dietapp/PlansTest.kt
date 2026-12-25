@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.asRead
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.opening
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertLaidOutAs
@@ -888,7 +889,7 @@ class PlansTest {
         screen.onNodeWithText("${text(R.string.plans_substitute_ingr)} ⇄").performClick()
         screen.waitForText(text(R.string.substitute_step_pick))
         // Looked for in the window alone: a meal behind it may be called as an ingredient is.
-        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasShownText(line) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.substitute_step_replace, line))
         // A field is a frame 48 dp high at the usual size of text, and grows with a larger one: the search, which has no
         // label and nothing under it, is that frame alone.
@@ -1150,9 +1151,9 @@ class PlansTest {
         screen.onNodeWithText("${text(R.string.plans_substitute_ingr)} ⇄").performClick()
         screen.waitForText(text(R.string.substitute_step_pick))
         // The window scrolls: what is tapped is scrolled into view first, or the tap lands beside it.
-        screen.onNode(hasText(line) and hasAnyAncestor(isDialog())).pressInSight()
+        screen.onNode(hasShownText(line) and hasAnyAncestor(isDialog())).pressInSight()
         screen.waitForText(text(R.string.substitute_catalogue_suggests))
-        screen.onAllNodes(hasText(substitute) and hasClickAction() and hasAnyAncestor(isDialog()))[0].pressInSight()
+        screen.onAllNodes(hasShownText(substitute) and hasClickAction() and hasAnyAncestor(isDialog()))[0].pressInSight()
         val accept = hasText(text(R.string.substitute_accept_change)) and hasAnyAncestor(isDialog())
         val apply = hasText(text(R.string.substitute_apply)) and isEnabled()
         screen.waitUntil(20_000) { screen.onAllNodes(accept).fetchSemanticsNodes().isNotEmpty() || screen.onAllNodes(apply).fetchSemanticsNodes().isNotEmpty() }

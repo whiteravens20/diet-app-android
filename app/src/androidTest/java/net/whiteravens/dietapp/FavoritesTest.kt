@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.plural
@@ -93,7 +94,7 @@ class FavoritesTest {
         inTheWindow(text(R.string.recipes_filters_apply))
         screen.scrollToText(plural(R.plurals.favorites_count, 1, 1))
         screen.scrollToText(second.second)
-        assertTrue(screen.onAllNodesWithText(first.second).fetchSemanticsNodes().isEmpty())
+        assertTrue(screen.onAllNodes(hasShownText(first.second)).fetchSemanticsNodes().isEmpty())
         screen.onNode(hasText(plural(R.plurals.recipes_filters_on, 1, 1)) and hasClickAction()).assertExists()
         screen.onNode(hasText(text(R.string.recipes_clear_filters)) and hasClickAction()).performClick()
         screen.scrollToText(plural(R.plurals.favorites_count, 2, 2))
