@@ -214,7 +214,6 @@ class ProfilesViewModel @Inject constructor(
     fun changeCuisines(profile: ProfileDetails, cuisines: List<String>) =
         change(profile, PreferencesChange(preferredCuisines = server.rules.value.cuisinesOffered.filter { it in cuisines }))
 
-    /** Adds [ingredient] to one of [profile]'s lists, and empties that list's search. */
     /** A result of a picker's search ticked, or unticked. */
     fun tick(profileId: String, list: IngredientList, id: String) {
         val key = profileId to list

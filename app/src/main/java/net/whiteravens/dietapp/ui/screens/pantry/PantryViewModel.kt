@@ -465,10 +465,6 @@ class PantryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Sends what [change] says of [row]; the row is shown as the API then keeps it. Something put in
-     * that waits to be sent is not changed until it is.
-     */
     /** Opens the "Nadal dobre" window of [row], fresh stock past its day. */
     fun openKeep(row: PantryRow) = _state.update { it.copy(keeping = row, keepDay = null, keepFailure = null, keepSending = false) }
 
@@ -491,6 +487,10 @@ class PantryViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Sends what [change] says of [row]; the row is shown as the API then keeps it. Something put in
+     * that waits to be sent is not changed until it is.
+     */
     fun change(row: PantryRow, change: PantryChange) {
         val profileId = _state.value.profileId ?: return
         if (change.isEmpty || _state.value.busy || row.id in _state.value.waitingAdditions) return

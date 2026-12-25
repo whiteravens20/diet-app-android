@@ -1621,15 +1621,15 @@ data class RecipePage(
     val totalPages: Int,
 )
 
+/** [packs] of a row's packs, bought from the day [from] (yyyy-MM-dd) on at the earliest: bought sooner, they would no longer keep. */
+data class BuyLater(val packs: Int, val from: String)
+
 /**
  * A row of a shopping list: one ingredient summed across the meals of the list's days, every
  * quantity in [unit]. What is at home ([atHome]) starts at what the pantry had when the list was
  * made and is the user's to correct; [purchasedQuantity] is everything the user has for the row,
  * the part at home included, and null until the row is first changed.
  */
-/** [packs] of a row's packs, bought from the day [from] (yyyy-MM-dd) on at the earliest: bought sooner, they would no longer keep. */
-data class BuyLater(val packs: Int, val from: String)
-
 data class ShoppingItem(
     val id: String,
     val name: String,

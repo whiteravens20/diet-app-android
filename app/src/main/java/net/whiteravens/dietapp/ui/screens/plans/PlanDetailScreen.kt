@@ -2805,7 +2805,6 @@ private fun OffTargetDialog(
     )
 }
 
-/** A chip for what is to be borne in mind: a day off its target, a recipe off the diet, a meal outside a limit. */
 /** What the freezer holds of a plan's foods that the plan leaves there, and why: each package it does not thaw. */
 @Composable
 internal fun StaysFrozenLines(kept: List<FrozenKept>) {
@@ -2882,6 +2881,7 @@ private fun causeOf(cause: MacrosOffCause): String = when (cause) {
     MacrosOffCause.Diet -> stringResource(R.string.plans_macros_cause_diet)
 }
 
+/** A chip for what is to be borne in mind: a day off its target, a recipe off the diet, a meal outside a limit. */
 @Composable
 private fun CautionChip(text: String) {
     LabelChip(text = text, container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer)

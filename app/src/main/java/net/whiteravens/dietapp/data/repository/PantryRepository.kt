@@ -136,14 +136,14 @@ class PantryRepository @Inject constructor(
      */
     suspend fun clear(profileId: String, frozen: Boolean) = apiCall(json) { api.clearPantry(profileId, frozen) }
 
+    /** The size to freeze row [id] in, from the profile's plans; asked of the server, never kept. */
+    suspend fun portion(id: String): PantryPortion = apiCall(json) { api.pantryRowPortion(id) }.let { PantryPortion(it.portion, it.unit) }
+
     /**
      * Puts the fresh row [id] of [profileId]'s pantry into the freezer on [today], split into [portions] packages: the
      * pantry as it is then, or kept to be sent in its turn, under a key that has the server freeze it once however often
      * it is sent.
      */
-    /** The size to freeze row [id] in, from the profile's plans; asked of the server, never kept. */
-    suspend fun portion(id: String): PantryPortion = apiCall(json) { api.pantryRowPortion(id) }.let { PantryPortion(it.portion, it.unit) }
-
     suspend fun freeze(profileId: String, id: String, portions: Int, today: LocalDate): Submitted<List<PantryRow>> {
         val queued = QueuedChange.PantryFrozen(profileId, id, UUID.randomUUID().toString(), frozenUntil(today).toString(), portions)
         return queue.submit(queued) { send(queued) }

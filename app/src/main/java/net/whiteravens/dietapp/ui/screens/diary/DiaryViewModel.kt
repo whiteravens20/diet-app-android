@@ -822,13 +822,13 @@ class DiaryViewModel @Inject constructor(
 
     fun chooseCopyFrom(day: LocalDate) = _state.update { it.copy(copyFrom = day) }
 
-    /** Copies what was eaten on the chosen day into the day shown; what came here is not copied again by a second press. */
     /** Opens the window that copies another day into the one shown. */
     fun openCopy() = _state.update { it.copy(copyOpen = true, copied = null, failed = null) }
 
     /** Closes it, nothing copied. */
     fun closeCopy() = _state.update { it.copy(copyOpen = false) }
 
+    /** Copies what was eaten on the chosen day into the day shown; what came here is not copied again by a second press. */
     fun copy() {
         val current = _state.value
         val profileId = current.profileId ?: return

@@ -50,7 +50,6 @@ class FavoritesTest {
     @After
     fun backOnline() = screen.airplaneMode(false)
 
-    /** Picks [option] in the list a field of choices opened. */
     /** Presses [words] in the window in front. */
     private fun inTheWindow(words: String) = screen.onNode(hasText(words) and hasAnyAncestor(isDialog())).pressInSight()
 

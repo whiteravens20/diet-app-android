@@ -974,7 +974,6 @@ object Instance {
             .first { it.getString("name") == name }.getDouble("alreadyHaveQuantity")
     }
 
-    /** The rows of the shopping list of [planId] in [language], by name, and whether each is ticked. */
     /** The rows of the account's newest household list, by name, ticked or not; empty where it has none. */
     fun householdRows(account: Account, language: String): Map<String, Boolean> {
         val lists = JSONArray(send("GET", "household-lists", null, account.accessToken, 200, language))
@@ -1030,6 +1029,7 @@ object Instance {
         }.toMap()
     }
 
+    /** The rows of the shopping list of [planId] in [language], by name, and whether each is ticked. */
     fun shoppingRows(account: Account, planId: String, language: String): Map<String, Boolean> {
         val lists = JSONArray(send("GET", "shopping-lists?planId=$planId", null, account.accessToken, 200, language))
         val groups = lists.getJSONObject(0).getJSONArray("groups")

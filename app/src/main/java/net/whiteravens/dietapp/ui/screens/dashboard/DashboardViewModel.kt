@@ -244,11 +244,6 @@ class DashboardViewModel @Inject constructor(
 
     fun load() = read(showLoading = true)
 
-    /**
-     * Reads the profiles again when the screen is shown again, from a profile made or changed
-     * elsewhere, keeping what is shown until the answer is there; nothing while the first reading runs,
-     * and on coming back to the front only as often as [ReadingAnew] lets it.
-     */
     /** Shows [profileId]'s dashboard, as its chip or a reminder of its water or weights picks it. */
     fun pickProfile(profileId: String) = _state.update { it.copy(picked = profileId) }
 
@@ -257,6 +252,11 @@ class DashboardViewModel @Inject constructor(
         attempt { plans.makeReady(id) }
     }
 
+    /**
+     * Reads the profiles again when the screen is shown again, from a profile made or changed
+     * elsewhere, keeping what is shown until the answer is there; nothing while the first reading runs,
+     * and on coming back to the front only as often as [ReadingAnew] lets it.
+     */
     fun shownAgain(cameToTheFront: Boolean) {
         if (!_state.value.loading && again.due(cameToTheFront)) read(showLoading = false)
     }

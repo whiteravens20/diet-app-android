@@ -81,20 +81,20 @@ class DiaryTest {
         screen.waitForScreen(text(R.string.diary_title))
     }
 
-    /** The way back, wherever the list was scrolled to: a header scrolled far enough is no longer composed. */
-    /** The day's button to add to it, reached first: the day's water card stands above it. */
     /** The unit of an amount in the window, chosen as it is called there. */
     private fun chooseUnit(name: String) {
         screen.onNode(hasText(text(R.string.diary_unit)) and hasAnyAncestor(isDialog())).pressInSight()
         screen.onNode(hasText(name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
     }
 
+    /** The day's button to add to it, reached first: the day's water card stands above it. */
     private fun pressAdd() {
         val add = hasText(text(R.string.diary_add_title)) and hasClickAction()
         screen.scrollTo(add)
         screen.onNode(add).performScrollTo().performClick()
     }
 
+    /** The way back, wherever the list was scrolled to: a header scrolled far enough is no longer composed. */
     private fun goBack() {
         screen.scrollTo(hasContentDescription(text(R.string.common_back)))
         screen.onNodeWithContentDescription(text(R.string.common_back)).performClick()

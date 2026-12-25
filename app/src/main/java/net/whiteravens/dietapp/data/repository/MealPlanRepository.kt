@@ -195,7 +195,6 @@ class MealPlanRepository @Inject constructor(
         return answer.toDomain()
     }
 
-    /** The days a profile's plans hold from [from] to [to]: what a calendar of them shows. */
     /** What the profile's plan of the moment comes to; null for a profile with no plan. */
     suspend fun overview(profileId: String): PlanOverview? = apiCall(json) { api.planOverview(profileId) }.overview?.let {
         PlanOverview(
@@ -221,6 +220,7 @@ class MealPlanRepository @Inject constructor(
         )
     }
 
+    /** The days a profile's plans hold from [from] to [to]: what a calendar of them shows. */
     suspend fun calendar(profileId: String, from: LocalDate, to: LocalDate): List<PlanCalendarDay> =
         apiCall(json) { api.planCalendar(profileId, from.toString(), to.toString()) }.days.map {
             PlanCalendarDay(
@@ -607,10 +607,6 @@ class MealPlanRepository @Inject constructor(
         kept(apiCall(json) { api.undoLeftover(planId, mealId, forAll = true.takeIf { forAll }) })
 
     /**
-     * Says how a shared meal is cooked, in both plans: each portion [apart], or in one pot. It needs
-     * the network; the plan as the server then has it is kept and given back.
-     */
-    /**
      * Says how the dishes both people of the joint plan [planId] eat are cooked, [apart] or in one pot: from today, the
      * meals neither ate, and the plan's own setting; with [date], that day alone. It needs the network.
      */
@@ -619,6 +615,10 @@ class MealPlanRepository @Inject constructor(
         return keep(plan)
     }
 
+    /**
+     * Says how a shared meal is cooked, in both plans: each portion [apart], or in one pot. It needs
+     * the network; the plan as the server then has it is kept and given back.
+     */
     suspend fun setApart(planId: String, sharedMealId: String, apart: Boolean): MealPlan {
         val plan = apiCall(json) { api.setSharedMeal(planId, sharedMealId, SetSharedMealRequest(apart)) }
         return keep(plan)
