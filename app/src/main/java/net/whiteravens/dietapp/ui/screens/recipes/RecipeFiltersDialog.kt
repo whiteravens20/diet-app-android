@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,38 @@ import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.goesAlong
 import net.whiteravens.dietapp.ui.components.title
 
+/** The filters as chosen, not applied yet, over a turn of the phone; the figures are kept as they are typed. */
+private val ChosenFilterSaver = listSaver<RecipeFilter, Any?>(
+    save = {
+        listOf(
+            it.search,
+            it.dietType,
+            it.mealType,
+            it.difficulty,
+            it.cuisine,
+            it.profileId,
+            it.marked,
+            it.favoriteIngredients,
+            it.withoutAllergens,
+            it.ingredients.flatMap { one -> listOf(one.id, one.name, one.category) },
+        )
+    },
+    restore = {
+        RecipeFilter(
+            search = it[0] as String,
+            dietType = it[1] as String?,
+            mealType = it[2] as String?,
+            difficulty = it[3] as String?,
+            cuisine = it[4] as String?,
+            profileId = it[5] as String?,
+            marked = it[6] as String?,
+            favoriteIngredients = it[7] as Boolean,
+            withoutAllergens = (it[8] as List<*>).map { one -> one as String },
+            ingredients = (it[9] as List<*>).chunked(3) { (id, name, category) -> IngredientChoice(id as String, name as String, category as String) },
+        )
+    },
+)
+
 /**
  * Every way the library can be narrowed, as the web's page has them: the diet, the meal, the
  * difficulty, the energy and the time of a serving; behind "More filters" the cuisine, what a
@@ -84,7 +117,7 @@ internal fun RecipeFiltersDialog(
     onApply: (RecipeFilter) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var draft by remember(filter) { mutableStateOf(filter) }
+    var draft by rememberSaveable(filter, stateSaver = ChosenFilterSaver) { mutableStateOf(filter) }
     // The figures as typed, read when the filters are applied.
     var calories by rememberSaveable { mutableStateOf(filter.maxCalories?.toString().orEmpty()) }
     var minutes by rememberSaveable { mutableStateOf(filter.maxPrepMinutes?.toString().orEmpty()) }

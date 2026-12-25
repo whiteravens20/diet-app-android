@@ -118,7 +118,8 @@ private fun ThawPicker(
     onSave: (List<Pair<ThawFood, ThawParcel>>) -> Unit,
 ) {
     val rows = pending.flatMap { food -> food.parcels.map { food to it } }
-    var ticked by remember { mutableStateOf(setOf<Int>()) }
+    // By their places among the rows.
+    var ticked by rememberSaveable { mutableStateOf(listOf<Int>()) }
     var empty by remember { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     AlertDialog(

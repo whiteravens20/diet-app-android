@@ -57,6 +57,10 @@
 -keep class net.whiteravens.dietapp.domain.Expenditure { *; }
 -keep class net.whiteravens.dietapp.ui.components.ExpenditureCardKt { *** ExpenditureProposal(...); }
 -keep class net.whiteravens.dietapp.ui.screens.profiles.ProfileChoices { *; }
+-keep class net.whiteravens.dietapp.ui.screens.recipes.RecipeFiltersDialogKt { *** RecipeFiltersDialog(...); }
+-keep class net.whiteravens.dietapp.ui.screens.recipes.RecipesViewModel$IngredientSearch { *; }
+-keep class net.whiteravens.dietapp.domain.RecipeFilter { *; }
+-keep class net.whiteravens.dietapp.domain.IngredientChoice { *; }
 -keep class net.whiteravens.dietapp.ui.screens.recipes.RecipeFormScreenKt { *** getSERVINGS_AND_TIMES(); *** getDIFFICULTY_AND_CUISINE(); }
 -keep class net.whiteravens.dietapp.ui.components.SideBySideKt { *** SideBySide(...); }
 -keep class net.whiteravens.dietapp.ui.components.ListMotionKt { *** RowMotion(...); *** GoingRow(...); }

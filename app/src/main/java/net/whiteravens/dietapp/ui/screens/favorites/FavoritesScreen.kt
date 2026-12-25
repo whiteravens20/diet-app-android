@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -292,10 +293,16 @@ private fun SearchAndFilters(query: String, onQuery: (String) -> Unit, filter: F
     }
 }
 
+/** The filters as chosen, not applied yet, over a turn of the phone. */
+private val ChosenFilterSaver = listSaver<FavoriteFilter, String?>(
+    save = { listOf(it.search, it.mealType, it.sentiment, it.tag, it.sort) },
+    restore = { FavoriteFilter(search = it[0].orEmpty(), mealType = it[1], sentiment = it[2], tag = it[3], sort = it[4] ?: FavoriteFilter.NEWEST) },
+)
+
 /** The meal, how a recipe is marked, a tag of the profile's and the order, as chips in a window, applied together. */
 @Composable
 private fun FavoriteFiltersDialog(filter: FavoriteFilter, tags: List<String>, onApply: (FavoriteFilter) -> Unit, onDismiss: () -> Unit) {
-    var draft by remember(filter) { mutableStateOf(filter) }
+    var draft by rememberSaveable(filter, stateSaver = ChosenFilterSaver) { mutableStateOf(filter) }
     val any = stringResource(R.string.favorites_any)
     ScreenDialog(onDismiss) {
         Column(
