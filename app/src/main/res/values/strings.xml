@@ -116,16 +116,32 @@
         <item quantity="one">%1$s\u00A0meal\u00A0a\u00A0day</item>
         <item quantity="other">%1$s\u00A0meals\u00A0a\u00A0day</item>
     </plurals>
-    <string name="dashboard_more">Week, macros and favourite sets</string>
+    <string name="dashboard_more">Plan, week, macros and favourite sets</string>
     <string name="dashboard_more_diary">Week and macros</string>
+    <string name="dashboard_eaten_today">%1$s of\u00A0%2$s\u00A0kcal eaten today</string>
+    <!-- %1$s is a meal's name as it stands inside a sentence, from meal_said_…: "Next meal: breakfast". -->
+    <string name="today_next">Next meal: %1$s</string>
+    <!-- As above, of a meal whose time has gone by and that is not marked eaten, once nothing is left after it. -->
+    <string name="today_left">Left for today: %1$s</string>
+    <string name="today_protein">%1$s\u00A0g protein</string>
+    <string name="today_recipe">Recipe</string>
+    <string name="today_all_eaten">All of today\'s meals are eaten</string>
+    <string name="today_no_plan">No plan for today</string>
+    <string name="today_no_plan_body">Make a plan, and the meal whose time has come shows here.</string>
+    <string name="today_next_plan">Next plan: %1$s</string>
+    <string name="today_skipped">The plan skips this day</string>
+    <string name="meal_said_breakfast">breakfast</string>
+    <string name="meal_said_second_breakfast">second breakfast</string>
+    <string name="meal_said_lunch">lunch</string>
+    <string name="meal_said_snack">snack</string>
+    <string name="meal_said_dinner">dinner</string>
+    <string name="weight_line_title">Weight</string>
     <string name="dashboard_macro_split">Target macro split</string>
     <string name="overview_title_active">The plan under way</string>
     <string name="overview_title_upcoming">The plan that begins next</string>
     <string name="overview_title_past">The plan that ended last</string>
     <string name="overview_span">%1$s · %2$s</string>
     <string name="overview_open">Open the plan</string>
-    <string name="overview_none">No plan yet</string>
-    <string name="overview_none_body">Make a plan for this profile, and this is where it says how the plan stands against its target.</string>
     <string name="overview_none_cta">Make a plan</string>
     <string name="overview_new_plan">Make a new one</string>
     <string name="overview_details">Plan details</string>
@@ -943,7 +959,6 @@
     <string name="pantry_err_still_good">Could not save that it is still good.</string>
 
     <!-- Weight log -->
-    <string name="weight_title">Weight log</string>
     <string name="weight_today">Today\'s weight (%1$s)</string>
     <string name="weight_log">Log</string>
     <string name="weight_logging">Logging…</string>
@@ -2067,7 +2082,6 @@
     <string name="diary_previous_day">Previous day</string>
     <string name="diary_next_day">Next day</string>
     <string name="diary_today">Today</string>
-    <string name="diary_today_title">Today</string>
     <string name="diary_open">Diary</string>
     <string name="diary_add">Add</string>
     <string name="diary_add_to">Add an entry to %1$s</string>
@@ -2096,6 +2110,8 @@
     <string name="macros_carbs_less_fibre_target_band">carbs less fibre %1$s–\u2060%2$s g</string>
     <string name="macros_carbs_less_fibre_target_ceiling">carbs less fibre at most %1$s g</string>
     <string name="carbs_less_fibre">Carbs less fibre</string>
+    <!-- A macronutrient and where the day stands on it: "Carbs less fibre: below the range 51–102 g". -->
+    <string name="diary_macro_stands">%1$s: %2$s</string>
     <string name="diary_of_target">of %1$s g</string>
     <string name="diary_of_least_under">below the minimum of %1$s g</string>
     <string name="diary_of_least_in">at least %1$s g</string>

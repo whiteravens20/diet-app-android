@@ -58,7 +58,8 @@ and pointing it at a server of your own, is in [docs/INSTALL.md](docs/INSTALL.md
 
 - **Your own server** — sign in or create an account on the Diet App instance you run; the address can be changed in
   the app.
-- **Dashboard** — a profile's target of the day, with what was eaten and the plan under way.
+- **Dashboard** — what a profile ate today against its target, the meal to eat next, marked eaten at a press, and the
+  day's other meals.
 - **Meal plans** — the plans of a profile and a month of them as a calendar; a new plan, a meal swapped, a day set
   apart, meals marked eaten.
 - **Diary** — what a profile ate on a day, planned or not, with barcodes scanned by the camera.

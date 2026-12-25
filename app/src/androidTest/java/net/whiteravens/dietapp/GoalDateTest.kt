@@ -24,6 +24,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.waitForTheDay
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.weightIn
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
@@ -132,7 +133,7 @@ class GoalDateTest {
         }
 
         screen.startSignedIn(account)
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
         press(text(R.string.dashboard_more))
         screen.scrollTo(hasText(said, substring = true))
         screen.keepScreenshot("goal-date-week")

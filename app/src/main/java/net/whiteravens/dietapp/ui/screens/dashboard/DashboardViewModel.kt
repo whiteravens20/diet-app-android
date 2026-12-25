@@ -19,6 +19,7 @@ import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.DiaryRepository
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.repository.NotificationRepository
+import net.whiteravens.dietapp.data.repository.PantryRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
 import net.whiteravens.dietapp.data.repository.WeightRepository
@@ -29,15 +30,20 @@ import net.whiteravens.dietapp.data.sync.Waiting
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.CalorieTarget
 import net.whiteravens.dietapp.domain.DiaryDay
+import net.whiteravens.dietapp.domain.DiaryPlanMeal
+import net.whiteravens.dietapp.domain.EatenOf
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.PlanOverview
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.WeightEntry
 import net.whiteravens.dietapp.domain.WeightPoint
+import net.whiteravens.dietapp.ui.common.PantryQuestion
+import net.whiteravens.dietapp.ui.common.PantryQuestions
 import net.whiteravens.dietapp.ui.common.ReadingAnew
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
 import net.whiteravens.dietapp.ui.screens.diary.isOfADiary
+import net.whiteravens.dietapp.ui.screens.diary.mealsWithWaiting
 import net.whiteravens.dietapp.ui.screens.diary.waitingOverDay
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnits
@@ -65,10 +71,13 @@ class DashboardViewModel @Inject constructor(
     private val diary: DiaryRepository,
     private val units: WeightUnits,
     server: ServerRepository,
+    pantry: PantryRepository,
 ) : ViewModel() {
     /** What the instance says of itself; null until it was read. Whether it offers products says whether the camera is offered. */
     val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
+    /** What a meal marked eaten here takes off the pantry, asked as the diary asks it. */
+    val pantryQuestions = PantryQuestions(viewModelScope, pantry)
 
     /**
      * A profile, its calorie target or why there is none to show, what its plan of the moment
@@ -90,7 +99,10 @@ class DashboardViewModel @Inject constructor(
         val today: DiaryDay? = null,
         val todayError: Throwable? = null,
         val keptOnly: Boolean = false,
-    )
+    ) {
+        /** [today] while it is: a day read before midnight is not today's, however long the application stays open. */
+        val dayNow: DiaryDay? get() = today?.takeIf { it.date == LocalDate.now().toString() }
+    }
 
     /** What is typed into a profile's weight log, what is on its way to the API, and what went wrong. */
     data class WeightLog(
@@ -140,7 +152,24 @@ class DashboardViewModel @Inject constructor(
         val waitingDiary: List<Waiting> = emptyList(),
         /** The profile picked by its chip; the first is shown where none is, or where the one picked is gone. */
         val picked: String? = null,
+        /** A meal's eaten mark is on its way. */
+        val marking: Boolean = false,
+        /** Why the last mark was not made; null while nothing failed. */
+        val markFailed: Throwable? = null,
     ) {
+        /** The plan's meals of [stats]'s day: as read, with those that wait to be sent over them. */
+        fun mealsOf(stats: ProfileStats): List<DiaryPlanMeal> =
+            stats.today?.let { day -> day.plan?.let { plan -> plan.meals.mealsWithWaiting(plan.id, day.date, waitingDiary.map(Waiting::change)) } }.orEmpty()
+
+        /** The plan's meals with a change that waits to be sent: an eaten mark, or a meal of one's own, under its key. */
+        val waitingMeals: Set<String> get() = waitingDiary.mapNotNullTo(mutableSetOf()) { waiting ->
+            when (val change = waiting.change) {
+                is QueuedChange.Eaten -> change.mealId
+                is QueuedChange.OwnMealAdded -> change.key
+                else -> null
+            }
+        }
+
         /** How many notifications the bell counts: those not read yet, less those read on the phone. */
         val shownUnread: Int get() = (unread - readsWaiting).coerceAtLeast(0)
 
@@ -270,6 +299,39 @@ class DashboardViewModel @Inject constructor(
         if (_state.value.loading || _state.value.pulled) return
         _state.update { it.copy(pulled = true) }
         read(showLoading = false)
+    }
+
+    /**
+     * Marks [meal] of today's plan of [profileId] eaten, as the diary does: kept to be sent where there is no network, and
+     * its food then offered off the pantry on a day no list covers.
+     */
+    fun markEaten(profileId: String, meal: DiaryPlanMeal) {
+        val planId = _state.value.profiles.firstOrNull { it.profile.id == profileId }?.today?.plan?.id ?: return
+        if (_state.value.marking) return
+        _state.update { it.copy(marking = true, markFailed = null) }
+        viewModelScope.launch {
+            attempt { plans.setEaten(planId, meal.id, true) }
+                .onSuccess { submitted ->
+                    if (submitted is Submitted.Sent) {
+                        val read = attempt { diary.day(profileId, LocalDate.now()) }.getOrNull()
+                        _state.update { state ->
+                            state.copy(
+                                marking = false,
+                                profiles = state.profiles.map { stats ->
+                                    if (stats.profile.id != profileId) stats else stats.copy(today = read ?: stats.today?.marked(meal.id))
+                                },
+                            )
+                        }
+                        pantryQuestions.ask(EatenOf.Meal(planId, meal.id), PantryQuestion.TAKE)
+                    } else {
+                        _state.update { it.copy(marking = false, offline = it.offline || (submitted as? Submitted.Kept)?.offline == true) }
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(marking = false, markFailed = e) }
+                    readTodayAgain(profileId)
+                }
+        }
     }
 
     /** What is typed into [profileId]'s weight log. */
@@ -543,6 +605,9 @@ class DashboardViewModel @Inject constructor(
         val WEIGHT_DAYS: Duration = Duration.ofDays(90)
     }
 }
+
+/** The day with [mealId] of its plan marked eaten: what the server has, where the day itself could not be read after it. */
+private fun DiaryDay.marked(mealId: String) = copy(plan = plan?.copy(meals = plan.meals.map { if (it.id == mealId) it.copy(eaten = true) else it }))
 
 /** The profile a change of weights is about; null for a change of anything else. */
 private fun profileOf(change: QueuedChange): String? = when (change) {

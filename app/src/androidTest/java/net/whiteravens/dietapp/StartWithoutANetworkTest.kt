@@ -16,6 +16,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.eatenToday
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.plural
@@ -26,6 +27,7 @@ import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
+import net.whiteravens.dietapp.testing.waitForTheDay
 import net.whiteravens.dietapp.testing.waitForTheShell
 import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.common.formatDate
@@ -62,16 +64,14 @@ class StartWithoutANetworkTest {
         // Opened once with the network: the phone keeps the profiles and the day.
         ActivityScenario.launch(MainActivity::class.java).use {
             screen.startSignedIn(account)
-            screen.waitForText(text(R.string.diary_today_title))
-            screen.waitForText("≈ ${text(R.string.diary_eaten_line, "300", target)}")
+            screen.waitForText("≈ ${eatenToday("300", target)}")
         }
 
         // Opened anew without it: the day as it was read, said to be, and nothing that is not known.
         screen.airplaneMode(true)
         ActivityScenario.launch(MainActivity::class.java).use {
             screen.waitForTheShell()
-            screen.waitForText("Ala")
-            screen.waitForText("≈ ${text(R.string.diary_eaten_line, "300", target)}")
+            screen.waitForText("≈ ${eatenToday("300", target)}")
             val (asOf, _) = text(R.string.offline_cached, "\u0000").split("\u0000")
             screen.waitForText(asOf, substring = true)
             screen.keepScreenshot("start-without-a-network-the-dashboard")
@@ -107,7 +107,7 @@ class StartWithoutANetworkTest {
         // Opened once with the network: the phone keeps the list and the plan.
         ActivityScenario.launch(MainActivity::class.java).use {
             screen.startSignedIn(account)
-            screen.waitForText("Ala")
+            screen.waitForTheDay()
             screen.openTab(text(R.string.tab_meal_plans))
             screen.scrollToText(card, substring = true)
             screen.onNodeWithText(card, substring = true).performClick()

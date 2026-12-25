@@ -32,9 +32,9 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openAccountSection
 import net.whiteravens.dietapp.testing.scrollTo
-import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.unfoldOnTheDashboard
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.testing.waitUntilInTheApp
@@ -197,7 +197,7 @@ class PhoneNotificationsTest {
 
         // A glass on the card: who just drank is not told to drink, so today's reminder goes; yesterday's stays.
         val glass = hasText(text(R.string.water_add_ml, 250)) and hasClickAction()
-        screen.scrollToText(text(R.string.water_title))
+        screen.unfoldOnTheDashboard(text(R.string.water_title))
         screen.scrollTo(glass)
         screen.waitForEnabled(text(R.string.water_add_ml, 250))
         screen.onNode(glass).performScrollTo().performClick()

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -26,6 +27,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -74,6 +78,9 @@ fun WaterCard(
     profileId: String,
     day: LocalDate,
     onOpenProfile: (() -> Unit)? = null,
+    /** A line with the day's water and its first amount, the rest unfolding under it, unfolded at first where [opened]. */
+    short: Boolean = false,
+    opened: Boolean = false,
     viewModel: WaterViewModel = hiltViewModel(key = "water-$profileId-$day"),
 ) {
     LaunchedEffect(profileId, day) { viewModel.open(profileId, day) }
@@ -93,6 +100,8 @@ fun WaterCard(
         noteShown = !noteClosed,
         onCloseNote = viewModel::closeNote,
         onOpenProfile = onOpenProfile,
+        short = short,
+        opened = opened,
     )
 }
 
@@ -107,75 +116,141 @@ internal fun WaterCardContent(
     noteShown: Boolean = false,
     onCloseNote: () -> Unit = {},
     onOpenProfile: (() -> Unit)? = null,
+    short: Boolean = false,
+    opened: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     val shown = state.shown
     val ready = state.ready
-    AppCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.water_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
-            when {
-                shown == null && state.error != null -> {
-                    ErrorLine(stringResource(R.string.water_read_failed), style = MaterialTheme.typography.bodyMedium)
-                    Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    // Added without a network all the same: what waits is said, the rest of the day comes with the answer.
-                    state.waitingOnly?.let { Text(stringResource(R.string.water_waiting_only, liters(it.ml)), style = MaterialTheme.typography.bodyMedium) }
-                }
-                shown == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                else -> {
-                    val drunk = liters(shown.ml)
-                    Text(
-                        shown.target?.let { stringResource(R.string.water_drunk, drunk, liters(it)) } ?: stringResource(R.string.water_drunk_no_target, drunk),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        // What a press of an amount came to.
-                        modifier = Modifier.saidAsItChanges(shown.ml),
+    // On the dashboard the day's water is a line with the first amount beside it; the rest unfolds under it.
+    var open by rememberSaveable { mutableStateOf(opened) }
+    // A reminder that leads here opens it, and it stays open once the reminder is done with.
+    LaunchedEffect(opened) { if (opened) open = true }
+    if (short) {
+        AppCard {
+            NameAndTrail(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).folds(open) { open = it },
+                name = {
+                    LineOfFigures(
+                        stringResource(R.string.water_title),
+                        shown?.let { day ->
+                            val drunk = liters(day.ml)
+                            day.target?.let { stringResource(R.string.water_drunk, drunk, liters(it)) } ?: stringResource(R.string.water_drunk_no_target, drunk)
+                        },
+                        Modifier.saidAsItChanges(shown?.ml),
                     )
-                    shown.target?.let { target ->
-                        // The line above says it in words.
-                        LinearProgressIndicator(progress = { (shown.ml.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().unsaid())
+                },
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Unfolded, the amount stands among the others under the line.
+                    if (!open) {
+                        FilledTonalButton(onClick = { haptics.confirmed(); onAdd(WATER_AMOUNTS_ML.first()) }, enabled = ready, contentPadding = PaddingValues(horizontal = 16.dp)) {
+                            Text(stringResource(R.string.water_add_ml, WATER_AMOUNTS_ML.first()))
+                        }
                     }
+                    FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            WaterAmounts(enabled = ready, onAdd = onAdd)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormField(
-                    value = state.typed,
-                    onValueChange = onType,
-                    label = stringResource(R.string.water_own),
-                    problem = stringResource(R.string.water_not_an_amount).takeIf { state.problem == WaterViewModel.Problem.NotAnAmount },
-                    keyboardType = KeyboardType.Number,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedButton(onClick = { haptics.confirmed(); onAddTyped() }, enabled = ready && state.typed.isNotEmpty()) { Text(stringResource(R.string.water_add)) }
-            }
-            when (val problem = state.problem) {
-                is WaterViewModel.Problem.AddFailed -> Failure("${stringResource(R.string.water_add_failed)} ${errorMessage(problem.error)}")
-                is WaterViewModel.Problem.RemoveFailed -> Failure("${stringResource(R.string.water_remove_failed)} ${errorMessage(problem.error)}")
-                else -> Unit
-            }
-            state.last?.let { last ->
-                val at = last.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
-                FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-                    TakeBackLast(
-                        label = stringResource(R.string.water_remove_last),
-                        which = stringResource(R.string.water_remove_last_label, millilitres(last.ml), at),
-                        onClick = { haptics.confirmed(); onRemoveLast() },
-                        enabled = !state.busy,
-                    )
-                    if (state.lastWaits) WaitingMark()
-                }
-            }
-            // A chart of a week with water on fewer than two days tells nothing: a line stands in its place.
-            shown?.let { day ->
-                if (day.days.count { it.ml > 0 } >= 2) {
-                    WaterChart(day)
-                } else {
-                    Text(stringResource(R.string.water_chart_later), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (noteShown) TurnOffNote(onClose = onCloseNote, onOpenProfile = onOpenProfile)
+            FoldBody(open) { WaterDetails(state, onAdd, onType, onAddTyped, onRemoveLast, noteShown, onCloseNote, onOpenProfile, headed = false) }
         }
+        return
+    }
+    AppCard {
+        WaterDetails(state, onAdd, onType, onAddTyped, onRemoveLast, noteShown, onCloseNote, onOpenProfile)
+    }
+}
+
+/** A card's name with its [figures] after it, on one line where the font leaves it room and under the name otherwise. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun LineOfFigures(name: String, figures: String?, modifier: Modifier = Modifier) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
+        figures?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier) }
+    }
+}
+
+/** The whole of the card: what was drunk with its bar, the amounts, the last one taken back and the seven days. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WaterDetails(
+    state: WaterViewModel.UiState,
+    onAdd: (Int) -> Unit,
+    onType: (String) -> Unit,
+    onAddTyped: () -> Unit,
+    onRemoveLast: () -> Unit,
+    noteShown: Boolean,
+    onCloseNote: () -> Unit,
+    onOpenProfile: (() -> Unit)?,
+    /** Its name and what was drunk stand over the rest; left out where a line over it says them. */
+    headed: Boolean = true,
+) {
+    val haptics = LocalHapticFeedback.current
+    val shown = state.shown
+    val ready = state.ready
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (headed) Text(stringResource(R.string.water_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
+        when {
+            shown == null && state.error != null -> {
+                ErrorLine(stringResource(R.string.water_read_failed), style = MaterialTheme.typography.bodyMedium)
+                Text(errorMessage(state.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Added without a network all the same: what waits is said, the rest of the day comes with the answer.
+                state.waitingOnly?.let { Text(stringResource(R.string.water_waiting_only, liters(it.ml)), style = MaterialTheme.typography.bodyMedium) }
+            }
+            shown == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            else -> {
+                val drunk = liters(shown.ml)
+                if (headed) Text(
+                    shown.target?.let { stringResource(R.string.water_drunk, drunk, liters(it)) } ?: stringResource(R.string.water_drunk_no_target, drunk),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    // What a press of an amount came to.
+                    modifier = Modifier.saidAsItChanges(shown.ml),
+                )
+                shown.target?.let { target ->
+                    // The line above says it in words.
+                    LinearProgressIndicator(progress = { (shown.ml.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().unsaid())
+                }
+            }
+        }
+        WaterAmounts(enabled = ready, onAdd = onAdd)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FormField(
+                value = state.typed,
+                onValueChange = onType,
+                label = stringResource(R.string.water_own),
+                problem = stringResource(R.string.water_not_an_amount).takeIf { state.problem == WaterViewModel.Problem.NotAnAmount },
+                keyboardType = KeyboardType.Number,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = { haptics.confirmed(); onAddTyped() }, enabled = ready && state.typed.isNotEmpty()) { Text(stringResource(R.string.water_add)) }
+        }
+        when (val problem = state.problem) {
+            is WaterViewModel.Problem.AddFailed -> Failure("${stringResource(R.string.water_add_failed)} ${errorMessage(problem.error)}")
+            is WaterViewModel.Problem.RemoveFailed -> Failure("${stringResource(R.string.water_remove_failed)} ${errorMessage(problem.error)}")
+            else -> Unit
+        }
+        state.last?.let { last ->
+            val at = last.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+            FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                TakeBackLast(
+                    label = stringResource(R.string.water_remove_last),
+                    which = stringResource(R.string.water_remove_last_label, millilitres(last.ml), at),
+                    onClick = { haptics.confirmed(); onRemoveLast() },
+                    enabled = !state.busy,
+                )
+                if (state.lastWaits) WaitingMark()
+            }
+        }
+        // A chart of a week with water on fewer than two days tells nothing: a line stands in its place.
+        shown?.let { day ->
+            if (day.days.count { it.ml > 0 } >= 2) {
+                WaterChart(day)
+            } else {
+                Text(stringResource(R.string.water_chart_later), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (noteShown) TurnOffNote(onClose = onCloseNote, onOpenProfile = onOpenProfile)
     }
 }
 

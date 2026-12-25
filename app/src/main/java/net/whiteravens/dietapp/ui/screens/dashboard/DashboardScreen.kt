@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,19 +40,21 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.DiaryPlanMeal
 import net.whiteravens.dietapp.domain.notes
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.carbsAmount
 import net.whiteravens.dietapp.ui.common.carbsName
-import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.fatTarget
+import net.whiteravens.dietapp.ui.common.formatDates
+import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.noteText
-import net.whiteravens.dietapp.ui.components.AccentChip
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppMark
+import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ExpenditureCard
@@ -103,12 +106,16 @@ fun DashboardScreen(
     showWaterOf: String? = null,
     onWaterShown: () -> Unit = {},
     onEditProfile: (profileId: String) -> Unit = {},
+    onOpenMeal: (planId: String, day: String, mealId: String) -> Unit = { _, _, _ -> },
     viewModel: DashboardViewModel = hiltViewModel(),
     update: UpdateViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rules by viewModel.rules.collectAsStateWithLifecycle()
     val newer by update.available.collectAsStateWithLifecycle()
+    // Taken off the pantry on a day no list covers, as from the diary, once the plan's meal is marked eaten.
+    val pantryWindow by viewModel.pantryQuestions.window.collectAsStateWithLifecycle()
+    pantryWindow?.let { EatenPantryDialog(it, viewModel.pantryQuestions::confirm, viewModel.pantryQuestions::removeOnly, viewModel.pantryQuestions::close) }
     // Read again on being shown again: a profile may have been made or changed in the meantime.
     WhenShownAgain(viewModel::shownAgain)
     val web = rememberWebPages()
@@ -135,7 +142,17 @@ fun DashboardScreen(
         title = stringResource(R.string.app_name),
         leading = { AppMark(size = 32.dp) },
         note = pluralStringResource(R.plurals.dashboard_subtitle, state.profiles.size, state.profiles.size),
-        actions = { NotificationsBell(state.shownUnread, onClick = onOpenNotifications) },
+        actions = {
+            // The day, where the font leaves the name its line beside it.
+            if (LocalDensity.current.fontScale < DAY_BESIDE_NAME) {
+                Text(
+                    formatDayDate(LocalDate.now().toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            NotificationsBell(state.shownUnread, onClick = onOpenNotifications)
+        },
     ) {
         PullToRead(state.pulled, viewModel::pull) {
             when {
@@ -186,8 +203,9 @@ fun DashboardScreen(
                     }
                     state.active?.let { stats ->
                         item(key = stats.profile.id) {
-                            val today: @Composable () -> Unit = {
-                                TodayCard(
+                            // What was eaten of the day, then what its plan has for it.
+                            val day: @Composable () -> Unit = {
+                                EatenTodayCard(
                                     stats,
                                     leftOut = state.leftOut(stats),
                                     offline = state.offline,
@@ -195,12 +213,20 @@ fun DashboardScreen(
                                     onAdd = { onOpenDiary(stats.profile.id, true) },
                                     onScan = { onScan(stats.profile.id) }.takeIf { rules?.productsOffered == true && !state.offline },
                                 )
+                                PlanToday(
+                                    stats,
+                                    state,
+                                    onEaten = { viewModel.markEaten(stats.profile.id, it) },
+                                    onOpenMeal = onOpenMeal,
+                                    onOpenPlan = { onOpenPlan(it, null) },
+                                    onNewPlan = { onNewPlan(stats.profile.id) },
+                                )
                             }
                             // All that is known of it without a network, started so.
-                            if (stats.keptOnly) return@item KeptSummary(stats, today)
+                            if (stats.keptOnly) return@item KeptSummary(day)
                             ProfileSummary(
                                 stats,
-                                today,
+                                day,
                                 onOpenPlan,
                                 onNewPlan = { onNewPlan(stats.profile.id) },
                                 onTargetChanged = { viewModel.targetChanged(stats.profile.id) },
@@ -225,6 +251,7 @@ fun DashboardScreen(
                                             onType = { viewModel.typeWeight(stats.profile.id, it) },
                                             onLog = { viewModel.logWeight(stats.profile.id) },
                                             onRemoveLatest = { viewModel.removeLatestWeight(stats.profile.id) },
+                                            opened = stats.profile.id == showWeightOf,
                                         )
                                     }
                                 },
@@ -243,7 +270,13 @@ fun DashboardScreen(
                                         }
                                     }
                                     Box(Modifier.bringIntoViewRequester(inView)) {
-                                        WaterCard(profileId = stats.profile.id, day = LocalDate.now(), onOpenProfile = { onEditProfile(stats.profile.id) })
+                                        WaterCard(
+                                            profileId = stats.profile.id,
+                                            day = LocalDate.now(),
+                                            onOpenProfile = { onEditProfile(stats.profile.id) },
+                                            short = true,
+                                            opened = stats.profile.id == showWaterOf,
+                                        )
                                     }
                                 },
                             ) {
@@ -257,11 +290,52 @@ fun DashboardScreen(
     }
 }
 
+/**
+ * What the plan of a profile ([stats]) has for today: the meal that is eaten next with the day's others, or that the plan
+ * leaves the day out; where no plan holds the day, the way to make one. Nothing for a profile that keeps the diary alone,
+ * and nothing before the day is known.
+ */
+@Composable
+private fun PlanToday(
+    stats: DashboardViewModel.ProfileStats,
+    state: DashboardViewModel.UiState,
+    onEaten: (DiaryPlanMeal) -> Unit,
+    onOpenMeal: (planId: String, day: String, mealId: String) -> Unit,
+    onOpenPlan: (planId: String) -> Unit,
+    onNewPlan: () -> Unit,
+) {
+    val day = stats.dayNow
+    if (stats.profile.diaryOnly || day == null) return
+    val plan = day.plan
+    val meals = state.mealsOf(stats)
+    when {
+        plan == null -> NoPlanToday(
+            nextPlan = stats.overview?.takeIf { it.status == "upcoming" }?.let {
+                val first = LocalDate.parse(it.startDate)
+                stringResource(R.string.today_next_plan, formatDates(first.toString(), first.plusDays(it.durationDays - 1L).toString()))
+            },
+            onNewPlan = onNewPlan,
+        )
+        plan.skipped -> SkippedToday(onOpenPlan = { onOpenPlan(plan.id) })
+        meals.isNotEmpty() -> TodaysMealsCards(
+            todaysMeals(meals, timeNow()),
+            marking = state.marking,
+            waiting = state.waitingMeals,
+            failed = state.markFailed,
+            onEaten = onEaten,
+            onOpen = { onOpenMeal(plan.id, day.date, it.id) },
+        )
+    }
+}
+
+/** The size of text from which the day in the bar would break the name beside it. */
+private const val DAY_BESIDE_NAME = 1.5f
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProfileSummary(
     stats: DashboardViewModel.ProfileStats,
-    today: @Composable () -> Unit,
+    day: @Composable () -> Unit,
     onOpenPlan: (planId: String, card: GrowingCard?) -> Unit,
     onNewPlan: () -> Unit,
     onTargetChanged: () -> Unit,
@@ -277,17 +351,8 @@ private fun ProfileSummary(
     val target = stats.target
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(profile.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
-            AccentChip(dietTypeLabel(profile.dietType))
-        }
-
-        // What the day holds so far, with the target's figures in a line under it.
-        today()
+        // The day: what is eaten of it, what is to be eaten next and what stands beside it.
+        day()
 
         stats.targetError?.let { ErrorBanner(errorMessage(it)) }
 
@@ -312,15 +377,15 @@ private fun ProfileSummary(
 
         ExpenditureCard(profileId = profile.id, unit = unit, onDecided = onTargetChanged)
 
-        if (!profile.diaryOnly) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
-
         water()
 
         weight()
 
         // Its name says what it holds: a profile that keeps the diary alone has no favourite sets under it.
         More(stringResource(if (profile.diaryOnly) R.string.dashboard_more_diary else R.string.dashboard_more)) {
-            // The seven days, the split a day aims at and the favourite sets: looked at now and then.
+            // The plan's figures, the seven days, the split a day aims at and the favourite sets: looked at now and then.
+            if (!profile.diaryOnly && (stats.overview != null || stats.overviewError != null)) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
+
             WeekSummaryCard(profileId = profile.id)
 
             if (target != null) {
@@ -331,6 +396,7 @@ private fun ProfileSummary(
                         modifier = Modifier.padding(bottom = 12.dp).title(),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        TargetLine(stats)
                         MacroRingWithLegend(
                             nutrition = target.targetMacros,
                             centerLabel = stringResource(R.string.dashboard_kcal_per_day),
@@ -382,13 +448,10 @@ private fun More(label: String, content: @Composable () -> Unit) {
     }
 }
 
-/** A profile as far as it is known without a network, started so: its name, and its day. */
+/** A profile as far as it is known without a network, started so: its day, the plan's meals and what was eaten. */
 @Composable
-private fun KeptSummary(stats: DashboardViewModel.ProfileStats, today: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stats.profile.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
-        today()
-    }
+private fun KeptSummary(day: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { day() }
 }
 
 /** A profile's favourite sets are made and changed in the web application; on the phone they go on a plan's days from its menu. */
@@ -411,15 +474,12 @@ private fun FavoriteSetsInTheBrowser(onOpen: () -> Unit) {
 @Composable
 private fun DashboardSkeleton() {
     Column(Modifier.fillMaxSize().padding(screenPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Skeleton(Modifier.height(32.dp).fillMaxWidth(0.5f))
+        Skeleton(Modifier.fillMaxWidth().height(184.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Skeleton(Modifier.weight(1f).height(96.dp))
-            Skeleton(Modifier.weight(1f).height(96.dp))
+            repeat(3) { Skeleton(Modifier.weight(1f).height(148.dp)) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Skeleton(Modifier.weight(1f).height(96.dp))
-            Skeleton(Modifier.weight(1f).height(96.dp))
-        }
-        Skeleton(Modifier.fillMaxWidth().height(220.dp))
+        Skeleton(Modifier.fillMaxWidth().height(132.dp))
+        Skeleton(Modifier.fillMaxWidth().height(64.dp))
+        Skeleton(Modifier.fillMaxWidth().height(64.dp))
     }
 }

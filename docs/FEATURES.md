@@ -8,19 +8,23 @@ Everything the app does, in more words than the [README](../README.md) has room 
   is kept, and a server whose version the app was not checked against is named on the
   screen. The first screen says what the app is for, and a note on it opens what an early
   stage means.
-- **Dashboard.** A profile's daily calorie target, with maintenance, the daily deficit,
-  meals per day and the target macro split, each macronutrient by its share of the energy
-  and its grams; its weight log, today's weight logged in the
-  account's unit and the last one taken back, with ninety days of weights drawn beside the
-  mean of each seven days and the weight it works towards. Its water: 200, 250 or 330 ml at a
-  press, or an amount of your own, the last entry taken back, and the seven days to today drawn
-  against the target, each day that reached it ticked; a note under the card, until it is closed
-  on the phone, says the card can be turned off in the profile, and leads there. Its last seven
-  days in sum: what was eaten on average against the target, the days within a tenth of it, the
-  water, and where the weight leads. A correction of the target that three weeks of the diary and the weights propose,
-  to accept or put off, and, once the newest weight reaches the one worked towards, the offer to
-  move to keeping it. A profile's favourite sets are
-  made and changed in the web application, which its card opens in the browser. The bell
+- **Dashboard.** What a profile ate today against the day's target, in calories and in each
+  macronutrient. Under it the meal its plan gives next, with the drawing of its kind of dish,
+  marked eaten at a press or opened in the plan, and the day's other meals, each on the colour of
+  its time of day; a day no plan holds offers to make one. Its water on a line, 200 ml at a press;
+  unfolded, 250 or 330 ml as well, or an amount of your own, the last entry taken back, and the
+  seven days to today drawn against the target, each day that reached it ticked; a note there,
+  until it is closed on the phone, says the card can be turned off in the profile, and leads
+  there. Its weight on a line; unfolded, today's logged in the account's unit and the last one
+  taken back, with ninety days of weights drawn beside the mean of each seven days and the weight
+  it works towards. A correction of the target that three weeks of the diary and the weights
+  propose, to accept or put off, and, once the newest weight reaches the one worked towards, the
+  offer to move to keeping it. In a fold under them: what the plan comes to; the last seven days
+  in sum, what was eaten on average against the target, the days within a tenth of it, the water,
+  and where the weight leads; and the daily target, with maintenance, the daily deficit, meals per
+  day and the target macro split, each macronutrient by its share of the energy and its grams. A
+  profile's favourite sets are made and changed in the web application, which a card there opens in
+  the browser. The bell
   in the bar at its top counts the notifications not read yet, each with the profile it is for: a
   reminder to log a weight, which leads to that profile's weights, a reminder to drink, which
   leads to its water, a reminder to cook ahead, and a request to review

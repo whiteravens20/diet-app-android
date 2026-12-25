@@ -66,22 +66,14 @@ import net.whiteravens.dietapp.domain.LAST_DIARY_DAY
 import net.whiteravens.dietapp.domain.MOST_DIARY_ENTRIES
 import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.ProductSource
-import net.whiteravens.dietapp.ui.common.CarbsStanding
-import net.whiteravens.dietapp.ui.common.KindStanding
-import net.whiteravens.dietapp.ui.common.aimOf
-import net.whiteravens.dietapp.ui.common.carbsAim
-import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.carbsAgainst
-import net.whiteravens.dietapp.ui.common.carbsStanding
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.common.formatNumber
-import net.whiteravens.dietapp.ui.common.kindStanding
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.common.noteText
-import net.whiteravens.dietapp.ui.common.ofDay
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
@@ -642,58 +634,28 @@ internal fun DayFigures(day: DiaryDay, leftOut: Int, labelLine: Boolean = true, 
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Each macro by its kind, as the profile kept it on the day; carbohydrate by the diet's band where there is one.
-            val kinds = day.kinds.ofDay(day.target.carbsFloor)
-            // A least under it warns only once the day is over: today and later it may still be eaten.
-            val past = runCatching { LocalDate.parse(day.date) < LocalDate.now() }.getOrDefault(false)
-            listOf(
-                Triple(R.string.diary_protein, day.eaten.protein, aimOf(day.eaten.protein, day.target.protein, kinds.protein)),
-                Triple(R.string.diary_fat, day.eaten.fat, aimOf(day.eaten.fat, day.target.fat, kinds.fat)),
-                // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so.
-                Triple(
-                    R.string.diary_carbs,
-                    day.eatenCountedCarbs ?: day.eaten.carbs,
-                    carbsAim(day.eaten.carbs, day.eatenCountedCarbs, day.target.carbs, day.target.carbsFloor, kinds.carbs),
-                ),
-            ).forEach { (name, grams, aim) ->
-                // Over its band, or over a most, the day stays over: said in the colour of a warning, as its kcal over the
-                // target are. Under a band the day goes on; under a least it warns once the day is over. The figure shown
-                // is the one held against the band.
-                val kind = when (name) {
-                    R.string.diary_protein -> kinds.protein
-                    R.string.diary_fat -> kinds.fat
-                    else -> kinds.carbs
-                }
-                val target = when (name) {
-                    R.string.diary_protein -> day.target.protein
-                    R.string.diary_fat -> day.target.fat
-                    else -> day.target.carbs
-                }
-                val over = (name == R.string.diary_carbs && day.target.carbsFloor != null &&
-                    carbsStanding(grams, day.target.carbs, day.target.carbsFloor) == CarbsStanding.OVER) ||
-                    kindStanding(grams, target, kind) == KindStanding.OVER ||
-                    (past && kindStanding(grams, target, kind) == KindStanding.UNDER)
-                val named = if (name == R.string.diary_carbs) carbsName(name, lessFibre = day.eatenCountedCarbs != null) else stringResource(name)
-                val figure = "${formatNumber(grams.roundToInt())}\u00A0${stringResource(R.string.unit_g)}"
+            macrosEaten(day).forEach { macro ->
+                val figure = "${macro.figure}\u00A0${stringResource(R.string.unit_g)}"
+                val warns = MaterialTheme.colorScheme.tertiary
                 // Read as one: its name, what was eaten of it and what the day aims at.
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
+                    modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "${macro.name}, $figure, ${macro.aim}" },
                 ) {
                     Text(figure, style = MaterialTheme.typography.titleMedium, color = tint.color)
                     // A mark where the words below name a figure, a diet's band as a field: in the warning's colour where
                     // they are, by the same standing, so that the bar and the words cannot differ.
                     ScaleBar(
-                        macroScale(grams, target, day.target.carbsFloor.takeIf { name == R.string.diary_carbs }),
-                        fill = if (over) MaterialTheme.colorScheme.tertiary else tint.color,
+                        macroScale(macro.grams, macro.target, macro.floor),
+                        fill = if (macro.outside) warns else tint.color,
                         line = tint.line,
                         modifier = Modifier.padding(vertical = 2.dp),
                     )
-                    MacroName(named)
+                    MacroName(macro.name)
                     Text(
-                        aim,
+                        macro.aim,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (over) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (macro.outside) warns else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }

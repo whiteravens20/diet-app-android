@@ -33,13 +33,17 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import net.whiteravens.dietapp.testing.Instance
+import net.whiteravens.dietapp.testing.eatenToday
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
+import net.whiteravens.dietapp.testing.waitForTheDay
 import net.whiteravens.dietapp.testing.waitForTheShell
 import net.whiteravens.dietapp.ui.common.formatDayDate
 import net.whiteravens.dietapp.ui.navigation.WIDE_FROM
@@ -171,7 +175,7 @@ class WideScreenTest {
         Instance.newPlan(account, profileId, days = 7)
         screen.signIn(account)
         screen.waitForTheShell()
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
 
         // Five tabs one under another, in a rail at the window's start.
         val (width, _) = window()
@@ -184,11 +188,11 @@ class WideScreenTest {
         }
         assertTrue("at the window's start: $rail", rail.all { it.right <= width.value * density / 4 })
         // The dashboard, a screen of one column, stands in a column of 840 dp at most in the middle of the room the rail
-        // leaves it: its profile's name starts no nearer the rail than half of what the column leaves of the room.
+        // leaves it: what was eaten of its day starts no nearer the rail than half of what the column leaves of the room.
         val railEnd = rail.maxOf { it.right }
-        val name = screen.onAllNodesWithText("Ala")[0].fetchSemanticsNode().boundsInRoot
+        val eaten = screen.onAllNodes(hasShownText(eatenToday("0", "\u0000").substringAfter("\u0000"), substring = true))[0].fetchSemanticsNode().boundsInRoot
         val margin = (width.value * density - railEnd - 840 * density) / 2
-        assertTrue("in the middle: $name, the rail to ${railEnd}px", name.left >= railEnd + margin - 1)
+        assertTrue("in the middle: $eaten, the rail to ${railEnd}px", eaten.left >= railEnd + margin - 1)
         screen.keepScreenshot("wide-dashboard")
 
         // Each tab opens its screen beside the rail, which stays, the tab chosen.
@@ -208,6 +212,7 @@ class WideScreenTest {
 
         // A plan, which no tab opens, has the window to itself; back on the dashboard, the rail is there again.
         screen.openTab(text(R.string.tab_dashboard))
+        screen.openTheDashboardsMore()
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(emptyList<Rect>(), tabs())
@@ -371,7 +376,8 @@ class WideScreenTest {
         Instance.skipDay(account, planId, 2)
         screen.signIn(account)
         screen.waitForTheShell()
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
+        screen.openTheDashboardsMore()
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
 
@@ -412,7 +418,7 @@ class WideScreenTest {
             val (across, down) = window()
             // Held sideways, the phone is as wide as a tablet's window: only its height keeps it a phone.
             assumeTrue("a phone of $across by $down held sideways is narrower than a wide window", across >= WIDE_FROM)
-            screen.waitForText("Ala")
+            screen.waitForTheDay()
 
             // Five tabs side by side, in the bar at the bottom of the window.
             val density = screen.activity.resources.displayMetrics.density

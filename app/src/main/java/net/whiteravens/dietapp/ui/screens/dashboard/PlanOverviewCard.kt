@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -77,7 +76,8 @@ import net.whiteravens.dietapp.ui.components.unsaid
  * What the plan a profile is living by comes to, as the web's card says it, in what changes while it
  * runs: what a day of it holds against what it aims at, how much of what was due is eaten, how far the
  * shopping is, its macronutrients, and its days side by side where they differ. Read-only: every figure
- * is the API's. A profile with no plan is offered to make one ([onNewPlan]); a plan opens on [onOpen].
+ * is the API's. A plan opens on [onOpen], and beside the one under way a new one is made on [onNewPlan]: where none is,
+ * the day above offers it.
  */
 @Composable
 internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpen: (planId: String, card: GrowingCard?) -> Unit, onNewPlan: () -> Unit) {
@@ -90,12 +90,7 @@ internal fun PlanOverviewCard(overview: PlanOverview?, failed: Throwable?, onOpe
                     ErrorLine(stringResource(R.string.overview_failed), style = MaterialTheme.typography.bodyMedium)
                     Text(errorMessage(failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                overview == null -> {
-                    Text(stringResource(R.string.overview_none), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
-                    Text(stringResource(R.string.overview_none_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
-                }
-                else -> Overview(overview, onOpen = { onOpen(overview.planId, card) }, onNewPlan = onNewPlan)
+                overview != null -> Overview(overview, onOpen = { onOpen(overview.planId, card) }, onNewPlan = onNewPlan)
             }
         }
     }
@@ -124,15 +119,12 @@ private fun Overview(overview: PlanOverview, onOpen: () -> Unit, onNewPlan: () -
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    val past = overview.status == "past"
-    // Making a plan is here, where the plan stands: the next one first where this one has ended.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (past) FilledTonalButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_none_cta)) }
         OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.overview_open)) }
-        if (!past) TextButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_new_plan)) }
+        if (overview.status == "active") TextButton(onClick = onNewPlan) { Text(stringResource(R.string.overview_new_plan)) }
     }
     // A plan ended with no other after it is folded to its line: its figures are the past's.
-    if (past) {
+    if (overview.status == "past") {
         var unfolded by rememberSaveable { mutableStateOf(false) }
         Folded(stringResource(R.string.overview_details), open = unfolded, onOpen = { unfolded = it }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Details(overview) }

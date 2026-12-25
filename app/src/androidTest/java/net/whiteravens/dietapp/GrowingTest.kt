@@ -36,12 +36,14 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.clickFirst
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.picture
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.pressTheBackArrow
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.screenIsUp
 import net.whiteravens.dietapp.testing.scrollTo
+import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
@@ -428,7 +430,8 @@ class GrowingTest {
         val plan = Instance.newPlan(account, profile, days = 3, start = LocalDate.now().minusDays(10))
         val (breakfast, dish) = Instance.mealAt(account, plan, 0, "breakfast")
         screen.startSignedIn(account)
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         screen.openTab(text(R.string.tab_meal_plans))
         val name = plural(R.plurals.plans_plan_summary, 3, 3, text(R.string.diet_balanced))
         val card = theCard(name)
@@ -495,7 +498,8 @@ class GrowingTest {
         Instance.newPlan(account, Instance.newProfile(account))
         val name = plural(R.plurals.plans_plan_summary, 2, 2, text(R.string.diet_balanced))
         screen.startSignedIn(account)
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         val open = screen.onNode(hasText(text(R.string.overview_open)) and hasClickAction()).performScrollTo()
         // With its card in sight, the plan is made ready.
         SystemClock.sleep(ANSWERED)

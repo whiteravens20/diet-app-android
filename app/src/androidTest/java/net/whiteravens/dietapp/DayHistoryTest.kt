@@ -20,7 +20,9 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertAboveTheNavigationBar
 import net.whiteravens.dietapp.testing.dayChange
 import net.whiteravens.dietapp.testing.keepScreenshot
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.scrollTo
+import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
@@ -69,7 +71,8 @@ class DayHistoryTest {
         screen.startSignedIn(account)
 
         // The plan: each meal held says so beside its name.
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         screen.onNode(hasText(text(R.string.overview_open)) and hasClickAction()).performScrollTo().performClick()
         screen.scrollTo(hasText(text(R.string.plans_held_chip)))
         screen.keepScreenshot("history-portions-held")

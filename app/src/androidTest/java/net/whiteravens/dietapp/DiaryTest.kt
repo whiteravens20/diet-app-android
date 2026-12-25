@@ -30,8 +30,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
+import net.whiteravens.dietapp.testing.eatenToday
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.plural
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollTo
@@ -54,6 +56,7 @@ import java.util.Locale
 import net.whiteravens.dietapp.testing.savedStateHolds
 import net.whiteravens.dietapp.testing.waitForScreen
 import net.whiteravens.dietapp.testing.pressInSight
+import net.whiteravens.dietapp.testing.waitForTheDay
 import org.junit.Assert.assertTrue
 
 /**
@@ -183,7 +186,7 @@ class DiaryTest {
         val target = number(Instance.dailyTarget(account, profileId))
         screen.startSignedIn(account)
 
-        screen.waitForText(text(R.string.diary_eaten_line, "0", target))
+        screen.waitForText(eatenToday("0", target))
         screen.keepScreenshot("diary-today-on-the-dashboard")
 
         // Its button opens the window to write something, over the diary of today.
@@ -203,7 +206,7 @@ class DiaryTest {
 
         // Back on the dashboard, the day is read anew.
         goBack()
-        screen.waitForText("≈ ${text(R.string.diary_eaten_line, "300", target)}")
+        screen.waitForText("≈ ${eatenToday("300", target)}")
     }
 
     @Test
@@ -310,7 +313,8 @@ class DiaryTest {
         screen.startSignedIn(account)
 
         // The plan's day counts it, and says how much of what it holds it is.
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         screen.onNode(hasText(text(R.string.overview_open)) and hasClickAction()).performScrollTo().performClick()
         val line = plural(R.plurals.plans_diary_line, 1, 1, number(3000))
         screen.scrollToText(line)
@@ -527,7 +531,7 @@ class DiaryTest {
         goBack()
         screen.openTab(text(R.string.tab_dashboard))
         // The beer's macronutrients are estimated from its energy: the day's figure says so.
-        screen.waitForText("≈ ${text(R.string.diary_eaten_line, number(215), number(Instance.dailyTarget(account, profileId)))}")
+        screen.waitForText("≈ ${eatenToday(number(215), number(Instance.dailyTarget(account, profileId)))}")
         val alcohol = text(R.string.diary_eaten_alcohol, "", "").substringBefore(":")
         screen.onAllNodes(hasText(alcohol, substring = true)).assertCountEquals(0)
     }
@@ -726,7 +730,7 @@ class DiaryTest {
         InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(BuildConfig.APPLICATION_ID, Manifest.permission.CAMERA)
         screen.startSignedIn(account)
 
-        screen.waitForText(text(R.string.diary_today_title))
+        screen.waitForTheDay()
         screen.onNode(hasText(text(R.string.diary_product_scan)) and hasClickAction()).performClick()
         screen.waitForText(text(R.string.scanner_title))
         screen.keepScreenshot("diary-the-camera")

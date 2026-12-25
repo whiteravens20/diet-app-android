@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,12 +43,16 @@ import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.ErrorLine
+import net.whiteravens.dietapp.ui.components.FoldArrow
+import net.whiteravens.dietapp.ui.components.FoldBody
+import net.whiteravens.dietapp.ui.components.LineOfFigures
+import net.whiteravens.dietapp.ui.components.NameAndTrail
+import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.components.TakeBackLast
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.saidAsItChanges
-import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.dashboard.DashboardViewModel.WeightProblem
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.screens.profiles.WeightUnit
@@ -72,6 +78,8 @@ internal fun WeightCard(
     onType: (String) -> Unit,
     onLog: () -> Unit,
     onRemoveLatest: () -> Unit,
+    /** The weight as it stands is a line, and the rest unfolds under it, unfolded at first where [opened]. */
+    opened: Boolean = false,
 ) {
     val profile = stats.profile
     val zone = ZoneId.systemDefault()
@@ -97,10 +105,16 @@ internal fun WeightCard(
         )
     }
 
+    var open by rememberSaveable { mutableStateOf(opened) }
+    // A reminder that leads here opens it, and it stays open once the reminder is done with.
+    LaunchedEffect(opened) { if (opened) open = true }
     AppCard {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.weight_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title())
-            val registered = weightLabel(profile.weightKg, unit.code)
+        val registered = weightLabel(profile.weightKg, unit.code)
+        NameAndTrail(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).folds(open) { open = it },
+            name = { LineOfFigures(stringResource(R.string.weight_line_title), latestWeight.ifEmpty { registered }) },
+        ) { FoldArrow(open, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        FoldBody(open, spacing = 12.dp) {
             FormField(
                 value = log.typed,
                 onValueChange = onType,

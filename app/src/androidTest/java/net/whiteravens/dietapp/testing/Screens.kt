@@ -402,7 +402,21 @@ fun boxOf(name: String): SemanticsMatcher = isToggleable() and SemanticsMatcher(
     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { asRead(it).startsWith(asRead(name) + ", ") }
 }
 
-/** Opens the fold of the dashboard under which the seven days, the split a day aims at and the favourite sets stand. */
+/** What the dashboard says was eaten today: [eaten] kilocalories of [target], as the app writes its numbers. */
+fun eatenToday(eaten: String, target: String): String = text(R.string.dashboard_eaten_today, eaten, target)
+
+/** Waits until the dashboard shows its profile's day: the words that stand after the day's figures. */
+fun ComposeTestRule.waitForTheDay(timeoutMillis: Long = 20_000) =
+    waitForText(text(R.string.dashboard_eaten_today).substringAfterLast("s\u00A0"), timeoutMillis, substring = true)
+
+/** Unfolds a card of the dashboard that stands as a line, its water's or its weight's, called [name]. */
+fun ComposeTestRule.unfoldOnTheDashboard(name: String) {
+    val folded = hasShownText(name) and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+    scrollTo(folded)
+    onNode(folded).performScrollTo().performClick()
+}
+
+/** Opens the fold of the dashboard under which the plan, the seven days, the split a day aims at and the favourite sets stand. */
 fun ComposeTestRule.openTheDashboardsMore() {
     // As the screen shows it, a word of one letter held to the next; the bottom bar's "Więcej" has nothing to expand.
     scrollToText(text(R.string.dashboard_more))

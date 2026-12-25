@@ -28,14 +28,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import net.whiteravens.dietapp.testing.asRead
-import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.asRead
+import net.whiteravens.dietapp.testing.eatenToday
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.keepScreenshot
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.opensSignedInTheBrowser
 import net.whiteravens.dietapp.testing.plural
+import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.testing.pressLink
 import net.whiteravens.dietapp.testing.pullDown
 import net.whiteravens.dietapp.testing.pullable
@@ -47,11 +50,11 @@ import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.takingBack
 import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.unfoldOnTheDashboard
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
-import net.whiteravens.dietapp.testing.openTheDashboardsMore
-import net.whiteravens.dietapp.testing.pressInSight
+import net.whiteravens.dietapp.testing.waitForTheDay
 import net.whiteravens.dietapp.ui.common.formatDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -81,23 +84,23 @@ class DashboardTest {
 
         screen.signIn(account)
 
-        screen.waitForText("Ala")
-        // The target in the day's figure, and what it comes from in a line under it.
+        // The target in the day's figure.
+        screen.waitForTheDay()
         screen.waitForText(heldTogether("$target ${text(R.string.unit_kcal)}"), substring = true)
-        screen.waitForText(text(R.string.dashboard_figures).substringBefore("%"), substring = true)
         screen.keepScreenshot("dashboard-a-profile")
 
-        // A profile's favourite sets are made and changed in the web application, whose dashboard opens in the browser:
-        // under "Więcej", at the profile's end, scrolled to itself, not to the profile.
+        // Under "Więcej", what the target comes from. A profile's favourite sets are made and changed in the web
+        // application, whose dashboard opens in the browser: at the profile's end, scrolled to itself, not to the profile.
         screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.dashboard_figures).substringBefore("%"), substring = true)
         screen.onNodeWithText(text(R.string.favorite_sets_in_the_browser)).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-favourite-sets-in-the-browser")
         opensSignedInTheBrowser("/dashboard") {
             screen.onNodeWithText(text(R.string.web_open)).performScrollTo().performClick()
         }
 
-        // A profile with no plan is offered to make one, and the form for it opens.
-        screen.waitForText(text(R.string.overview_none))
+        // A profile with no plan is offered to make one, once, and the form for it opens.
+        screen.scrollToText(text(R.string.today_no_plan))
         screen.onNodeWithText(text(R.string.overview_none_cta)).performScrollTo().performClick()
         screen.waitForText(text(R.string.plans_start_date))
     }
@@ -107,7 +110,7 @@ class DashboardTest {
         val account = Instance.newAccount()
         Instance.newProfile(account, name = "Ala")
         screen.startSignedIn(account)
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
 
         Instance.newProfile(account, name = "Ola")
         screen.pullDown()
@@ -122,7 +125,7 @@ class DashboardTest {
         val account = Instance.newAccount()
         Instance.newProfile(account, name = "Ala")
         screen.startSignedIn(account)
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
 
         // The notifications open on the bell, which says no more than their name while none is unread.
         screen.onNode(hasContentDescription(text(R.string.notifications_title)) and hasClickAction()).performClick()
@@ -139,7 +142,7 @@ class DashboardTest {
         val account = Instance.newAccount()
         Instance.newProfile(account, name = "Ala")
         screen.startSignedIn(account)
-        screen.waitForText("Ala")
+        screen.waitForTheDay()
 
         Instance.newProfile(account, name = "Ola")
         val actions = screen.onNode(pullable).fetchSemanticsNode().config[SemanticsActions.CustomActions]
@@ -150,16 +153,58 @@ class DashboardTest {
     }
 
     @Test
+    fun theMealEatenNextIsMarkedOnTheDashboardAndTheOneAfterItTakesItsPlaceUntilAllAreEaten() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account, name = "Ala", mealCount = 4)
+        val planId = Instance.newPlan(account, profileId)
+        // The day aims at what its plan does, which is the profile's target rounded.
+        val target = number(Instance.diaryDay(account, profileId).getJSONObject("target").getDouble("calories").roundToInt())
+        val meals = listOf("breakfast", "lunch", "snack", "dinner").map { Instance.mealAt(account, planId, 0, it) }
+        screen.startSignedIn(account)
+        fun eaten(dish: String) = hasContentDescription(text(R.string.diary_eaten_of, dish)) and hasClickAction()
+        fun offered() = meals.filter { (_, dish) -> screen.onAllNodes(eaten(dish)).fetchSemanticsNodes().isNotEmpty() }
+
+        // Nothing is eaten, and one meal is offered to be: the one of this time of the day, whichever it is now.
+        screen.waitForText(eatenToday("0", target))
+        screen.waitUntil(20_000) { offered().size == 1 }
+        val (first, dish) = offered().single()
+        screen.keepScreenshot("dashboard-the-meal-eaten-next")
+
+        // Marked at a press, it is eaten on the server, the day counts it, and another meal takes its place.
+        screen.onNode(eaten(dish)).performScrollTo().performClick()
+        screen.waitForTheApi { Instance.mealEaten(account, planId, first) }
+        val kcal = Instance.diaryDay(account, profileId).getJSONObject("eaten").getDouble("calories").roundToInt()
+        screen.waitForText(eatenToday(number(kcal), target))
+        screen.waitUntil(20_000) { offered().singleOrNull()?.let { it.first != first } == true }
+        screen.keepScreenshot("dashboard-a-meal-marked-eaten")
+
+        // A press on another of the day's meals opens it in the plan, and closing it comes back.
+        val other = meals.first { it.first != first && it.first != offered().single().first }
+        screen.onAllNodes(hasText(shown(other.second), substring = true) and hasClickAction())[0].performScrollTo().performClick()
+        val inTheWindow = hasAnyAncestor(isDialog())
+        screen.waitUntil(20_000) { screen.onAllNodes(hasText(text(R.string.recipes_ingredients)) and inTheWindow).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(hasText(text(R.string.common_close)) and inTheWindow).performClick()
+        screen.waitForTheDay()
+
+        // The rest eaten elsewhere: read anew, the day says that all of it is.
+        meals.filter { it.first != first }.forEach { (meal, _) -> Instance.markEaten(account, planId, meal) }
+        screen.pullDown()
+        screen.waitForText(text(R.string.today_all_eaten))
+        assertEquals(0, offered().size)
+        screen.keepScreenshot("dashboard-every-meal-eaten")
+    }
+
+    private fun number(value: Int) = NumberFormat.getNumberInstance(Locale.getDefault()).apply { isGroupingUsed = false }.format(value)
+
+    @Test
     fun thePlanUnderWaySaysWhatItComesToAndOpens() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account, name = "Ala")
         Instance.newPlan(account, profileId)
         screen.signIn(account)
 
-        // A plan from today is the one under way.
-        screen.waitForText(text(R.string.overview_title_active))
-        screen.keepScreenshot("dashboard-the-plan-under-way")
         // What the screen is for stands behind the bar's "How it works": it opens under the title and closes again.
+        screen.waitForTheDay()
         val howItWorks = hasContentDescription(text(R.string.common_how_it_works)) and hasClickAction()
         val note = hasText(shown(plural(R.plurals.dashboard_subtitle, 1, 1)))
         screen.onNode(howItWorks).performClick()
@@ -167,6 +212,10 @@ class DashboardTest {
         screen.keepScreenshot("dashboard-what-it-is-for")
         screen.onNode(howItWorks).performClick()
         screen.onNode(note).assertDoesNotExist()
+        // A plan from today is the one under way.
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
+        screen.keepScreenshot("dashboard-the-plan-under-way")
         screen.onNodeWithText(text(R.string.overview_open)).performScrollTo().performClick()
         screen.waitUntil(20_000) { screen.onAllNodes(hasContentDescription(text(R.string.plans_options))).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -181,7 +230,8 @@ class DashboardTest {
         screen.signIn(account)
 
         // Under the macronutrients, set apart from them by a line.
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         screen.scrollToText(text(R.string.overview_macros))
         screen.scrollToText(text(R.string.overview_days))
         screen.keepScreenshot("dashboard-the-plans-days-under-a-line")
@@ -194,8 +244,11 @@ class DashboardTest {
         Instance.newPlan(account, profileId, days = 3, start = LocalDate.now().minusDays(10))
         screen.signIn(account)
 
-        // The plan that ended last, folded to its line: a new plan is offered first, and no second way to one.
-        screen.waitForText(text(R.string.overview_title_past))
+        // No plan holds today: the day offers a new one. The plan that ended last is folded to its line, with no second way
+        // to one.
+        screen.waitForText(text(R.string.today_no_plan))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_past))
         screen.scrollToText(text(R.string.overview_details))
         assertEquals(0, screen.onAllNodesWithText(shown(text(R.string.overview_macros))).fetchSemanticsNodes().size)
         assertEquals(0, screen.onAllNodesWithText(shown(text(R.string.overview_new_plan))).fetchSemanticsNodes().size)
@@ -219,13 +272,13 @@ class DashboardTest {
 
         // The plan under way: its carbohydrate less fibre, named so, against keto's ceiling.
         val lessFibre = text(R.string.carbs_less_fibre)
-        screen.waitForText(text(R.string.overview_title_active))
+        screen.openTheDashboardsMore()
+        screen.scrollToText(text(R.string.overview_title_active))
         screen.scrollTo(hasShownText(lessFibre))
         screen.onAllNodes(hasShownText(lessFibre))[0].performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-plan-under-way")
 
         // The week in sum, said less its fibre against the band, and the target's split, its legend naming it so too.
-        screen.openTheDashboardsMore()
         screen.scrollToText(text(R.string.week_title))
         val counted = text(R.string.macros_carbs_less_fibre_ceiling, "\u0000", "\u0000").substringBefore("\u0000")
         val week = SemanticsMatcher("the week's carbohydrate less fibre") { node ->
@@ -299,8 +352,9 @@ class DashboardTest {
         Instance.chooseWeightUnit(account, "kg")
         screen.signIn(account)
 
-        // One weight is no trend: a line of words says from which day one is drawn, and none is.
-        screen.scrollToText(text(R.string.weight_title))
+        // The weight is a line, and the rest unfolds under it. One weight is no trend: a line of words says from which day
+        // one is drawn, and none is.
+        screen.unfoldOnTheDashboard(text(R.string.weight_line_title))
         screen.scrollToText(text(R.string.weight_empty))
 
         // Today's weight, typed with a decimal comma, is logged and the field emptied.
@@ -336,33 +390,34 @@ class DashboardTest {
         screen.startSignedIn(account)
         fun drunk(ml: Int) = hasText(text(R.string.water_drunk, liters(ml), liters(2000)))
 
-        // A new profile drinks to 2 l a day, and nothing was drunk today.
+        // A new profile drinks to 2 l a day, and nothing was drunk today: a line says it.
         screen.scrollToText(text(R.string.water_title))
         screen.scrollTo(drunk(0))
 
-        // 250 ml at a press, on the card and on the server.
-        val glass = hasText(text(R.string.water_add_ml, 250)) and hasClickAction()
+        // 200 ml at a press of the line's own button, on the card and on the server.
+        val glass = hasText(text(R.string.water_add_ml, 200)) and hasClickAction()
         screen.scrollTo(glass)
-        screen.waitForEnabled(text(R.string.water_add_ml, 250))
+        screen.waitForEnabled(text(R.string.water_add_ml, 200))
         screen.onNode(glass).performScrollTo().performClick()
-        screen.waitForTheApi { Instance.water(account, profileId, today) == 250 }
-        screen.scrollTo(drunk(250))
+        screen.waitForTheApi { Instance.water(account, profileId, today) == 200 }
+        screen.scrollTo(drunk(200))
 
-        // 120 ml typed, and the field emptied.
+        // Unfolded, the other amounts: 120 ml typed, and the field emptied.
+        screen.unfoldOnTheDashboard(text(R.string.water_title))
         val own = hasText(text(R.string.water_own)) and hasSetTextAction()
         screen.scrollTo(own)
         screen.onNode(own).performScrollTo().performTextInput("120")
         screen.putKeyboardAway()
         screen.onNode(hasText(text(R.string.water_add)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForTheApi { Instance.water(account, profileId, today) == 370 }
-        screen.scrollTo(drunk(370))
+        screen.waitForTheApi { Instance.water(account, profileId, today) == 320 }
+        screen.scrollTo(drunk(320))
         screen.onNode(takingBack(text(R.string.water_remove_last))).performScrollTo()
         screen.keepScreenshot("dashboard-water")
 
-        // The last entry taken back: the 120 ml, and the 250 ml are left.
+        // The last entry taken back: the 120 ml, and the 200 ml are left.
         screen.onNode(takingBack(text(R.string.water_remove_last))).performScrollTo().performClick()
-        screen.waitForTheApi { Instance.water(account, profileId, today) == 250 }
-        screen.scrollTo(drunk(250))
+        screen.waitForTheApi { Instance.water(account, profileId, today) == 200 }
+        screen.scrollTo(drunk(200))
 
         // The note under the card, that it can be turned off in the profile, closed, says it no more.
         val note = text(R.string.water_note, text(R.string.water_note_link))
@@ -376,7 +431,7 @@ class DashboardTest {
             ShortcutManagerCompat.getDynamicShortcuts(context).sortedBy { it.rank }.map { it.shortLabel.toString().replace('\u00A0', ' ') },
         )
         context.startActivity(WaterShortcutActivity.adding(context, 330).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        screen.waitForTheApi { Instance.water(account, profileId, today) == 580 }
+        screen.waitForTheApi { Instance.water(account, profileId, today) == 530 }
     }
 
     @Test
@@ -389,8 +444,8 @@ class DashboardTest {
         val tracking = text(R.string.profile_water_tracking)
         val target = hasText(text(R.string.profile_water_target)) and hasSetTextAction()
 
-        // Under the card, a note whose link opens the profile's form.
-        screen.scrollToText(text(R.string.water_title))
+        // Under the card, unfolded, a note whose link opens the profile's form.
+        screen.unfoldOnTheDashboard(text(R.string.water_title))
         screen.scrollToText(note)
         screen.keepScreenshot("dashboard-water-note")
         screen.pressLink(hasText(note), link)
@@ -408,9 +463,9 @@ class DashboardTest {
         screen.onNodeWithText(text(R.string.profile_autosave_done)).performScrollTo().performClick()
 
         // Back on the dashboard, the profile has no water card: the card would stand above its weights.
-        screen.scrollToText(text(R.string.weight_title))
+        screen.scrollToText(text(R.string.weight_line_title))
         screen.waitUntil(20_000) { screen.onAllNodesWithText(text(R.string.water_title)).fetchSemanticsNodes().isEmpty() }
-        screen.onNodeWithText(text(R.string.weight_title)).assertIsDisplayed()
+        screen.onNodeWithText(text(R.string.weight_line_title)).assertIsDisplayed()
     }
 
     @Test
@@ -468,7 +523,7 @@ class DashboardTest {
         Instance.logWeight(account, profileId, 80.6, LocalDate.now().minusDays(3))
         Instance.chooseWeightUnit(account, "kg")
         screen.signIn(account)
-        screen.scrollToText(text(R.string.weight_title))
+        screen.unfoldOnTheDashboard(text(R.string.weight_line_title))
         val field = hasText(text(R.string.weight_today, "kg"))
         screen.scrollTo(field)
 

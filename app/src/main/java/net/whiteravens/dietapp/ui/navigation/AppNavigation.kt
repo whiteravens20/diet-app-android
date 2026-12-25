@@ -510,6 +510,7 @@ private fun MainScaffold(
                             showWaterOf = waterOf,
                             onWaterShown = { entry.savedStateHandle[SHOW_WATER_OF] = null },
                             onEditProfile = { profileId -> navController.navigate(ProfileFormRoute(profileId, ProfileSection.GOAL.name)) },
+                            onOpenMeal = { planId, day, meal -> navController.navigate(PlanDetailRoute(planId, day, meal)) },
                         )
                     }
                     oneColumn<PlansRoute> { entry ->

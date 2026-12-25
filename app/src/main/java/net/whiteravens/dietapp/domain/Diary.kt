@@ -123,6 +123,10 @@ data class DiaryPlanMeal(
     val fromPot: Boolean = false,
     /** What was put on this person's plate beside the dish, counted in [calories]: its food and amount. */
     val topping: DiaryTopping? = null,
+    /** Its protein in grams, as [calories]; null where they are, and from what the phone kept before it was read. */
+    val protein: Double? = null,
+    /** What is drawn for its dish, as its recipe says it; null for a meal of one's own, and from an older instance. */
+    val dish: String? = null,
 )
 
 /** A meal eaten on the day from another plan of the profile ([planId]), as that plan has it, with its [macros]. */

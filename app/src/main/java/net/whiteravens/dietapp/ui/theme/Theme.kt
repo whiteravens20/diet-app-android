@@ -90,14 +90,17 @@ private val AppTypography = Typography().let { t ->
 /** What the day has eaten, in the colours of the theme's palette and mode ([eatenColorsOf]). */
 val LocalEatenColors = staticCompositionLocalOf { eatenColorsOf(Palette.DEFAULT, dark = false) }
 
-/** App-wide Material 3 theme: the colour scheme [palette], light or dark as the phone is set, and its eaten colours. */
+/** App-wide Material 3 theme: the colour scheme [palette], light or dark as the phone is set, with its eaten colours and those of the times of day. */
 @Composable
 fun DietAppTheme(
     palette: Palette = Palette.DEFAULT,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalEatenColors provides remember(palette, darkTheme) { eatenColorsOf(palette, darkTheme) }) {
+    CompositionLocalProvider(
+        LocalEatenColors provides remember(palette, darkTheme) { eatenColorsOf(palette, darkTheme) },
+        LocalDayColors provides dayColorsOf(palette, darkTheme),
+    ) {
         MaterialTheme(
             colorScheme = remember(palette, darkTheme) { colorSchemeOf(palette, darkTheme) },
             shapes = AppShapes,

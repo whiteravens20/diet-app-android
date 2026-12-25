@@ -115,16 +115,32 @@
         <item quantity="many">%1$s\u00A0posiłków\u00A0dziennie</item>
         <item quantity="other">%1$s\u00A0posiłku\u00A0dziennie</item>
     </plurals>
-    <string name="dashboard_more">Tydzień, makro i\u00A0zestawy ulubionych</string>
+    <string name="dashboard_more">Plan, tydzień, makro i\u00A0ulubione zestawy</string>
     <string name="dashboard_more_diary">Tydzień i\u00A0makro</string>
+    <string name="dashboard_eaten_today">%1$s z\u00A0%2$s\u00A0kcal zjedzone dziś</string>
+    <!-- %1$s is a meal's name as it stands inside a sentence, from meal_said_…: "Następny posiłek: śniadanie". -->
+    <string name="today_next">Następny posiłek: %1$s</string>
+    <!-- As above, of a meal whose time has gone by and that is not marked eaten, once nothing is left after it. -->
+    <string name="today_left">Zostało na dziś: %1$s</string>
+    <string name="today_protein">%1$s\u00A0g białka</string>
+    <string name="today_recipe">Przepis</string>
+    <string name="today_all_eaten">Wszystko na dziś zjedzone</string>
+    <string name="today_no_plan">Na dziś nie ma planu</string>
+    <string name="today_no_plan_body">Ułóż plan, a\u00A0tu zobaczysz posiłek, na który przyszła pora.</string>
+    <string name="today_next_plan">Najbliższy plan: %1$s</string>
+    <string name="today_skipped">Ten dzień jest w\u00A0planie pominięty</string>
+    <string name="meal_said_breakfast">śniadanie</string>
+    <string name="meal_said_second_breakfast">drugie śniadanie</string>
+    <string name="meal_said_lunch">obiad</string>
+    <string name="meal_said_snack">przekąska</string>
+    <string name="meal_said_dinner">kolacja</string>
+    <string name="weight_line_title">Waga</string>
     <string name="dashboard_macro_split">Docelowy podział makro</string>
     <string name="overview_title_active">Trwający plan</string>
     <string name="overview_title_upcoming">Najbliższy plan</string>
     <string name="overview_title_past">Ostatnio zakończony plan</string>
     <string name="overview_span">%1$s · %2$s</string>
     <string name="overview_open">Otwórz plan</string>
-    <string name="overview_none">Nie ma jeszcze planu</string>
-    <string name="overview_none_body">Ułóż plan dla tego profilu, a tu zobaczysz, jak plan ma się do swojego celu.</string>
     <string name="overview_none_cta">Ułóż plan</string>
     <string name="overview_new_plan">Ułóż nowy</string>
     <string name="overview_details">Szczegóły planu</string>
@@ -1029,7 +1045,6 @@
     <string name="pantry_err_still_good">Nie udało się zapisać, że jest nadal dobre.</string>
 
     <!-- Weight log -->
-    <string name="weight_title">Dziennik wagi</string>
     <string name="weight_today">Dzisiejsza waga (%1$s)</string>
     <string name="weight_log">Zapisz</string>
     <string name="weight_logging">Zapisywanie…</string>
@@ -2226,7 +2241,6 @@
     <string name="diary_previous_day">Poprzedni dzień</string>
     <string name="diary_next_day">Następny dzień</string>
     <string name="diary_today">Dziś</string>
-    <string name="diary_today_title">Dziś</string>
     <string name="diary_open">Dziennik</string>
     <string name="diary_add">Dodaj</string>
     <string name="diary_add_to">Dodaj wpis do posiłku: %1$s</string>
@@ -2255,6 +2269,7 @@
     <string name="macros_carbs_less_fibre_target_band">węglowodany bez błonnika %1$s–\u2060%2$s g</string>
     <string name="macros_carbs_less_fibre_target_ceiling">węglowodany bez błonnika do %1$s g</string>
     <string name="carbs_less_fibre">Węglowodany bez błonnika</string>
+    <string name="diary_macro_stands">%1$s: %2$s</string>
     <string name="diary_of_target">z %1$s g</string>
     <string name="diary_of_least_under">poniżej normy od %1$s g</string>
     <string name="diary_of_least_in">w normie od %1$s g</string>

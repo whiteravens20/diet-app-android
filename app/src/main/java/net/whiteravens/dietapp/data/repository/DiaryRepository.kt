@@ -300,6 +300,8 @@ private fun DiaryDayDto.toDomain(syncedAt: Long? = null) = DiaryDay(
                     meal.nutrition.calories,
                     meal.fromPot,
                     meal.topping?.let { DiaryTopping(it.name, it.display.quantity, it.display.unit, it.display.grams) },
+                    protein = meal.nutrition.protein,
+                    dish = meal.dish,
                 )
             },
             calorieDelta = plan.calorieDelta,

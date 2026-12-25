@@ -111,6 +111,29 @@ class PalettesTest {
     }
 
     @Test
+    fun `a meal's card reads in the colours of every time of day and stands off the ground`() {
+        val short = { least: Double, pairs: (ColorScheme, MealColors) -> List<Triple<String, Color, Color>> ->
+            Palette.entries.flatMap { palette ->
+                listOf(false, true).flatMap { dark ->
+                    val day = dayColorsOf(palette, dark)
+                    listOf("breakfast", "lunch", "snack", "dinner").flatMap { slot ->
+                        pairs(colorSchemeOf(palette, dark), day.of(slot))
+                            .filter { (_, one, other) -> contrast(one, other) < least }
+                            .map { (name, one, other) -> "${palette.wire} ${if (dark) "dark" else "light"} $slot: $name ${"%.2f".format(contrast(one, other))}" }
+                    }
+                }
+            }
+        }
+        assertEquals(
+            emptyList<String>(),
+            short(4.5) { s, c -> listOf(Triple("its name", s.onSurface, c.ground), Triple("its small words", c.ink, c.ground), Triple("an error", s.error, c.ground)) },
+        )
+        // The drawing's line and the button are told from the card, the card from the ground.
+        assertEquals(emptyList<String>(), short(3.0) { s, c -> listOf(Triple("the drawing's line", c.line, c.ground), Triple("the button", s.primary, c.ground)) })
+        assertEquals(emptyList<String>(), short(1.07) { s, c -> listOf(Triple("the card", c.ground, s.background)) })
+    }
+
+    @Test
     fun `the day's scale reads apart from its card in every palette`() {
         // The bars of the day's figures on a card (ScaleBar): the fill, in what is eaten or the warning's colour, on the
         // field of what counts as within and on the track; the mark on the card, with a gap of the card's colour beside it

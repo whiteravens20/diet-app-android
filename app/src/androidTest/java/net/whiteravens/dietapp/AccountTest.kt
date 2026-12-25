@@ -29,6 +29,7 @@ import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.shownAddress
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.unfoldOnTheDashboard
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
@@ -187,6 +188,7 @@ class AccountTest {
         // in pounds, and the API keeps it in kilograms.
         screen.pressTheBackArrow()
         screen.openTab(text(R.string.tab_dashboard))
+        screen.unfoldOnTheDashboard(text(R.string.weight_line_title))
         val field = hasText(text(R.string.weight_today, "lb"))
         screen.scrollTo(field)
         screen.onNode(field).performScrollTo().performTextInput("180")

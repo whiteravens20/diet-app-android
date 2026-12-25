@@ -17,6 +17,7 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openProfileSection
 import net.whiteravens.dietapp.testing.openTab
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.scrollToText
@@ -97,8 +98,9 @@ class WeekKindsTest {
         Instance.changeProfile(account, profileId, JSONObject().put("weekKinds", weekTraining(today.dayOfWeek.value - 1)))
         screen.startSignedIn(account)
 
-        // The dashboard says the deficit is the week's average: the day's figure follows its kind.
-        screen.waitForText(startOf(R.string.dashboard_figures_deficit_average), substring = true)
+        // Under "Więcej" the dashboard says the deficit is the week's average: the day's figure follows its kind.
+        screen.openTheDashboardsMore()
+        screen.scrollToText(startOf(R.string.dashboard_figures_deficit_average), substring = true)
         screen.keepScreenshot("week-dashboard")
 
         screen.openTab(text(R.string.nav_more))

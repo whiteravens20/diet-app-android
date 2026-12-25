@@ -44,6 +44,7 @@ import net.whiteravens.dietapp.testing.scrollToText
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
+import net.whiteravens.dietapp.testing.unfoldOnTheDashboard
 import net.whiteravens.dietapp.testing.waitForScreen
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitUntilInTheApp
@@ -132,6 +133,7 @@ class AppLanguageTest {
         val unit = if (app.getSystemService(LocaleManager::class.java).systemLocales[0].country == "US") "lb" else "kg"
 
         screen.startSignedIn(kitchen.account)
+        screen.unfoldOnTheDashboard(text(R.string.weight_line_title))
         screen.scrollToText(text(R.string.weight_today, unit))
         everyScreenNames(before)
         // The application's notifications have a name in the phone's settings.
