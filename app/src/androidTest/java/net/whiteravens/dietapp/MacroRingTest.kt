@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
@@ -35,6 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 import kotlin.math.hypot
 
 /**
@@ -98,8 +101,8 @@ class MacroRingTest {
 
     @Test
     fun theLegendStandsBesideTheRingAndUnderItOnceItsWordsHaveNoRoomThere() {
-        // The longest names and amounts there are, as on keto, on a card of a phone 360 dp wide.
-        val names = listOf("Białko", "Tłuszcz", "Węglowodany bez błonnika")
+        // The longest names and amounts there are, those of keto in Polish, on a card of a phone 360 dp wide.
+        val names = listOf(R.string.macro_protein, R.string.macro_fat, R.string.carbs_less_fibre).map(::inPolish)
         val amounts = listOf("102\u00A0g", "127–\u2060136\u00A0g", "do\u00A021\u00A0g")
         show {
             Box(Modifier.testTag("card").width(296.dp)) {
@@ -130,11 +133,20 @@ class MacroRingTest {
                 it.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
                 val laid = layouts.single()
                 val said = laid.layoutInput.text.text
+                // The longest name goes on two lines beside the ring, "bez błonnika" whole on the second.
+                if (beside && said == names.last()) assertEquals("Węglowodany", said.take(laid.getLineEnd(0)).trim())
                 for (line in 0 until laid.lineCount - 1) {
                     assertEquals("at $scale \"$said\" is broken at its line $line", ' ', said[laid.getLineEnd(line) - 1])
                 }
             }
         }
+    }
+
+    /** A text of the app as it is in Polish. */
+    private fun inPolish(text: Int): String {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val polish = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag("pl")) }
+        return context.createConfigurationContext(polish).getString(text)
     }
 
     private fun px(dp: Int): Float = with(compose.density) { dp.dp.toPx() }
