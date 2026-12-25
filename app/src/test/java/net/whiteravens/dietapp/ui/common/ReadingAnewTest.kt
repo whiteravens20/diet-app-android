@@ -9,8 +9,8 @@ import org.junit.Test
 
 /**
  * A screen shown again reads anew at once after another screen of the application, and after the
- * application came back to the front only when its last read began thirty seconds before or more, or
- * began in another language of the application.
+ * application came back to the front only when its last read began thirty seconds before or more, at
+ * an hour the phone's clock was set back past, or in another language of the application.
  */
 class ReadingAnewTest {
     private var now = 1_000_000L
@@ -33,6 +33,14 @@ class ReadingAnewTest {
         assertFalse(reading.due(cameToTheFront = true))
 
         now += 1
+        assertTrue(reading.due(cameToTheFront = true))
+    }
+
+    @Test
+    fun `after the phone's clock was set back past the last read the screen reads at once`() {
+        reading.begun()
+
+        now -= 5 * 60 * 60 * 1000L
         assertTrue(reading.due(cameToTheFront = true))
     }
 

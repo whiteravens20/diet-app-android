@@ -16,7 +16,7 @@ import net.whiteravens.dietapp.data.config.appLanguage
  * application, it reads at once, since that screen may have changed what this one shows. Shown again
  * because the application came back to the front, it reads only when its last read began at least
  * [AT_MOST_EVERY_MILLIS] before, so that switching between applications does not spend the API's
- * limit of requests; and at once where the application speaks another language than at that read, whose
+ * limit of requests; at once where the phone's clock was set back past that read; and at once where the application speaks another language than at that read, whose
  * names of dishes and foods are in the earlier one. Opening a screen and pulling it down read whenever
  * they are asked.
  */
@@ -36,7 +36,7 @@ class ReadingAnew(
     /** Whether the screen, shown again, reads anew now: [cameToTheFront] where the application had been away. */
     fun due(cameToTheFront: Boolean): Boolean {
         val begun = lastBegun ?: return true
-        return !cameToTheFront || readIn != language() || now() - begun >= AT_MOST_EVERY_MILLIS
+        return !cameToTheFront || readIn != language() || now() - begun !in 0 until AT_MOST_EVERY_MILLIS
     }
 
     companion object {
