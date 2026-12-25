@@ -85,7 +85,8 @@ produces — it never computes nutrition itself. The backend is the single sourc
   font. What cannot be undone stands in a menu or behind a window that asks first. At a large
   font a button that names an entry in brackets says it in one run of words, which wraps as a
   line of text (`ui/components/TakeBackLast.kt`), a ring with words inside grows until they stand
-  clear of its band (`ui/components/MacroRing.kt`), a menu opens at its first item each time,
+  clear of its band, its legend beside it while the legend's words have the room there and under
+  it where they do not (`ui/components/MacroRing.kt`), a menu opens at its first item each time,
   however far it was scrolled before (`ui/components/MenuScroll.kt`), and a row of short fields
   stands one under another where they do not fit beside each other (`ui/components/SideBySide.kt`),
   which the journeys hold it to at any size of text. A row of the pantry has no icons to press: a

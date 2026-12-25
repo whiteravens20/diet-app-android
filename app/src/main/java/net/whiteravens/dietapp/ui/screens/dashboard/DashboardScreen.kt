@@ -57,8 +57,7 @@ import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.ExpenditureCard
 import net.whiteravens.dietapp.ui.components.GrowingCard
 import net.whiteravens.dietapp.ui.components.KeepWeightCard
-import net.whiteravens.dietapp.ui.components.MacroLegend
-import net.whiteravens.dietapp.ui.components.MacroRing
+import net.whiteravens.dietapp.ui.components.MacroRingWithLegend
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -331,25 +330,14 @@ private fun ProfileSummary(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 12.dp).title(),
                     )
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        MacroRing(
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        MacroRingWithLegend(
                             nutrition = target.targetMacros,
                             centerLabel = stringResource(R.string.dashboard_kcal_per_day),
-                        )
-                        MacroLegend(
                             labels = listOf(
                                 stringResource(R.string.macro_protein),
                                 stringResource(R.string.macro_fat),
                                 carbsName(R.string.macro_carbs, carbsLessFibre),
-                            ),
-                            grams = listOf(
-                                target.targetMacros.protein,
-                                target.targetMacros.fat,
-                                target.targetMacros.carbs,
                             ),
                             // On a diet whose carbohydrate is a band: carbohydrate as the band, fat as the range it leaves.
                             amounts = listOf(

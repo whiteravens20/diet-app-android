@@ -50,7 +50,6 @@ import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForEnabled
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
-import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.pressInSight
 import net.whiteravens.dietapp.ui.common.formatDate
@@ -236,9 +235,8 @@ class DashboardTest {
         screen.onAllNodes(week)[0].performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-week")
         screen.scrollToText(text(R.string.dashboard_macro_split))
-        // The legend says each part with its share of the energy, "Carbs less fibre · 5%": no other line of the screen
-        // has the name with the dot after it.
-        screen.onNode(hasShownText(lessFibre + DOT, substring = true)).performScrollTo().assertIsDisplayed()
+        // The legend says each part by its name with its share of the energy under it, which nothing else on the screen has.
+        screen.onNode(hasShownText(lessFibre) and hasText("%", substring = true)).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-keto-the-target")
     }
 
@@ -288,7 +286,7 @@ class DashboardTest {
         // The legend says carbohydrate as the diet's band, from its floor up to its ceiling.
         screen.openTheDashboardsMore()
         screen.scrollToText(text(R.string.dashboard_macro_split))
-        screen.onNode(hasText(band)).performScrollTo().assertIsDisplayed()
+        screen.onNode(hasText("$band\u00A0·\u00A0", substring = true)).performScrollTo().assertIsDisplayed()
         screen.keepScreenshot("dashboard-low-carb-the-target")
     }
 

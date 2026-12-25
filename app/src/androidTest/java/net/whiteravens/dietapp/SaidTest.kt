@@ -72,9 +72,9 @@ class SaidTest {
                 }
             }
         }
-        // Each a stop of its own, a screen reader would say "25 g", "35 g", "12 g" and only then whose they are.
+        // Each a stop of its own, a screen reader would say "Protein", then "25 g", and leave it to be guessed whose that is.
         val said = screen.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
             .map { stop -> stop.config[SemanticsProperties.Text].joinToString(", ") { asRead(it.text) } }
-        assertEquals(listOf("441, kcal", "25 g, Protein · 22%", "35 g, Fat · 68%", "12 g, Carbs · 10%"), said)
+        assertEquals(listOf("441, kcal", "Protein, 25 g · 22%", "Fat, 35 g · 68%", "Carbs, 12 g · 10%"), said)
     }
 }

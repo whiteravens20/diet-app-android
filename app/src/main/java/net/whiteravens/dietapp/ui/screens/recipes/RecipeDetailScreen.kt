@@ -79,8 +79,7 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.LabelChip
-import net.whiteravens.dietapp.ui.components.MacroLegend
-import net.whiteravens.dietapp.ui.components.MacroRing
+import net.whiteravens.dietapp.ui.components.MacroRingWithLegend
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
@@ -434,23 +433,16 @@ private fun RecipeBody(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                MacroRing(
+                MacroRingWithLegend(
                     nutrition = recipe.nutritionPerServing,
                     centerLabel = stringResource(R.string.unit_kcal),
-                    size = 130.dp,
-                    strokeWidth = 14.dp,
-                )
-                MacroLegend(
                     labels = listOf(
                         stringResource(R.string.macro_protein),
                         stringResource(R.string.macro_fat),
                         stringResource(R.string.macro_carbs),
                     ),
-                    grams = listOf(
-                        recipe.nutritionPerServing.protein,
-                        recipe.nutritionPerServing.fat,
-                        recipe.nutritionPerServing.carbs,
-                    ),
+                    size = 130.dp,
+                    strokeWidth = 14.dp,
                 )
                 recipe.labelPerServing?.let { LabelGrid(it) }
             }
