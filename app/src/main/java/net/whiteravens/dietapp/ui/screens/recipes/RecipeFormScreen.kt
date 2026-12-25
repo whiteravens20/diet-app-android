@@ -74,6 +74,7 @@ import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.FieldRow
 import net.whiteravens.dietapp.ui.components.NamedButton
+import net.whiteravens.dietapp.ui.components.SearchAnswer
 import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
@@ -442,8 +443,8 @@ private fun SearchField(state: RecipeFormViewModel.UiState, viewModel: RecipeFor
                 }
             }
         }
-    } else if (state.searched) {
-        Hint(stringResource(R.string.own_recipe_nothing_found))
+    } else {
+        SearchAnswer(state.searched, state.searchFailed, onAgain = { viewModel.search(state.search) }, nothing = stringResource(R.string.own_recipe_nothing_found))
     }
 }
 

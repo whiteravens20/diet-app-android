@@ -48,6 +48,10 @@ class SubstituteViewModel @Inject constructor(
         val fromId: String? = null,
         val search: String = "",
         val found: List<IngredientChoice> = emptyList(),
+        /** Whether the catalogue has answered the words as they are typed now. */
+        val searched: Boolean = false,
+        /** Why the catalogue could not be asked about them. */
+        val searchFailed: Throwable? = null,
         /** What a model picked for the line that leaves, with its note, or why the engine did. */
         val suggested: SuggestedSubstitute? = null,
         val suggesting: Boolean = false,
@@ -101,13 +105,24 @@ class SubstituteViewModel @Inject constructor(
         searching?.cancel()
         previewing?.cancel()
         _state.update {
-            it.copy(fromId = ingredientId, search = "", found = emptyList(), suggested = null, to = null, preview = null, acceptChange = false, error = null)
+            it.copy(
+                fromId = ingredientId,
+                search = "",
+                found = emptyList(),
+                searched = false,
+                searchFailed = null,
+                suggested = null,
+                to = null,
+                preview = null,
+                acceptChange = false,
+                error = null,
+            )
         }
     }
 
     /** Looks for ingredients once [text] has two letters, when typing pauses. */
     fun search(text: String) {
-        _state.update { it.copy(search = text) }
+        _state.update { it.copy(search = text, searched = false, searchFailed = null) }
         searching?.cancel()
         if (text.trim().length < MIN_SEARCH) {
             _state.update { it.copy(found = emptyList()) }
@@ -115,9 +130,11 @@ class SubstituteViewModel @Inject constructor(
         }
         searching = viewModelScope.launch {
             delay(SEARCH_PAUSE_MILLIS)
-            attempt { catalogue.ingredients(text.trim()) }
-                .onSuccess { found -> _state.update { if (it.search == text) it.copy(found = found) else it } }
-                .onFailure { e -> _state.update { it.copy(error = e) } }
+            val found = attempt { catalogue.ingredients(text.trim()) }
+            _state.update {
+                if (it.search != text) it
+                else it.copy(found = found.getOrDefault(emptyList()), searched = found.isSuccess, searchFailed = found.exceptionOrNull())
+            }
         }
     }
 

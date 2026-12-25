@@ -40,6 +40,7 @@ import net.whiteravens.dietapp.ui.common.fallbackText
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.AiOffNote
+import net.whiteravens.dietapp.ui.components.SearchAnswer
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.aiOffText
@@ -130,19 +131,20 @@ fun SubstituteDialog(
                         TextButton(onClick = { viewModel.pickSubstitute(suggestion) }) { Text(suggestion.name) }
                     }
                 }
-                if (state.search.trim().length >= 2 || state.candidates.isNotEmpty()) {
-                    if (state.candidates.isEmpty()) Note(stringResource(R.string.pickers_no_matches))
-                    state.candidates.forEach { candidate ->
-                        // A model's own pick says so where it stands among the others.
-                        val picked = state.suggested?.takeIf { it.pick != null && it.ingredient.id == candidate.id }
-                        Choice(
-                            label = candidate.name,
-                            aside = null,
-                            selected = candidate.id == state.to?.id,
-                            onClick = { viewModel.pickSubstitute(candidate) },
-                            mark = picked?.let { { AiMark(modelPartText(ModelPart.Picked(it.reason))) } },
-                        )
-                    }
+                // What was suggested is offered whatever came of the search: that it failed is said over it.
+                if (state.candidates.isEmpty() || state.searchFailed != null) {
+                    SearchAnswer(state.searched, state.searchFailed, onAgain = { viewModel.search(state.search) })
+                }
+                state.candidates.forEach { candidate ->
+                    // A model's own pick says so where it stands among the others.
+                    val picked = state.suggested?.takeIf { it.pick != null && it.ingredient.id == candidate.id }
+                    Choice(
+                        label = candidate.name,
+                        aside = null,
+                        selected = candidate.id == state.to?.id,
+                        onClick = { viewModel.pickSubstitute(candidate) },
+                        mark = picked?.let { { AiMark(modelPartText(ModelPart.Picked(it.reason))) } },
+                    )
                 }
             }
 

@@ -93,6 +93,8 @@ class PantryViewModel @Inject constructor(
         val found: List<StockableIngredient> = emptyList(),
         /** Whether the catalogue has answered the words as they are typed now. */
         val searched: Boolean = false,
+        /** Why the catalogue could not be asked about the words as they are typed now. */
+        val searchFailed: Throwable? = null,
         val picked: StockableIngredient? = null,
         val quantity: String = "",
         val unit: String = "g",
@@ -103,6 +105,9 @@ class PantryViewModel @Inject constructor(
         /** How many packages what goes into the freezer is split into, as typed. */
         val portions: String = "1",
     ) {
+        /** The form with [text] looked for, nothing said of it yet. */
+        fun lookingFor(text: String) = copy(search = text, found = emptyList(), searched = false, searchFailed = null)
+
         /** The amount typed, where it is more than nothing. */
         val amount: Double? get() = amountOf(quantity)?.takeIf { it > 0 }
 
@@ -358,14 +363,15 @@ class PantryViewModel @Inject constructor(
 
     /** Looks for what is typed in the catalogue once two letters are typed and typing pauses, as the profile's pickers do. */
     fun search(text: String) {
-        _state.update { it.copy(form = it.form.copy(search = text, found = emptyList(), searched = false)) }
+        _state.update { it.copy(form = it.form.lookingFor(text)) }
         searching?.cancel()
         if (text.trim().length < ProfilesViewModel.SEARCH_FROM) return
         searching = viewModelScope.launch {
             delay(ProfilesViewModel.SEARCH_DELAY_MS)
-            val found = attempt { pantry.ingredients(text.trim()) }.getOrDefault(emptyList())
+            val found = attempt { pantry.ingredients(text.trim()) }
             _state.update { state ->
-                if (state.form.search != text) state else state.copy(form = state.form.copy(found = found, searched = true))
+                if (state.form.search != text) state
+                else state.copy(form = state.form.copy(found = found.getOrDefault(emptyList()), searched = found.isSuccess, searchFailed = found.exceptionOrNull()))
             }
         }
     }
@@ -373,7 +379,7 @@ class PantryViewModel @Inject constructor(
     /** Takes [ingredient] for the form, in the unit it is put in at first; the search is emptied. */
     fun pick(ingredient: StockableIngredient) {
         searching?.cancel()
-        _state.update { it.copy(form = it.form.copy(search = "", found = emptyList(), searched = false, picked = ingredient, unit = ingredient.unit)) }
+        _state.update { it.copy(form = it.form.lookingFor("").copy(picked = ingredient, unit = ingredient.unit)) }
     }
 
     /** Lets another ingredient be looked for in the place of the one picked. */
@@ -423,7 +429,7 @@ class PantryViewModel @Inject constructor(
      */
     fun changeInWindow(row: PantryRow) {
         if (row.id in _state.value.waitingAdditions) return
-        _state.update { it.copy(changingInWindow = row.id, form = it.form.copy(search = "", found = emptyList(), searched = false)) }
+        _state.update { it.copy(changingInWindow = row.id, form = it.form.lookingFor("")) }
     }
 
     /** Back to the window's search, from the row it showed. */

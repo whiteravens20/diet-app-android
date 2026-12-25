@@ -56,7 +56,13 @@ class RecipesViewModel @Inject constructor(
     enum class Tab { LIBRARY, MINE }
 
     /** What the catalogue has for the words typed into the filter of ingredients. */
-    data class IngredientSearch(val text: String = "", val found: List<IngredientChoice> = emptyList(), val searched: Boolean = false)
+    data class IngredientSearch(
+        val text: String = "",
+        val found: List<IngredientChoice> = emptyList(),
+        val searched: Boolean = false,
+        /** Why it could not be asked. */
+        val failed: Throwable? = null,
+    )
 
     data class UiState(
         val tab: Tab = Tab.LIBRARY,
@@ -248,8 +254,11 @@ class RecipesViewModel @Inject constructor(
         if (text.trim().length < SEARCH_FROM) return
         ingredientJob = viewModelScope.launch {
             delay(SEARCH_DELAY_MS)
-            val found = attempt { profiles.ingredients(text.trim()) }.getOrDefault(emptyList())
-            _state.update { if (it.ingredientSearch.text != text) it else it.copy(ingredientSearch = it.ingredientSearch.copy(found = found, searched = true)) }
+            val found = attempt { profiles.ingredients(text.trim()) }
+            _state.update {
+                if (it.ingredientSearch.text != text) it
+                else it.copy(ingredientSearch = IngredientSearch(text, found.getOrDefault(emptyList()), searched = found.isSuccess, failed = found.exceptionOrNull()))
+            }
         }
     }
 

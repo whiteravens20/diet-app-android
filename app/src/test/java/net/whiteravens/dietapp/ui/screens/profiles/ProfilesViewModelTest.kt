@@ -37,6 +37,7 @@ import net.whiteravens.dietapp.testing.speaking
 import net.whiteravens.dietapp.ui.screens.profiles.ProfilesViewModel.IngredientList
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -284,6 +285,29 @@ class ProfilesViewModelTest {
         coVerify { profiles.updatePreferences(kept.id, PreferencesChange(favoriteIngredientIds = listOf("apple", "onion"))) }
         assertNull(model.state.value.kin[kept.id to IngredientList.FAVOURITE])
         coVerify(exactly = 1) { profiles.ingredientsOf(listOf("shallot", "leek")) }
+    }
+
+    @Test
+    fun `a search that could not be asked says why, not that nothing was found, until it is asked again`() = runTest(main) {
+        val failure = IOException("no network")
+        coEvery { profiles.ingredients("be") } throws failure
+        val model = loaded()
+        runCurrent()
+        val search = { model.state.value.searches[kept.id to IngredientList.AVOIDED]!! }
+
+        model.search(kept.id, IngredientList.AVOIDED, "be")
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        runCurrent()
+        assertEquals(failure, search().failed)
+        assertFalse(search().searched)
+
+        coEvery { profiles.ingredients("be") } returns emptyList()
+        model.search(kept.id, IngredientList.AVOIDED, "be")
+        assertNull(search().failed)
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        runCurrent()
+        assertTrue(search().searched)
+        assertNull(search().failed)
     }
 
     @Test

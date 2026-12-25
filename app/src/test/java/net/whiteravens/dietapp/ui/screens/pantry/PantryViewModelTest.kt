@@ -182,6 +182,29 @@ class PantryViewModelTest {
     }
 
     @Test
+    fun `a search that could not be asked says why, not that nothing was found, and is asked again`() = runTest(main) {
+        val failure = IOException("no network")
+        val pantry = pantry(egg)
+        coEvery { pantry.ingredients("eg") } throws failure
+        val model = PantryViewModel(pantry, users, queue, application, SavedStateHandle(), server)
+        runCurrent()
+
+        model.search("eg")
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        runCurrent()
+        assertEquals(failure, model.state.value.form.searchFailed)
+        assertFalse(model.state.value.form.searched)
+
+        coEvery { pantry.ingredients("eg") } returns listOf(eggs)
+        model.search(model.state.value.form.search)
+        assertNull(model.state.value.form.searchFailed)
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        runCurrent()
+        assertTrue(model.state.value.form.searched)
+        assertEquals(listOf(eggs), model.state.value.offered)
+    }
+
+    @Test
     fun `a food held fresh found again shows its row in the window, and the search comes back after it, or with the window shut`() = runTest(main) {
         val pantry = pantry(egg)
         coEvery { pantry.ingredients("eg") } returns listOf(eggs, eggplant)

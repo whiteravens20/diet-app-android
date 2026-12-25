@@ -70,6 +70,7 @@ import net.whiteravens.dietapp.ui.components.OpensSign
 import net.whiteravens.dietapp.ui.components.ROW_SIDE
 import net.whiteravens.dietapp.ui.components.RowAction
 import net.whiteravens.dietapp.ui.components.RowSheet
+import net.whiteravens.dietapp.ui.components.SearchAnswer
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.SwipedAway
 import net.whiteravens.dietapp.ui.components.rememberRowSheetState
@@ -444,12 +445,8 @@ private fun AddWindow(state: PantryViewModel.UiState, viewModel: PantryViewModel
                                         }
                                     }
                                 }
-                            } else if (form.searched) {
-                                Text(
-                                    stringResource(R.string.pickers_no_matches),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            } else {
+                                SearchAnswer(form.searched, form.searchFailed, onAgain = { viewModel.search(form.search) })
                             }
                         }
                     }

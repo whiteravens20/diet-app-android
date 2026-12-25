@@ -66,6 +66,8 @@ class RecipeFormViewModel @Inject constructor(
         val found: List<LineIngredient> = emptyList(),
         /** Whether the catalogue has answered the words as they are typed now. */
         val searched: Boolean = false,
+        /** Why the catalogue could not be asked about the words as they are typed now. */
+        val searchFailed: Throwable? = null,
         /** What a serving holds, as the API last said; kept while it is asked about again. */
         val preview: RecipePreview? = null,
         /** Why the API could not say what a serving holds, where it was not for a field. */
@@ -142,13 +144,16 @@ class RecipeFormViewModel @Inject constructor(
 
     /** Looks for what is typed in the catalogue once two letters are typed and typing pauses, as the profile's pickers do. */
     fun search(text: String) {
-        _state.update { it.copy(search = text, found = emptyList(), searched = false) }
+        _state.update { it.copy(search = text, found = emptyList(), searched = false, searchFailed = null) }
         searching?.cancel()
         if (text.trim().length < ProfilesViewModel.SEARCH_FROM) return
         searching = viewModelScope.launch {
             delay(ProfilesViewModel.SEARCH_DELAY_MS)
-            val found = attempt { recipes.ingredients(text.trim()) }.getOrDefault(emptyList())
-            _state.update { if (it.search != text) it else it.copy(found = found.take(OFFERED), searched = true) }
+            val found = attempt { recipes.ingredients(text.trim()) }
+            _state.update {
+                if (it.search != text) it
+                else it.copy(found = found.getOrDefault(emptyList()).take(OFFERED), searched = found.isSuccess, searchFailed = found.exceptionOrNull())
+            }
         }
     }
 
@@ -156,7 +161,7 @@ class RecipeFormViewModel @Inject constructor(
     fun add(ingredient: LineIngredient) {
         searching?.cancel()
         edit { it.withLine(ingredient) }
-        _state.update { it.copy(search = "", found = emptyList(), searched = false) }
+        _state.update { it.copy(search = "", found = emptyList(), searched = false, searchFailed = null) }
     }
 
     /**

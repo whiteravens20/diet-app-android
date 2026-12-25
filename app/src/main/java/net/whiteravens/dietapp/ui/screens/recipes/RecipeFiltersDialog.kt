@@ -56,6 +56,7 @@ import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.ScreenDialog
+import net.whiteravens.dietapp.ui.components.SearchAnswer
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.folds
 import net.whiteravens.dietapp.ui.screens.profiles.AllergenChoice
@@ -328,8 +329,8 @@ private fun IngredientChooser(
                             }
                         }
                     }
-                } else if (search.searched) {
-                    Text(stringResource(R.string.pickers_no_matches), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    SearchAnswer(search.searched, search.failed, onAgain = { onSearch(search.text) })
                 }
             }
         }

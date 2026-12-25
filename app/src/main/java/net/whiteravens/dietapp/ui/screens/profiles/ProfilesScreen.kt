@@ -60,6 +60,7 @@ import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.common.weightLabel
+import net.whiteravens.dietapp.ui.components.SearchAnswer
 import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
@@ -554,12 +555,8 @@ private fun IngredientPicker(
                 OutlinedButton(onClick = { viewModel.addTicked(profile, list) }, enabled = enabled && chosen > 0) {
                     Text(stringResource(R.string.pickers_add_ticked, chosen))
                 }
-            } else if (search.searched) {
-                Text(
-                    stringResource(R.string.pickers_no_matches),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            } else {
+                SearchAnswer(search.searched, search.failed, onAgain = { viewModel.search(profile.id, list, search.text) })
             }
         }
     }

@@ -14,8 +14,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.FieldRefusal
@@ -246,6 +249,28 @@ class RecipesViewModelTest {
 
         assertEquals(emptyMap<String, FieldRefusal>(), model.state.value.filterRefused)
         assertEquals(listOf("soup"), model.state.value.items.map { it.id })
+    }
+
+    @Test
+    fun `a search of an ingredient to narrow by that could not be asked says why, not that nothing matches`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val recipes = mockk<RecipeRepository>()
+        coEvery { recipes.search(any(), any()) } returns RecipePage(emptyList(), 1, 0)
+        val failure = IOException("no network")
+        coEvery { profiles.ingredients("to") } throws failure
+        val model = RecipesViewModel(recipes, users, profiles, server)
+
+        model.searchIngredients("to")
+        advanceUntilIdle()
+        assertEquals(failure, model.state.value.ingredientSearch.failed)
+        assertFalse(model.state.value.ingredientSearch.searched)
+
+        coEvery { profiles.ingredients("to") } returns listOf(IngredientChoice("tofu", "Tofu", "legumes"))
+        model.searchIngredients("to")
+        assertNull(model.state.value.ingredientSearch.failed)
+        advanceUntilIdle()
+        assertEquals(listOf("tofu"), model.state.value.ingredientSearch.found.map { it.id })
+        assertTrue(model.state.value.ingredientSearch.searched)
     }
 
     @Test

@@ -55,6 +55,8 @@ class ProfilesViewModel @Inject constructor(
         val text: String = "",
         val found: List<IngredientChoice> = emptyList(),
         val searched: Boolean = false,
+        /** Why the catalogue could not be asked about the words as they are typed now. */
+        val failed: Throwable? = null,
         val ticked: Set<String> = emptySet(),
     ) {
         /** What the search shows of the catalogue: none the list holds already, [SHOWN_RESULTS] at most. */
@@ -294,10 +296,11 @@ class ProfilesViewModel @Inject constructor(
         if (text.trim().length < SEARCH_FROM) return
         searching[key] = viewModelScope.launch {
             delay(SEARCH_DELAY_MS)
-            val found = attempt { profiles.ingredients(text.trim()) }.getOrDefault(emptyList())
+            val found = attempt { profiles.ingredients(text.trim()) }
             _state.update { state ->
                 val now = state.searches[key]
-                if (now?.text != text) state else state.copy(searches = state.searches + (key to now.copy(found = found, searched = true)))
+                if (now?.text != text) state
+                else state.copy(searches = state.searches + (key to now.copy(found = found.getOrDefault(emptyList()), searched = found.isSuccess, failed = found.exceptionOrNull())))
             }
         }
     }

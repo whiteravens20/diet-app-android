@@ -117,6 +117,26 @@ class RecipeFormViewModelTest {
     }
 
     @Test
+    fun `a search of an ingredient that could not be asked says why, not that there is none, until it is asked again`() = runTest(main) {
+        val failure = IOException("no network")
+        coEvery { recipes.ingredients("mil") } throws failure
+        val model = model()
+        runCurrent()
+
+        model.search("mil")
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        assertEquals(failure, model.state.value.searchFailed)
+        assertFalse(model.state.value.searched)
+
+        coEvery { recipes.ingredients("mil") } returns listOf(milk)
+        model.search("mil")
+        assertNull(model.state.value.searchFailed)
+        advanceTimeBy(ProfilesViewModel.SEARCH_DELAY_MS + 1)
+        assertEquals(listOf(milk), model.state.value.found)
+        assertTrue(model.state.value.searched)
+    }
+
+    @Test
     fun `a new recipe starts empty, and an ingredient found goes on a line of its own, the search emptied`() = runTest(main) {
         coEvery { recipes.ingredients("mil") } returns listOf(milk)
         val model = model()

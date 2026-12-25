@@ -31,6 +31,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 /** One ingredient of a meal put in the place of another, as the web's window walks through it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -93,6 +94,30 @@ class SubstituteViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(oil, margarine), model.state.value.candidates)
+    }
+
+    @Test
+    fun `a search says that nothing matches once it is answered, and why where it could not be asked`() = runTest(scheduler) {
+        val model = opened()
+        model.pickLine("butter")
+
+        model.search("mar")
+        assertFalse(model.state.value.searched)
+        advanceUntilIdle()
+        assertTrue(model.state.value.searched)
+
+        val failure = IOException("no network")
+        coEvery { catalogue.ingredients("marg") } throws failure
+        model.search("marg")
+        advanceUntilIdle()
+        assertEquals(failure, model.state.value.searchFailed)
+        assertFalse(model.state.value.searched)
+        // What the catalogue suggests is offered all the same, and what an earlier search found is not.
+        assertEquals(listOf(oil), model.state.value.candidates)
+        assertNull(model.state.value.error)
+
+        model.pickLine("butter")
+        assertNull(model.state.value.searchFailed)
     }
 
     @Test
