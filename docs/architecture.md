@@ -71,8 +71,9 @@ produces — it never computes nutrition itself. The backend is the single sourc
   next, and a run of words that the app's texts hold together but that is longer than a whole
   line breaks at its places rather than inside a word or a number (`ui/common/LooseRuns.kt`):
   between its words first, then, in a group of figures longer than eight characters, between a
-  word and its figure, after an arrow or before a word of one letter, and only last between a
-  figure and its unit. The web breaks its texts the same way. The day's figures read as a
+  word and its figure, after an arrow or before a word of one letter, and then between a figure
+  and its unit; and last, before a long word that would be cut all the same, after the word of
+  one letter it is held to. The web breaks its texts the same way, but for that last step. The day's figures read as a
   kitchen scale (`ui/components/DayScale.kt`): what was eaten large and in its colour, the words
   of its line a step down, and a bar that reaches a fifth past the target, with a mark at the
   target and a field for the tenth either side, the bounds the week's summary counts a day

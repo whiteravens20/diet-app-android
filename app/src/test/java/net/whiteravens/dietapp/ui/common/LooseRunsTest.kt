@@ -34,6 +34,22 @@ class LooseRunsTest {
     }
 
     @Test
+    fun `a word of one letter is let go last, where the long word after it is cut all the same`() {
+        val text = "pomidor na grzance z\u00A0pełnoziarnistego chleba"
+        val ends = cut(text, "pełnoziarnistego", 14)
+        assertNull(loosenCutRuns(text, ends, UNIT))
+        assertEquals("pomidor na grzance z pełnoziarnistego chleba", loosenCutRuns(text, ends, LETTER))
+        // Only the one before the word that is cut.
+        val two = "chleb i\u00A0z\u00A0pełnoziarnistego"
+        assertEquals("chleb i\u00A0z pełnoziarnistego", loosenCutRuns(two, cut(two, "pełnoziarnistego", 14), LETTER))
+        // A shorter one has its line with the next, and a figure is held as ever.
+        val short = "Kasza z\u00A0pieczarkami"
+        assertNull(loosenCutRuns(short, cut(short, "pieczarkami", 5), LETTER))
+        val figure = "z\u00A02100\u00A0kilokaloriami"
+        assertEquals("z\u00A02100 kilokaloriami", loosenCutRuns(figure, cut(figure, "kilokaloriami", 5), LETTER))
+    }
+
+    @Test
     fun `a figure keeps the word before it`() {
         val text = "dziś\u00A0średnio\u00A02286"
         assertEquals("dziś średnio\u00A02286", loosenCutRuns(text, cut(text, "średnio", 3)))
@@ -110,6 +126,8 @@ class LooseRunsTest {
         // A phrase held together does, and so does a group of figures longer than eight characters.
         assertTrue(hasLoosenable("57%\u00A0ponownego\u00A0użycia\u00A0składników"))
         assertTrue(hasLoosenable("Zapotrzebowanie 2848\u00A0kcal\u00A0· deficyt 550\u00A0kcal"))
+        // So does a word of one letter before a long one.
+        assertTrue(hasLoosenable("pomidor na grzance z\u00A0pełnoziarnistego chleba"))
     }
 
     @Test

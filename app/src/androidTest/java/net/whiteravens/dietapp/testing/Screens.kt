@@ -441,8 +441,11 @@ fun ComposeTestRule.picture(): Bitmap? {
     return InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
 }
 
-/** A Polish word of one letter with a plain space after it: a narrow screen may leave it alone at a line's end. */
-private val LOOSE_LETTER = Regex("""(?:^|[\s(„"»\u00A0])[wziaouWZIAOU] (?=\S)""")
+/**
+ * A Polish word of one letter with a plain space after it: a narrow screen may leave it alone at a line's end. Before a
+ * long word it may stand loose: the two are let go where they have no line together, so that the word is not cut.
+ */
+private val LOOSE_LETTER = Regex("""(?:^|[\s(„"»\u00A0])[wziaouWZIAOU] (?=\S)(?!\p{L}{13})""")
 
 /**
  * On a device in Polish, every text a screen shows holds its words of one letter to the next: the app's own words,

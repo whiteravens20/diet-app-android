@@ -31,7 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import net.whiteravens.dietapp.ui.common.hasLoosenable
 import net.whiteravens.dietapp.ui.common.loosenCutRuns
-import net.whiteravens.dietapp.ui.common.UNIT
+import net.whiteravens.dietapp.ui.common.LETTER
 
 /** A title of a card, of a part of a screen or of a window: a screen reader goes from one to the next. */
 fun Modifier.title(): Modifier = semantics { heading() }
@@ -170,8 +170,8 @@ private class Loosened(val text: String, val width: Int, val level: Int)
 private fun rememberLoose(shown: String): MutableState<Loosened?> = remember(shown) { mutableStateOf(null) }
 
 /**
- * Lets the text go at the next of its places (between its words, then at a figure, then between a figure and its unit)
- * when a line of it, as just laid out, ends inside a word of a run held together, until none does or none is left; a
+ * Lets the text go at the next of its places (between its words, then at a figure, then between a figure and its unit, and
+ * last after a word of one letter) when a line of it, as just laid out, ends inside a word of a run held together, until none does or none is left; a
  * text laid out wider than it was let go for is shown held again and read anew, since a wider line may take the run
  * whole. A narrower line cannot, so the text stays let go: a layout that narrows a text once it is let go (a name
  * beside an amount, which takes the line once its longest word is shorter) would otherwise hold it and let it go
@@ -187,7 +187,7 @@ private fun MutableState<Loosened?>.check(shown: String, laid: TextLayoutResult)
     if (laid.lineCount < 2) return
     val text = now?.text ?: shown
     val ends = (0 until laid.lineCount - 1).map { laid.getLineEnd(it) }
-    for (level in (now?.level ?: 0) + 1..UNIT) {
+    for (level in (now?.level ?: 0) + 1..LETTER) {
         loosenCutRuns(text, ends, level)?.let {
             value = Loosened(it, width, level)
             return
