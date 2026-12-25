@@ -499,6 +499,8 @@
     <string name="substitute_sizing_capped">%2$s (%1$s) → %4$s (%3$s): zamiennika jest najwyżej trzy razy tyle, więc posiłek ma mniej energii.</string>
     <string name="substitute_sizing_mass">%2$s (%1$s) → %4$s (%3$s): ta sama ilość, bo jeden z nich nie ma energii, według której można by przeliczyć.</string>
     <string name="substitute_merged">Przepis ma już składnik %1$s: jego ilość rośnie i nie powstaje druga pozycja.</string>
+    <string name="substitute_servings_move">Zamiana dopasuje porcje tego dnia do celu: ten posiłek będzie miał %1$s zamiast %2$s.</string>
+    <string name="substitute_rest_comes">Do tego dojdzie reszta opakowania, żeby nic w\u00A0nim nie zostało: %1$s, %2$s.</string>
     <string name="substitute_violation_off_diet">Z nim przepis przestaje pasować do diety planu.</string>
     <string name="substitute_violation_allergen">Zawiera alergen, którego profil unika.</string>
     <string name="substitute_violation_excluded_ingredient">Profil pomija ten składnik.</string>

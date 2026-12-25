@@ -2606,7 +2606,7 @@ data class SwapIngredientRequest(
     val pick: String? = null,
 )
 
-/** What a substitution would do to the meal it is made in, the portion on the plate, before anything is written. */
+/** What a substitution would do to the meal it is made in, as its plan would show it, before anything is written. */
 @Serializable
 data class SwapPreviewDto(
     val before: NutritionDto,
@@ -2619,6 +2619,10 @@ data class SwapPreviewDto(
     val sizing: String,
     /** The recipe has the substitute already: its amount grows. */
     val merged: Boolean,
+    /** The servings the meal has and would have, where the fit of its day moves them; absent from an older instance. */
+    val servings: NowThenDto? = null,
+    /** The rest of a pack of the substitute the meal would take beside [to]; absent from an older instance. */
+    val rest: PlannedIngredientDto? = null,
     /** `off_diet` | `allergen` | `excluded_ingredient`. */
     val violations: List<String>,
     /** `calories` | `protein` | `fat` | `carbs`: what of a serving moves by more than a tenth. */

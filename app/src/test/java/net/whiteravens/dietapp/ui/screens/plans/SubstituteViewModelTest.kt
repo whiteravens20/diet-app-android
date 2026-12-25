@@ -17,9 +17,12 @@ import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.repository.ProfileRepository
 import net.whiteravens.dietapp.data.repository.UserRepository
+import net.whiteravens.dietapp.domain.CookingChange
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.MealLine
+import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.Nutrition
+import net.whiteravens.dietapp.domain.ServingsMove
 import net.whiteravens.dietapp.domain.SessionUser
 import net.whiteravens.dietapp.domain.Substitution
 import net.whiteravens.dietapp.domain.SubstitutionPreview
@@ -163,6 +166,47 @@ class SubstituteViewModelTest {
         advanceUntilIdle()
 
         assertNull(asked.last().pick)
+    }
+
+    @Test
+    fun `what it does is asked for as it would be made, and again once it is kept to this meal, what was said staying meanwhile`() = runTest(scheduler) {
+        val onAll = preview().copy(cooking = CookingChange(changes = listOf(MealPlace("2026-12-28", "lunch")), stays = emptyList()))
+        val alone = onAll.copy(after = Nutrition(470.0, 20.0, 22.0, 40.0), servings = ServingsMove(now = 2.0, then = 1.5))
+        coEvery { plans.previewSubstitution(match { it.together }) } returns onAll
+        coEvery { plans.previewSubstitution(match { !it.together }) } returns alone
+        val model = opened()
+        model.pickLine("butter")
+        model.pickSubstitute(oil)
+        advanceUntilIdle()
+        assertEquals(onAll, model.state.value.preview)
+
+        model.setOnly(true)
+        // The box that was ticked stands under what was said, which stays with it.
+        assertEquals(onAll, model.state.value.preview)
+        advanceUntilIdle()
+        assertEquals(alone, model.state.value.preview)
+
+        model.apply()
+        advanceUntilIdle()
+        assertFalse(asked.last().together)
+    }
+
+    @Test
+    fun `what the other choice would do is not left where the one made could not be asked about`() = runTest(scheduler) {
+        val failure = IOException("no network")
+        coEvery { plans.previewSubstitution(match { !it.together }) } throws failure
+        val model = opened()
+        model.pickLine("butter")
+        model.pickSubstitute(oil)
+        advanceUntilIdle()
+        assertTrue(model.state.value.canApply)
+
+        model.setOnly(true)
+        advanceUntilIdle()
+
+        assertNull(model.state.value.preview)
+        assertEquals(failure, model.state.value.error)
+        assertFalse(model.state.value.canApply)
     }
 
     @Test

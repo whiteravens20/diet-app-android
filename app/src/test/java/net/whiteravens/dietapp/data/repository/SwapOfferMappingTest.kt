@@ -4,7 +4,9 @@ package net.whiteravens.dietapp.data.repository
 
 import net.whiteravens.dietapp.data.remote.AiMealSwapPreviewDto
 import net.whiteravens.dietapp.data.remote.MealSwapPreviewDto
+import net.whiteravens.dietapp.data.remote.SwapPreviewDto
 import net.whiteravens.dietapp.di.AppModule
+import net.whiteravens.dietapp.domain.ServingsMove
 import net.whiteravens.dietapp.domain.SwapAsk
 import net.whiteravens.dietapp.testing.fixture
 import kotlinx.serialization.json.JsonObject
@@ -13,6 +15,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -63,5 +66,25 @@ class SwapOfferMappingTest {
 
         assertTrue(offer.packsClosed.isEmpty())
         assertTrue(offer.packsOpened.isEmpty())
+    }
+
+    @Test
+    fun `what a substitution does says the portion its day moves and the rest of a pack that comes with it, and neither where there is none`() {
+        val figures = """{"calories":500,"protein":20,"fat":25,"carbs":40}"""
+        val line = """{"ingredientId":"chicken","name":"Chicken breast","quantity":37.2,"unit":"g","display":{"quantity":35,"unit":"g"}}"""
+        fun said(more: String) = json.decodeFromString<SwapPreviewDto>(
+            """{"before":$figures,"after":$figures,"from":$line,"to":$line,"sizing":"energy","merged":false,"violations":[],"moved":[],"valid":true$more}""",
+        ).toDomain()
+
+        val moved = said(""","servings":{"now":2,"then":1.47},"rest":$line""")
+        assertEquals(ServingsMove(now = 2.0, then = 1.47), moved.servings)
+        assertEquals("Chicken breast", moved.rest!!.name)
+        assertEquals(35.0, moved.rest!!.quantity, 0.0)
+
+        // Of an instance that says there is none, and of an older one that does not say.
+        for (more in listOf(""","servings":null,"rest":null""", "")) {
+            assertNull(said(more).servings)
+            assertNull(said(more).rest)
+        }
     }
 }

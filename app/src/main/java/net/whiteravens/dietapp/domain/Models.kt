@@ -1083,10 +1083,10 @@ data class Substitution(
 
 /**
  * What a substitution would do to its meal, the portion on the plate: what the meal holds before
- * and after, what it takes of the ingredient that leaves and of the one that comes, how the amount
- * was decided (`energy` | `capped` | `mass`), whether the recipe has the substitute already, what
- * stands in its way (`off_diet` | `allergen` | `excluded_ingredient`) and what of a serving it moves
- * by more than a tenth.
+ * and after, as its plan would show it, what it takes of the ingredient that leaves and of the one
+ * that comes, how the amount was decided (`energy` | `capped` | `mass`), whether the recipe has the
+ * substitute already, what stands in its way (`off_diet` | `allergen` | `excluded_ingredient`) and
+ * what of a serving it moves by more than a tenth.
  */
 data class SubstitutionPreview(
     val before: Nutrition,
@@ -1101,7 +1101,14 @@ data class SubstitutionPreview(
     /** The limits of the plan the recipe would be outside of on this meal. */
     val outsideLimits: List<String> = emptyList(),
     val cooking: CookingChange? = null,
+    /** The servings the meal comes to where its day, fitted to its target around the change, moves them. */
+    val servings: ServingsMove? = null,
+    /** The rest of a pack of the substitute the meal takes beside [to], in a plan that wastes less. */
+    val rest: MealLine? = null,
 )
+
+/** The servings of a dish a meal has now and would have. */
+data class ServingsMove(val now: Double, val then: Double)
 
 /** A substitute a model was asked for: the ingredient, and the note and sentence of the model's pick, or why the engine picked. */
 data class SuggestedSubstitute(val ingredient: IngredientChoice, val pick: String?, val reason: String?, val fallbackReason: String?)

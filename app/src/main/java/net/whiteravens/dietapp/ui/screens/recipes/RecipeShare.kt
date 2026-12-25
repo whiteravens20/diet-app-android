@@ -181,14 +181,14 @@ private fun markOf(context: Context): String? = ContextCompat.getDrawable(contex
 
 private const val MARK_PIXELS = 96
 
-/** How many [servings] the amounts are for, in the words a recipe's servings take: "2 servings", "1.5 servings". */
+/** How many [servings] the amounts are for, in the words a recipe's servings take: "2 servings", "1.5 servings", to [fractionDigits] decimals at most. */
 @Composable
-private fun servingsFor(servings: Double): String =
+internal fun servingsFor(servings: Double, fractionDigits: Int = 1): String =
     if (servings % 1.0 == 0.0) {
         pluralStringResource(R.plurals.plans_portion_recipe, servings.toInt(), formatNumber(servings))
     } else {
         // A count with a fraction takes the form the languages give fractions.
-        stringResource(R.string.plans_offer_servings_fraction, formatNumber(servings, fractionDigits = 1))
+        stringResource(R.string.plans_offer_servings_fraction, formatNumber(servings, fractionDigits = fractionDigits))
     }
 
 /**

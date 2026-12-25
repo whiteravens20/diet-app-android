@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.repository.ProfileRepository
@@ -156,14 +157,19 @@ class SubstituteViewModel @Inject constructor(
 
     /** The ingredient that comes in the place of the line: what that does to the meal is asked for at once. */
     fun pickSubstitute(ingredient: IngredientChoice) {
-        val current = _state.value
-        val fromId = current.fromId ?: return
-        previewing?.cancel()
+        val fromId = _state.value.fromId ?: return
         _state.update { it.copy(to = ingredient, preview = null, previewing = true, acceptChange = false, error = null) }
+        preview(fromId, ingredient)
+    }
+
+    /** What the substitution does to the meal, made as it would be: on the other meals of its cooking as well, unless it is kept to this one. */
+    private fun preview(fromId: String, ingredient: IngredientChoice) {
+        val current = _state.value
+        previewing?.cancel()
         previewing = viewModelScope.launch {
-            attempt { plans.previewSubstitution(Substitution(current.planId, current.mealId, fromId, ingredient.id)) }
+            attempt { plans.previewSubstitution(Substitution(current.planId, current.mealId, fromId, ingredient.id, together = !current.only)) }
                 .onSuccess { preview -> _state.update { if (it.to?.id == ingredient.id) it.copy(preview = preview, previewing = false) else it } }
-                .onFailure { e -> _state.update { if (it.to?.id == ingredient.id) it.copy(previewing = false, error = e) else it } }
+                .onFailure { e -> _state.update { if (it.to?.id == ingredient.id) it.copy(preview = null, previewing = false, error = e) else it } }
         }
     }
 
@@ -171,9 +177,13 @@ class SubstituteViewModel @Inject constructor(
         _state.update { it.copy(acceptChange = on) }
     }
 
-    /** Keeps the substitution to this meal: the other meals of its cooking stay as they are. */
+    /**
+     * Keeps the substitution to this meal: the other meals of its cooking stay as they are. What it then does to the
+     * meal is asked for again, and what was said stays until it is known.
+     */
     fun setOnly(on: Boolean) {
-        _state.update { it.copy(only = on) }
+        val current = _state.updateAndGet { it.copy(only = on) }
+        preview(current.fromId ?: return, current.to ?: return)
     }
 
     fun setRewriteWithAi(on: Boolean) {

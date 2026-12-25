@@ -92,6 +92,7 @@ import net.whiteravens.dietapp.domain.RecipePage
 import net.whiteravens.dietapp.domain.RecipeSource
 import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.ScaleChange
+import net.whiteravens.dietapp.domain.ServingsMove
 import net.whiteravens.dietapp.domain.SessionUser
 import net.whiteravens.dietapp.domain.SubstitutionPreview
 import net.whiteravens.dietapp.domain.ShoppingGroup
@@ -391,6 +392,8 @@ fun SwapPreviewDto.toDomain() = SubstitutionPreview(
     valid = valid,
     outsideLimits = outsideLimits,
     cooking = cooking?.toDomain(),
+    servings = servings?.let { ServingsMove(it.now, it.then) },
+    rest = rest?.toLine(),
 )
 
 fun MealPlanDayDto.toDomain(report: GenerationReportDto?) = PlanDay(

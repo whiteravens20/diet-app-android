@@ -51,6 +51,7 @@ import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.screens.profiles.WarningBox
+import net.whiteravens.dietapp.ui.screens.recipes.servingsFor
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.title
@@ -189,6 +190,8 @@ private fun PreviewOf(preview: SubstitutionPreview, acceptChange: Boolean, onAcc
     }
     Note(stringResource(sizing, fromAmount, preview.from.name, toAmount, preview.to.name))
     if (preview.merged) Note(stringResource(R.string.substitute_merged, preview.to.name))
+    preview.servings?.let { Note(stringResource(R.string.substitute_servings_move, servingsFor(it.then, fractionDigits = 2), formatNumber(it.now, fractionDigits = 2))) }
+    preview.rest?.let { Note(stringResource(R.string.substitute_rest_comes, it.name, amountLabel(it.quantity, it.unit, it.grams))) }
     val locale = LocalConfiguration.current.locales[0]
     Delta("kcal", preview.before.calories, preview.after.calories, grams = false)
     Delta(stringResource(R.string.macros_protein).lowercase(locale), preview.before.protein, preview.after.protein, grams = true)

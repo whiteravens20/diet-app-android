@@ -468,6 +468,8 @@
     <string name="substitute_sizing_capped">%3$s %4$s in place of %1$s %2$s: three times as much is the most a substitute is given, so the meal holds less energy.</string>
     <string name="substitute_sizing_mass">%3$s %4$s in place of %1$s %2$s: the same amount, as one of the two holds no energy to go by.</string>
     <string name="substitute_merged">The recipe has %1$s already: its amount grows, and no second line is written.</string>
+    <string name="substitute_servings_move">The substitution fits the portions of this day to its target: this meal would be %1$s in place of %2$s.</string>
+    <string name="substitute_rest_comes">The rest of a pack comes with it, so that nothing is left in it: %1$s, %2$s.</string>
     <string name="substitute_violation_off_diet">With it the recipe no longer fits the diet of the plan.</string>
     <string name="substitute_violation_allergen">It holds an allergen the profile avoids.</string>
     <string name="substitute_violation_excluded_ingredient">The profile skips this ingredient.</string>
