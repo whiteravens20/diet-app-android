@@ -10,6 +10,7 @@ import net.whiteravens.dietapp.domain.ServingsMove
 import net.whiteravens.dietapp.domain.SwapAsk
 import net.whiteravens.dietapp.testing.fixture
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -66,6 +67,42 @@ class SwapOfferMappingTest {
 
         assertTrue(offer.packsClosed.isEmpty())
         assertTrue(offer.packsOpened.isEmpty())
+    }
+
+    @Test
+    fun `an offer says how many other meals take another portion with it, and nothing of them from an instance that does not say`() {
+        val older = json.parseToJsonElement(fixture("meal-plan-swap-preview")).jsonObject
+        assertNull(json.decodeFromJsonElement<MealSwapPreviewDto>(older).toDomain("plan", "meal", ask, emptyList()).otherMeals)
+
+        val answer = JsonObject(older + ("otherMeals" to JsonPrimitive(2)))
+        assertEquals(2, json.decodeFromJsonElement<MealSwapPreviewDto>(answer).toDomain("plan", "meal", ask, emptyList()).otherMeals)
+        val asked = JsonObject(
+            answer + ("aiMeta" to buildJsonObject {
+                put("usedDeterministicFallback", true)
+                put("fallbackReason", "NO_PROVIDER")
+            }),
+        )
+        assertEquals(2, json.decodeFromJsonElement<AiMealSwapPreviewDto>(asked).toDomain("plan", "meal", ask, emptyList()).otherMeals)
+    }
+
+    @Test
+    fun `an offer that changes other meals of its cooking says what it comes to on its day alone as well`() {
+        val older = json.parseToJsonElement(fixture("meal-plan-swap-preview-packs")).jsonObject
+        val offer = json.decodeFromJsonElement<MealSwapPreviewDto>(older).toDomain("plan", "meal", ask, emptyList())
+        assertNull(offer.alone)
+
+        val figures = """{"servings":1.2,"after":{"calories":192,"protein":11,"fat":7,"carbs":21},"otherMeals":1,"dayAfter":{"calories":2004,"protein":91,"fat":58,"carbs":245},"dayCountedCarbs":null,"packs":{"standing":"worsens","closed":[],"opened":[{"ingredientId":"i","name":"Spinach"}]}}"""
+        val alone = json.decodeFromJsonElement<MealSwapPreviewDto>(JsonObject(older + ("alone" to json.parseToJsonElement(figures))))
+            .toDomain("plan", "meal", ask, emptyList()).alone!!
+        assertEquals(1.2, alone.servings, 0.0)
+        assertEquals(192.0, alone.after.calories, 0.0)
+        assertEquals(1, alone.otherMeals)
+        assertEquals(2004.0, alone.dayAfter.calories, 0.0)
+        assertTrue(alone.packsClosed.isEmpty())
+        assertEquals(listOf("Spinach"), alone.packsOpened)
+        // The dish and the meal are those of the offer.
+        assertEquals(offer.recipeId, alone.recipeId)
+        assertEquals(offer.before, alone.before)
     }
 
     @Test

@@ -1901,7 +1901,7 @@ internal fun portionChip(meal: Meal): Double? =
 /** Nothing of the meal's own portion went to the next day: no rest went, or the rest of its pot did. */
 internal fun partOfItsPortionStays(meal: Meal): Boolean = meal.carriedTo?.fromPot ?: true
 
-/** How near its target a day stays as it is, as a share of the target: the API does not fit it then. */
+/** How near its target a day with a dish offered stands as it is, as a share of the target, where the instance does not say what the fit of the day makes of it. */
 private const val DAY_ON_TARGET = 0.02
 
 /** The meal of the day before that this one was parted from, in a plan made for cooking ahead: a press brings the two together again. */
@@ -2297,7 +2297,8 @@ private fun FavoritePicker(
 /** What an offer is, as the web says it: the recipe in bold, its servings, and its kcal in place of the meal's. */
 @Composable
 private fun offerLine(offer: SwapOffer): AnnotatedString {
-    val servings = servingsWord(offer.servings)
+    // To a tenth, as the plan's card then says the portion.
+    val servings = servingsWord(tenth(offer.servings))
     val line = stringResource(
         R.string.plans_offer_line,
         MARK,
@@ -2359,39 +2360,43 @@ private fun SwapOfferDialog(
                 offer.fallbackReason?.let { reason -> fallbackText(reason)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) } }
                 // A topping the model named for this person's plate, put on in the amount the day needs.
                 offer.toppingName?.let { Text(stringResource(R.string.plans_offer_topping, it), style = MaterialTheme.typography.bodySmall) }
-                Text(offerLine(offer), style = MaterialTheme.typography.bodyMedium)
+                // What it comes to as it would be taken: on the other meals of its cooking too, or kept to its day.
+                val said = if (only) offer.alone ?: offer else offer
+                Text(offerLine(said), style = MaterialTheme.typography.bodyMedium)
                 Hint(
                     stringResource(
                         R.string.plans_offer_macros,
-                        formatNumber(offer.after.protein.roundToInt()),
-                        formatNumber(offer.after.fat.roundToInt()),
-                        formatNumber(offer.after.carbs.roundToInt()),
+                        formatNumber(said.after.protein.roundToInt()),
+                        formatNumber(said.after.fat.roundToInt()),
+                        formatNumber(said.after.carbs.roundToInt()),
                     ),
                 )
-                // The other meals are fitted to the day only where it comes out away from its target.
+                // An older instance gives the figures before the day is fitted to its target around the dish.
+                val fitted = said.otherMeals != null || abs(said.dayAfter.calories - offer.calorieTarget) <= offer.calorieTarget * DAY_ON_TARGET
                 Hint(
                     stringResource(
-                        if (abs(offer.dayAfter.calories - offer.calorieTarget) > offer.calorieTarget * DAY_ON_TARGET) R.string.plans_offer_day else R.string.plans_offer_day_after,
-                        formatNumber(offer.dayAfter.calories.roundToInt()),
+                        if (fitted) R.string.plans_offer_day_after else R.string.plans_offer_day,
+                        formatNumber(said.dayAfter.calories.roundToInt()),
                         formatNumber(offer.calorieTarget.roundToInt()),
                     ),
                 )
-                offer.targetMacros?.let { target ->
+                said.targetMacros?.let { target ->
                     // Each macro by its kind, as the profile kept it on the meal's day.
                     val judged = kinds.ofDay(target.carbsFloor)
                     Hint(
                         stringResource(
                             R.string.plans_day_macros_of,
-                            amountAgainst(offer.dayAfter.protein, target.protein, judged.protein),
-                            amountAgainst(offer.dayAfter.fat, target.fat, judged.fat),
-                            carbsAgainst(offer.dayAfter.carbs, offer.dayAfterCountedCarbs, target.carbs, target.carbsFloor, judged.carbs),
+                            amountAgainst(said.dayAfter.protein, target.protein, judged.protein),
+                            amountAgainst(said.dayAfter.fat, target.fat, judged.fat),
+                            carbsAgainst(said.dayAfter.carbs, said.dayAfterCountedCarbs, target.carbs, target.carbsFloor, judged.carbs),
                         ),
                     )
                 }
+                said.otherMeals?.takeIf { it > 0 }?.let { Hint(pluralStringResource(R.plurals.plans_offer_other_meals, it, it)) }
                 CookingNote(offer.cooking, only, onOnly = { only = it })
-                // What taking it does to the plan's packs, as "Swap it in" takes it: with the other meals of its cooking
-                // where it names some. Of this meal alone it says nothing it has not counted.
-                if (!(only && offer.cooking?.changes?.isNotEmpty() == true)) OfferPacks(offer)
+                // What taking it does to the plan's packs. An older instance counts them with the other meals of its cooking
+                // alone: kept to its day, nothing is said that was not counted.
+                if (!(only && offer.alone == null && offer.cooking?.changes?.isNotEmpty() == true)) OfferPacks(said)
                 if (offer.outsideLimits.isNotEmpty()) Hint(stringResource(R.string.plans_offer_outside, limitNames(offer.outsideLimits)), MaterialTheme.colorScheme.tertiary)
                 val together = if (only) emptyList() else offer.cooking?.changes.orEmpty().map { it.date }
                 ListNote(

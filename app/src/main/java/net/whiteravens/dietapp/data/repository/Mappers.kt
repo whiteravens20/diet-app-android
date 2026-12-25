@@ -23,6 +23,7 @@ import net.whiteravens.dietapp.data.remote.MealPlanDayDto
 import net.whiteravens.dietapp.data.remote.MealPlanDto
 import net.whiteravens.dietapp.data.remote.MealPlanPageDto
 import net.whiteravens.dietapp.data.remote.MealPlanSummaryDto
+import net.whiteravens.dietapp.data.remote.MealSwapFiguresDto
 import net.whiteravens.dietapp.data.remote.MealSwapPreviewDto
 import net.whiteravens.dietapp.data.remote.NutritionDto
 import net.whiteravens.dietapp.data.remote.PlannedIngredientDto
@@ -624,6 +625,7 @@ fun MealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, se
     servings = servings,
     before = before.toDomain(),
     after = after.toDomain(),
+    otherMeals = otherMeals,
     dayBefore = dayBefore.toDomain(),
     dayAfter = dayAfter.toDomain(),
     dayAfterCountedCarbs = dayCountedCarbs?.after,
@@ -638,6 +640,20 @@ fun MealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, se
     outsideLimits = outsideLimits,
     packsClosed = packs?.closed.orEmpty().map { it.name },
     packsOpened = packs?.opened.orEmpty().map { it.name },
+).withAlone(alone)
+
+/** The offer with what it comes to where it is kept to its meal. */
+private fun SwapOffer.withAlone(alone: MealSwapFiguresDto?): SwapOffer = if (alone == null) this else copy(
+    alone = copy(
+        servings = alone.servings,
+        after = alone.after.toDomain(),
+        otherMeals = alone.otherMeals,
+        dayAfter = alone.dayAfter.toDomain(),
+        dayAfterCountedCarbs = alone.dayCountedCarbs?.after,
+        targetMacros = alone.targetMacros?.toDomain(),
+        packsClosed = alone.packs?.closed.orEmpty().map { it.name },
+        packsOpened = alone.packs?.opened.orEmpty().map { it.name },
+    ),
 )
 
 /** An offer a model was asked for: the note and the sentence of the model's pick, or why the engine picked instead. */
@@ -650,6 +666,7 @@ fun AiMealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, 
     servings = servings,
     before = before.toDomain(),
     after = after.toDomain(),
+    otherMeals = otherMeals,
     dayBefore = dayBefore.toDomain(),
     dayAfter = dayAfter.toDomain(),
     dayAfterCountedCarbs = dayCountedCarbs?.after,
@@ -665,7 +682,7 @@ fun AiMealSwapPreviewDto.toDomain(planId: String, mealId: String, ask: SwapAsk, 
     toppingName = topping?.name,
     packsClosed = packs?.closed.orEmpty().map { it.name },
     packsOpened = packs?.opened.orEmpty().map { it.name },
-)
+).withAlone(alone)
 
 fun ShoppingListItemDto.toDomain() = ShoppingItem(
     id = id,

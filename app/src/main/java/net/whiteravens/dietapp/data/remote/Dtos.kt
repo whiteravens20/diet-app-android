@@ -2318,15 +2318,32 @@ data class SwapOfferRequest(
 @Serializable
 data class CountedCarbsPairDto(val before: Double, val after: Double)
 
+/** What an offer comes to where the swap is kept to its meal, and the others of the same cooking stay as they are. */
+@Serializable
+data class MealSwapFiguresDto(
+    val servings: Double,
+    val after: NutritionDto,
+    val otherMeals: Int? = null,
+    val dayAfter: NutritionDto,
+    val dayCountedCarbs: CountedCarbsPairDto? = null,
+    val targetMacros: MacrosDto? = null,
+    val packs: MealSwapPacksDto? = null,
+)
+
 /** A recipe offered in the place of a meal, with what the swap would do to the meal and to its day. */
 @Serializable
 data class MealSwapPreviewDto(
     val recipe: RecipeDto,
-    /** Servings of the recipe the meal would be: as many as come nearest to what the meal holds now. */
+    /** Servings of the recipe the meal would be. */
     val servings: Double,
     val before: NutritionDto,
     val after: NutritionDto,
-    /** The day now and with the new meal, before its other meals are balanced around it. */
+    /**
+     * How many other meals of the day would take another portion, the day fitted to its target around the dish; absent
+     * from an older instance, whose figures are those before that.
+     */
+    val otherMeals: Int? = null,
+    /** The day now and with the new meal. */
     val dayBefore: NutritionDto,
     val dayAfter: NutritionDto,
     /** The carbohydrate of the two as the plan's diet counts it: less its fibre on keto and low-carb, else none; none from an API that does not say. */
@@ -2336,6 +2353,8 @@ data class MealSwapPreviewDto(
     /** What the day aims at of protein, fat and carbohydrate. */
     val targetMacros: MacrosDto? = null,
     val cooking: CookingChangeDto? = null,
+    /** The same where the swap is kept to this meal; none where no other meal takes the dish, or from an older instance. */
+    val alone: MealSwapFiguresDto? = null,
     /** The limits of the plan the recipe would be outside of on this meal. */
     val outsideLimits: List<String> = emptyList(),
     /** What taking the offer does to the packs of the plan's kitchen; none from an instance that does not say. */
@@ -2416,6 +2435,7 @@ data class AiMealSwapPreviewDto(
     val servings: Double,
     val before: NutritionDto,
     val after: NutritionDto,
+    val otherMeals: Int? = null,
     val dayBefore: NutritionDto,
     val dayAfter: NutritionDto,
     val dayCountedCarbs: CountedCarbsPairDto? = null,
@@ -2425,6 +2445,7 @@ data class AiMealSwapPreviewDto(
     val pick: String? = null,
     val targetMacros: MacrosDto? = null,
     val cooking: CookingChangeDto? = null,
+    val alone: MealSwapFiguresDto? = null,
     val outsideLimits: List<String> = emptyList(),
     /** The topping the model named for this person's plate beside a dish both eat; its amount is the plan's to set. */
     val topping: OfferedToppingDto? = null,

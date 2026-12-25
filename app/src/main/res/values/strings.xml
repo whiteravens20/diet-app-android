@@ -2338,6 +2338,10 @@
     <string name="plans_cooking_stays">Stays as it is: %1$s. The portion cooked for it goes unused.</string>
     <string name="plans_cooking_same">The same as %1$s</string>
     <string name="plans_offer_day_after">The day after the swap: %1$s of %2$s kcal.</string>
+    <plurals name="plans_offer_other_meals">
+        <item quantity="one">The portion of another meal of the day changes as well.</item>
+        <item quantity="other">The portions of %1$d\u00A0other meals of the day change as well.</item>
+    </plurals>
     <string name="plans_offer_outside">This recipe is outside a limit: %1$s. The meal will say so.</string>
     <string name="plans_word_day">The day: %1$s of %2$s kcal · protein %3$s of %4$s g</string>
     <string name="plans_swap_done_title">Meal swapped</string>

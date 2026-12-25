@@ -1375,6 +1375,8 @@ data class SwapOffer(
     val servings: Double,
     val before: Nutrition,
     val after: Nutrition,
+    /** How many other meals of the day take another portion with it; null from an instance whose figures are those before the day is fitted around the dish. */
+    val otherMeals: Int? = null,
     val dayBefore: Nutrition,
     val dayAfter: Nutrition,
     /** The carbohydrate of [dayAfter] as the plan's diet counts it. Less its fibre on keto and low-carb, as the diet counts it against its band; null on any other diet, or from an instance that does not say. */
@@ -1399,6 +1401,11 @@ data class SwapOffer(
     val packsClosed: List<String> = emptyList(),
     /** The foods of which it leaves more than a fifth of a pack. */
     val packsOpened: List<String> = emptyList(),
+    /**
+     * The same offer kept to its meal, the others of its cooking as they are; null where no other meal takes the dish,
+     * and from an instance that does not say.
+     */
+    val alone: SwapOffer? = null,
 )
 
 /** One plan in a profile's list: what the list shows, without the days. */
