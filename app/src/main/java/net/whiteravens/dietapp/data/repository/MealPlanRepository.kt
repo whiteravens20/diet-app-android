@@ -451,6 +451,7 @@ class MealPlanRepository @Inject constructor(
                     takes = suggestion.takes.map { UseUpTake(it.name, it.unit, it.amount, it.left, it.packs) },
                     before = suggestion.before.toDomain(),
                     after = suggestion.after.toDomain(),
+                    cooking = suggestion.cooking?.toDomain(),
                     reason = suggestion.reason,
                     pick = suggestion.pick,
                 )

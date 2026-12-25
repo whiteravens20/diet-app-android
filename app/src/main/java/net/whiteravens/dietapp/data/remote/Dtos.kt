@@ -2784,6 +2784,8 @@ data class UseUpSuggestionDto(
     val after: NutritionDto,
     val takes: List<UseUpTakeDto>,
     val packs: PacksBeforeAfterDto,
+    /** The other meals the dish is cooked for, which the figures count; an older instance does not say. */
+    val cooking: CookingChangeDto? = null,
     /** A model's sentence on the swap, where one was asked and said one. */
     val reason: String? = null,
     /** The note of a model's pick, for the swap a model put first. */

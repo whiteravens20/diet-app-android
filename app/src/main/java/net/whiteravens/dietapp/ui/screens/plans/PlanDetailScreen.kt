@@ -1296,8 +1296,10 @@ private fun UseUpPanel(
                         style = MaterialTheme.typography.bodySmall,
                     )
                     swap.reason?.let { AiMark(stringResource(R.string.ai_mark_weighed, it), spelledOut = true) }
+                    // The figures count every meal the dish is cooked for.
+                    CookingNote(swap.cooking)
                     Fact(takes.joinToString(DOT))
-                    ListNote(swap.date in listedDates)
+                    ListNote(swap.dates.any { it in listedDates })
                     Fact(
                         stringResource(
                             R.string.plans_use_up_energy,

@@ -34,12 +34,14 @@ import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.Drained
 import net.whiteravens.dietapp.data.sync.QueuedChange
 import net.whiteravens.dietapp.data.sync.Submitted
+import net.whiteravens.dietapp.domain.CookingChange
 import net.whiteravens.dietapp.domain.CustomMeal
 import net.whiteravens.dietapp.domain.DayAsk
 import net.whiteravens.dietapp.domain.DaySettings
 import net.whiteravens.dietapp.domain.DayShort
 import net.whiteravens.dietapp.domain.FatePortion
 import net.whiteravens.dietapp.domain.MealFate
+import net.whiteravens.dietapp.domain.MealPlace
 import net.whiteravens.dietapp.domain.Nutrition
 import net.whiteravens.dietapp.domain.PlanAsk
 import net.whiteravens.dietapp.domain.Rebalance
@@ -961,12 +963,12 @@ class MealPlanRepositoryTest {
         val nutrition = """{"calories":%d,"protein":30,"fat":20,"carbs":50}"""
         val packs = """{"before":{"bought":400,"used":260,"wasted":1},"after":{"bought":400,"used":320,"wasted":0}}"""
         // The shape the API answers with: as the engine found them, as a model weighed them, and as the engine's own where the
-        // model stood aside. An older instance does not say how many packs what is left is in.
-        fun found(reason: String?, pick: String?, aiMeta: String, packsLeft: String = "") =
+        // model stood aside. An older instance does not say how many packs what is left is in, nor what else is cooked with it.
+        fun found(reason: String?, pick: String?, aiMeta: String, packsLeft: String = "", cooking: String = "") =
             """{"revision":7,"suggestions":[{"plannedMealId":"meal-1","date":"2026-10-13","mealType":"lunch",""" +
                 """"from":{"id":"recipe-1","title":"Soup"},"to":{"id":"recipe-2","title":"Feta salad"},"servings":1.5,""" +
                 """"before":${nutrition.format(500)},"after":${nutrition.format(480)},""" +
-                """"takes":[{"ingredientId":"feta","name":"Feta","unit":"g","amount":60,"left":40$packsLeft}],"packs":$packs,""" +
+                """"takes":[{"ingredientId":"feta","name":"Feta","unit":"g","amount":60,"left":40$packsLeft}],"packs":$packs$cooking,""" +
                 """"reason":${reason?.let { "\"$it\"" }},"pick":${pick?.let { "\"$it\"" }}}],"aiMeta":$aiMeta}"""
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(found(null, null, "null")))
         server.enqueue(
@@ -976,7 +978,7 @@ class MealPlanRepositoryTest {
         )
         server.enqueue(
             MockResponse().setHeader("Content-Type", "application/json").setBody(
-                found("Uses the feta.", "note-1", """{"provider":"openrouter","model":"m","failoverChain":[],"usedDeterministicFallback":false,"fallbackReason":null,"reason":null}""", packsLeft = ""","packs":2"""),
+                found("Uses the feta.", "note-1", """{"provider":"openrouter","model":"m","failoverChain":[],"usedDeterministicFallback":false,"fallbackReason":null,"reason":null}""", packsLeft = ""","packs":2""", cooking = ""","cooking":{"changes":[{"date":"2026-10-14","mealType":"dinner"}],"stays":[]}"""),
             ),
         )
         server.enqueue(answer("meal-plan-swap-apply"))
@@ -998,6 +1000,7 @@ class MealPlanRepositoryTest {
                 takes = listOf(UseUpTake("Feta", "g", 60, 40, packs = 1)),
                 before = Nutrition(500.0, 30.0, 20.0, 50.0),
                 after = Nutrition(480.0, 30.0, 20.0, 50.0),
+                cooking = null,
                 reason = null,
                 pick = null,
             ),
@@ -1010,6 +1013,8 @@ class MealPlanRepositoryTest {
         assertTrue(weighed.weighed)
         assertEquals("Uses the feta.", weighed.swaps.single().reason)
         assertEquals(listOf(UseUpTake("Feta", "g", 60, 40, packs = 2)), weighed.swaps.single().takes)
+        assertEquals(CookingChange(changes = listOf(MealPlace("2026-10-14", "dinner")), stays = emptyList()), weighed.swaps.single().cooking)
+        assertEquals(setOf("2026-10-13", "2026-10-14"), weighed.swaps.single().dates)
         val first = server.takeRequest()
         assertEquals("/api/meal-plans/plan-1/use-up", first.path)
         assertEquals("{}", first.body.readUtf8())

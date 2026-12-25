@@ -145,13 +145,14 @@ internal fun weekdayShort(date: String): String =
 
 /**
  * What a change of a dish does to the other meals of its cooking, said before the choice, with the
- * tick that keeps it to what was asked for; [onlyLabel] is what the tick is called.
+ * tick that keeps it to what was asked for where the change can be kept to it ([onOnly]); [onlyLabel]
+ * is what the tick is called.
  */
 @Composable
 internal fun CookingNote(
     change: CookingChange?,
-    only: Boolean,
-    onOnly: (Boolean) -> Unit,
+    only: Boolean = false,
+    onOnly: ((Boolean) -> Unit)? = null,
     onlyLabel: Int = R.string.plans_cooking_only,
 ) {
     if (change == null) return
@@ -165,7 +166,7 @@ internal fun CookingNote(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (change.changes.isNotEmpty()) {
             if (!only) Hint(stringResource(R.string.plans_cooking_also, places(change.changes)))
-            CheckRow(label = stringResource(onlyLabel), checked = only, onChange = onOnly)
+            if (onOnly != null) CheckRow(label = stringResource(onlyLabel), checked = only, onChange = onOnly)
         }
         if (change.stays.isNotEmpty()) Hint(stringResource(R.string.plans_cooking_stays, places(change.stays)))
     }
