@@ -207,6 +207,9 @@ private fun NextMealCard(
 /** A small card of a meal at the phone's usual size of text: under it the names would break into a word a line. */
 private val SMALL_LEAST = 100.dp
 
+/** A small card so wide at the phone's usual size of text, as a tablet has them, has its drawing beside its words. */
+private val SMALL_WIDE = 240.dp
+
 /** The space between a small card's edge and its words. */
 private val SMALL_PADDING = 10.dp
 
@@ -219,8 +222,8 @@ private val smallName: TextStyle
 
 /**
  * The day's other meals side by side, as many in a row as the font and the longest word of their names leave room for,
- * and the rows as even as they can be. A card alone in its row, as every one is where only one fits, has its drawing
- * before its words.
+ * and the rows as even as they can be. A card alone in its row, as every one is where only one fits, and one as wide as
+ * a tablet has them, has its drawing before its words.
  */
 @Composable
 private fun OtherMeals(meals: List<DiaryPlanMeal>, waiting: Set<String>, onOpen: (DiaryPlanMeal) -> Unit) {
@@ -237,11 +240,12 @@ private fun OtherMeals(meals: List<DiaryPlanMeal>, waiting: Set<String>, onOpen:
         val fit = ((maxWidth + gap) / (least + gap)).toInt().coerceAtLeast(1)
         val lines = ceil(meals.size / fit.toFloat()).toInt()
         val columns = ceil(meals.size / lines.toFloat()).toInt()
+        val wide = (maxWidth - gap * (columns - 1)) / columns >= SMALL_WIDE * density.fontScale
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             meals.chunked(columns).forEach { line ->
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     line.forEach { meal ->
-                        SmallMealCard(meal, waits = meal.id in waiting, beside = line.size == 1, onOpen = { onOpen(meal) }, modifier = Modifier.weight(1f).fillMaxHeight())
+                        SmallMealCard(meal, waits = meal.id in waiting, beside = wide || line.size == 1, onOpen = { onOpen(meal) }, modifier = Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             }
