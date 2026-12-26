@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -50,6 +51,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.asRead
 import net.whiteravens.dietapp.testing.hasShownText
+import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.opening
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertLaidOutAs
@@ -864,6 +866,10 @@ class PlansTest {
         screen.onNodeWithText(text(R.string.plans_custom_submit)).performClick()
         screen.waitForTheApi(20_000) { Instance.ownMeals(account, planId) == listOf("Grandma's soup") }
         screen.scrollToText("Grandma's soup")
+        // Its card says what it comes to: its energy and its protein.
+        val soup = screen.onNode(hasText("Grandma's soup") and hasClickAction())
+        soup.assertTextContains(heldTogether(text(R.string.diary_meal_kcal, "600")), substring = true)
+        soup.assertTextContains(shown(text(R.string.today_protein, "24")), substring = true)
         putAwayRebalance()
 
         // A meal of one's own by its calories alone: the rest is estimated, and the meal says so.

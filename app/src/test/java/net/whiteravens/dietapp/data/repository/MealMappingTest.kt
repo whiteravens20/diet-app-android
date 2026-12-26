@@ -100,6 +100,15 @@ class MealMappingTest {
     }
 
     @Test
+    fun `a meal is drawn as its recipe says its dish is, and one of one's own as nothing said`() {
+        val day = plan.days.first { it.meals.any { meal -> meal.recipe != null } }
+        val dto = day.meals.first { it.recipe != null }
+
+        assertEquals("fish", dto.copy(recipe = dto.recipe!!.copy(dish = "fish")).toDomain(day.date, plan.report).dish)
+        assertNull(dto.copy(recipe = null).toDomain(day.date, plan.report).dish)
+    }
+
+    @Test
     fun `a meal's line says what the recipe says of it`() {
         val planned = plan.days.first().meals.first { it.recipe != null && it.ingredients.size > 1 }
         val meal = planned.copy(

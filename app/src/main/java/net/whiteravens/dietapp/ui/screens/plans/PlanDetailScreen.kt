@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,6 +37,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -48,6 +50,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
@@ -69,7 +73,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -77,6 +80,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -104,6 +108,7 @@ import net.whiteravens.dietapp.ui.navigation.wideWindow
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeShareMenu
 import net.whiteravens.dietapp.ui.screens.recipes.SharedLine
 import net.whiteravens.dietapp.ui.screens.recipes.sharedRecipe
+import net.whiteravens.dietapp.ui.theme.LocalDayColors
 import net.whiteravens.dietapp.domain.CustomMeal
 import net.whiteravens.dietapp.domain.DiaryEntry
 import net.whiteravens.dietapp.domain.MarkedRecipe
@@ -128,11 +133,8 @@ import net.whiteravens.dietapp.domain.UseUpFound
 import net.whiteravens.dietapp.domain.UseUpSwap
 import net.whiteravens.dietapp.domain.UseUpTake
 import net.whiteravens.dietapp.domain.fitsDiet
-import net.whiteravens.dietapp.ui.common.aimOf
 import net.whiteravens.dietapp.ui.common.amountAgainst
 import net.whiteravens.dietapp.ui.common.carbsAgainst
-import net.whiteravens.dietapp.ui.common.carbsAim
-import net.whiteravens.dietapp.ui.common.carbsName
 import net.whiteravens.dietapp.ui.common.Bound
 import net.whiteravens.dietapp.ui.common.MARK
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
@@ -158,6 +160,7 @@ import net.whiteravens.dietapp.ui.components.LabelLegend
 import net.whiteravens.dietapp.ui.components.labelFigureText
 import net.whiteravens.dietapp.ui.components.LabelLine
 import net.whiteravens.dietapp.ui.components.LabelNotes
+import net.whiteravens.dietapp.ui.components.LocalOnCard
 import net.whiteravens.dietapp.ui.components.AiOffNote
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
@@ -176,6 +179,8 @@ import net.whiteravens.dietapp.ui.components.SideBySide
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.aiOffText
+import net.whiteravens.dietapp.ui.components.calledWhereCut
+import net.whiteravens.dietapp.ui.components.dishOf
 import net.whiteravens.dietapp.ui.components.inOneLine
 import net.whiteravens.dietapp.ui.components.modelPartText
 import net.whiteravens.dietapp.ui.components.onceInPlace
@@ -188,6 +193,7 @@ import net.whiteravens.dietapp.ui.screens.diary.entryMacros
 import net.whiteravens.dietapp.ui.screens.profiles.ChoiceField
 import net.whiteravens.dietapp.ui.screens.profiles.FormField
 import net.whiteravens.dietapp.ui.components.DOT
+import net.whiteravens.dietapp.ui.components.DishSketch
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -206,6 +212,8 @@ import net.whiteravens.dietapp.ui.screens.diary.EntryWindow
 import net.whiteravens.dietapp.ui.screens.diary.EntryWindowOverlays
 import net.whiteravens.dietapp.ui.screens.diary.EntryWindowState
 import net.whiteravens.dietapp.ui.screens.diary.KindChip
+import net.whiteravens.dietapp.ui.screens.diary.MacrosInSmall
+import net.whiteravens.dietapp.ui.screens.diary.dayMacros
 import net.whiteravens.dietapp.ui.screens.diary.missingOf
 import net.whiteravens.dietapp.domain.EffectList
 import net.whiteravens.dietapp.ui.components.AppScreen
@@ -214,7 +222,6 @@ import net.whiteravens.dietapp.ui.components.FoldArrow
 import net.whiteravens.dietapp.ui.components.FoldBody
 import net.whiteravens.dietapp.ui.components.FoldColumn
 import net.whiteravens.dietapp.ui.components.FIGURE_PLACE
-import net.whiteravens.dietapp.ui.components.MacroName
 import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.fillApart
@@ -1384,8 +1391,8 @@ private fun DaySummary(
             )
             DayChanges(day, onOtherWays, onChange, onSettings, onToday, onHelp = onHelp, onCookDay = onCookDay)
         }
-        DayMacros(day)
-        DayLinks(onDiary, onHistory)
+        MacrosInSmall(dayMacros(day.nutrition, day.countedCarbs, day.targetMacros, day.macroKinds), Modifier.padding(top = 6.dp, bottom = 4.dp), figure = MaterialTheme.colorScheme.onSurface)
+        DayLinks(onDiary, onHistory, onHelp)
         // What the label adds stands behind a tap: the figures above are what a day is planned by.
         day.label?.let { label ->
             var labelOpen by rememberSaveable(day.date) { mutableStateOf(false) }
@@ -1405,12 +1412,6 @@ private fun DaySummary(
         }
         // Far less protein than the day aims at, which its split does not show.
         if (day.proteinShort && !day.skipped) ProteinShortLine(day.nutrition.protein, day.targetMacros.protein, Modifier.padding(top = 4.dp))
-        // Under the day's figures, after what keeps them off where they are: how the day is changed.
-        onHelp?.let { help ->
-            TextButton(onClick = help, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                Text(stringResource(R.string.plans_day_help_link))
-            }
-        }
         if (over) Fact(stringResource(R.string.plans_day_is_over), Modifier.padding(top = 4.dp))
         thaws.forEach { note -> ThawNote(note, thawToday, onThaw, onThawUndo) }
         frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
@@ -1573,42 +1574,13 @@ internal fun dayCooking(day: PlanDay): Boolean? =
 /** The diary of a day that has come ([onDiary]) and the day's history, side by side and in sight, as the web's day has them. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayLinks(onDiary: (() -> Unit)?, onHistory: () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        onDiary?.let { TextButton(onClick = it) { Text(stringResource(R.string.plans_open_diary)) } }
-        TextButton(onClick = onHistory) { Text(stringResource(R.string.plans_history_link)) }
-    }
-}
-
-/**
- * A day's macronutrients as figures in a row, as the diary's day has them: what the day holds of each, its name, and
- * what the day aims at, on low-carb and keto carbohydrate against the diet's band; each read as one.
- */
-@Composable
-private fun DayMacros(day: PlanDay) {
-    // Each macro by its kind, as the profile kept it on the day.
-    val kinds = day.macroKinds.ofDay(day.targetMacros.carbsFloor)
-    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-            Triple(stringResource(R.string.macros_protein), day.nutrition.protein, aimOf(day.nutrition.protein, day.targetMacros.protein, kinds.protein)),
-            Triple(stringResource(R.string.macros_fat), day.nutrition.fat, aimOf(day.nutrition.fat, day.targetMacros.fat, kinds.fat)),
-            // Against a diet's band, the carbohydrate it counts: less its fibre on keto and low-carb, named so.
-            Triple(
-                carbsName(R.string.macros_carbs, lessFibre = day.countedCarbs != null),
-                day.countedCarbs ?: day.nutrition.carbs,
-                carbsAim(day.nutrition.carbs, day.countedCarbs, day.targetMacros.carbs, day.targetMacros.carbsFloor, kinds.carbs),
-            ),
-        ).forEach { (named, grams, aim) ->
-            val figure = "${formatNumber(grams.roundToInt())}\u00A0g"
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = "$named, $figure, $aim" },
-            ) {
-                Text(figure, style = MaterialTheme.typography.titleMedium)
-                MacroName(named)
-                Text(aim, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-            }
-        }
+private fun DayLinks(onDiary: (() -> Unit)?, onHistory: () -> Unit, onHelp: (() -> Unit)? = null) {
+    // The first word stands under the figures, the button's own side taken off the row.
+    val sides = PaddingValues(horizontal = 8.dp)
+    FlowRow(Modifier.offset(x = (-8).dp)) {
+        onDiary?.let { TextButton(onClick = it, contentPadding = sides) { Text(stringResource(R.string.plans_open_diary)) } }
+        TextButton(onClick = onHistory, contentPadding = sides) { Text(stringResource(R.string.plans_history_link)) }
+        onHelp?.let { TextButton(onClick = it, contentPadding = sides) { Text(stringResource(R.string.plans_day_help_link)) } }
     }
 }
 
@@ -1695,102 +1667,138 @@ internal fun MealCard(
 ) {
     val markEaten = stringResource(R.string.plans_action_for, stringResource(R.string.plans_mark_eaten), mealName(meal))
     val haptics = LocalHapticFeedback.current
-    AppCard(onClick = onOpen, called = "${mealTypeLabel(meal.slot)}: ${mealName(meal)}") {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(
-                checked = meal.eaten,
-                onCheckedChange = { eaten ->
-                    haptics.toggled(eaten)
-                    onEaten(eaten)
-                },
-                // A meal is marked as eaten from its day on.
-                enabled = !busy && !added && (meal.eaten || date <= today),
-                modifier = Modifier.semantics { contentDescription = markEaten },
-            )
-            Column(Modifier.weight(1f)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LabelChip(mealTypeLabel(meal.slot))
-                    meal.byModel?.let { AiMark(modelPartText(it)) }
-                    if (meal.custom) LabelChip(stringResource(R.string.plans_custom_chip))
-                    if (meal.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
-                    if (meal.offDiet) CautionChip(stringResource(R.string.plans_off_diet))
-                    meal.conflicts.forEach { conflict ->
-                        if (conflict in CHOSEN_BY_HAND) LabelChip(conflictLabel(conflict)) else WarningChip(conflictLabel(conflict))
-                    }
-                    if (meal.disliked.isNotEmpty()) LabelChip(stringResource(R.string.plans_disliked))
-                    if (meal.outsideLimits.isNotEmpty()) CautionChip(stringResource(R.string.plans_outside_limit_chip))
-                    if (meal.onlyRecipe) LabelChip(stringResource(R.string.plans_only_recipe_chip))
-                    // The portion in words once it is a tenth off the plan's: a smaller difference is the sizing of an ordinary day and
-                    // says nothing to the reader; the factor itself is in the meal's window. A leftover and the meal it was left of are
-                    // parts of a portion, not resized.
-                    portionChip(meal)?.let { PlainChip(servingsWord(it)) }
-                    cookChip(meal, date)?.let { PlainChip(it) }
-                    leftoverChip(meal)?.let { PlainChip(it) }
-                    // A portion the user holds: no sizing of the day moves it until the hold comes off.
-                    if (meal.portionHeld && changeable && !meal.eaten && !meal.custom && meal.leftover == null) HeldChip()
-                    // In a plan made together, whether both eat the dish and how it is cooked, or that it is one person's alone.
-                    when {
-                        meal.shared != null -> PlainChip(stringResource(if (meal.shared.apart) R.string.plans_shared_apart_chip else R.string.plans_shared_chip))
-                        onlyFor != null -> PlainChip(stringResource(R.string.plans_only_chip, onlyFor))
-                    }
-                    if (meal.eaten) AccentChip(stringResource(R.string.plans_eaten))
-                    if (waiting) WaitingMark()
-                }
-                Text(
-                    mealName(meal),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Text(
-                    macrosLine(meal.nutrition),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                notCookedNote(meal, date, today)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) }
-                leftoverHint(meal)?.let { Hint(it) }
-                potLine(meal)?.let { Hint(it) }
-                sameAgainHint(meal)?.let { Hint(it) }
-                frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
-                // What is put beside the dish, on this person's plate alone where both eat it: the day counts it, the dish's
-                // figures do not.
-                meal.topping?.let {
-                    Text(
-                        toppingWords(if (joint) R.string.plans_topping_line else R.string.plans_topping_line_own, it),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp),
+    val colors = LocalDayColors.current.of(meal.slot)
+    val large = LocalDensity.current.fontScale >= DRAWN_UNDER
+    Surface(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.large,
+        color = colors.ground,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        // A chip on the colour takes the bright tone, as one on the ground does.
+        CompositionLocalProvider(LocalOnCard provides false) {
+            Column(Modifier.calledWhereCut("${mealTypeLabel(meal.slot)}: ${mealName(meal)}", alone = false).padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
+                Row {
+                    Checkbox(
+                        checked = meal.eaten,
+                        onCheckedChange = { eaten ->
+                            haptics.toggled(eaten)
+                            onEaten(eaten)
+                        },
+                        // A meal is marked as eaten from its day on.
+                        enabled = !busy && !added && (meal.eaten || date <= today),
+                        colors = CheckboxDefaults.colors(uncheckedColor = colors.ink),
+                        modifier = Modifier.semantics { contentDescription = markEaten },
                     )
+                    Column(Modifier.weight(1f).padding(top = 14.dp)) {
+                        Text(mealTypeLabel(meal.slot), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = colors.ink)
+                        Text(
+                            mealName(meal),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 2.dp).alpha(if (meal.eaten) 0.75f else 1f),
+                        )
+                        Text(
+                            held(stringResource(R.string.diary_meal_kcal, formatNumber(meal.nutrition.calories.roundToInt()))) + DOT +
+                                stringResource(R.string.today_protein, formatNumber(meal.nutrition.protein.roundToInt())),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.ink,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End) {
+                        if (swapping) {
+                            CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            // Without a network a meal is only taken off its day; a leftover is cooked already, and gets no other dish.
+                            MealChanges(
+                                meal,
+                                parted,
+                                date,
+                                busy,
+                                aiOn,
+                                canSwap = !readOnly && changeable && !meal.eaten && !meal.custom && meal.leftover == null,
+                                readOnly = readOnly,
+                                // A meal both people eat is marked eaten for both from its day on; one of one's own waiting is not on the server yet.
+                                eatenByBoth = meal.shared?.let { !meal.eaten && !it.with.eaten && date <= today && !added } == true,
+                                onEatenTogether = onEatenTogether,
+                                onSetApart = onSetApart,
+                                onChange = onChange,
+                                onPickFavorite = onPickFavorite,
+                                onSubstitute = onSubstitute,
+                                onRemove = onRemove,
+                                onLeftover = onLeftover,
+                                onPotLeftover = onPotLeftover,
+                                onUndoLeftover = onUndoLeftover,
+                                onHold = { onHold(!meal.portionHeld) },
+                            )
+                        }
+                        if (!large && !meal.custom) {
+                            DishSketch(
+                                dishOf(meal.dish),
+                                colors.fill,
+                                colors.line,
+                                Modifier.padding(end = 10.dp).size(width = 84.dp, height = 58.dp).alpha(if (meal.eaten) 0.55f else 1f),
+                            )
+                        }
+                    }
                 }
-            }
-            if (swapping) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                // Without a network a meal is only taken off its day; a leftover is cooked already, and gets no other dish.
-                MealChanges(
-                    meal,
-                    parted,
-                    date,
-                    busy,
-                    aiOn,
-                    canSwap = !readOnly && changeable && !meal.eaten && !meal.custom && meal.leftover == null,
-                    readOnly = readOnly,
-                    // A meal both people eat is marked eaten for both from its day on; one of one's own waiting is not on the server yet.
-                    eatenByBoth = meal.shared?.let { !meal.eaten && !it.with.eaten && date <= today && !added } == true,
-                    onEatenTogether = onEatenTogether,
-                    onSetApart = onSetApart,
-                    onChange = onChange,
-                    onPickFavorite = onPickFavorite,
-                    onSubstitute = onSubstitute,
-                    onRemove = onRemove,
-                    onLeftover = onLeftover,
-                    onPotLeftover = onPotLeftover,
-                    onUndoLeftover = onUndoLeftover,
-                    onHold = { onHold(!meal.portionHeld) },
-                )
+                Column(Modifier.padding(start = 48.dp, end = 12.dp)) {
+                    MealChips(meal, date, changeable, waiting, onlyFor)
+                    notCookedNote(meal, date, today)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) }
+                    leftoverHint(meal)?.let { Hint(it) }
+                    potLine(meal)?.let { Hint(it) }
+                    sameAgainHint(meal)?.let { Hint(it) }
+                    frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
+                    // What is put beside the dish, on this person's plate alone where both eat it: the day counts it, the dish's
+                    // figures do not.
+                    meal.topping?.let {
+                        Text(
+                            toppingWords(if (joint) R.string.plans_topping_line else R.string.plans_topping_line_own, it),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+/** The size of text from which a meal's card has no drawing: the words take its room. */
+private const val DRAWN_UNDER = 1.5f
+
+/** The chips of a meal's card: what there is to say of it at a glance beside its time and its dish. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MealChips(meal: Meal, date: String, changeable: Boolean, waiting: Boolean, onlyFor: String?) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 6.dp)) {
+        meal.byModel?.let { AiMark(modelPartText(it)) }
+        if (meal.custom) LabelChip(stringResource(R.string.plans_custom_chip))
+        if (meal.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
+        if (meal.offDiet) CautionChip(stringResource(R.string.plans_off_diet))
+        meal.conflicts.forEach { conflict ->
+            if (conflict in CHOSEN_BY_HAND) LabelChip(conflictLabel(conflict)) else WarningChip(conflictLabel(conflict))
+        }
+        if (meal.disliked.isNotEmpty()) LabelChip(stringResource(R.string.plans_disliked))
+        if (meal.outsideLimits.isNotEmpty()) CautionChip(stringResource(R.string.plans_outside_limit_chip))
+        if (meal.onlyRecipe) LabelChip(stringResource(R.string.plans_only_recipe_chip))
+        // The portion in words once it is a tenth off the plan's: a smaller difference is the sizing of an ordinary day and
+        // says nothing to the reader; the factor itself is in the meal's window. A leftover and the meal it was left of are
+        // parts of a portion, not resized.
+        portionChip(meal)?.let { LabelChip(servingsWord(it)) }
+        cookChip(meal, date)?.let { LabelChip(it) }
+        leftoverChip(meal)?.let { LabelChip(it) }
+        // A portion the user holds: no sizing of the day moves it until the hold comes off.
+        if (meal.portionHeld && changeable && !meal.eaten && !meal.custom && meal.leftover == null) HeldChip()
+        // In a plan made together, whether both eat the dish and how it is cooked, or that it is one person's alone.
+        when {
+            meal.shared != null -> LabelChip(stringResource(if (meal.shared.apart) R.string.plans_shared_apart_chip else R.string.plans_shared_chip))
+            onlyFor != null -> LabelChip(stringResource(R.string.plans_only_chip, onlyFor))
+        }
+        if (waiting) WaitingMark()
     }
 }
 
@@ -2901,7 +2909,7 @@ private fun PlainChip(text: String) {
 /** "Porcja zablokowana", with a lock before it: a portion no sizing of its day moves until the hold comes off. */
 @Composable
 private fun HeldChip() {
-    Surface(shape = RoundedCornerShape(999.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)) {
+    Surface(shape = RoundedCornerShape(999.dp), color = fillApart()) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,

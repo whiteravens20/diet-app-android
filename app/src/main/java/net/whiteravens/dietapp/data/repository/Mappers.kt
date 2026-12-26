@@ -336,6 +336,7 @@ fun PlannedMealDto.toDomain(date: String, report: GenerationReportDto?): Meal {
         topping = topping?.let { MealTopping(it.ingredient.toLine(), it.nutrition.toDomain()) },
         pot = pot?.let { Pot(it.cooked, it.rest, it.held, it.offer) },
         portionHeld = portionHeld,
+        dish = recipe?.dish,
     )
 }
 

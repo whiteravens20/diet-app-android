@@ -590,6 +590,8 @@ data class Meal(
     val pot: Pot? = null,
     /** Whether its portion is locked: no sizing of its day changes it until it is unlocked. */
     val portionHeld: Boolean = false,
+    /** What is drawn for its dish, as its recipe says it; null for a meal of one's own, and from an older instance. */
+    val dish: String? = null,
 )
 
 /** Where a meal's rest is eaten; [fromPot] where it is the rest of the meal's pot, beside a portion that stays its own. */

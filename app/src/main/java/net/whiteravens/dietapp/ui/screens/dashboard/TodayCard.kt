@@ -28,6 +28,7 @@ import net.whiteravens.dietapp.ui.components.dayScale
 import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.screens.diary.MacrosInSmall
 import net.whiteravens.dietapp.ui.screens.diary.Note
+import net.whiteravens.dietapp.ui.screens.diary.macrosEaten
 import net.whiteravens.dietapp.ui.theme.LocalEatenColors
 import kotlin.math.roundToInt
 
@@ -64,7 +65,7 @@ internal fun EatenTodayCard(
                         )
                         ScaleBar(dayScale(day.eaten.calories, day.target.calories), fill = tint.color, line = tint.line, thick = true, progress = share)
                     }
-                    MacrosInSmall(day)
+                    MacrosInSmall(macrosEaten(day))
                     LabelNotes(day.labelNotes)
                     if (leftOut > 0) Note(pluralStringResource(R.plurals.diary_sum_leaves_out, leftOut, leftOut))
                 }

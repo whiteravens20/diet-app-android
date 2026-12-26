@@ -41,26 +41,25 @@ Everything the app does, in more words than the [README](../README.md) has room 
   is saved as the account's, so that the server's reminders come at the phone's hours. Android may put the checks off for hours on a phone at
   rest; the settings say when the system holds the app back to save battery, and open the
   page where that is changed. Signing out turns them off.
-- **Meal plans.** The plans of a profile and a month of them as a calendar, a new plan
-  generated from the phone, each plan day by day with its totals and today marked, with a
-  way to it from any other day, a meal swapped for
-  another recipe, and a favourite set put on days of the plan. A day under way can be set
-  apart (a training or rest day, skipped, another number of meals, a target of its own),
-  with what that does said before it is saved, and a meal taken off its day or replaced by
-  one of your own, by its calories alone if you like, the rest estimated and said to be. A
-  meal opens over the whole screen, with what it holds, its amounts and the steps of its
-  recipe, which the plan brings along for when there is no connection. A dish cooked for two
-  days or two meals says which, and what you change of it goes to the other meal too, said
-  before the choice, unless you keep it to this day. What a change did is said, with what the
-  day comes to, and it can be taken back: a swap with its portions, and a meal taken off or
-  put in, a set put on or a day made again or set apart whole, while the day stands as the
-  change left it. A meal's portion can be locked, so that no sizing of its day moves it, and
-  each day keeps the history of its changes, from where every lock of it can be let go. A day
-  that has passed keeps its dishes, a meal is
-  marked eaten from its day on, and a day or a plan far from its macros says so. A plan under
-  way whose profile's target moved says both targets, and takes the profile's from today with
-  the same dishes in other portions. The plan as a
-  table or printed is the web application's, which the plan's menu opens in the browser.
+- **Meal plans.** The plans of a profile and a month of them as a calendar, a new plan generated
+  from the phone, each plan day by day with its totals and today marked, with a way to it from any
+  other day, each meal on the colour of its time of day with its dish drawn and what it comes to,
+  a meal swapped for another recipe, and a favourite set put on days of the plan. A day under way
+  can be set apart (a training or rest day, skipped, another number of meals, a target of its
+  own), with what that does said before it is saved, and a meal taken off its day or replaced by
+  one of your own, by its calories alone if you like, the rest estimated and said to be. A meal
+  opens over the whole screen, with what it holds, its amounts and the steps of its recipe, which
+  the plan brings along for when there is no connection. A dish cooked for two days or two meals
+  says which, and what you change of it goes to the other meal too, said before the choice, unless
+  you keep it to this day. What a change did is said, with what the day comes to, and it can be
+  taken back: a swap with its portions, and a meal taken off or put in, a set put on or a day made
+  again or set apart whole, while the day stands as the change left it. A meal's portion can be
+  locked, so that no sizing of its day moves it, and each day keeps the history of its changes,
+  from where every lock of it can be let go. A day that has passed keeps its dishes, a meal is
+  marked eaten from its day on, and a day or a plan far from its macros says so. A plan under way
+  whose profile's target moved says both targets, and takes the profile's from today with the same
+  dishes in other portions. The plan as a table or printed is the web application's, which the
+  plan's menu opens in the browser.
 - **Recipes.** Search in the recipe library; a recipe with the drawing of its kind of dish, its
   nutrition per serving, ingredients and steps, which opens at once with what its list holds of it,
   also when the connection is gone by then, put among a profile's favourites from its view, and the
