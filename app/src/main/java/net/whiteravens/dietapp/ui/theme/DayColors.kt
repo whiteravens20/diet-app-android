@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -57,6 +58,15 @@ fun dayColorsOf(palette: Palette, dark: Boolean): DayColors = when {
 
 /** The colours of the times of day in the theme's palette and mode ([dayColorsOf]). */
 val LocalDayColors = staticCompositionLocalOf { dayColorsOf(Palette.DEFAULT, dark = false) }
+
+/**
+ * [content] with its grey words in [ink], on the ground of a time of day: grey falls under the 4.5 to 1 there that small words need. A note that
+ * asks for no colour of its own needs nothing for it.
+ */
+@Composable
+fun InInk(ink: Color, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(onSurfaceVariant = ink), content = content)
+}
 
 /** The colours of a recipe: those of the first meal of the day it is for ([mealTypes]). */
 @Composable

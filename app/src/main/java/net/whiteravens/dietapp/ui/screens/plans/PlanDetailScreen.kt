@@ -105,6 +105,7 @@ import net.whiteravens.dietapp.ui.navigation.wideWindow
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeShareMenu
 import net.whiteravens.dietapp.ui.screens.recipes.SharedLine
 import net.whiteravens.dietapp.ui.screens.recipes.sharedRecipe
+import net.whiteravens.dietapp.ui.theme.InInk
 import net.whiteravens.dietapp.ui.theme.LocalDayColors
 import net.whiteravens.dietapp.domain.CustomMeal
 import net.whiteravens.dietapp.domain.DiaryEntry
@@ -1743,11 +1744,13 @@ internal fun MealCard(
                 }
                 Column(Modifier.padding(start = 48.dp, end = 12.dp)) {
                     MealChips(meal, date, changeable, waiting, onlyFor)
-                    notCookedNote(meal, date, today)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) }
-                    leftoverHint(meal)?.let { Hint(it) }
-                    potLine(meal)?.let { Hint(it) }
-                    sameAgainHint(meal)?.let { Hint(it) }
-                    frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
+                    InInk(colors.ink) {
+                        notCookedNote(meal, date, today)?.let { Hint(it, MaterialTheme.colorScheme.tertiary) }
+                        leftoverHint(meal)?.let { Hint(it) }
+                        potLine(meal)?.let { Hint(it) }
+                        sameAgainHint(meal)?.let { Hint(it) }
+                        frozen.forEach { rest -> FreezeLine(rest, onKeepFrozen) }
+                    }
                     // What is put beside the dish, on this person's plate alone where both eat it: the day counts it, the dish's
                     // figures do not.
                     meal.topping?.let {
