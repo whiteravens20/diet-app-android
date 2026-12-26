@@ -34,6 +34,9 @@ account and prints the Gradle arguments that name it. With an emulator running b
 
 Without the arguments the notifications' test is skipped.
 
+Typing brings up the keyboard, which moves what is in the window a moment later: between typing
+and pressing, a test waits for it (`awaitTheKeyboard`) or puts it away (`putKeyboardAway`).
+
 ## Guidelines
 
 - **Kotlin**, official code style; Jetpack Compose for UI; Material 3 for theming.
