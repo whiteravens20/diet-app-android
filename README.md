@@ -28,7 +28,7 @@ pantry from your own server, in the kitchen and the shop, offline when the signa
 
 </div>
 
-| ![The dashboard: the day's target and the plan under way](docs/img/dashboard.png) | ![A day of a plan, one meal eaten](docs/img/plan.png) | ![A shopping list by store section](docs/img/shopping-list.png) | ![A recipe with its nutrition per serving](docs/img/recipe.png) |
+| ![The dashboard: what the day holds so far, the next meal and the day's others in the colours of their time of day](docs/img/dashboard.png) | ![A day of a plan, one meal eaten, each with a drawing of its dish](docs/img/plan.png) | ![A shopping list by store section](docs/img/shopping-list.png) | ![A recipe with a drawing of its dish and its nutrition per serving](docs/img/recipe.png) |
 | --- | --- | --- | --- |
 
 **Why this exists:** a meal plan is used in the kitchen and in the shop, where a laptop is not and the signal often
