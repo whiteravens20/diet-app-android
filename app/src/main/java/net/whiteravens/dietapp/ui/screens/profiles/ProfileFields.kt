@@ -92,7 +92,6 @@ import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.common.weightAmount
 import net.whiteravens.dietapp.ui.common.numberProblem
 import net.whiteravens.dietapp.ui.common.proteinKindLabel
-import net.whiteravens.dietapp.ui.common.refusalText
 import net.whiteravens.dietapp.ui.common.reminderCadenceLabel
 import net.whiteravens.dietapp.ui.common.sexLabel
 import net.whiteravens.dietapp.ui.components.CheckRow

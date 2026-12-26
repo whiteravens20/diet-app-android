@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Icon
 
 /**
  * A profile's week in sum, as the web's card says it: the seven full days before today, or in the

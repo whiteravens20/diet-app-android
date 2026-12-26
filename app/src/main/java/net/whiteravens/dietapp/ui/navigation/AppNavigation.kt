@@ -101,7 +101,6 @@ import net.whiteravens.dietapp.ui.components.ScreenShown
 import net.whiteravens.dietapp.ui.components.OneColumn
 import net.whiteravens.dietapp.ui.components.Panes
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
-import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.TimeZoneViewModel
 import net.whiteravens.dietapp.ui.components.grownCard
 import net.whiteravens.dietapp.notify.DiaryAsked

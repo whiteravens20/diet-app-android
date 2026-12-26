@@ -22,7 +22,6 @@ import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
-import net.whiteravens.dietapp.testing.waitForText
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

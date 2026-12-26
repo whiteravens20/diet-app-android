@@ -88,7 +88,6 @@ import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.screens.favorites.sentimentLabel
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailViewModel.ProfileMark
 import net.whiteravens.dietapp.ui.components.DOT
-import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.screenPadding

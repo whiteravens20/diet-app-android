@@ -15,7 +15,6 @@ import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.scrollTo
 import net.whiteravens.dietapp.testing.startSignedIn
 import net.whiteravens.dietapp.testing.text
-import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.ui.common.numberIn
 import org.json.JSONObject
 import org.junit.Rule
