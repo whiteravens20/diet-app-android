@@ -2,6 +2,7 @@
 
 package net.whiteravens.dietapp.ui.screens.recipes
 
+import net.whiteravens.dietapp.ui.theme.mealColorsOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,7 +175,7 @@ fun RecipeDetailScreen(
 
                 // Where the web's window has it: the drawing of the recipe's kind of dish under its name. Only the recipe
                 // read by itself names its kind: until then the drawing's field keeps its place.
-                if (state.error == null) item(key = "dish") { DishDrawing(state.recipe?.let { dishOf(it.dish) }) }
+                if (state.error == null) item(key = "dish") { DishDrawing(state.recipe?.let { dishOf(it.dish) }, mealColorsOf(state.recipe?.mealTypes.orEmpty())) }
 
                 if (recipe == null) {
                     if (state.loading) skeletonItems()

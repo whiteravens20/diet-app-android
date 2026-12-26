@@ -2,11 +2,13 @@
 
 package net.whiteravens.dietapp.ui.screens.recipes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,21 +36,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.Recipe
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
-import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.difficultyLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.common.mealSaid
+import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AiMark
 import net.whiteravens.dietapp.ui.components.AiOffNote
 import net.whiteravens.dietapp.ui.components.AppCard
@@ -56,21 +62,22 @@ import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EmptyState
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.GrowingCard
-import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.OfflineAsOf
 import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
+import net.whiteravens.dietapp.ui.components.dishOf
 import net.whiteravens.dietapp.ui.components.modelPartText
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.DishSketch
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.nameOf
 import net.whiteravens.dietapp.ui.components.saidByItself
-import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.components.screenPadding
+import net.whiteravens.dietapp.ui.theme.mealColorsOf
 
 /**
  * The recipe library: the shared recipes and the account's own, searched by words and narrowed by
@@ -170,24 +177,14 @@ fun RecipesScreen(
                 }
                 if (!mine) {
                     item {
-                        OutlinedField(
-                            value = query,
-                            onValueChange = { viewModel.query.value = it },
-                            placeholder = { Text(stringResource(R.string.recipes_search_placeholder)) },
-                            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                            singleLine = true,
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth(),
+                        SearchAndFilters(
+                            query,
+                            onQuery = { viewModel.query.value = it },
+                            atWork = state.filter.atWork,
+                            narrowed = state.filter.narrowed,
+                            onFilter = { filtering = true },
+                            onClear = viewModel::clearFilters,
                         )
-                    }
-                    item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val atWork = state.filter.atWork
-                            OutlinedButton(onClick = { filtering = true }) {
-                                Text(if (atWork > 0) pluralStringResource(R.plurals.recipes_filters_on, atWork, atWork) else stringResource(R.string.recipes_filters))
-                            }
-                            if (state.filter.narrowed) TextButton(onClick = viewModel::clearFilters) { Text(stringResource(R.string.recipes_clear_filters)) }
-                        }
                     }
                 }
                 state.submitted?.let { sent ->
@@ -274,7 +271,51 @@ fun RecipesScreen(
     }
 }
 
-/** A recipe of the list: what it is, what a serving holds and takes, a model's part, its diets; and, of one's own, what can be done with it. */
+/**
+ * The words the library is searched by, with the way to its filters beside them, and under them where the font leaves the
+ * two no line together: how many are at work, and, once one is, the way to clear them all.
+ */
+@Composable
+private fun SearchAndFilters(query: String, onQuery: (String) -> Unit, atWork: Int, narrowed: Boolean, onFilter: () -> Unit, onClear: () -> Unit) {
+    val field: @Composable (Modifier) -> Unit = { place ->
+        OutlinedField(
+            value = query,
+            onValueChange = onQuery,
+            placeholder = { Text(stringResource(R.string.recipes_search_placeholder)) },
+            leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            modifier = place,
+        )
+    }
+    val filters: @Composable () -> Unit = {
+        OutlinedButton(onClick = onFilter) {
+            Text(if (atWork > 0) pluralStringResource(R.plurals.recipes_filters_on, atWork, atWork) else stringResource(R.string.recipes_filters))
+        }
+    }
+    val clear: @Composable () -> Unit = { TextButton(onClick = onClear) { Text(stringResource(R.string.recipes_clear_filters)) } }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (LocalDensity.current.fontScale < DRAWN_UNDER) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                field(Modifier.weight(1f))
+                filters()
+            }
+            if (narrowed) clear()
+        } else {
+            field(Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                filters()
+                if (narrowed) clear()
+            }
+        }
+    }
+}
+
+/**
+ * A recipe of the list: the drawing of its dish on the colour of the meal it is for first, the meals it is for, its name
+ * and what a serving holds and takes, with a model's part; and, of one's own, what can be done with it. Its description
+ * and its diets are the recipe's own to say.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipeCard(
@@ -286,49 +327,53 @@ private fun RecipeCard(
     onDelete: () -> Unit,
     chosen: Boolean? = null,
 ) {
-    // The card grows into the recipe's screen, its name into the screen's title and its words into the screen's own.
+    // The card grows into the recipe's screen, its name into the screen's title.
     val card = growingCard(recipe.id, recipe.title)
-    AppCard(onClick = { onOpen(card) }, chosen = chosen, grows = card) {
-        val name = MaterialTheme.typography.titleMedium
-        Text(recipe.title, style = name, modifier = Modifier.nameOf(card, name))
-        if (recipe.description.isNotBlank()) {
-            val words = MaterialTheme.typography.bodySmall
-            Text(
-                recipe.description,
-                style = words,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp).wordsOf(card, words),
-            )
-        }
-        Text(
-            stringResource(
-                R.string.recipes_card_meta,
-                formatNumber(recipe.nutritionPerServing.calories.roundToInt()),
-                difficultyLabel(recipe.difficulty),
-                formatNumber(recipe.totalMinutes),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        FlowRow(
-            modifier = Modifier.padding(top = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            recipe.byModel?.let { AiMark(modelPartText(it)) }
-            recipe.dietTags.forEach { LabelChip(dietTypeLabel(it)) }
+    val meals = MEAL_TYPES.filter { it in recipe.mealTypes }
+    val colors = mealColorsOf(meals)
+    AppCard(onClick = { onOpen(card) }, chosen = chosen, grows = card, padding = PaddingValues(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (LocalDensity.current.fontScale < DRAWN_UNDER) {
+                Box(Modifier.size(width = 92.dp, height = 76.dp).clip(MaterialTheme.shapes.medium).background(colors.ground).padding(8.dp)) {
+                    DishSketch(dishOf(recipe.dish), colors.fill, colors.line, Modifier.matchParentSize())
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                if (meals.isNotEmpty()) {
+                    Text(
+                        (listOf(mealTypeLabel(meals.first())) + meals.drop(1).map { mealSaid(it) }).joinToString(", "),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.ink,
+                    )
+                }
+                val name = MaterialTheme.typography.titleMedium
+                Text(recipe.title, style = name, modifier = Modifier.padding(top = 2.dp).nameOf(card, name))
+                Text(
+                    stringResource(
+                        R.string.recipes_card_meta,
+                        formatNumber(recipe.nutritionPerServing.calories.roundToInt()),
+                        difficultyLabel(recipe.difficulty),
+                        formatNumber(recipe.totalMinutes),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+                recipe.byModel?.let { AiMark(modelPartText(it), Modifier.padding(top = 4.dp)) }
+            }
         }
         if (mine) {
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!recipe.fromSwap && !recipe.submitted) TextButton(onClick = onSubmit, enabled = !busy) { Text(stringResource(R.string.recipes_submit)) }
                 TextButton(onClick = onDelete, enabled = !busy) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
 }
+
+/** The size of text from which a recipe's card has no drawing: the words take its room. */
+private const val DRAWN_UNDER = 1.5f
 
 /**
  * The ways to a recipe of one's own: written by hand, and drafted by a model where there are

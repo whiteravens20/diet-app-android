@@ -774,6 +774,12 @@ object Instance {
         return (0 until minOf(count, items.length())).map { items.getJSONObject(it).let { recipe -> recipe.getString("id") to recipe.getString("title") } }
     }
 
+    /** The meals of the day a recipe of the catalogue is for, as the API names them. */
+    fun recipeMeals(account: Account, recipeId: String): List<String> {
+        val meals = call("GET", "recipes/$recipeId", token = account.accessToken).getJSONArray("mealTypes")
+        return (0 until meals.length()).map(meals::getString)
+    }
+
     /** The first recipe of the catalogue for [mealType], in [language]: its id and title. */
     fun aRecipeFor(account: Account, mealType: String, language: String): Pair<String, String> {
         val first = call("GET", "recipes?page=1&mealType=$mealType", token = account.accessToken, language = language).getJSONArray("items").getJSONObject(0)

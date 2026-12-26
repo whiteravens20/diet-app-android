@@ -60,14 +60,16 @@ Everything the app does, in more words than the [README](../README.md) has room 
   whose profile's target moved says both targets, and takes the profile's from today with the same
   dishes in other portions. The plan as a table or printed is the web application's, which the
   plan's menu opens in the browser.
-- **Recipes.** Search in the recipe library; a recipe with the drawing of its kind of dish, its
-  nutrition per serving, ingredients and steps, which opens at once with what its list holds of it,
-  also when the connection is gone by then, put among a profile's favourites from its view, and the
-  ingredients of its lines marked as a profile's favourites or as ones it avoids. Your own
-  recipes in a tab of their own: written by hand from the catalogue's ingredients, with
-  what a serving holds worked out as you write, or drafted by a model; each edited into a
-  new version from its view, suggested for the shared library unless a swap made it, or
-  deleted.
+- **Recipes.** Search in the recipe library, its filters beside the words; each recipe of the list
+  with its dish drawn on the colour of the first meal of the day it is for, the meals it is for
+  and, on a line, its energy, how hard it is and how long it takes; a recipe with the drawing of
+  its kind of dish, its nutrition per serving, ingredients and steps, which opens at once with
+  what its list holds of it, also when the connection is gone by then, put among a profile's
+  favourites from its view, and the ingredients of its lines marked as a profile's favourites or
+  as ones it avoids. Your own recipes in a tab of their own: written by hand from the catalogue's
+  ingredients, with what a serving holds worked out as you write, or drafted by a model; each
+  edited into a new version from its view, suggested for the shared library unless a swap made it,
+  or deleted.
 - **Diary.** What a profile ate on a day, planned or not, against the day's target: on the
   dashboard as today's card, with the way to add to it, and on a screen of its own, any day
   of it; both offer the camera beside the button to add, where the server offers products. The plan's meals of the day marked eaten where they are shown, and beside them

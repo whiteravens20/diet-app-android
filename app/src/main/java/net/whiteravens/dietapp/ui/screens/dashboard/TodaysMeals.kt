@@ -53,6 +53,7 @@ import net.whiteravens.dietapp.domain.mealAt
 import net.whiteravens.dietapp.ui.common.amountLabel
 import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.common.mealSaid
 import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
@@ -167,7 +168,7 @@ private fun NextMealCard(
             val drawn: Dp = if (room < HERO_DRAWN_LEAST) 0.dp else minOf(room, HERO_DRAWN)
             Column {
                 Text(
-                    stringResource(if (late) R.string.today_left else R.string.today_next, mealInWords(meal.slot)),
+                    stringResource(if (late) R.string.today_left else R.string.today_next, mealSaid(meal.slot)),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.ink,
@@ -337,15 +338,4 @@ private fun comesTo(meal: DiaryPlanMeal): String {
     }
     val protein = meal.protein?.let { stringResource(R.string.today_protein, formatNumber(it.roundToInt())) }
     return listOfNotNull(kcal, protein).joinToString("\u00A0· ")
-}
-
-/** The name of a meal inside a sentence, as the language writes it there. */
-@Composable
-private fun mealInWords(slot: String): String = when (slot) {
-    "breakfast" -> stringResource(R.string.meal_said_breakfast)
-    "second_breakfast" -> stringResource(R.string.meal_said_second_breakfast)
-    "lunch" -> stringResource(R.string.meal_said_lunch)
-    "snack" -> stringResource(R.string.meal_said_snack)
-    "dinner" -> stringResource(R.string.meal_said_dinner)
-    else -> mealTypeLabel(slot)
 }

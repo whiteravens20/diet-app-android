@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
+import net.whiteravens.dietapp.ui.theme.MealColors
 import net.whiteravens.dietapp.ui.theme.Motion
 
 /**
@@ -52,14 +53,13 @@ enum class Dish(@param:DrawableRes val line: Int, @param:DrawableRes val fill: I
 fun dishOf(kind: String?): Dish = Dish.entries.firstOrNull { it.name.equals(kind, ignoreCase = true) } ?: Dish.SALAD
 
 /**
- * Where the web's window of a recipe has the drawing of its kind of dish: a field of the card's colour with the drawing
- * in it, its line in the primary colour and what the dish holds in a light tint of it. It says what kind of dish the
- * recipe is and does not pass for a photograph of this one. While the recipe is read and its kind is not known ([dish]
- * null), the field stands empty, and the drawing fades in once it is. Decorative: a screen reader passes it by.
+ * Where the web's window of a recipe has the drawing of its kind of dish: a field with the drawing in it, both in the
+ * colours of the meal the recipe is for first ([colors]). It says what kind of dish the recipe is and does not pass for a
+ * photograph of this one. While the recipe is read and its kind is not known ([dish] null), the field stands empty in the
+ * card's colour, and the drawing fades in once it is. Decorative: a screen reader passes it by.
  */
 @Composable
-fun DishDrawing(dish: Dish?, modifier: Modifier = Modifier) {
-    val primary = MaterialTheme.colorScheme.primary
+fun DishDrawing(dish: Dish?, colors: MealColors, modifier: Modifier = Modifier) {
     val drawn by animateFloatAsState(if (dish == null) 0f else 1f, Motion.fold(), label = "dish")
     Box(
         modifier
@@ -67,10 +67,11 @@ fun DishDrawing(dish: Dish?, modifier: Modifier = Modifier) {
             .height(112.dp)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(12.dp)
-            .graphicsLayer { alpha = drawn },
+            .graphicsLayer { alpha = drawn }
+            .background(if (dish == null) Color.Transparent else colors.ground)
+            .padding(12.dp),
     ) {
-        if (dish != null) DishSketch(dish, primary.copy(alpha = 0.15f), primary.copy(alpha = 0.7f), Modifier.matchParentSize())
+        if (dish != null) DishSketch(dish, colors.fill, colors.line, Modifier.matchParentSize())
     }
 }
 

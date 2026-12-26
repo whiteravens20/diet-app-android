@@ -640,3 +640,14 @@ private fun cover(resources: Resources, meal: String?): String = when (meal) {
     "dinner" -> resources.getString(R.string.notifications_cooking_cover_dinner)
     else -> meal
 }
+
+/** The name of a meal inside a sentence, as the language writes it there. */
+@Composable
+internal fun mealSaid(slot: String): String = when (slot) {
+    "breakfast" -> stringResource(R.string.meal_said_breakfast)
+    "second_breakfast" -> stringResource(R.string.meal_said_second_breakfast)
+    "lunch" -> stringResource(R.string.meal_said_lunch)
+    "snack" -> stringResource(R.string.meal_said_snack)
+    "dinner" -> stringResource(R.string.meal_said_dinner)
+    else -> mealTypeLabel(slot)
+}

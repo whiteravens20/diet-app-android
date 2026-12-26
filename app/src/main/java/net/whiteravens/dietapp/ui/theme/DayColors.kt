@@ -2,8 +2,10 @@
 
 package net.whiteravens.dietapp.ui.theme
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.Palette
 
 /**
@@ -55,3 +57,8 @@ fun dayColorsOf(palette: Palette, dark: Boolean): DayColors = when {
 
 /** The colours of the times of day in the theme's palette and mode ([dayColorsOf]). */
 val LocalDayColors = staticCompositionLocalOf { dayColorsOf(Palette.DEFAULT, dark = false) }
+
+/** The colours of a recipe: those of the first meal of the day it is for ([mealTypes]). */
+@Composable
+fun mealColorsOf(mealTypes: List<String>): MealColors =
+    LocalDayColors.current.of(MEAL_TYPES.firstOrNull { it in mealTypes } ?: MEAL_TYPES.last())

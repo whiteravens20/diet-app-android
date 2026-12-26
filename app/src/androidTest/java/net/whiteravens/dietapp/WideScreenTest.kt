@@ -341,7 +341,8 @@ class WideScreenTest {
         screen.waitForText(text(R.string.recipes_pick))
         val cards = SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected) and hasClickAction() and !isTab
         screen.waitUntil(20_000) { screen.onAllNodes(cards).fetchSemanticsNodes().isNotEmpty() }
-        val title = screen.onAllNodes(cards)[0].fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        // The card says the meals the recipe is for before its name.
+        val title = screen.onAllNodes(cards)[0].fetchSemanticsNode().config[SemanticsProperties.Text][1].text
         val card = cards and hasText(title)
         screen.onAllNodes(card)[0].performClick()
 

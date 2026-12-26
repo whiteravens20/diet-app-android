@@ -49,6 +49,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** The meals of a day in their order, with the names a card gives them at its head. */
+private val MEALS = listOf(
+    "breakfast" to R.string.meal_breakfast,
+    "second_breakfast" to R.string.meal_second_breakfast,
+    "lunch" to R.string.meal_lunch,
+    "snack" to R.string.meal_snack,
+    "dinner" to R.string.meal_dinner,
+)
+
 @RunWith(AndroidJUnit4::class)
 class RecipesTest {
     @get:Rule
@@ -92,6 +101,9 @@ class RecipesTest {
         screen.waitUntil(30_000) { runCatching { list.performScrollToNode(card) }.isSuccess }
         screen.keepScreenshot("recipes-found-by-search")
         screen.putKeyboardAway()
+        // Its card says the meals it is for, the first of the day at the head of them.
+        val meals = Instance.recipeMeals(account, Instance.recipes(account, 1, text(R.string.api_language)).single().first)
+        screen.onAllNodes(card)[0].assertTextContains(text(MEALS.first { (slot) -> slot in meals }.second), substring = true)
         screen.clickFirst(card)
 
         screen.waitForText(text(R.string.recipes_ingredients))

@@ -33,11 +33,11 @@ produces — it never computes nutrition itself. The backend is the single sourc
   photograph (the welcome without profiles, no plans yet, an empty pantry), the app's empty screen
   has the same one in place of an icon; the photographs are the web's, from Wikimedia Commons, and
   About links to the list of their authors and licences, which stands among them in the web's
-  repository (`ui/common/ProjectLinks.kt`). A recipe's screen
-  has the drawing of its kind of dish under its name, the web's window's, in the palette's colours
-  (`ui/components/DishDrawing.kt`), and the meals of the day on the dashboard have it in the colours
-  of their time of day (`ui/theme/DayColors.kt`), the same in every palette but the grey one, which
-  keeps the day grey. The server says which kind a dish is. A recipe's card in the list and in the favourites, and a plan's
+  repository (`ui/common/ProjectLinks.kt`). A dish is drawn by its kind, which the server says
+  (`ui/components/DishDrawing.kt`): under a recipe's name and in the list of recipes, on a plan's day
+  and on the dashboard. It is drawn in the colours of its time of day (`ui/theme/DayColors.kt`), a
+  recipe's in those of the first meal of the day it is for: the same in every palette but the grey
+  one, which keeps the day grey. A recipe's card in the list and in the favourites, and a plan's
   card in the list and on the dashboard, grow into the screen they open, which goes back into the
   card, under the back gesture as far as the finger has gone, which Android tells from 14 on
   (`ui/components/Growing.kt`). The card's ground grows whole into the screen's, and what each of
