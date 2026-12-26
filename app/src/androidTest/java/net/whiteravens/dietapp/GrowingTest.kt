@@ -88,6 +88,9 @@ class GrowingTest {
     private val arrow = hasContentDescription(text(R.string.common_back))
     private val onACard = hasAnyAncestor(hasClickAction())
 
+    /** A screen of the app, all that its ground holds. */
+    private val aScreen = SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle)
+
     /** What stands at the other end of a recipe's bar from its way back: how far apart they are tells in what size the screen is seen. */
     private val share = hasContentDescription(text(R.string.recipe_share_chooser))
 
@@ -107,7 +110,7 @@ class GrowingTest {
     private fun tab(name: String) = hasText(name) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
     @Test
-    fun aRecipesCardGrowsIntoTheRecipeWithItsNameAndItsWordsAndTheRecipeGoesBackIntoIt() {
+    fun aRecipesCardGrowsIntoTheRecipeWithItsNameAndItsDrawingAndTheRecipeGoesBackIntoIt() {
         val account = Instance.newAccount()
         // Two of names so long that their marks take a row each on a phone.
         for (name in listOf("Katarzyna who cooks for all of the house", "Krzysztof who comes home for the weekend")) Instance.newProfile(account, name = name)
@@ -118,44 +121,47 @@ class GrowingTest {
         screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
         // By then the list has the account's profiles as well, which nothing on it says.
         SystemClock.sleep(ANSWERED)
-        // The card says the recipe's name first and what it is about second.
-        val words = screen.onAllNodes(card)[0].fetchSemanticsNode().config[SemanticsProperties.Text][1].text
         val listTitle = title(text(R.string.nav_recipes))
-        val wordsOfTheScreen = hasText(shown(words)) and !onACard
 
-        val before = still(ofTheCard(name), ofTheCard(words), listTitle)
-        val corner = cornerOf(card)
+        val before = still(ofTheCard(name), listTitle)
         val bounds = boundsOf(card)
         val titled = boundsOf(listTitle)
         val was = phone()
         val listWas = coloursIn(was, titled)
+        val colour = was.getPixel((bounds.left + IN_THE_FIELD.px).toInt(), bounds.center.y.toInt())
+        val fieldWas = fieldIn(was, colour, bounds, bounds.top, bounds.bottom)
         // Within the card's bounds and outside its round corner.
         val outside = Offset(bounds.left + 2, bounds.bottom - 3)
-        var onTheWay: Bitmap? = null
-        // The fifth place of the name, 50 ms on its way: what only the card holds is gone, what only the recipe holds is to come.
+        var onTheWay: Pair<Rect, Bitmap>? = null
+        // The fifth place of the name, half of its way behind it: what only the card holds is gone.
         val look = inItsPlace(5) {
-            onTheWay = phone()
+            onTheWay = boundsOf(title(name)) to phone()
             SystemClock.sleep(ANSWERED)
         }
         val marks = said(text(R.string.recipe_save_to_favorites))
-        val there = motion(title(name), wordsOfTheScreen, arrow, listTitle, marks, theMethod, share, look = look) { screen.onAllNodes(card)[0].performClick() }
-        val opened = still(title(name), wordsOfTheScreen, arrow)
+        val there = motion(title(name), arrow, listTitle, marks, theMethod, share, look = look) { screen.onAllNodes(card)[0].performClick() }
+        val opened = still(title(name), arrow)
+        // The drawing of the recipe is the first under its name.
+        val fieldIs = { boundsOf(title(name)).bottom.let { fieldIn(phone(), colour, bounds, it, it + UNDER_THE_NAME.px) } }
+        val fieldThen = fieldIs()
+        val nameWay = before[0]!! to opened[0]!!
+        val arrowWay = onTheCard(opened[1]!!, bounds) to opened[1]!!
 
-        assertGoes("The name", there[0], from = before[0], to = opened[0])
-        assertGoes("The words", there[1], from = before[1], to = opened[1])
-        assertGoes("The way back", there[2], from = corner, to = opened[2], near = ON_THE_GROUND)
-        assertBeside("The name", there[0], there[2], opened[0], opened[2])
-        assertTogether("The name and the words", there[0], before[0]!! to opened[0]!!, there[1], before[1]!! to opened[1]!!)
-        val seen = checkNotNull(onTheWay) { "The recipe was seen on its way" }
+        assertGoes("The name", there[0], from = nameWay.first, to = nameWay.second)
+        assertGoes("The way back", there[1], from = arrowWay.first, to = arrowWay.second)
+        assertTogether("The name and the way back", there[0], nameWay, there[1], arrowWay)
+        val (nameThen, seen) = checkNotNull(onTheWay) { "The recipe was seen on its way" }
         assertOneColour(coloursDown(seen, bounds))
+        assertTheDrawingGoes("The drawing", seen, bounds, nameThen, fieldWas, fieldThen)
         assertAsItWas("The list under the recipe", listWas, coloursIn(seen, titled))
-        assertEquals("The list stands still under the recipe", setOf(before[2]), there[3].filterNotNull().toSet())
-        assertTrue("The list stays until the recipe covers it", there[3].count { it != null } >= there[0].filterNotNull().toSet().size)
-        assertWaits("What the server says of the recipe", there[4], there[0], opened[0])
-        // Read by itself, with the profiles' marks after it, the recipe has its name and words where they came to.
+        assertEquals("The list stands still under the recipe", setOf(before[1]), there[2].filterNotNull().toSet())
+        assertTrue("The list stays until the recipe covers it", there[2].count { it != null } >= there[0].filterNotNull().toSet().size)
+        assertWaits("What the server says of the recipe", there[3], there[0], opened[0])
+        // Read by itself, with the profiles' marks after it, the recipe has its name and its drawing where they came to.
         screen.waitForText(text(R.string.recipe_save_to_favorites))
-        assertEquals(opened, still(title(name), wordsOfTheScreen, arrow))
-        assertKeepsItsPlace("What is under all that the profiles say", there[5], there[2], there[6], still(theMethod, arrow, share))
+        assertEquals(opened, still(title(name), arrow))
+        assertEquals(fieldThen, fieldIs())
+        assertKeepsItsPlace("What is under all that the profiles say", there[4], there[1], there[5], still(theMethod, arrow, share))
 
         // What is seen outside the card's round corner in the last steps of the way, and from the end of it on.
         val nearly = mutableListOf<Int>()
@@ -166,19 +172,23 @@ class GrowingTest {
                 (if (left > 0f) nearly else corners) += phone().getPixel(outside.x.toInt(), outside.y.toInt())
             }
         }
-        val back = motion(ofTheCard(name), ofTheCard(words), arrow, listTitle, look = round) { screen.pressTheBackArrow() }
-        assertGoes("The name back", back[0], from = opened[0], to = before[0])
-        assertGoes("The words back", back[1], from = opened[1], to = before[1])
-        assertTogether("The name and the words back", back[0], opened[0]!! to before[0]!!, back[1], opened[1]!! to before[1]!!)
+        var onTheWayBack: Pair<Rect, Bitmap>? = null
+        // The name is seen in the screen's lines until it is near its card.
+        val lookBack = inItsPlace(5) { onTheWayBack = boundsOf(title(name)) to phone() }
+        val back = motion(ofTheCard(name), arrow, listTitle, look = { round(it); lookBack(it) }) { screen.pressTheBackArrow() }
+        assertGoes("The name back", back[0], from = nameWay.second, to = nameWay.first)
+        val (nameBack, seenBack) = checkNotNull(onTheWayBack) { "The recipe was seen on its way back" }
+        assertTheDrawingGoes("The drawing back", seenBack, bounds, nameBack, fieldWas, fieldThen)
         // Once the card has its name again, the recipe is gone: faded out, it is in the tree for one frame more, in a place of its own.
         val gone = back[0].indexOf(before[0])
-        assertGoes("The way back itself", back[2].take(gone), from = opened[2], to = corner, nearTheEnd = ON_THE_GROUND)
-        assertBeside("The name back", back[0].take(gone), back[2].take(gone), opened[0], opened[2])
-        assertEquals("The list stands still under the recipe", setOf(before[2]), back[3].filterNotNull().toSet())
+        assertGoes("The way back itself", back[1].take(gone), from = arrowWay.second, to = arrowWay.first)
+        assertTogether("The name and the way back, going back", back[0].take(gone), nameWay, back[1].take(gone), arrowWay)
+        assertEquals("The list stands still under the recipe", setOf(before[1]), back[2].filterNotNull().toSet())
         val ofTheList = setOf(was.getPixel(outside.x.toInt(), outside.y.toInt()))
         assertEquals("A step before its place, the card has its corners round", ofTheList, nearly.toSet())
         assertEquals("Back in its place, the card has its corners round in every frame", ofTheList, corners.toSet())
-        assertEquals(before, still(ofTheCard(name), ofTheCard(words), listTitle))
+        assertEquals(before, still(ofTheCard(name), listTitle))
+        assertEquals(fieldWas, fieldIn(phone(), colour, bounds, bounds.top, bounds.bottom))
     }
 
     @Test
@@ -226,7 +236,7 @@ class GrowingTest {
         screen.waitUntil(30_000) { screen.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
 
         val before = still(ofTheCard(name))
-        val corner = cornerOf(card)
+        val bounds = boundsOf(card)
         var turned = emptyList<Offset?>()
         val back = motion(title(name), arrow, ofTheCard(name)) {
             screen.onAllNodes(card)[0].performClick()
@@ -243,9 +253,10 @@ class GrowingTest {
         assertNotEquals("The recipe was not open when it was turned back", opened, turned)
         // Until the card has its name again: after that the recipe is in the tree for a frame more, in a place of its own.
         val (names, arrows) = back.map { it.take(back[2].indexOf(before[0])) }
+        val arrowWay = onTheCard(opened[1]!!, bounds) to opened[1]!!
         assertGoes("The name", names, from = turned[0], to = before[0], near = ON_THE_GROUND)
-        assertGoes("The way back", arrows, from = turned[1], to = corner, near = ON_THE_GROUND, nearTheEnd = ON_THE_GROUND)
-        assertBeside("The name", names, arrows, opened[0], opened[1])
+        assertGoes("The way back", arrows, from = turned[1], to = arrowWay.first, near = ON_THE_GROUND)
+        assertTogether("The name and the way back", names, before[0]!! to opened[0]!!, arrows, arrowWay)
     }
 
     @Test
@@ -253,6 +264,7 @@ class GrowingTest {
         val (above, opening) = twoRecipesInSight()
         val name = ofTheCard(opening)
         val inTheList = checkNotNull(still(name)[0])
+        val card = boundsOf(theCard(opening))
         val listTitle = boundsOf(title(text(R.string.nav_recipes)))
         val aTab = boundsOf(tab(text(R.string.nav_shopping)))
         val (listWas, tabWas) = phone().let { coloursIn(it, listTitle) to coloursIn(it, aTab) }
@@ -272,6 +284,7 @@ class GrowingTest {
         assertEquals("The recipe of the card pressed first alone is open", listOf(opening), screens.filter { screen.screenIsUp(it) })
         screen.onNode(tab(text(R.string.nav_shopping))).assertDoesNotExist()
         val (inTheBar, wayBack) = still(title(opening), arrow).map { checkNotNull(it) }
+        val arrowWay = onTheCard(wayBack, card) to wayBack
         val titled = boundsOf(title(opening))
         val titleWas = coloursIn(phone(), titled)
 
@@ -289,7 +302,7 @@ class GrowingTest {
             // The tabs come back with the list, and not once the finger has let go: held this far, all but whole.
             if (gone == 0.7f) assertAsItWas("The tabs under the recipe held at $gone", tabWas, coloursIn(phone(), aTab))
             val (held, arrowHeld) = places(listOf(name, arrow)).map { checkNotNull(it) { "The card's name and the way back are on their way at $gone" } }
-            assertBeside("The name held at $gone", listOf(held), listOf(arrowHeld), inTheBar, wayBack)
+            assertTogether("The name and the way back held at $gone", listOf(held), inTheList to inTheBar, listOf(arrowHeld), arrowWay, laidOut = 0)
             val behind = (held - inTheBar).getDistance() / (inTheList - inTheBar).getDistance()
             assertEquals("The recipe goes with the finger, held at $gone", CURVE.transform(gone), behind, WITH_THE_FINGER)
         }
@@ -358,23 +371,25 @@ class GrowingTest {
 
         // So can a card below, as soon as the recipe has uncovered some of it. The finger is put right under the recipe's end, read
         // off the picture: how tall the cards are, and so in which frame it is, goes by the language. It lies on the phone for
-        // longer than a frame, and lifted once the recipe has gone it opens the card too.
+        // longer than a frame, and lifted once the recipe has gone it opens the card too. The motion takes its time here: at
+        // its own pace one frame can have the recipe over all of the card, and the next over none of it.
+        pace.scaleFactor = SLOWER.toFloat()
         val card = boundsOf(theCard(opening))
-        val besideWas = coloursBeside(phone(), card)
+        val sideWas = coloursAtTheSide(phone(), card)
         val under = with(screen.density) { RIGHT_UNDER.roundToPx() }
-        val aPart = 1..besideWas.size - 2 * under
-        for (held in listOf(1, FRAMES)) {
+        val aPart = 1..sideWas.size - 2 * under
+        for (held in listOf(1, SLOWER * FRAMES)) {
             open(above)
             screen.mainClock.autoAdvance = false
             screen.pressTheBackArrow()
             frames = 0
             var covered = 0
-            while (covered !in aPart && frames < FRAMES) {
+            while (covered !in aPart && frames < SLOWER * FRAMES) {
                 screen.mainClock.advanceTimeByFrame()
                 frames++
-                covered = coloursBeside(phone(), card).zip(besideWas).indexOfLast { (now, was) -> apart(listOf(now), listOf(was)) > A_SHADE } + 1
+                covered = coloursAtTheSide(phone(), card).zip(sideWas).indexOfLast { (now, was) -> apart(listOf(now), listOf(was)) > A_SHADE } + 1
             }
-            val stood = "$frames frames after the way back was pressed, with $covered of the ${besideWas.size} pixels down the card at $card covered"
+            val stood = "$frames frames after the way back was pressed, with $covered of the ${sideWas.size} pixels down the card at $card covered"
             assertTrue("The recipe is over a part of the card below: $stood", covered in aPart)
             val finger = Offset(card.center.x, card.top + covered + under) - cornerOf(theCard(opening))
             screen.onAllNodes(theCard(opening))[0].performTouchInput { down(finger) }
@@ -469,8 +484,9 @@ class GrowingTest {
         assertGoes("The plan's name", there[0], from = before[0], to = opened[0])
         assertGoes("What the plan is", there[1], from = before[1], to = opened[1])
         assertTogether("The plan's name and what it is", there[0], before[0]!! to opened[0]!!, there[1], before[1]!! to opened[1]!!)
-        assertGoes("The way back", there[2], from = bounds.topLeft, to = opened[2], near = ON_THE_GROUND)
-        assertBeside("The plan's name", there[0], there[2], opened[0], opened[2])
+        val arrowWay = onTheCard(opened[2]!!, bounds) to opened[2]!!
+        assertGoes("The way back", there[2], from = arrowWay.first, to = arrowWay.second)
+        assertTogether("The plan's name and the way back", there[0], before[0]!! to opened[0]!!, there[2], arrowWay)
         // As the phone had it, the plan is on its screen from the first frame there is of it; as the server has it by now, it
         // is there once the screen is in its place, in the frames after the way.
         assertWaits("What was eaten elsewhere", there[5], there[0], opened[0])
@@ -587,6 +603,9 @@ class GrowingTest {
 
     private fun boundsOf(sought: SemanticsMatcher): Rect = screen.onAllNodes(sought)[0].fetchSemanticsNode().boundsInRoot
 
+    /** Where what stands at [place] on the screen that is open now was as the screen set off from its [card], all of it as wide as the card. */
+    private fun onTheCard(place: Offset, card: Rect): Offset = boundsOf(aScreen).let { card.topLeft + (place - it.topLeft) * (card.width / it.width) }
+
     /** Where each of [sought] stands in this frame, all read at once; null for one that is not there. */
     private fun places(sought: List<SemanticsMatcher>): List<Offset?> {
         val nodes = screen.onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
@@ -648,22 +667,44 @@ class GrowingTest {
     }
 
     /**
-     * That [what] is level with the way back beside it in every frame, as the two stand once the screen is open: they are on
-     * one ground, and a name ahead of it leaves the card it is on.
+     * That [one] and [other], each on its [way][oneWay] from a place to a place, have the same share of it behind them in
+     * every frame: they are on one ground, and what is ahead of it leaves the card it is on. The first [laidOut] in which both
+     * are there lay them out and show neither.
      */
-    private fun assertBeside(what: String, names: List<Offset?>, arrows: List<Offset?>, name: Offset?, arrow: Offset?) {
-        val level = name!!.y - arrow!!.y
-        val off = names.zip(arrows).mapNotNull { (one, other) -> if (one == null || other == null) null else one.y - other.y - level }
-        assertTrue("$what is beside the way back in every frame: $off", off.isNotEmpty() && off.all { abs(it) <= with(screen.density) { ON_A_LINE.toPx() } })
+    private fun assertTogether(what: String, one: List<Offset?>, oneWay: Pair<Offset, Offset>, other: List<Offset?>, otherWay: Pair<Offset, Offset>, laidOut: Int = 1) {
+        val shares = one.zip(other).mapNotNull { (here, there) -> if (here == null || there == null) null else behind(here, oneWay) to behind(there, otherWay) }.drop(laidOut)
+        assertTrue("$what go together: $shares", shares.isNotEmpty() && shares.all { (mine, its) -> abs(mine - its) <= A_SHARE })
     }
 
     /**
-     * That [one] and [other], each on its [way][oneWay] from a place to a place, have the same share of it behind them in
-     * every frame. The first in which both are there lays them out and shows neither.
+     * That [what] of a recipe is seen on its way in [picture], half of it behind: on its field, which is whole and between
+     * where it was on the card at [bounds] and where it is [to be][isToBe], and under the [name], whose letters are over no
+     * more than the field's own edge.
      */
-    private fun assertTogether(what: String, one: List<Offset?>, oneWay: Pair<Offset, Offset>, other: List<Offset?>, otherWay: Pair<Offset, Offset>) {
-        val shares = one.zip(other).mapNotNull { (here, there) -> if (here == null || there == null) null else behind(here, oneWay) to behind(there, otherWay) }.drop(1)
-        assertTrue("$what go together: $shares", shares.isNotEmpty() && shares.all { (mine, its) -> abs(mine - its) <= A_SHARE })
+    private fun assertTheDrawingGoes(what: String, picture: Bitmap, bounds: Rect, name: Rect, was: Field, isToBe: Field) {
+        val field = fieldIn(picture, was.colour, bounds, isToBe.top.toFloat(), was.bottom.toFloat())
+        val said = "from $was to $isToBe: $field, with the name at $name"
+        assertTrue("$what is on a whole field $said", field.height > was.height && field.height < isToBe.height)
+        assertTrue("$what goes under the name $said", field.top + ITS_EDGE.px >= name.bottom)
+        val onIt = coloursIn(picture, Rect(bounds.left + IN_THE_FIELD.px, field.top + A_STEP.px, bounds.left + IN_THE_FIELD.px + field.height, field.bottom - A_STEP.px))
+        assertTrue("$what is on its field $said", PARTS.maxOf { part -> onIt.maxOf { abs(part(it) - part(was.colour)) } } > TO_BE_SEEN)
+    }
+
+    /** The field a drawing lies on, as a picture has it down a line just inside its side: in its [colour] from its [top] to its [bottom]. */
+    private data class Field(val colour: Int, val top: Int, val bottom: Int) {
+        val height: Int get() = bottom - top
+    }
+
+    /** The field of [colour] in [picture], the tallest between the lines [from] and [to]: of a card at [bounds], or of its recipe, whose field begins further out. */
+    private fun fieldIn(picture: Bitmap, colour: Int, bounds: Rect, from: Float, to: Float): Field {
+        val x = (bounds.left + IN_THE_FIELD.px).toInt()
+        val runs = mutableListOf(Field(colour, 0, 0))
+        for (y in from.toInt()..to.toInt()) {
+            if (apart(listOf(picture.getPixel(x, y)), listOf(colour)) > A_SHADE) continue
+            val run = runs.last()
+            if (run.bottom == y - 1) runs[runs.lastIndex] = run.copy(bottom = y) else runs += Field(colour, y, y)
+        }
+        return runs.maxBy { it.height }
     }
 
     /**
@@ -743,9 +784,9 @@ class GrowingTest {
         }
     }
 
-    /** The colours of [picture] beside the card at [bounds], from its top to its bottom: a screen has nothing but its ground there. */
-    private fun coloursBeside(picture: Bitmap, bounds: Rect): List<Int> {
-        val x = bounds.left - with(screen.density) { 2.dp.toPx() }
+    /** The colours of [picture] just inside the side of the card at [bounds], from its top to its bottom: it has nothing but its ground there, and neither has a screen over it. */
+    private fun coloursAtTheSide(picture: Bitmap, bounds: Rect): List<Int> {
+        val x = bounds.left + with(screen.density) { 2.dp.toPx() }
         return (bounds.top.toInt()..bounds.bottom.toInt()).map { y -> picture.getPixel(x.toInt(), y) }
     }
 
@@ -791,6 +832,18 @@ class GrowingTest {
 
         /** How near its place on the screen something is in it, in pixels. */
         const val A_PIXEL = 1f
+
+        /** How far from a card's side a line is that passes its drawing's field, and the recipe's, beside the drawing itself. */
+        val IN_THE_FIELD = 14.dp
+
+        /** How much of a drawing's field has nothing of the drawing over it, with what a line of a name leaves empty under its letters. */
+        val ITS_EDGE = 12.dp
+
+        /** How far under a recipe's name its drawing is looked for, all of the field it lies on. */
+        val UNDER_THE_NAME = 200.dp
+
+        /** How many times as long a motion takes where a step of it is to be small beside a card. */
+        const val SLOWER = 3
 
         /** The pace at which a frame, of 16 ms, holds more than the 300 ms a change of screens takes. */
         const val LONG_FRAMES = 0.04f

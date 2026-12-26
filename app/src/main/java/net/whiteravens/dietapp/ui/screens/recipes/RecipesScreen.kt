@@ -2,7 +2,6 @@
 
 package net.whiteravens.dietapp.ui.screens.recipes
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +65,7 @@ import net.whiteravens.dietapp.ui.components.PullToRead
 import net.whiteravens.dietapp.ui.components.Skeleton
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.dishOf
+import net.whiteravens.dietapp.ui.components.fieldOf
 import net.whiteravens.dietapp.ui.components.modelPartText
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
@@ -327,15 +326,15 @@ private fun RecipeCard(
     onDelete: () -> Unit,
     chosen: Boolean? = null,
 ) {
-    // The card grows into the recipe's screen, its name into the screen's title.
+    // The card grows into the recipe's screen, its name into the screen's title and its drawing into the screen's.
     val card = growingCard(recipe.id, recipe.title)
     val meals = MEAL_TYPES.filter { it in recipe.mealTypes }
     val colors = mealColorsOf(meals)
     AppCard(onClick = { onOpen(card) }, chosen = chosen, grows = card, padding = PaddingValues(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (LocalDensity.current.fontScale < DRAWN_UNDER) {
-                Box(Modifier.size(width = 92.dp, height = 76.dp).clip(MaterialTheme.shapes.medium).background(colors.ground).padding(8.dp)) {
-                    DishSketch(dishOf(recipe.dish), colors.fill, colors.line, Modifier.matchParentSize())
+                Box(Modifier.size(width = 92.dp, height = 76.dp).fieldOf(card, colors.ground, MaterialTheme.shapes.medium).padding(8.dp)) {
+                    DishSketch(dishOf(recipe.dish), colors.fill, colors.line, Modifier.matchParentSize(), of = card)
                 }
             }
             Column(Modifier.weight(1f)) {

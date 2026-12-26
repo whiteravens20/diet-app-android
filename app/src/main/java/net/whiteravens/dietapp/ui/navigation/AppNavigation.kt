@@ -100,7 +100,6 @@ import net.whiteravens.dietapp.ui.components.LocalWebApp
 import net.whiteravens.dietapp.ui.components.ScreenShown
 import net.whiteravens.dietapp.ui.components.OneColumn
 import net.whiteravens.dietapp.ui.components.Panes
-import net.whiteravens.dietapp.ui.components.Passing
 import net.whiteravens.dietapp.ui.components.ServerVersionNotice
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.TimeZoneViewModel
@@ -534,7 +533,7 @@ private fun MainScaffold(
                     screen<PlanDetailRoute> { entry ->
                         val route = entry.toRoute<PlanDetailRoute>()
                         PlanDetailScreen(
-                            from = grownCard(route.card, route.name, Passing.ACROSS),
+                            from = grownCard(route.card, route.name),
                             onBack = { navController.popBackStack() },
                             onOpenRecipe = { recipe, portion, whole -> navController.navigate(RecipeDetailRoute(recipe, portion.toString(), whole)) },
                             onTurnAiOn = { navController.navigate(AccountRoute(AccountSection.AI.name)) },
@@ -610,7 +609,7 @@ private fun MainScaffold(
                         RecipeDetailScreen(
                             portion = route.portion?.toDoubleOrNull(),
                             whole = route.whole,
-                            from = grownCard(route.card, route.name, Passing.AFTER),
+                            from = grownCard(route.card, route.name),
                             listed = opened?.takeIf { it.recipe.id == route.recipeId },
                             onBack = { navController.popBackStack() },
                             onEdit = { navController.navigate(RecipeFormRoute(it)) },

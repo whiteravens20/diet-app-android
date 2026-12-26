@@ -41,11 +41,12 @@ produces — it never computes nutrition itself. The backend is the single sourc
   card in the list and on the dashboard, grow into the screen they open, which goes back into the
   card, under the back gesture as far as the finger has gone, which Android tells from 14 on
   (`ui/components/Growing.kt`). The card's ground grows whole into the screen's, and what each of
-  the two holds is laid out once and drawn to the ground's width. The name and the words under it
-  go from their places on the card to their places on the screen, in the screen's lines except
-  beside the card. The rest of a recipe comes once the card's is gone; the rest of a plan comes as
-  the ground opens and stays until little of it is left, for a plan's card holds little of its own
-  and the ground would go empty. The app draws this itself, over the
+  the two holds is laid out once and drawn to the ground's width. The name and the words under a
+  plan's go from their places on the card to their places on the screen, in the screen's lines
+  except beside the card, and a recipe's drawing goes with the field it lies on, down the ground
+  before it widens, so that it does not pass through the name. The rest of the screen comes as the
+  ground opens and stays until little of it is left, for a card holds little of its own and the
+  ground would go empty. The app draws this itself, over the
   screens and from what they have drawn. Compose's own layout for shared elements measures all it
   holds twice, which here is every screen, and a component that acts while it is measured then
   acts on two sizes in turn; a test keeps such layouts out. All of it begins in the frame after

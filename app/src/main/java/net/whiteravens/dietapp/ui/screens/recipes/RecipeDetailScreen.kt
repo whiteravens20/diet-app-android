@@ -58,7 +58,6 @@ import net.whiteravens.dietapp.ui.components.saidTogether
 import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.dishOf
 import net.whiteravens.dietapp.ui.components.onceInPlace
-import net.whiteravens.dietapp.ui.components.wordsOf
 import net.whiteravens.dietapp.ui.screens.plans.sameServings
 import net.whiteravens.dietapp.ui.screens.plans.servingsWord
 import net.whiteravens.dietapp.domain.Recipe
@@ -173,9 +172,11 @@ fun RecipeDetailScreen(
                     }
                 }
 
-                // Where the web's window has it: the drawing of the recipe's kind of dish under its name. Only the recipe
-                // read by itself names its kind: until then the drawing's field keeps its place.
-                if (state.error == null) item(key = "dish") { DishDrawing(state.recipe?.let { dishOf(it.dish) }, mealColorsOf(state.recipe?.mealTypes.orEmpty())) }
+                // Where the web's window has it: the drawing of the recipe's kind of dish under its name. While the recipe is
+                // read, the drawing's field keeps its place.
+                if (recipe != null || state.error == null) {
+                    item(key = "dish") { DishDrawing(recipe?.let { dishOf(it.dish) }, mealColorsOf(recipe?.mealTypes.orEmpty()), from) }
+                }
 
                 if (recipe == null) {
                     if (state.loading) skeletonItems()
@@ -209,7 +210,6 @@ fun RecipeDetailScreen(
                     val profiles = if (prefs != null) state.profiles.map { it.figures.name } else named.orEmpty()
                     RecipeBody(
                         recipe,
-                        from = from,
                         marks = {
                             if (state.marksRead || named != null) {
                                 Marks(
@@ -400,8 +400,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.skeletonItems() {
 @Composable
 private fun RecipeBody(
     recipe: Recipe,
-    /** The card the recipe was opened from, which the words about it come from. */
-    from: GrowingCard?,
     marks: @Composable () -> Unit,
     prefsFor: @Composable () -> Unit,
     lineMarks: (@Composable (RecipeIngredient) -> Unit)?,
@@ -409,8 +407,7 @@ private fun RecipeBody(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         recipe.byModel?.let { AiMark(modelPartText(it), spelledOut = true) }
         if (recipe.description.isNotBlank()) {
-            val style = MaterialTheme.typography.bodyMedium
-            Text(recipe.description, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wordsOf(from, style))
+            Text(recipe.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

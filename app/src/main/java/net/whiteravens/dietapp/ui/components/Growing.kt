@@ -9,8 +9,10 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsContext
@@ -57,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Placeable
@@ -66,7 +70,10 @@ import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.util.lerp
 import net.whiteravens.dietapp.ui.theme.Motion
+import kotlin.math.pow
 
 /**
  * A screen of the NavHost: [id] tells it from every other, [visibility] is its coming and going, [coming] how much of that
@@ -81,18 +88,6 @@ class ScreenShown(val id: String, val visibility: AnimatedVisibilityScope, priva
 
     /** How much of the screen is there: nothing (0) as it sets off, and all of it (1) in its place. One that grows is there as far as its ground is. */
     internal val share: Float get() = (grown?.motion?.ground ?: coming).value
-}
-
-/** How what a screen holds of its own comes in the place of what its card holds. */
-enum class Passing {
-    /** Slowly, once the card's is out of sight: a recipe's card has as much under the words that go as its screen has. */
-    AFTER,
-
-    /**
-     * At once, and it stays for as long as the ground has room for it: a plan's card in its list has little but the words
-     * that go, and the one on the dashboard has none of them, so that the ground would be seen empty in between.
-     */
-    ACROSS,
 }
 
 /** The screen being drawn; null outside a NavHost. */
@@ -165,7 +160,7 @@ class GrowingCard internal constructor(
     private val stage: Stage,
     context: GraphicsContext,
 ) : RememberObserver {
-    /** All it holds, without the texts that go from the one to the other. */
+    /** All it holds, without what goes from the one to the other. */
     internal val own = Part(context)
 
     /** The name, where it shows one. */
@@ -173,6 +168,12 @@ class GrowingCard internal constructor(
 
     /** The words under the name that say what it is of, where it shows them. */
     internal val words = Part(context)
+
+    /** The drawing of what it is of, where it shows one, and the field in its own colour that the drawing lies on. */
+    internal val drawing = Part(context)
+    internal val field = Part(context)
+    internal var fieldColor by mutableStateOf(Color.Unspecified)
+    internal var fieldCorner: CornerSize by mutableStateOf(ZeroCornerSize)
 
     /** Of a screen: what its bar has beside the title, which the title goes past. */
     internal val bar = Part(context)
@@ -207,6 +208,7 @@ class GrowingCard internal constructor(
         own.release()
         title.release()
         words.release()
+        drawing.release()
         bar.release()
     }
 
@@ -269,7 +271,7 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
     private fun boundsOf(side: GrowingCard, cut: Boolean = false): Rect =
         side.own.place?.let { stage.localBoundingBoxOf(it, clipBounds = cut) } ?: Rect.Zero
 
-    /** Whether both sides show the text [which] says: it goes from the one to the other. */
+    /** Whether both sides show what [which] says: it goes from the one to the other. */
     fun has(which: (GrowingCard) -> Part): Boolean = which(card).isThere && which(screen).isThere
 
     /** On the stage, what [side] holds of its own: as wide as the ground, what is in sight of it from the ground's top on. */
@@ -292,7 +294,24 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
         return Seen(lerp(lettersOf(card, which(card)), lettersOf(screen, which(screen)), share) - Offset(0f, text.above * scale), scale)
     }
 
-    private fun lettersOf(side: GrowingCard, text: Part): Offset = boundsOf(side).topLeft + within(side, text) + Offset(0f, text.above)
+    private fun lettersOf(side: GrowingCard, text: Part): Offset = placeOf(side, text).topLeft + Offset(0f, text.above)
+
+    /** On the stage, where [part] of [side] is laid out. */
+    private fun placeOf(side: GrowingCard, part: Part): Rect =
+        Rect(boundsOf(side).topLeft + within(side, part), part.place?.size?.toSize() ?: Size.Zero)
+
+    /**
+     * On the stage, the field both have a drawing on. On the ground it goes down first and widens after: straight from its
+     * place on the card, before the name, to its place on the screen, under the name, it would take the drawing through the
+     * name's letters.
+     */
+    private fun fieldOnStage(): Rect {
+        val here = placeOf(card, card.field).translate(-from.topLeft)
+        val there = placeOf(screen, screen.field).translate(-to.topLeft)
+        val top = lerp(here.top, there.top, 1 - (1 - share).pow(2))
+        val right = lerp(here.right, there.right, share.pow(1.5f))
+        return Rect(lerp(here.left, there.left, share), top, right, top + lerp(here.height, there.height, share)).translate(ground.topLeft)
+    }
 
     /** Where [part] is laid out in what [side] holds. */
     private fun within(side: GrowingCard, part: Part): Offset {
@@ -311,9 +330,9 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
 
     /**
      * The ground passes from the card's colour to the screen's, and its corners from the card's to none; where its list cuts
-     * the card there are none from the start. What each side holds of its own is drawn on it, and over them the texts both
-     * have, in the lines of the one or of the other. A title that goes passes what the screen's bar has beside it, which is
-     * seen only while the title is clear of it.
+     * the card there are none from the start. What each side holds of its own is drawn on it, over them a drawing both have,
+     * in the middle of its field, and the texts both have, in the lines of the one or of the other. A title that goes passes
+     * what the screen's bar has beside it, which is seen only while the title is clear of it.
      */
     fun draw(scope: DrawScope) = with(scope) {
         val whole = boundsOf(card)
@@ -325,13 +344,25 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
             val named = has(GrowingCard::title)
             val opened = onStage(screen)
             drawRect(screen.ground.copy(alpha = share).compositeOver(card.ground))
-            draw(card.own, onStage(card), 1 - (if (has(GrowingCard::words)) motion.cardUnderWords else motion.card).value)
+            draw(card.own, onStage(card), 1 - motion.card.value)
             draw(screen.own, opened, motion.screen.value)
             draw(screen.bar, Seen(opened.corner + within(screen, screen.bar) * opened.scale, opened.scale), (if (named) motion.bar else motion.screen).value)
+            if (has(GrowingCard::drawing)) drawTheDrawing()
             listOf(GrowingCard::title, GrowingCard::words).filter { has(it) }.forEach { which ->
                 draw(which(card), onStage(card, which), 1 - motion.lines.value)
                 draw(which(screen), onStage(screen, which), motion.lines.value)
             }
+        }
+    }
+
+    private fun DrawScope.drawTheDrawing() {
+        val field = fieldOnStage()
+        val round = lerp(card.fieldCorner.toPx(placeOf(card, card.field).size, this), screen.fieldCorner.toPx(placeOf(screen, screen.field).size, this), share)
+        drawRoundRect(lerp(card.fieldColor, screen.fieldColor, share), field.topLeft, field.size, CornerRadius(round))
+        val (small, large) = placeOf(card, card.drawing).size to placeOf(screen, screen.drawing).size
+        listOf(Triple(card, small, 1 - screen.motion.lines.value), Triple(screen, large, screen.motion.lines.value)).forEach { (side, size, much) ->
+            val scale = lerp(small.height, large.height, share) / size.height
+            draw(side.drawing, Seen(field.center - size.center * scale, scale), much)
         }
     }
 
@@ -349,14 +380,12 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
 
 /**
  * How far each part of the motion is, from the card (0) to its screen (1): the [ground] in its place and its size, what
- * the [card] holds of its own out of sight, and later on a recipe's way back where words come up over it
- * ([cardUnderWords]), what the [screen] holds of its own in sight, with what stands beside a title that goes ([bar]), and
- * the [lines] of the texts both have in the screen's.
+ * the [card] holds of its own out of sight, what the [screen] holds of its own in sight, with what stands beside a title
+ * that goes ([bar]), and the [lines] of the texts both have in the screen's.
  */
 internal data class Shares(
     val ground: State<Float> = AtTheCard,
     val card: State<Float> = AtTheCard,
-    val cardUnderWords: State<Float> = AtTheCard,
     val screen: State<Float> = AtTheCard,
     val bar: State<Float> = AtTheCard,
     val lines: State<Float> = AtTheCard,
@@ -365,44 +394,24 @@ internal data class Shares(
 private val AtTheCard: State<Float> = mutableFloatStateOf(0f)
 
 /**
- * The shares of this change of screens, what the two hold [passing] into each other's place: all in the time of every
- * screen, the ground on its curve too, with no spring. The motion is quick to start and slow to settle: two fifths of the
- * way in 50 ms, two thirds in 90 and four fifths in 120.
+ * The shares of this change of screens: all in the time of every screen, the ground on its curve too, with no spring. The
+ * motion is quick to start and slow to settle: half of the way in 50 ms, two thirds in 90 and four fifths in 120.
+ *
+ * What the screen holds of its own passes into the card's at once, and stays for as long as the ground has room for it: a
+ * card has little but what goes, and the one of a plan on the dashboard none of that, so that the ground would be seen
+ * empty in between.
  */
 @Composable
-private fun Transition<EnterExitState>.shares(passing: Passing): Shares {
-    val ground = share(out = Motion.screen(), back = Motion.screen())
+private fun Transition<EnterExitState>.shares(): Shares = Shares(
+    ground = share(out = Motion.screen(), back = Motion.screen()),
+    card = share(out = linear(60), back = linear(60, after = 150)),
+    // In sight as the ground opens, and until little of its way is left, by then going into what the card holds.
+    screen = share(out = linear(60, after = 15), back = linear(60, after = 130)),
+    // Seen only while the title is clear of it.
+    bar = share(out = linear(75, after = 75), back = linear(45)),
     // Changed near the card: in the letters of the screen's bar a line of the card would be longer than the bar.
-    val lines = share(out = linear(30, after = 15), back = linear(30, after = 120))
-    return when (passing) {
-        Passing.AFTER -> {
-            // In sight once the card's is out of it, and out of it first.
-            val screen = share(out = linear(240, after = 60), back = linear(60))
-            Shares(
-                ground = ground,
-                // Out of sight at once, and back with the card's lines, or only once the words that come up over it are in their place.
-                card = share(out = linear(40), back = linear(180, after = 120)),
-                cardUnderWords = share(out = linear(40), back = linear(110, after = 190)),
-                screen = screen,
-                bar = screen,
-                lines = lines,
-            )
-        }
-        Passing.ACROSS -> {
-            val card = share(out = linear(60), back = linear(60, after = 150))
-            Shares(
-                ground = ground,
-                card = card,
-                cardUnderWords = card,
-                // In sight as the ground opens, and until little of its way is left, by then going into what the card holds.
-                screen = share(out = linear(60, after = 15), back = linear(60, after = 130)),
-                // Seen only while the title is clear of it.
-                bar = share(out = linear(75, after = 75), back = linear(45)),
-                lines = lines,
-            )
-        }
-    }
-}
+    lines = share(out = linear(30, after = 15), back = linear(30, after = 120)),
+)
 
 /** One of them: as [out] says into the screen, and as [back] does into the card. */
 @Composable
@@ -416,8 +425,8 @@ private fun linear(millis: Int, after: Int = 0): FiniteAnimationSpec<Float> = tw
 fun growingCard(id: String, name: String): GrowingCard? = LocalScreenShown.current?.let { side("${it.id}/$id", name, grown = false) }
 
 /**
- * The screen being drawn, grown out of the card of [key], called [name], and with it its motion, what the two hold
- * [passing] into each other's place; null where it was not opened from a card.
+ * The screen being drawn, grown out of the card of [key], called [name], and with it its motion; null where it was not
+ * opened from a card.
  *
  * The time of a change of screens is counted from before the screen that comes is laid out, and on a slow phone that one
  * frame takes a good part of it: what begins with the change is first seen well on its way. What is begun in the frame
@@ -429,7 +438,7 @@ fun growingCard(id: String, name: String): GrowingCard? = LocalScreenShown.curre
  * further on in a longer one.
  */
 @Composable
-fun grownCard(key: String?, name: String?, passing: Passing): GrowingCard? {
+fun grownCard(key: String?, name: String?): GrowingCard? {
     val screen = key?.let { side(it, name.orEmpty(), grown = true) } ?: return null
     val change = screen.shown.visibility.transition
     val to = change.targetState
@@ -450,7 +459,7 @@ fun grownCard(key: String?, name: String?, passing: Passing): GrowingCard? {
             }
         }
     }
-    key(beginnings) { screen.motion = change.shares(passing) }
+    key(beginnings) { screen.motion = change.shares() }
     return screen
 }
 
@@ -508,6 +517,39 @@ fun Modifier.nameOf(card: GrowingCard?, style: TextStyle): Modifier = goes(card,
 
 /** Of the words under the name of [card] that say what it is of, in their own [style], on the card and on the screen: they go, as [goes] says. */
 fun Modifier.wordsOf(card: GrowingCard?, style: TextStyle): Modifier = goes(card, style, GrowingCard::words)
+
+/**
+ * Of the drawing of what [card] is of, laid out no larger than it is drawn and in the middle of its [field][fieldOf], on the
+ * card and on the screen: it goes with the field, and takes its size on the way.
+ */
+fun Modifier.drawingOf(card: GrowingCard?): Modifier = if (card == null) this else composed {
+    DisposableEffect(card) { onDispose { card.drawing.place = null } }
+    remember(card) {
+        Modifier
+            .onPlaced { card.drawing.place = it }
+            .drawWithContent { if (card.takesTheDrawing()) card.drawing.picture.record { this@drawWithContent.drawContent() } else drawContent() }
+    }
+}
+
+/**
+ * Of the field in [color] and of [shape] that the [drawing][drawingOf] of [card] lies on, on the card and on the screen: it
+ * goes from its place on the one to its place on the other, and takes its size and its corners on the way.
+ */
+fun Modifier.fieldOf(card: GrowingCard?, color: Color, shape: CornerBasedShape): Modifier = if (card == null) background(color, shape) else composed {
+    SideEffect {
+        card.fieldColor = color
+        card.fieldCorner = shape.topStart
+    }
+    DisposableEffect(card) { onDispose { card.field.place = null } }
+    remember(card, color, shape) {
+        Modifier
+            .onPlaced { card.field.place = it }
+            .drawBehind { if (!card.takesTheDrawing()) drawRoundRect(color, cornerRadius = CornerRadius(shape.topStart.toPx(size, this))) }
+    }
+}
+
+/** Whether it is on a way that both sides have a drawing on: the stage has the drawing then, and its field. */
+private fun GrowingCard.takesTheDrawing(): Boolean = way()?.has(GrowingCard::drawing) == true
 
 /**
  * Of the row the title of [screen] stands in, with the way back before it and the buttons after it. They stay in their
