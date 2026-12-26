@@ -22,9 +22,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.RowChange
 import net.whiteravens.dietapp.domain.RowPacks
 import net.whiteravens.dietapp.domain.ShoppingItem
+import net.whiteravens.dietapp.testing.awaitTheKeyboard
 import net.whiteravens.dietapp.testing.inTheWindowOf
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.plural
+import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.ui.screens.shopping.ShoppingItemSheet
@@ -82,12 +84,18 @@ class FarBeyondTest {
         compose.waitForIdle()
     }
 
+    /** Types [amount] into [field] and waits for the keyboard that calls: the row's window moves up for it, and with it what is pressed next. */
+    private fun type(field: SemanticsMatcher, amount: String) {
+        compose.onNode(field).performTextInput(amount)
+        compose.awaitTheKeyboard()
+    }
+
     @Test
     fun handfulsTypedAsGramsSayWhatTheyWeighAndAreSentOnlyOnceSaidSo() {
         val sent = mutableListOf<RowChange>()
         open(spinach, sent)
 
-        compose.onNode(bought).performTextInput("250")
+        type(bought, "250")
         // Beside the field, with its unit: what 250 handfuls weigh.
         val beside = text(R.string.amount_with_grams, text(R.string.unit_name_handful), text(R.string.amount_g, "7500"))
         compose.waitForText(beside, substring = true)
@@ -121,7 +129,7 @@ class FarBeyondTest {
         val sent = mutableListOf<RowChange>()
         open(spinach, sent)
 
-        compose.onNode(bought).performTextInput("13")
+        type(bought, "13")
         compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
         compose.waitForIdle()
 
@@ -133,12 +141,13 @@ class FarBeyondTest {
         val sent = mutableListOf<RowChange>()
         open(spinach, sent)
 
-        compose.onNode(bought).performTextInput("13")
+        type(bought, "13")
         listOf("1e999", "Infinity", "-5", "a dozen").forEach { pasted ->
             compose.onNode(bought).performTextReplacement(pasted)
             compose.waitForIdle()
             compose.onNode(bought).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("13")))
         }
+        compose.putKeyboardAway()
         compose.onNode(button(R.string.common_save, inTheQuestion = false)).performClick()
         compose.waitForIdle()
 
@@ -156,7 +165,7 @@ class FarBeyondTest {
         compose.onNode(gramsButton).performClick()
         compose.waitForIdle()
         compose.onNode(gramsButton).assertIsSelected()
-        compose.onNode(bought).performTextInput("250")
+        type(bought, "250")
         // Beside the field in grams: how many handfuls they come to.
         // The whole suffix, so that a form of the noun cannot pass for another that begins as it does.
         val pieces = NumberFormat.getNumberInstance(Locale.getDefault()).format(8.3)
@@ -174,7 +183,7 @@ class FarBeyondTest {
         var inGrams by mutableStateOf(false)
         // Seven handfuls at home already, nothing bought.
         open(spinach.copy(atHome = 7.0, toBuyQuantity = 0.0), sent, { inGrams }) { inGrams = it }
-        compose.onNode(bought).performTextInput("250")
+        type(bought, "250")
 
         compose.onNode(hasText("g") and hasClickAction() and !hasSetTextAction()).performClick()
         compose.waitForIdle()

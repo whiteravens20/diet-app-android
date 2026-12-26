@@ -30,6 +30,7 @@ import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.assertLaidOutAs
 import net.whiteravens.dietapp.ui.screens.profiles.BODY_FIGURES
 import net.whiteravens.dietapp.testing.airplaneMode
+import net.whiteravens.dietapp.testing.awaitTheKeyboard
 import net.whiteravens.dietapp.testing.heldTogether
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openProfileSection
@@ -116,6 +117,7 @@ class ProfilesTest {
         val target = hasText(text(R.string.profile_target_weight, unit.code)) and hasSetTextAction()
         val typed = if (unit == WeightUnit.LB) "150" else "68"
         screen.onNode(target).performScrollTo().performTextReplacement(typed)
+        screen.awaitTheKeyboard()
         screen.onNode(hasText(text(R.string.profile_section_goal)) and hasClickAction()).performScrollTo().performClick()
         val kg = if (unit == WeightUnit.LB) 150 * 0.45359237 else 68.0
         screen.waitForTheApi(20_000) { abs(Instance.profile(account, profileId).optDouble("targetWeightKg", 0.0) - kg) < 0.1 }

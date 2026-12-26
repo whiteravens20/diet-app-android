@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.whiteravens.dietapp.domain.IngredientChoice
 import net.whiteravens.dietapp.domain.RecipeFilter
+import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.text
 import net.whiteravens.dietapp.ui.screens.recipes.RecipeFiltersDialog
 import net.whiteravens.dietapp.ui.screens.recipes.RecipesViewModel
@@ -52,6 +53,7 @@ class FiltersKeptTest {
         compose.onNode(hasText(text(R.string.recipes_max_calories)) and hasSetTextAction()).performScrollTo().performTextReplacement("500")
 
         turned.emulateSavedInstanceStateRestore()
+        compose.putKeyboardAway()
         compose.onNodeWithText(text(R.string.recipes_filters_apply)).performScrollTo().performClick()
 
         assertEquals(

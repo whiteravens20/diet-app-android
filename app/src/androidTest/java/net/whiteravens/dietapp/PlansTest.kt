@@ -490,6 +490,7 @@ class PlansTest {
         // The sentence of the risk stands under this one; the journeys' texts are formatted, and its "100%" is no format.
         screen.onNodeWithText(text(R.string.split_tare)).performScrollTo()
         screen.keepScreenshot("split-a-dish-on-its-own")
+        screen.putKeyboardAway()
         screen.pressTheBackArrow()
 
         // The dish cooked for two days is split from its meal, by the energy the plan gives each day's portion, into
