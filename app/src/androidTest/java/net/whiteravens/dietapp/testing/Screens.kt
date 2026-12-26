@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.View
+import android.view.WindowManager
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
@@ -237,6 +238,7 @@ fun ComposeTestRule.pressTheBackArrow() {
  * Android 17 after the first time it was put away.
  */
 fun ComposeTestRule.putKeyboardAway() {
+    awaitTheWindowInFront()
     Espresso.closeSoftKeyboard()
     waitUntil(10_000) {
         val open = keyboardOpen()
@@ -244,6 +246,28 @@ fun ComposeTestRule.putKeyboardAway() {
         !open
     }
 }
+
+/**
+ * Waits until the last window opened that can have the focus has it: the app's, a dialog's or a menu's. As one dialog
+ * closes and another opens no window has it for a moment, and Espresso, asked then, stays for its ten seconds with the
+ * window it sees, which is the app's own, under a dialog that has the focus by then.
+ */
+private fun ComposeTestRule.awaitTheWindowInFront() {
+    waitForIdle()
+    waitUntil(10_000) {
+        var focused = false
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            focused = WindowInspector.getGlobalWindowViews()
+                .lastOrNull { it.isAttachedToWindow && it.windowVisibility == View.VISIBLE && it.canHaveTheFocus() }
+                ?.hasWindowFocus() == true
+        }
+        focused
+    }
+}
+
+/** Whether the window this view is the root of can have the focus, which one that only shows something cannot. */
+private fun View.canHaveTheFocus(): Boolean =
+    (layoutParams as? WindowManager.LayoutParams)?.let { it.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0 } == true
 
 /**
  * Waits for the keyboard that typing has just called to be over the window in front and to keep one height for
