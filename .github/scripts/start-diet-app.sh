@@ -39,10 +39,10 @@ DIET_APP_IMAGE_TAG=${3:-$DIET_APP_IMAGE_TAG}
 mkdir -p "$dir"
 cd "$dir"
 
-# A file of diet-app at that commit, with what else curl is told. GitHub answers with an error now and then: it is
-# asked again.
+# A file of diet-app at that commit, with what else curl is told. GitHub answers with an error now and then, for longer
+# than half a minute at times: it is asked again for two.
 file_of() {
-  curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "${@:2}" \
+  curl -fsSL --retry 12 --retry-delay 10 --retry-all-errors "${@:2}" \
     "https://raw.githubusercontent.com/whiteravens20/diet-app/$DIET_APP_COMMIT/$1"
 }
 file_of infra/docker-compose.prod.yml -o docker-compose.yml
