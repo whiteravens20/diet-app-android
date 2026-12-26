@@ -56,6 +56,7 @@ import net.whiteravens.dietapp.testing.waitForText
 import net.whiteravens.dietapp.testing.waitForTheApi
 import net.whiteravens.dietapp.testing.waitForTheDay
 import net.whiteravens.dietapp.ui.common.formatDate
+import net.whiteravens.dietapp.ui.components.TIMES_TOLD
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -186,10 +187,11 @@ class DashboardTest {
         screen.onNode(hasText(text(R.string.common_close)) and inTheWindow).performClick()
         screen.waitForTheDay()
 
-        // The rest eaten elsewhere: read anew, the day says that all of it is.
+        // The rest eaten elsewhere: read anew, the day says that all of it is, aloud too, for the card it took the place of is gone.
         meals.filter { it.first != first }.forEach { (meal, _) -> Instance.markEaten(account, planId, meal) }
         screen.pullDown()
         screen.waitForText(text(R.string.today_all_eaten))
+        screen.onNode(hasText(text(R.string.today_all_eaten)) and SemanticsMatcher.keyIsDefined(TIMES_TOLD)).assertExists()
         assertEquals(0, offered().size)
         screen.keepScreenshot("dashboard-every-meal-eaten")
     }

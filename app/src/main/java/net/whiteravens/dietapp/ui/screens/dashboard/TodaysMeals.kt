@@ -127,10 +127,15 @@ internal fun TodaysMealsCards(
     onOpen: (DiaryPlanMeal) -> Unit,
 ) {
     val next = meals.next
+    // The line is said by itself where a meal's card stood before it: a day opened with all of it eaten is read as the rest of the screen is.
+    val stoodHere = remember { next != null }
     if (next != null) {
         NextMealCard(next, meals.late, enabled = !marking, waits = next.id in waiting, failed = failed, onEaten = { onEaten(next) }, onOpen = { onOpen(next) })
     } else {
-        AppCard { Text(stringResource(R.string.today_all_eaten), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title()) }
+        AppCard {
+            val said = stringResource(R.string.today_all_eaten)
+            Text(said, style = MaterialTheme.typography.titleMedium, modifier = (if (stoodHere) Modifier.saidByItself(said) else Modifier).title())
+        }
     }
     if (resized) stringResource(R.string.plans_rebalance_title).let { Note(it, Modifier.saidByItself(it)) }
     OtherMeals(meals.others, waiting, onOpen)
