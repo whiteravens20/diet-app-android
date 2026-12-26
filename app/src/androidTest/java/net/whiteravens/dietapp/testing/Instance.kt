@@ -8,8 +8,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.util.UUID
@@ -1096,7 +1098,7 @@ object Instance {
             .header("X-Client-Date", LocalDate.now().toString())
             .build()
         repeat(HELD_UP_TRIES) {
-            (if (model) modelClient else client).newCall(request).execute().use { response ->
+            answerTo(request, if (model) modelClient else client).use { response ->
                 val text = response.body.string()
                 if (response.code == 429 && waitWhenHeldUp) {
                     Thread.sleep(1_000L * (response.header("Retry-After")?.toLongOrNull() ?: 10L).coerceIn(1L, 90L))
@@ -1110,6 +1112,24 @@ object Instance {
 
     /** How many times a request the instance holds up is asked. */
     private const val HELD_UP_TRIES = 4
+
+    /**
+     * What the instance answers to [request]. An emulator now and then makes no connection in the ten seconds one may
+     * take: nothing of the request has left by then, so it is made again.
+     */
+    private fun answerTo(request: Request, client: OkHttpClient): Response {
+        repeat(CONNECTION_TRIES - 1) {
+            try {
+                return client.newCall(request).execute()
+            } catch (e: IOException) {
+                if (e.message?.startsWith("failed to connect", ignoreCase = true) != true) throw e
+            }
+        }
+        return client.newCall(request).execute()
+    }
+
+    /** How many times a request that finds no connection is made. */
+    private const val CONNECTION_TRIES = 3
 }
 
 /** What a journey reads of a dish cooked ahead to check what is sent of it: see [Instance.dishToSend]. */
