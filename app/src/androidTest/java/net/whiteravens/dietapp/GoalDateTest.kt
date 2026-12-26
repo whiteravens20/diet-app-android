@@ -16,6 +16,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import net.whiteravens.dietapp.testing.Account
 import net.whiteravens.dietapp.testing.Instance
 import net.whiteravens.dietapp.testing.keepScreenshot
+import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.openProfileSection
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.putKeyboardAway
@@ -134,7 +135,7 @@ class GoalDateTest {
 
         screen.startSignedIn(account)
         screen.waitForTheDay()
-        press(text(R.string.dashboard_more))
+        screen.openTheDashboardsMore()
         screen.scrollTo(hasText(said, substring = true))
         screen.keepScreenshot("goal-date-week")
     }

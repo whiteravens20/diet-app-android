@@ -303,7 +303,7 @@ class DashboardTest {
         // holds in it from the first.
         screen.openTheDashboardsMore()
         screen.waitForText(text(R.string.week_nothing))
-        val opened = hasText(shown(text(R.string.dashboard_more))) and SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)
+        val opened = hasText(shown(text(R.string.dashboard_more_no_plan))) and SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)
         screen.onNode(opened).performScrollTo().performClick()
 
         // The screen went along with the fold as it opened: all it holds is in sight, or its line stands at the top.

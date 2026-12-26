@@ -419,10 +419,11 @@ fun ComposeTestRule.unfoldOnTheDashboard(name: String) {
 /** Opens the fold of the dashboard under which the plan, the seven days, the split a day aims at and the favourite sets stand. */
 fun ComposeTestRule.openTheDashboardsMore() {
     // As the screen shows it, a word of one letter held to the next; the bottom bar's "Więcej" has nothing to expand.
-    scrollToText(text(R.string.dashboard_more))
-    onNode(hasText(shown(text(R.string.dashboard_more))) and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
-        .performScrollTo()
-        .performClick()
+    // It names no plan before the profile's first one.
+    val named = hasText(shown(text(R.string.dashboard_more))) or hasText(shown(text(R.string.dashboard_more_no_plan)))
+    val fold = named and SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+    scrollTo(fold)
+    onNode(fold).performScrollTo().performClick()
 }
 
 /** Keeps a picture of the whole screen, dialogs included, among the run's artefacts, as [keep] does. */

@@ -251,7 +251,7 @@ class ProfilesTest {
         screen.pressTheBackArrow()
         screen.scrollToText(text(R.string.dashboard_more_diary))
         screen.onAllNodesWithText(text(R.string.overview_none_cta)).assertCountEquals(0)
-        screen.onAllNodesWithText(text(R.string.dashboard_more)).assertCountEquals(0)
+        listOf(R.string.dashboard_more, R.string.dashboard_more_no_plan).forEach { screen.onAllNodesWithText(text(it)).assertCountEquals(0) }
         screen.onNodeWithText(text(R.string.dashboard_more_diary)).performScrollTo()
         screen.keepScreenshot("dashboard-diary-only")
     }

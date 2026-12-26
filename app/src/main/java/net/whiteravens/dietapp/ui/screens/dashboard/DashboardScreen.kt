@@ -381,10 +381,16 @@ private fun ProfileSummary(
 
         weight()
 
-        // Its name says what it holds: a profile that keeps the diary alone has no favourite sets under it.
-        More(stringResource(if (profile.diaryOnly) R.string.dashboard_more_diary else R.string.dashboard_more)) {
+        // Its name says what it holds: no plan before the first one is made, and of a profile that keeps the diary alone no favourite sets either.
+        val hasPlan = !profile.diaryOnly && (stats.overview != null || stats.overviewError != null)
+        val holds = when {
+            profile.diaryOnly -> R.string.dashboard_more_diary
+            hasPlan -> R.string.dashboard_more
+            else -> R.string.dashboard_more_no_plan
+        }
+        More(stringResource(holds)) {
             // The plan's figures, the seven days, the split a day aims at and the favourite sets: looked at now and then.
-            if (!profile.diaryOnly && (stats.overview != null || stats.overviewError != null)) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
+            if (hasPlan) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
 
             WeekSummaryCard(profileId = profile.id)
 
