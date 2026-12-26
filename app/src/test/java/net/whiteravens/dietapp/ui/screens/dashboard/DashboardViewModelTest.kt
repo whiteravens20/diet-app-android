@@ -43,6 +43,9 @@ import net.whiteravens.dietapp.domain.Macros
 import net.whiteravens.dietapp.domain.OverviewDay
 import net.whiteravens.dietapp.domain.PlanOverview
 import net.whiteravens.dietapp.domain.Profile
+import net.whiteravens.dietapp.domain.Rebalance
+import net.whiteravens.dietapp.domain.Rebalanced
+import net.whiteravens.dietapp.domain.ScaleChange
 import net.whiteravens.dietapp.domain.Share
 import net.whiteravens.dietapp.domain.WeightEntry
 import net.whiteravens.dietapp.domain.WeightPoint
@@ -709,11 +712,18 @@ class DashboardViewModelTest {
 
     private fun DashboardViewModel.meals() = state.value.mealsOf(state.value.profiles.single())
 
+    /** What the server answers to a mark: the plan, and the portions it had [sized] again. */
+    private fun answered(vararg sized: ScaleChange) = Rebalanced(
+        plan = mockk(),
+        rebalance = Rebalance("day", bestEffort = false, changes = sized.toList(), unabsorbedKcal = 0.0, caloriesBefore = 0.0, caloriesAfter = 0.0),
+        fallbackReason = null,
+    )
+
     @Test
     fun `a meal marked eaten shows the day as the server then has it, and its food is offered off the pantry`() {
         coEvery { diary.day("a", LocalDate.now()) } returnsMany
             listOf(planned(listOf(breakfast, lunch)), planned(listOf(breakfast.copy(eaten = true), lunch), eaten = 400.0))
-        coEvery { plans.setEaten("p", "m1", true) } returns Submitted.Sent(mockk())
+        coEvery { plans.setEaten("p", "m1", true) } returns Submitted.Sent(answered())
         coEvery { pantry.eaten(EatenOf.Meal("p", "m1")) } returns EatenPantry("Ala", offer = listOf(mockk()), taken = emptyList())
         val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server, pantry)
 
@@ -722,13 +732,28 @@ class DashboardViewModelTest {
         assertEquals(listOf(true, false), model.meals().map { it.eaten })
         assertEquals(400.0, model.state.value.profiles.single().today?.eaten?.calories)
         assertFalse(model.state.value.marking)
+        assertNull(model.state.value.resizedFor)
         assertEquals(PantryQuestion.TAKE, model.pantryQuestions.window.value?.question)
+    }
+
+    @Test
+    fun `a mark that had the day's other portions sized again says so for its profile, until the next one`() {
+        coEvery { diary.day("a", LocalDate.now()) } returns planned(listOf(breakfast, lunch))
+        coEvery { plans.setEaten("p", "m1", true) } returns Submitted.Sent(answered(ScaleChange("m2", before = 1.0, after = 1.2)))
+        coEvery { plans.setEaten("p", "m2", true) } returns Submitted.Sent(answered())
+        val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server, pantry)
+
+        model.markEaten("a", breakfast)
+        assertEquals("a", model.state.value.resizedFor)
+
+        model.markEaten("a", lunch)
+        assertNull(model.state.value.resizedFor)
     }
 
     @Test
     fun `a meal marked eaten is shown eaten where the day cannot be read after it`() {
         coEvery { diary.day("a", LocalDate.now()) } returns planned(listOf(breakfast, lunch)) andThenThrows IOException("no network")
-        coEvery { plans.setEaten("p", "m1", true) } returns Submitted.Sent(mockk())
+        coEvery { plans.setEaten("p", "m1", true) } returns Submitted.Sent(answered())
         val model = DashboardViewModel(users(), plans, weights, notifications, queue, diary, units, server, pantry)
 
         model.markEaten("a", breakfast)

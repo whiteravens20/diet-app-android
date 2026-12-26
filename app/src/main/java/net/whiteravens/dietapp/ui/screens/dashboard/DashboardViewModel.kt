@@ -156,6 +156,8 @@ class DashboardViewModel @Inject constructor(
         val marking: Boolean = false,
         /** Why the last mark was not made; null while nothing failed. */
         val markFailed: Throwable? = null,
+        /** The profile whose day's other portions the last mark had sized again; null where it moved none. */
+        val resizedFor: String? = null,
     ) {
         /** The plan's meals of [stats]'s day: as read, with those that wait to be sent over them. */
         fun mealsOf(stats: ProfileStats): List<DiaryPlanMeal> =
@@ -308,7 +310,7 @@ class DashboardViewModel @Inject constructor(
     fun markEaten(profileId: String, meal: DiaryPlanMeal) {
         val planId = _state.value.profiles.firstOrNull { it.profile.id == profileId }?.today?.plan?.id ?: return
         if (_state.value.marking) return
-        _state.update { it.copy(marking = true, markFailed = null) }
+        _state.update { it.copy(marking = true, markFailed = null, resizedFor = null) }
         viewModelScope.launch {
             attempt { plans.setEaten(planId, meal.id, true) }
                 .onSuccess { submitted ->
@@ -317,6 +319,7 @@ class DashboardViewModel @Inject constructor(
                         _state.update { state ->
                             state.copy(
                                 marking = false,
+                                resizedFor = profileId.takeIf { submitted.answer.rebalance?.changes.orEmpty().isNotEmpty() },
                                 profiles = state.profiles.map { stats ->
                                     if (stats.profile.id != profileId) stats else stats.copy(today = read ?: stats.today?.marked(meal.id))
                                 },

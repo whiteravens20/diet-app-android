@@ -64,7 +64,9 @@ import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.confirmed
 import net.whiteravens.dietapp.ui.components.dishOf
+import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.title
+import net.whiteravens.dietapp.ui.screens.diary.Note
 import net.whiteravens.dietapp.ui.theme.LocalDayColors
 import java.time.LocalTime
 import kotlin.math.ceil
@@ -119,6 +121,8 @@ internal fun TodaysMealsCards(
     marking: Boolean,
     waiting: Set<String>,
     failed: Throwable?,
+    /** The last mark had the day's other portions sized again: said here in a word, the plan shows how. */
+    resized: Boolean,
     onEaten: (DiaryPlanMeal) -> Unit,
     onOpen: (DiaryPlanMeal) -> Unit,
 ) {
@@ -128,6 +132,7 @@ internal fun TodaysMealsCards(
     } else {
         AppCard { Text(stringResource(R.string.today_all_eaten), style = MaterialTheme.typography.titleMedium, modifier = Modifier.title()) }
     }
+    if (resized) stringResource(R.string.plans_rebalance_title).let { Note(it, Modifier.saidByItself(it)) }
     OtherMeals(meals.others, waiting, onOpen)
 }
 

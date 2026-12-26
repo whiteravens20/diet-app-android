@@ -321,6 +321,7 @@ private fun PlanToday(
             marking = state.marking,
             waiting = state.waitingMeals,
             failed = state.markFailed,
+            resized = state.resizedFor == stats.profile.id,
             onEaten = onEaten,
             onOpen = { onOpenMeal(plan.id, day.date, it.id) },
         )
