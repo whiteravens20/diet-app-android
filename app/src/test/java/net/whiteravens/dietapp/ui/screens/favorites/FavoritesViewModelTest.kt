@@ -319,14 +319,42 @@ class FavoritesViewModelTest {
     }
 
     @Test
-    fun `nothing is marked once the marks are read and none is there, unnarrowed, and the filters ask for nothing then`() {
-        val model = FavoritesViewModel(favorites(), users, queue, application)
-        assertTrue(model.state.value.nothingMarked)
-
-        model.narrow(FavoriteFilter(sentiment = "often"))
+    fun `nothing is marked once the marks are read and none is there, whatever the filters were left at, and they ask for nothing then`() {
+        val none = favorites()
+        coEvery { none.marked("ada", any()) } answers { listOf(oats, soup).filter { secondArg<FavoriteFilter>().sentiment in setOf(null, it.sentiment) } }
+        val model = FavoritesViewModel(none, users, queue, application)
         assertFalse(model.state.value.nothingMarked)
 
-        assertFalse(FavoritesViewModel(favorites(oats), users, queue, application).state.value.nothingMarked)
+        // A filter that leaves none of the marks is no sign that there are none.
+        model.narrow(FavoriteFilter(sentiment = "avoid"))
+        assertEquals(emptyList<MarkedRecipe>(), model.state.value.items)
+        assertFalse(model.state.value.nothingMarked)
+
+        // The other profile marked nothing: it is told so, the filter still as it was left.
+        model.pickProfile("bo")
+        assertTrue(model.state.value.filter.narrowed)
+        assertTrue(model.state.value.nothingMarked)
+    }
+
+    @Test
+    fun `a tag the last recipe that had it has lost narrows nothing, and the list is read again without it`() {
+        val kept = mutableListOf(oats, soup)
+        val favorites = favorites()
+        coEvery { favorites.marked("ada", any()) } answers { kept.filter { secondArg<FavoriteFilter>().tag in setOf<String?>(null) + it.tags } }
+        coEvery { favorites.mark("ada", "soup", "often", emptyList()) } answers {
+            kept[1] = soup.copy(tags = emptyList())
+            Submitted.Sent(Unit)
+        }
+        val model = FavoritesViewModel(favorites, users, queue, application)
+        model.narrow(FavoriteFilter(tag = "warm", sort = "title"))
+        assertEquals(listOf(soup), model.state.value.items)
+
+        model.removeTag(soup, "warm")
+
+        assertEquals(FavoriteFilter(sort = "title"), model.state.value.filter)
+        assertEquals(listOf(oats, kept[1]), model.state.value.items)
+        assertEquals(listOf("cheap", "quick"), model.state.value.tags)
+        assertFalse(model.state.value.loading)
     }
 
     @Test

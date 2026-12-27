@@ -198,7 +198,7 @@ fun FavoritesScreen(
                                     }
                                 }
 
-                                shown.isEmpty() && state.filter.narrowed -> item {
+                                shown.isEmpty() && state.filter.narrowed && !state.nothingMarked -> item {
                                     Text(
                                         stringResource(R.string.favorites_none_filtered),
                                         style = MaterialTheme.typography.bodyMedium,

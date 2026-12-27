@@ -76,6 +76,8 @@ class FavoritesViewModel @Inject constructor(
         val filter: FavoriteFilter = FavoriteFilter(),
         val loading: Boolean = false,
         val items: List<MarkedRecipe> = emptyList(),
+        /** How many marks the profile has, those a filter leaves out among them. */
+        val marks: Int = 0,
         /** Every tag the profile's marks are under, in the order of the alphabet: what the list can be narrowed to. */
         val tags: List<String> = emptyList(),
         val error: Throwable? = null,
@@ -90,8 +92,8 @@ class FavoritesViewModel @Inject constructor(
     ) {
         val busy: Boolean get() = sending != null || removing != null
 
-        /** Nothing is marked at all: the profile's marks were read, unnarrowed, and there are none. The filters ask for nothing then. */
-        val nothingMarked: Boolean get() = readAt != null && !loading && error == null && !filter.narrowed && items.isEmpty()
+        /** Nothing is marked at all: the profile's marks were read and there are none, whatever the filters were left at. They ask for nothing then. */
+        val nothingMarked: Boolean get() = readAt != null && !loading && error == null && marks == 0
 
         /** [item] as the screen shows it: as it is kept, with the changes of it that wait to be sent and what is on its way on top. */
         fun shown(item: MarkedRecipe): MarkedRecipe {
@@ -212,7 +214,7 @@ class FavoritesViewModel @Inject constructor(
 
     /** Shows the marks of [profileId], null for none: a tag is a profile's own, so one of another profile's narrows nothing here. */
     private fun show(profileId: String?) {
-        _state.update { it.copy(profileId = profileId, filter = it.filter.copy(tag = null), items = emptyList(), tags = emptyList(), failed = null) }
+        _state.update { it.copy(profileId = profileId, filter = it.filter.copy(tag = null), items = emptyList(), marks = 0, tags = emptyList(), failed = null) }
         read()
     }
 
@@ -283,7 +285,7 @@ class FavoritesViewModel @Inject constructor(
                 .onSuccess { submitted ->
                     _state.update {
                         when (submitted) {
-                            is Submitted.Sent -> it.copy(removing = null, items = it.items.filterNot { kept -> kept.recipeId == item.recipeId })
+                            is Submitted.Sent -> it.copy(removing = null, items = it.items.filterNot { kept -> kept.recipeId == item.recipeId }, marks = (it.marks - 1).coerceAtLeast(0))
                             // Kept to be sent: left out of the list as one of the changes waiting.
                             is Submitted.Kept -> it.copy(removing = null, offline = it.offline || submitted.offline)
                         }
@@ -326,7 +328,8 @@ class FavoritesViewModel @Inject constructor(
     /**
      * Reads the profile's marks as the filter narrows them, and every mark of the profile for the tags
      * to choose from where the filter leaves some out. Where [showLoading] is false, what is shown
-     * stays until the answer is there, and stays where none comes.
+     * stays until the answer is there, and stays where none comes. A tag the last recipe that had it
+     * has lost is no longer offered and narrows nothing: the list is read again without it.
      */
     private fun read(showLoading: Boolean = true) {
         val profileId = _state.value.profileId ?: return _state.update { it.copy(pulled = false) }
@@ -344,9 +347,14 @@ class FavoritesViewModel @Inject constructor(
                 }
             }
                 .onSuccess { (every, shown) ->
+                    val tags = tagsOf(every)
+                    if (filter.tag != null && filter.tag !in tags) {
+                        _state.update { it.copy(filter = it.filter.copy(tag = null)) }
+                        return@onSuccess read(showLoading)
+                    }
                     // A mark changed while this was read was answered after it: what is shown is newer.
                     _state.update {
-                        if (showLoading || it.items === before) it.copy(loading = false, items = shown, tags = tagsOf(every), error = null, pulled = false, readAt = System.currentTimeMillis(), offline = false)
+                        if (showLoading || it.items === before) it.copy(loading = false, items = shown, marks = every.size, tags = tags, error = null, pulled = false, readAt = System.currentTimeMillis(), offline = false)
                         else it.copy(loading = false, pulled = false)
                     }
                 }
