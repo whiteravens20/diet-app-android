@@ -178,11 +178,14 @@ private fun WeekLines(week: WeekSummary, unit: WeightUnit) {
         Text(stringResource(R.string.week_trend_none), style = MaterialTheme.typography.bodySmall, color = muted)
     } else {
         val sign = if (pace > 0) "+" else if (pace < 0) "\u2212" else ""
-        val first = stringResource(R.string.week_trend, sign + weight(abs(pace), unit))
+        // A pace under half a tenth a week would read as none: it is said to a hundredth, as the API works it out.
+        val digits = if (unit.shown(abs(pace)) < 0.05) 2 else 1
+        val first = stringResource(R.string.week_trend, sign + weight(abs(pace), unit, digits))
         val aim = trend.targetKg
         val then = when {
             aim == null -> null
             trend.reachesTargetOn != null -> stringResource(R.string.week_reaches, weight(aim, unit), formatDate(trend.reachesTargetOn.toString()))
+            trend.targetOutOfSight -> stringResource(R.string.week_out_of_sight, weight(aim, unit))
             else -> stringResource(R.string.week_leads_away, weight(aim, unit))
         }
         // How far that lands from the day the profile wants to weigh it by.
@@ -208,4 +211,4 @@ private fun liters(ml: Int): String = held("${formatNumber(ml / 1000.0, 2)} ${st
 
 /** Kilograms in the account's [unit], to a tenth, kept with the unit: `0,4 kg`. */
 @Composable
-private fun weight(kg: Double, unit: WeightUnit): String = held("${formatNumber(unit.shown(kg), 1)}\u00A0${unit.code}")
+private fun weight(kg: Double, unit: WeightUnit, digits: Int = 1): String = held("${formatNumber(unit.shown(kg), digits)}\u00A0${unit.code}")

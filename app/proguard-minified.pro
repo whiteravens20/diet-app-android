@@ -128,6 +128,10 @@
 -keep class net.whiteravens.dietapp.ui.components.WaterCardKt { *** WaterAmounts(...); }
 -keep class net.whiteravens.dietapp.domain.DiaryDay { *; }
 -keep class net.whiteravens.dietapp.domain.Nutrition { *; }
+-keep class net.whiteravens.dietapp.ui.components.WeekSummaryCardKt { *** WeekSummaryContent(...); }
+-keep class net.whiteravens.dietapp.ui.components.WeekSummaryViewModel$UiState { *; }
+-keep class net.whiteravens.dietapp.domain.WeekSummary { *; }
+-keep class net.whiteravens.dietapp.domain.WeightTrend { *; }
 
 # The libraries the tests share with the app, whose copy in the app they use: AndroidX (Compose,
 # the test runner's own), Kotlin's, Guava's and the injection annotations Espresso builds on.

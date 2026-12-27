@@ -2692,6 +2692,7 @@
     <string name="week_trend_none">The weight\'s trend shows after at least 3\u00A0weighings within 14\u00A0days.</string>
     <string name="week_reaches">At this pace the weight reaches %1$s around %2$s.</string>
     <string name="week_leads_away">At this pace the weight comes no nearer %1$s.</string>
+    <string name="week_out_of_sight">At this pace the weight reaches %1$s in more than two years.</string>
     <plurals name="week_goal_ahead">
         <item quantity="one">That is a week before the goal date (%1$s).</item>
         <item quantity="other">That is %2$d weeks before the goal date (%1$s).</item>

@@ -2866,6 +2866,7 @@
     <string name="week_trend_none">Trend wagi pojawi się po co najmniej 3\u00A0ważeniach w ciągu 14\u00A0dni.</string>
     <string name="week_reaches">Przy tym tempie waga dojdzie do %1$s około %2$s.</string>
     <string name="week_leads_away">Przy tym tempie waga nie zbliża się do %1$s.</string>
+    <string name="week_out_of_sight">Przy tym tempie waga dojdzie do %1$s dopiero za ponad dwa lata.</string>
     <plurals name="week_goal_ahead">
         <item quantity="one">To tydzień przed datą celu (%1$s).</item>
         <item quantity="few">To %2$d tygodnie przed datą celu (%1$s).</item>

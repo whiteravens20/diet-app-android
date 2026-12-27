@@ -392,6 +392,7 @@ private fun WeekSummaryDto.toDomain() = WeekSummary(
         weight.kgPerWeek,
         weight.targetKg,
         weight.reachesTargetOn?.let(LocalDate::parse),
+        targetOutOfSight = weight.targetOutOfSight,
         targetBy = weight.targetBy?.let(LocalDate::parse),
         weeksBeforeTargetBy = weight.weeksBeforeTargetBy,
     ),

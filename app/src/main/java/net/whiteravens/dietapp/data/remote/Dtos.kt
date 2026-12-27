@@ -1114,8 +1114,10 @@ data class WeekWaterDto(
 data class WeightTrendDto(
     val kgPerWeek: Double?,
     val targetKg: Double?,
-    /** The day (`YYYY-MM-DD`) the line reaches the target weight; null where it is flat or leads away. */
+    /** The day (`YYYY-MM-DD`) the line reaches the target weight; null where it is flat, leads away or gets there out of sight. */
     val reachesTargetOn: String?,
+    /** The line leads to the target weight and reaches it later than the API names a day for; an older instance does not say so. */
+    val targetOutOfSight: Boolean = false,
     /** The day (`YYYY-MM-DD`) the profile wants to weigh its target weight by; null where it names none. */
     val targetBy: String? = null,
     /** How many weeks, rounded, before that day the line reaches the target weight: negative after it; null where either day is not known. */

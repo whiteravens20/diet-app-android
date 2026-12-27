@@ -10,6 +10,7 @@ import io.mockk.spyk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.double
@@ -608,6 +609,23 @@ class DiaryRepositoryTest {
         assertEquals(null, empty.eaten)
         assertEquals(null, empty.water!!.averageMl)
         assertEquals(WeightTrend(null, 63.5, null), empty.weight)
+    }
+
+    @Test
+    fun `a week in sum reads that the weight reaches its target out of sight, which an older instance does not say`() {
+        val week = json.parseToJsonElement(fixture("week-summary")).jsonObject
+        val weight = week.getValue("weight").jsonObject - "targetOutOfSight"
+        fun answer(said: Map<String, JsonPrimitive>) = MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json")
+            .setBody(JsonObject(week + ("weight" to JsonObject(weight + said))).toString())
+        server.enqueue(answer(mapOf("reachesTargetOn" to JsonNull, "targetOutOfSight" to JsonPrimitive(true))))
+        server.enqueue(answer(emptyMap()))
+
+        val far = runBlocking { repository().week(profileId, LocalDate.parse("2026-11-06")) }.weight
+        val older = runBlocking { repository().week(profileId, LocalDate.parse("2026-11-06")) }.weight
+
+        assertEquals(null, far.reachesTargetOn)
+        assertEquals(true, far.targetOutOfSight)
+        assertEquals(false, older.targetOutOfSight)
     }
 
     @Test
