@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,11 +70,14 @@ import net.whiteravens.dietapp.ui.components.fieldOf
 import net.whiteravens.dietapp.ui.components.modelPartText
 import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.BESIDE_THE_NAME
 import net.whiteravens.dietapp.ui.components.DishSketch
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.components.heightWithTheName
 import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.recipeNameStyle
 import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.theme.mealColorsOf
@@ -198,7 +202,7 @@ fun RecipesScreen(
                 }
 
                 when {
-                    state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(110.dp)) }
+                    state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(113.dp)) }
 
                     state.error != null && state.items.isEmpty() -> item {
                         Column {
@@ -313,11 +317,12 @@ private fun SearchAndFilters(query: String, onQuery: (String) -> Unit, atWork: I
 /**
  * A recipe of the list: the drawing of its dish on the colour of the meal it is for first, the meals it is for, its name
  * and what a serving holds and takes, with a model's part; and, of one's own, what can be done with it. Its description
- * and its diets are the recipe's own to say.
+ * and its diets are the recipe's own to say. One card is as high as another ([heightWithTheName]), and what a short name
+ * leaves is above and under the words alike.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecipeCard(
+internal fun RecipeCard(
     recipe: Recipe,
     onOpen: (GrowingCard?) -> Unit,
     mine: Boolean,
@@ -330,10 +335,15 @@ private fun RecipeCard(
     val card = growingCard(recipe.id, recipe.title)
     val meals = MEAL_TYPES.filter { it in recipe.mealTypes }
     val colors = mealColorsOf(meals)
+    val name = recipeNameStyle
     AppCard(onClick = { onOpen(card) }, chosen = chosen, grows = card, padding = PaddingValues(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.heightIn(min = heightWithTheName(MaterialTheme.typography.labelMedium, MaterialTheme.typography.bodySmall)),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (LocalDensity.current.fontScale < DRAWN_UNDER) {
-                Box(Modifier.size(width = 92.dp, height = 76.dp).fieldOf(card, colors.ground, MaterialTheme.shapes.medium).padding(8.dp)) {
+                Box(Modifier.size(width = 72.dp, height = 76.dp).fieldOf(card, colors.ground, MaterialTheme.shapes.medium).padding(8.dp)) {
                     DishSketch(dishOf(recipe.dish), colors.fill, colors.line, Modifier.matchParentSize(), of = card)
                 }
             }
@@ -346,8 +356,7 @@ private fun RecipeCard(
                         color = colors.ink,
                     )
                 }
-                val name = MaterialTheme.typography.titleMedium
-                Text(recipe.title, style = name, modifier = Modifier.padding(top = 2.dp).nameOf(card, name))
+                Text(recipe.title, style = name, modifier = Modifier.padding(top = BESIDE_THE_NAME).nameOf(card, name))
                 Text(
                     stringResource(
                         R.string.recipes_card_meta,
@@ -357,7 +366,7 @@ private fun RecipeCard(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = BESIDE_THE_NAME),
                 )
                 recipe.byModel?.let { AiMark(modelPartText(it), Modifier.padding(top = 4.dp)) }
             }

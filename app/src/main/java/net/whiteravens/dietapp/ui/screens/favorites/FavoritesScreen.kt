@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,6 +58,7 @@ import net.whiteravens.dietapp.ui.common.mealTypeLabel
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppScreen
+import net.whiteravens.dietapp.ui.components.BESIDE_THE_NAME
 import net.whiteravens.dietapp.ui.components.ChoiceChip
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.EmptyState
@@ -73,7 +75,9 @@ import net.whiteravens.dietapp.ui.components.Text
 import net.whiteravens.dietapp.ui.components.WaitingMark
 import net.whiteravens.dietapp.ui.components.calledWhereCut
 import net.whiteravens.dietapp.ui.components.growingCard
+import net.whiteravens.dietapp.ui.components.heightWithTheName
 import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.recipeNameStyle
 import net.whiteravens.dietapp.ui.components.undoForMillis
 import net.whiteravens.dietapp.ui.components.unsaid
 import net.whiteravens.dietapp.ui.components.OutlinedField
@@ -330,16 +334,21 @@ private fun FavoriteFiltersDialog(filter: FavoriteFilter, tags: List<String>, on
 
 /**
  * A marked recipe as a row: what it is, how it is marked and under which tags, a change of it [waiting] to be sent; a
- * press on its name opens it, and the button beside it opens the window where its mark is changed.
+ * press on its name opens it, and the button beside it opens the window where its mark is changed. One row is as high as
+ * another, as the recipes' own list has its cards ([heightWithTheName]).
  */
 @Composable
-private fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: (GrowingCard?) -> Unit, onChange: () -> Unit) {
+internal fun MarkRow(item: MarkedRecipe, waiting: Boolean, onOpen: (GrowingCard?) -> Unit, onChange: () -> Unit) {
     // The card grows into the recipe's screen, its name into the screen's title.
     val card = growingCard(item.recipeId, item.title)
     AppCard(grows = card) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(role = Role.Button) { onOpen(card) }.calledWhereCut(item.title), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val name = MaterialTheme.typography.titleMedium
+            val small = MaterialTheme.typography.bodySmall
+            Column(
+                Modifier.weight(1f).clickable(role = Role.Button) { onOpen(card) }.calledWhereCut(item.title).heightIn(min = heightWithTheName(small, small)),
+                verticalArrangement = Arrangement.spacedBy(BESIDE_THE_NAME, Alignment.CenterVertically),
+            ) {
+                val name = recipeNameStyle
                 Text(item.title, style = name, color = MaterialTheme.colorScheme.primary, modifier = Modifier.nameOf(card, name))
                 Text(
                     stringResource(R.string.favorites_facts, formatNumber(item.calories), formatList(item.mealTypes.map { mealTypeLabel(it) })),

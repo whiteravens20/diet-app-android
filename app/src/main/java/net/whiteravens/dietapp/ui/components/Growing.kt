@@ -303,14 +303,23 @@ internal class Way(private val stage: LayoutCoordinates, private val card: Growi
     /**
      * On the stage, the field both have a drawing on. On the ground it goes down first and widens after: straight from its
      * place on the card, before the name, to its place on the screen, under the name, it would take the drawing through the
-     * name's letters.
+     * name's letters. With [IS_UNDER_THE_NAME] of the way behind, it is under all the lines the name has on the screen.
      */
     private fun fieldOnStage(): Rect {
         val here = placeOf(card, card.field).translate(-from.topLeft)
         val there = placeOf(screen, screen.field).translate(-to.topLeft)
-        val top = lerp(here.top, there.top, 1 - (1 - share).pow(2))
-        val right = lerp(here.right, there.right, share.pow(1.5f))
+        val down = lerp(here.top, there.top, 1 - (1 - share).pow(2))
+        val under = if (has(GrowingCard::title)) underTheName() - ground.top else down
+        val top = lerp(down, maxOf(down, under), (share / IS_UNDER_THE_NAME).coerceAtMost(1f))
+        val right = lerp(here.right, there.right, share.pow(2.5f))
         return Rect(lerp(here.left, there.left, share), top, right, top + lerp(here.height, there.height, share)).translate(ground.topLeft)
+    }
+
+    /** On the stage, the line under the name as the screen has it, as far from the name as its share of the field's own distance there. */
+    private fun underTheName(): Float {
+        val name = onStage(screen, GrowingCard::title)
+        val high = placeOf(screen, screen.title)
+        return name.corner.y + high.height * name.scale + (placeOf(screen, screen.field).top - high.bottom) * share
     }
 
     /** Where [part] is laid out in what [side] holds. */
@@ -392,6 +401,9 @@ internal data class Shares(
 )
 
 private val AtTheCard: State<Float> = mutableFloatStateOf(0f)
+
+/** The share of the way from which a drawing is under the name it was beside on the card: by then a frame or two have passed. */
+private const val IS_UNDER_THE_NAME = 0.35f
 
 /**
  * The shares of this change of screens: all in the time of every screen, the ground on its curve too, with no spring. The
