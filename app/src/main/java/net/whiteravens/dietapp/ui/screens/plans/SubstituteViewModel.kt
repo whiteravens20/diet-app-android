@@ -88,11 +88,13 @@ class SubstituteViewModel @Inject constructor(
 
     private var searching: Job? = null
     private var previewing: Job? = null
+    private var suggesting: Job? = null
 
     /** Begins anew for [mealId] of [planId]: what the catalogue suggests, and whether a model can be asked. */
     fun open(planId: String, mealId: String) {
         searching?.cancel()
         previewing?.cancel()
+        suggesting?.cancel()
         _state.value = UiState(planId = planId, mealId = mealId)
         viewModelScope.launch {
             val suggestions = attempt { plans.substitutes(planId, mealId) }.getOrDefault(emptyMap())
@@ -101,10 +103,11 @@ class SubstituteViewModel @Inject constructor(
         }
     }
 
-    /** The line that leaves: what was chosen for another line goes. */
+    /** The line that leaves: what was chosen for another line goes, and what is asked of a model for it is not waited for. */
     fun pickLine(ingredientId: String) {
         searching?.cancel()
         previewing?.cancel()
+        suggesting?.cancel()
         _state.update {
             it.copy(
                 fromId = ingredientId,
@@ -113,6 +116,7 @@ class SubstituteViewModel @Inject constructor(
                 searched = false,
                 searchFailed = null,
                 suggested = null,
+                suggesting = false,
                 to = null,
                 preview = null,
                 acceptChange = false,
@@ -144,12 +148,12 @@ class SubstituteViewModel @Inject constructor(
         val current = _state.value
         val fromId = current.fromId ?: return
         if (current.suggesting || current.aiOn != true) return
-        viewModelScope.launch {
+        suggesting = viewModelScope.launch {
             _state.update { it.copy(suggesting = true, suggested = null, error = null) }
             attempt { plans.suggestSubstitute(current.planId, current.mealId, fromId) }
                 .onSuccess { suggested ->
-                    _state.update { if (it.fromId == fromId) it.copy(suggesting = false, suggested = suggested) else it.copy(suggesting = false) }
-                    if (_state.value.fromId == fromId) pickSubstitute(suggested.ingredient)
+                    _state.update { it.copy(suggesting = false, suggested = suggested) }
+                    pickSubstitute(suggested.ingredient)
                 }
                 .onFailure { e -> _state.update { it.copy(suggesting = false, error = e) } }
         }

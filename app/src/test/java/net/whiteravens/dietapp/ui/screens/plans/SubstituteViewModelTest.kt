@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.plans
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -12,6 +13,7 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
@@ -166,6 +168,28 @@ class SubstituteViewModelTest {
         advanceUntilIdle()
 
         assertNull(asked.last().pick)
+    }
+
+    @Test
+    fun `what a model answers for a line is not said once another line is picked, which can be asked about at once`() = runTest(scheduler) {
+        val late = CompletableDeferred<SuggestedSubstitute>()
+        coEvery { plans.suggestSubstitute("plan", "meal", "butter") } coAnswers { late.await() }
+        coEvery { plans.suggestSubstitute("plan", "meal", "oil") } returns SuggestedSubstitute(ghee, pick = "note", reason = "Keeps the taste.", fallbackReason = null)
+        val model = opened()
+        model.pickLine("butter")
+        model.suggest()
+        runCurrent()
+        assertTrue(model.state.value.suggesting)
+
+        model.pickLine("oil")
+        assertFalse(model.state.value.suggesting)
+        late.completeExceptionally(IOException("no network"))
+        advanceUntilIdle()
+        assertNull(model.state.value.error)
+
+        model.suggest()
+        advanceUntilIdle()
+        assertEquals(ghee, model.state.value.to)
     }
 
     @Test
