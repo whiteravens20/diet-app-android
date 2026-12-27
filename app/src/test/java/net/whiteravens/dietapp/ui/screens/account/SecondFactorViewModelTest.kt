@@ -24,6 +24,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -89,6 +90,33 @@ class SecondFactorViewModelTest {
         model.switchOn()
         assertEquals(Step.Rest, model.state.value.step)
         assertSame(expired, model.state.value.error)
+    }
+
+    @Test
+    fun `a first code that did not get through keeps the set-up and what was typed, and two-step sign-in on already ends it`() = runTest {
+        coEvery { secondFactor.state() } returns off
+        coEvery { secondFactor.propose(any()) } returns setup
+        val lost = IOException("no network")
+        val down = ApiException(503, "UNAVAILABLE", "The server is down.")
+        val done = ApiException(409, "SECOND_FACTOR_ALREADY_ON", "Two-step sign-in is on already.")
+        val failures = mutableListOf<Throwable>(lost, down, done)
+        coEvery { secondFactor.begin(any(), any()) } coAnswers { throw failures.removeAt(0) }
+        val model = SecondFactorViewModel(secondFactor)
+        model.setUp()
+        model.typePassword("Str0ng-Passw0rd-1!")
+        model.continueWithPassword()
+        model.typeCode("123456")
+
+        for (failure in listOf(lost, down)) {
+            model.switchOn()
+            assertEquals(Step.Scan(setup), model.state.value.step)
+            assertEquals("123456", model.state.value.code)
+            assertSame(failure, model.state.value.error)
+        }
+
+        model.switchOn()
+        assertEquals(Step.Rest, model.state.value.step)
+        assertSame(done, model.state.value.error)
     }
 
     @Test

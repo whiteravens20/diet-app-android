@@ -93,14 +93,14 @@ class SecondFactorViewModel @Inject constructor(private val secondFactor: Second
     }
 
     /**
-     * Switches two-step sign-in on with the app's first code. A wrong code, or one held up, is said
-     * and can be typed again; a set-up that cannot be finished, one that ran out, begins again.
+     * Switches two-step sign-in on with the app's first code. What went wrong is said, and the code can be typed again:
+     * the app has the secret. Only a set-up that cannot be finished, one that ran out or one done already, begins again.
      */
     fun switchOn() {
         val state = _state.value
         val scan = state.step as? Step.Scan ?: return
         if (state.code.isBlank()) return
-        ask(orElse = { e -> if (!(e is ApiException && (e.code == "INVALID_SECOND_FACTOR_CODE" || e.statusCode == 429))) goTo(Step.Rest) }) {
+        ask(orElse = { e -> if (e is ApiException && e.code in BEGINS_AGAIN) goTo(Step.Rest) }) {
             val codes = secondFactor.begin(scan.setup.enrolment, state.code)
             goTo(Step.Codes(codes, fresh = true))
             read()
@@ -143,5 +143,10 @@ class SecondFactorViewModel @Inject constructor(private val secondFactor: Second
         attempt { secondFactor.state() }
             .onSuccess { read -> _state.update { it.copy(secondFactor = read, readFailed = null) } }
             .onFailure { e -> _state.update { it.copy(readFailed = e) } }
+    }
+
+    private companion object {
+        /** The refusals of a first code after which the set-up under way can no longer be finished. */
+        val BEGINS_AGAIN = setOf("SECOND_FACTOR_SETUP_EXPIRED", "SECOND_FACTOR_ALREADY_ON")
     }
 }
