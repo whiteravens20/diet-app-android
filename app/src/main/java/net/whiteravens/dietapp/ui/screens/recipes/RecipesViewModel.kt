@@ -287,11 +287,24 @@ class RecipesViewModel @Inject constructor(
         viewModelScope.launch { block() }
     }
 
+    /** Reads the list anew from its first page: the page or the reading again on its way is dropped, and waited for no longer. */
     private fun load() {
         again.begun()
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            _state.update { it.copy(loading = true, items = emptyList(), page = 1, hasMore = false, error = null, moreError = null, filterRefused = emptyMap()) }
+            _state.update {
+                it.copy(
+                    loading = true,
+                    loadingMore = false,
+                    pulled = false,
+                    items = emptyList(),
+                    page = 1,
+                    hasMore = false,
+                    error = null,
+                    moreError = null,
+                    filterRefused = emptyMap(),
+                )
+            }
             attempt { page(_state.value, 1) }
                 .onSuccess { pageResult ->
                     _state.update {

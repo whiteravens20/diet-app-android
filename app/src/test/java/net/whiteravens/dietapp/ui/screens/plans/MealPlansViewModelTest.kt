@@ -8,6 +8,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -167,6 +168,40 @@ class MealPlansViewModelTest {
 
         assertNull(unread.state.value.error)
         assertEquals(listOf(ada, bo), unread.state.value.profiles)
+    }
+
+    @Test
+    fun `a page asked for of one profile is not waited for once another is picked, whose next page can be asked for`() {
+        coEvery { plans.plans(any(), any()) } returns page("p1", totalPages = 2)
+        coEvery { plans.plans("ada", 2) } coAnswers { awaitCancellation() }
+        coEvery { plans.plans("bo", 2) } returns page("p2", totalPages = 2).copy(page = 2)
+        val model = MealPlansViewModel(users, plans)
+        model.showMore()
+        assertTrue(model.state.value.loadingMore)
+
+        model.selectProfile("bo")
+        assertFalse(model.state.value.loadingMore)
+        model.showMore()
+
+        assertEquals(listOf("p1", "p2"), model.state.value.plans.map { it.id })
+    }
+
+    @Test
+    fun `a page that comes once the list was read again from its first is left out, so that none between them is missing`() {
+        val third = CompletableDeferred<MealPlanPage>()
+        coEvery { plans.plans("ada", any()) } returns page("p1", totalPages = 3)
+        coEvery { plans.plans("ada", 2) } returns page("p2", totalPages = 3).copy(page = 2)
+        coEvery { plans.plans("ada", 3) } coAnswers { third.await() }
+        val model = MealPlansViewModel(users, plans)
+        model.showMore()
+        model.showMore()
+
+        model.pull()
+        third.complete(page("p3", totalPages = 3).copy(page = 3))
+
+        assertEquals(listOf("p1"), model.state.value.plans.map { it.id })
+        assertTrue(model.state.value.hasMore)
+        assertFalse(model.state.value.loadingMore)
     }
 
     @Test

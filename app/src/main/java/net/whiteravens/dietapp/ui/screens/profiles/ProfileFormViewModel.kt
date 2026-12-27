@@ -343,7 +343,11 @@ class ProfileFormViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .debounce(PREVIEW_DELAY_MS)
                 .collectLatest { question ->
-                    if (question == null || question == _state.value.answered) return@collectLatest
+                    if (question == null || question == _state.value.answered) {
+                        // What was asked about meanwhile was dropped for this, and is waited for no longer.
+                        _state.update { it.copy(asking = false) }
+                        return@collectLatest
+                    }
                     answers[question]?.let { known ->
                         _state.update {
                             it.copy(

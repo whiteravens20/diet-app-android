@@ -150,6 +150,8 @@ class MealPlansViewModel @Inject constructor(
                 plans = emptyList(),
                 page = 1,
                 totalPages = 1,
+                // The page of the profile before is not waited for.
+                loadingMore = false,
                 syncedAt = null,
                 error = null,
                 // The month stays; its days were another profile's.
@@ -208,6 +210,8 @@ class MealPlansViewModel @Inject constructor(
             attempt { plans.plans(profileId, current.page + 1) }
                 .onSuccess { next ->
                     ifStillShown(profileId) {
+                        // The list was read again from its first page meanwhile: this one no longer comes after what is shown.
+                        if (it.page != current.page) return@ifStillShown it.copy(loadingMore = false)
                         val shown = it.plans.map { plan -> plan.id }.toSet()
                         it.copy(
                             plans = it.plans + next.plans.filter { plan -> plan.id !in shown },

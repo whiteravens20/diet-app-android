@@ -11,6 +11,7 @@ import io.mockk.runs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -82,6 +83,29 @@ class RecipesViewModelTest {
 
         assertFalse(model.state.value.loading)
         assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun `a page or a pull on its way is waited for no longer once the library is narrowed, and the next page can be read`() {
+        val recipes = mockk<RecipeRepository>()
+        coEvery { recipes.search(any(), 1) } returns RecipePage(listOf(recipe("soup")), 1, 2)
+        coEvery { recipes.search(any(), 2) } coAnswers { awaitCancellation() }
+        val model = RecipesViewModel(recipes, users, profiles, server)
+        model.loadMore()
+        assertTrue(model.state.value.loadingMore)
+
+        model.narrow(RecipeFilter(dietType = "vegan"))
+        assertFalse(model.state.value.loadingMore)
+        coEvery { recipes.search(any(), 2) } returns RecipePage(listOf(recipe("stew")), 2, 2)
+        model.loadMore()
+        assertEquals(listOf("soup", "stew"), model.state.value.items.map { it.id })
+
+        coEvery { recipes.search(any(), any()) } coAnswers { awaitCancellation() }
+        model.pull()
+        assertTrue(model.state.value.pulled)
+        coEvery { recipes.search(any(), any()) } returns RecipePage(listOf(recipe("soup")), 1, 1)
+        model.narrow(RecipeFilter(dietType = "keto"))
+        assertFalse(model.state.value.pulled)
     }
 
     @Test

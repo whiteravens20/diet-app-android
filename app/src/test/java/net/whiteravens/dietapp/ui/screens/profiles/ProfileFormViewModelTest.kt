@@ -12,6 +12,7 @@ import io.mockk.runs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -129,6 +130,26 @@ class ProfileFormViewModelTest {
         runCurrent()
 
         assertEquals(listOf(64.5, 70.0), asked.map { it.weightKg })
+        assertSame(answer, model.state.value.preview)
+        assertFalse(model.state.value.behind)
+    }
+
+    @Test
+    fun `figures put back as they were while others were asked about are shown as their own again`() = runTest(main) {
+        coEvery { profiles.preview(any()) } returns answer
+        coEvery { profiles.preview(match { it.weightKg == 70.0 }) } coAnswers { awaitCancellation() }
+        val model = model()
+        runCurrent()
+        model.type()
+        advanceTimeBy(1_000)
+
+        model.edit { it.copy(weight = "70") }
+        advanceTimeBy(1_000)
+        assertTrue(model.state.value.behind)
+        model.edit { it.copy(weight = "64.5") }
+        advanceTimeBy(1_000)
+        runCurrent()
+
         assertSame(answer, model.state.value.preview)
         assertFalse(model.state.value.behind)
     }
