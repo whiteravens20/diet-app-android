@@ -110,8 +110,9 @@ internal fun RecipeFiltersDialog(
     filter: RecipeFilter,
     refused: Map<String, FieldRefusal>,
     profiles: List<Profile>,
-    /** The cuisines the instance names. */
+    /** The cuisines and the allergens the instance names. */
     cuisines: List<String>,
+    allergens: List<String>,
     ingredientSearch: RecipesViewModel.IngredientSearch,
     onSearchIngredients: (String) -> Unit,
     onApply: (RecipeFilter) -> Unit,
@@ -203,6 +204,7 @@ internal fun RecipeFiltersDialog(
                     onRemove = { id -> draft = draft.copy(ingredients = draft.ingredients.filterNot { it.id == id }) },
                 )
                 AllergenChoice(
+                    offer = allergens,
                     selected = draft.withoutAllergens,
                     onChange = { draft = draft.copy(withoutAllergens = it) },
                     title = stringResource(R.string.recipes_without_allergens),

@@ -85,6 +85,8 @@ data class ProfilesConfigDto(
     val macroKinds: MacroKindChoicesDto? = null,
     /** The cuisines a profile may like and a recipe may be of; none from an instance that does not say. */
     val cuisines: List<String> = emptyList(),
+    /** The allergens a profile may rule out and a recipe is flagged with; none from an instance that does not say. */
+    val allergens: List<String> = emptyList(),
     /**
      * A profile may keep a kind for each day of its week (`weekKinds`), and a day of the diary no plan holds a kind or
      * a target of its own (`PUT /diary/day-setting`); not from an instance that does not say, which refuses both.

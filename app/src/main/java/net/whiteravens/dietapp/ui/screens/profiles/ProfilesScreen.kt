@@ -53,6 +53,7 @@ import net.whiteravens.dietapp.domain.BreakfastChoice
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
+import net.whiteravens.dietapp.domain.allergensOffered
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.cuisineLabel
@@ -294,6 +295,7 @@ private fun FirstProfile(rules: InstanceRules?, onMade: (Profile) -> Unit) {
                     // The planner's choices, out of sight for the diary alone; what they hold is still sent.
                     if (!form.diaryOnly) {
                         AllergenChoice(
+                            offer = rules.allergensOffered,
                             selected = form.allergens,
                             onChange = { chosen -> viewModel.edit { it.copy(allergens = chosen.toSet()) } },
                             enabled = !state.saving,
@@ -405,7 +407,7 @@ private fun PreferencesCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                AllergenChoice(selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
+                AllergenChoice(offer = rules.allergensOffered, selected = shown.allergens, onChange = { viewModel.changeAllergens(profile, it) }, enabled = enabled)
                 BreakfastChoices(
                     diet = profile.figures.dietType,
                     held = shown.breakfasts,

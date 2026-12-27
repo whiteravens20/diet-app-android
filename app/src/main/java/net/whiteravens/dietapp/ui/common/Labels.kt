@@ -141,6 +141,8 @@ fun allergenLabel(code: String): String = when (code) {
     "fish" -> stringResource(R.string.allergen_fish)
     "shellfish" -> stringResource(R.string.allergen_shellfish)
     "sesame" -> stringResource(R.string.allergen_sesame)
+    "celery" -> stringResource(R.string.allergen_celery)
+    "mustard" -> stringResource(R.string.allergen_mustard)
     else -> humanise(code)
 }
 

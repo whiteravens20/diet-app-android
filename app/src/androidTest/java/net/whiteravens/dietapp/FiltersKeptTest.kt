@@ -41,6 +41,7 @@ class FiltersKeptTest {
                     refused = emptyMap(),
                     profiles = emptyList(),
                     cuisines = emptyList(),
+                    allergens = listOf("gluten", "nuts"),
                     ingredientSearch = RecipesViewModel.IngredientSearch(),
                     onSearchIngredients = {},
                     onApply = { applied = it },

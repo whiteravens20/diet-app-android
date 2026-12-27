@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.Recipe
+import net.whiteravens.dietapp.domain.allergensOffered
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.WhenShownAgain
 import net.whiteravens.dietapp.ui.common.difficultyLabel
@@ -132,6 +133,7 @@ fun RecipesScreen(
             refused = state.filterRefused,
             profiles = state.profiles.orEmpty(),
             cuisines = rules.cuisinesOffered,
+            allergens = rules.allergensOffered,
             ingredientSearch = state.ingredientSearch,
             onSearchIngredients = viewModel::searchIngredients,
             onApply = { filter ->

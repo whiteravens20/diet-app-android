@@ -54,6 +54,8 @@ data class InstanceRules(
     val macroKinds: MacroKindChoices? = null,
     /** The cuisines as the instance names them; empty where it does not say. */
     val cuisines: List<String> = emptyList(),
+    /** The allergens as the instance names them; empty where it does not say. */
+    val allergens: List<String> = emptyList(),
     /** The pantry may be cleared at once; not where the instance does not say. */
     val pantryClear: Boolean = false,
     /**
@@ -79,6 +81,9 @@ data class InstanceRules(
 
         /** The cuisines every instance knows, in the order the API lists them: those of one that does not name its own. */
         val KNOWN_CUISINES = listOf("polish", "italian", "asian", "mediterranean", "middle_eastern", "mexican", "american", "indian")
+
+        /** The allergens every instance knows, in the order the API lists them: those of one that does not name its own. */
+        val KNOWN_ALLERGENS = listOf("gluten", "dairy", "eggs", "nuts", "peanuts", "soy", "fish", "shellfish", "sesame")
     }
 }
 
@@ -88,6 +93,13 @@ data class InstanceRules(
  */
 val InstanceRules?.cuisinesOffered: List<String>
     get() = this?.cuisines?.takeIf { it.isNotEmpty() } ?: InstanceRules.KNOWN_CUISINES
+
+/**
+ * The allergens a profile may rule out and recipes may be found without: as the instance names them, or where it does not
+ * (or is not known yet), those every instance knows ([InstanceRules.KNOWN_ALLERGENS]), which it does not refuse.
+ */
+val InstanceRules?.allergensOffered: List<String>
+    get() = this?.allergens?.takeIf { it.isNotEmpty() } ?: InstanceRules.KNOWN_ALLERGENS
 
 /** The kinds each macro target may take, as the instance names them: protein an aim or a least, fat and carbohydrate an aim or a most. */
 data class MacroKindChoices(val protein: List<String>, val fat: List<String>, val carbs: List<String>)

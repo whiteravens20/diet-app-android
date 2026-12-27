@@ -1816,7 +1816,7 @@
     <string name="profile_preferences_title">Preferencje składników</string>
     <string name="profile_preferences_subhead">Listy przypisane do profilu, które wpływają na układanie planów. Pozycje z listy „unikaj” są pomijane; ulubione i lubiane kuchnie są delikatnie preferowane, a to, czego wolisz nie jeść, trafia do planu tylko wtedy, gdy nic innego nie pasuje. Alergeny są zawsze respektowane — przy generowaniu, zamianach posiłków i zamiennikach składników.</string>
     <string name="profile_allergens">Alergeny</string>
-    <string name="profile_allergens_hint">Przepisy zawierające którykolwiek z nich nie będą planowane, proponowane przy zamianach ani sugerowane dla tego profilu.</string>
+    <string name="profile_allergens_hint">Przepisy zawierające którykolwiek z nich nie będą planowane, proponowane przy zamianach ani sugerowane dla tego profilu. W gotowych produktach, na przykład wędlinach i sosach, bywają też alergeny, których przepis nie wymienia: sprawdzaj etykiety.</string>
     <string name="profile_favourites">Ulubione składniki</string>
     <string name="profile_favourites_hint">Planer preferuje przepisy z tymi składnikami.</string>
     <string name="profile_cuisines">Kuchnie, które lubię</string>
@@ -1887,8 +1887,10 @@
     <string name="allergen_peanuts">Orzeszki ziemne</string>
     <string name="allergen_soy">Soja</string>
     <string name="allergen_fish">Ryby</string>
-    <string name="allergen_shellfish">Skorupiaki</string>
+    <string name="allergen_shellfish">Skorupiaki i mięczaki</string>
     <string name="allergen_sesame">Sezam</string>
+    <string name="allergen_celery">Seler</string>
+    <string name="allergen_mustard">Gorczyca</string>
     <string name="cuisine_polish">Polska</string>
     <string name="cuisine_italian">Włoska</string>
     <string name="cuisine_greek">Grecka</string>

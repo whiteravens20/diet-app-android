@@ -77,7 +77,6 @@ object ProfileChoices {
 
     /** The diets with a split of their own, and the custom one whose split the profile says. */
     val DIETS = listOf("balanced", "high_protein", "low_carb", "vegetarian", "vegan", "keto", "mediterranean", "custom")
-    val ALLERGENS = listOf("gluten", "dairy", "eggs", "nuts", "peanuts", "soy", "fish", "shellfish", "sesame")
     val REMINDER_CADENCES = listOf("off", "daily", "weekly")
 
     /** The split a profile that goes to the custom diet begins with: the balanced diet's. */
@@ -447,7 +446,7 @@ data class ProfileForm(
             // The custom diet's targets as the form shows them; on another diet, and under grams that stand, the profile
             // keeps the ones it has.
             customMacroSplit = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customMacroSplit else keptSplit,
-            allergens = ProfileChoices.ALLERGENS.filter { it in allergens },
+            allergens = allergens.toList(),
             customProteinPerKg = if (targetsWay == TargetsWay.DIET && dietType == "custom") asked.customProteinPerKg else keptPerKg,
             diaryOnly = diaryOnly,
             macroGrams = asked.macroGrams,

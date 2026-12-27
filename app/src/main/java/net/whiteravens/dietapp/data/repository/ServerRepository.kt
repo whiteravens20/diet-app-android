@@ -141,6 +141,7 @@ class ServerRepository @Inject constructor(private val api: AuthApiService, priv
                 macroGrams = config.profiles.macroGrams,
                 macroKinds = config.profiles.macroKinds?.let { MacroKindChoices(it.protein, it.fat, it.carbs) },
                 cuisines = config.profiles.cuisines,
+                allergens = config.profiles.allergens,
                 weekKinds = config.profiles.weekKinds,
                 diaryReminders = config.profiles.diaryReminders,
                 goalDate = config.profiles.goalDate,

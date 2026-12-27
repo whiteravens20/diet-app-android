@@ -23,6 +23,7 @@ import net.whiteravens.dietapp.domain.PreferencesChange
 import net.whiteravens.dietapp.domain.Profile
 import net.whiteravens.dietapp.domain.ProfileDetails
 import net.whiteravens.dietapp.domain.ProfilePreferences
+import net.whiteravens.dietapp.domain.allergensOffered
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.ui.common.ReadingAnew
 import net.whiteravens.dietapp.ui.common.asScreenState
@@ -205,8 +206,11 @@ class ProfilesViewModel @Inject constructor(
         }
     }
 
-    fun changeAllergens(profile: ProfileDetails, allergens: List<String>) =
-        change(profile, PreferencesChange(allergens = ProfileChoices.ALLERGENS.filter { it in allergens }))
+    /** The allergens in the order the instance lists them, whatever order they were ticked in, and after them those it does not list to this app. */
+    fun changeAllergens(profile: ProfileDetails, allergens: List<String>) {
+        val listed = server.rules.value.allergensOffered
+        change(profile, PreferencesChange(allergens = listed.filter { it in allergens } + allergens.filterNot { it in listed }))
+    }
 
     fun changeMeatless(profile: ProfileDetails, meatless: Boolean) =
         change(profile, PreferencesChange(meatlessBreakfasts = meatless))

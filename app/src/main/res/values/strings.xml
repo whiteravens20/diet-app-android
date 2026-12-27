@@ -1681,7 +1681,7 @@
     <string name="profile_preferences_title">Ingredient preferences</string>
     <string name="profile_preferences_subhead">Per-profile lists that bias and constrain meal-plan generation. Avoid entries are skipped entirely; favourites and the cuisines you like are softly preferred, and what you would rather not eat is planned only where nothing else fits. Allergens are always honoured — across generation, swaps and substitutions.</string>
     <string name="profile_allergens">Allergens</string>
-    <string name="profile_allergens_hint">Recipes containing any of these are never planned, swapped or suggested for this profile.</string>
+    <string name="profile_allergens_hint">Recipes containing any of these are never planned, swapped or suggested for this profile. Bought products, such as cold meats and sauces, may hold allergens the recipe does not name: check their labels.</string>
     <string name="profile_favourites">Favourite ingredients</string>
     <string name="profile_favourites_hint">The planner leans toward recipes using these.</string>
     <string name="profile_cuisines">Cuisines I like</string>
@@ -1753,6 +1753,8 @@
     <string name="allergen_fish">Fish</string>
     <string name="allergen_shellfish">Shellfish</string>
     <string name="allergen_sesame">Sesame</string>
+    <string name="allergen_celery">Celery</string>
+    <string name="allergen_mustard">Mustard</string>
     <string name="cuisine_polish">Polish</string>
     <string name="cuisine_italian">Italian</string>
     <string name="cuisine_greek">Greek</string>

@@ -17,6 +17,7 @@ import net.whiteravens.dietapp.domain.BreakfastsOffer
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.LessWasteEffect
 import net.whiteravens.dietapp.domain.MacroKindChoices
+import net.whiteravens.dietapp.domain.allergensOffered
 import net.whiteravens.dietapp.domain.cuisinesOffered
 import net.whiteravens.dietapp.domain.ServerProbe
 import net.whiteravens.dietapp.domain.ServerVersion
@@ -411,7 +412,7 @@ class ServerRepositoryTest {
         val captured = json.parseToJsonElement(fixture("config")).jsonObject
         val named = json.parseToJsonElement(
             """{"profiles":{"diaryOnly":true,"macroGrams":true,"macroKinds":{"protein":["aim","least"],"fat":["aim","most"],"carbs":["aim","most"]},""" +
-                """"cuisines":["polish","italian","greek","asian"],"weekKinds":true,"diaryReminders":true},"pantry":{"clear":true},"diary":{"recent":true}}""",
+                """"cuisines":["polish","italian","greek","asian"],"allergens":["gluten","celery"],"weekKinds":true,"diaryReminders":true},"pantry":{"clear":true},"diary":{"recent":true}}""",
         ).jsonObject
         server.enqueue(answer(JsonObject(captured + named).toString()))
         server.enqueue(answer(fixture("config")))
@@ -426,16 +427,19 @@ class ServerRepositoryTest {
         assertTrue(said.macroGrams)
         assertEquals(MacroKindChoices(listOf("aim", "least"), listOf("aim", "most"), listOf("aim", "most")), said.macroKinds)
         assertEquals(listOf("polish", "italian", "greek", "asian"), said.cuisinesOffered)
+        assertEquals(listOf("gluten", "celery"), said.allergensOffered)
         assertTrue(said.pantryClear)
         assertTrue(said.weekKinds)
         assertTrue(said.diaryReminders)
         assertTrue(said.diaryRecent)
-        // An instance older than them refuses each: none is offered, and the cuisines are those every instance knows.
+        // An instance older than them refuses each: none is offered, and the cuisines and the allergens are those every instance knows.
         assertFalse(unsaid.diaryOnly)
         assertFalse(unsaid.macroGrams)
         assertNull(unsaid.macroKinds)
         assertEquals(InstanceRules.KNOWN_CUISINES, unsaid.cuisinesOffered)
         assertFalse("greek" in unsaid.cuisinesOffered)
+        assertEquals(InstanceRules.KNOWN_ALLERGENS, unsaid.allergensOffered)
+        assertFalse("celery" in unsaid.allergensOffered)
         assertFalse(unsaid.pantryClear)
         assertFalse(unsaid.weekKinds)
         assertFalse(unsaid.diaryReminders)

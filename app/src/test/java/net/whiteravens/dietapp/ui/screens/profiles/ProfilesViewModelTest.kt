@@ -132,6 +132,18 @@ class ProfilesViewModelTest {
     }
 
     @Test
+    fun `an allergen this app is not told of stays through a change of the others`() = runTest(main) {
+        coEvery { profiles.updatePreferences(kept.id, any()) } returns kept
+        val model = loaded()
+        runCurrent()
+
+        model.changeAllergens(kept, listOf("lupin", "eggs", "dairy"))
+        runCurrent()
+
+        coVerify { profiles.updatePreferences(kept.id, PreferencesChange(allergens = listOf("dairy", "eggs", "lupin"))) }
+    }
+
+    @Test
     fun `a change of preferences is shown at once, sends the part that changed alone and keeps the profile as the API answered`() = runTest(main) {
         val answered = CompletableDeferred<ProfileDetails>()
         val saved = kept.copy(figures = kept.figures.copy(allergens = listOf("dairy", "eggs")))

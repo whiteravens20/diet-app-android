@@ -927,11 +927,13 @@ internal fun SupplyNote(rules: InstanceRules?, diet: String, mealCount: Int) {
 }
 
 /**
- * Allergens, each a chip to tick, under [title] and [hint]: by default those of a profile, which a
- * recipe planned for it never holds.
+ * The allergens on [offer], each a chip to tick, under [title] and [hint]: by default those of a profile, which a recipe
+ * planned for it never holds. One [selected] elsewhere that is not on offer here, as this app or its instance may not know
+ * it yet, stands after them: it is seen, kept by every change of the others, and can be taken off.
  */
 @Composable
 internal fun AllergenChoice(
+    offer: List<String>,
     selected: Collection<String>,
     onChange: (List<String>) -> Unit,
     enabled: Boolean = true,
@@ -946,11 +948,12 @@ internal fun AllergenChoice(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ProfileChoices.ALLERGENS.forEach { allergen ->
+            val shown = offer + selected.filterNot { it in offer }
+            shown.forEach { allergen ->
                 val on = allergen in selected
                 FilterChip(
                     selected = on,
-                    onClick = { onChange(ProfileChoices.ALLERGENS.filter { if (it == allergen) !on else it in selected }) },
+                    onClick = { onChange(shown.filter { if (it == allergen) !on else it in selected }) },
                     label = { Text(allergenLabel(allergen)) },
                     enabled = enabled,
                 )
