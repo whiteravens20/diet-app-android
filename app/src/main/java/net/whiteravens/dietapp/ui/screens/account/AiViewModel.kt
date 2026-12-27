@@ -100,6 +100,9 @@ class AiViewModel @Inject constructor(private val ai: AiRepository, private val 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    /** Counts the forms opened and closed: a provider saved closes the form it was typed in, and no other. */
+    private var forms = 0
+
     init {
         load()
     }
@@ -134,16 +137,9 @@ class AiViewModel @Inject constructor(private val ai: AiRepository, private val 
      * Opens the form for a provider to be set up, with the choice of OpenRouter's endpoints the
      * account's OpenRouter configuration has, so that saving it again does not change that choice.
      */
-    fun open() = _state.update { state ->
+    fun open() = begin { state ->
         val chosen = state.providers.orEmpty().firstOrNull { it.provider == "openrouter" }?.dataPolicy
-        val form = ProviderForm(dataPolicy = chosen ?: AiDataPolicies.NO_TRAINING)
-        state.copy(
-            form = form.copy(keyKept = keyKept(state.providers, form.provider)),
-            saveError = null,
-            tested = null,
-            testError = null,
-            refused = emptyMap(),
-        )
+        ProviderForm(dataPolicy = chosen ?: AiDataPolicies.NO_TRAINING).let { it.copy(keyKept = keyKept(state.providers, it.provider)) }
     }
 
     /**
@@ -151,26 +147,26 @@ class AiViewModel @Inject constructor(private val ai: AiRepository, private val 
      * OpenRouter's endpoints and Ollama server's address, the provider fixed, and its key kept unless
      * another is typed, where it can still be read.
      */
-    fun change(provider: AiProviderConfig) = _state.update { state ->
-        state.copy(
-            form = ProviderForm(
-                provider = provider.provider,
-                model = provider.model,
-                baseUrl = provider.baseUrl.orEmpty(),
-                priority = provider.priority.toString(),
-                dataPolicy = provider.dataPolicy ?: AiDataPolicies.NO_TRAINING,
-                fixed = true,
-                keyKept = keyKept(state.providers, provider.provider),
-            ),
-            saveError = null,
-            tested = null,
-            testError = null,
-            refused = emptyMap(),
+    fun change(provider: AiProviderConfig) = begin { state ->
+        ProviderForm(
+            provider = provider.provider,
+            model = provider.model,
+            baseUrl = provider.baseUrl.orEmpty(),
+            priority = provider.priority.toString(),
+            dataPolicy = provider.dataPolicy ?: AiDataPolicies.NO_TRAINING,
+            fixed = true,
+            keyKept = keyKept(state.providers, provider.provider),
         )
     }
 
     /** Closes the form, and what was typed in it goes. */
-    fun cancel() = _state.update { it.copy(form = null, saveError = null, tested = null, testError = null, refused = emptyMap()) }
+    fun cancel() = begin { null }
+
+    /** Puts [form] in the place of the one before, or none: what was said of that one goes with it. */
+    private fun begin(form: (UiState) -> ProviderForm?) {
+        forms += 1
+        _state.update { it.copy(form = form(it), saveError = null, tested = null, testError = null, refused = emptyMap()) }
+    }
 
     /**
      * Changes what the form holds, its provider kept where the form changes a saved one; a test of what
@@ -220,17 +216,20 @@ class AiViewModel @Inject constructor(private val ai: AiRepository, private val 
         val state = _state.value
         val setup = state.form?.setup() ?: return
         if (state.saving) return
+        val asked = forms
         _state.update { it.copy(saving = true, saveError = null) }
         viewModelScope.launch {
             attempt { ai.save(setup) }
                 .onSuccess {
-                    _state.update { it.copy(saving = false, form = null, tested = null, testError = null) }
+                    _state.update { if (asked == forms) it.copy(saving = false, form = null, tested = null, testError = null) else it.copy(saving = false) }
                     readProviders()
                 }
                 .onFailure { e ->
-                    // The fields say why where the API named them.
+                    // The fields say why where the API named them; nothing is said in another form opened meanwhile.
                     val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
-                    _state.update { it.copy(saving = false, saveError = e.takeIf { refused.isEmpty() }, refused = refused) }
+                    _state.update {
+                        if (asked == forms) it.copy(saving = false, saveError = e.takeIf { refused.isEmpty() }, refused = refused) else it.copy(saving = false)
+                    }
                 }
         }
     }

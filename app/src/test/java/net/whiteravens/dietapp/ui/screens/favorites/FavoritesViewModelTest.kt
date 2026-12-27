@@ -358,6 +358,27 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `a mark taken off for one profile leaves another profile's mark of the same recipe in its list`() {
+        val favorites = favorites(oats, soup)
+        coEvery { favorites.unmark("ada", "soup") } returns Submitted.Sent(Unit)
+        val model = FavoritesViewModel(favorites, users, queue, application)
+
+        model.remove(soup, after = 6_000)
+        model.pickProfile("bo")
+        assertEquals(setOf<Any>("ada" to "soup"), model.hidden.value)
+
+        // The list cannot be read again as the removal is sent: what is shown of it is what stays.
+        coEvery { favorites.marked(any(), any()) } throws IOException("no network")
+        main.scheduler.advanceTimeBy(6_000)
+        main.scheduler.runCurrent()
+
+        coVerify { favorites.unmark("ada", "soup") }
+        assertEquals(listOf(oats, soup), model.state.value.items)
+        assertEquals(2, model.state.value.marks)
+        assertTrue(model.hidden.value.isEmpty())
+    }
+
+    @Test
     fun `a mark taken off without a network stays out of sight until the changes waiting say so`() {
         val held = HeldChanges()
         val heldQueue = changeQueue(held)
@@ -372,7 +393,7 @@ class FavoritesViewModelTest {
 
         // Kept to be sent, and the queue has not said it waits yet: the list still holds it, and it is not shown.
         assertTrue(model.state.value.shownItems.any { it.recipeId == "soup" })
-        assertTrue("soup" in model.hidden.value)
+        assertTrue(("ada" to "soup") in model.hidden.value)
         held.open.value = true
         assertEquals(listOf("oats"), model.state.value.shownItems.map { it.recipeId })
         assertTrue(model.hidden.value.isEmpty())

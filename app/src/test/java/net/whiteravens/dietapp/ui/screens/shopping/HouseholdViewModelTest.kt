@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.shopping
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -14,6 +15,7 @@ import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.HouseholdListRepository
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
 import net.whiteravens.dietapp.data.sync.QueuedChange
+import net.whiteravens.dietapp.data.sync.Submitted
 import net.whiteravens.dietapp.domain.HouseholdList
 import net.whiteravens.dietapp.domain.HouseholdPart
 import net.whiteravens.dietapp.domain.ItemShare
@@ -27,6 +29,7 @@ import net.whiteravens.dietapp.domain.ShoppingItem
 import net.whiteravens.dietapp.testing.changeQueue
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -158,6 +161,45 @@ class HouseholdViewModelTest {
         model.update(model.state.value.opened!!)
         coVerify(exactly = 1) { households.make(listOf("adams", "ewas"), today.toString(), today.plusDays(1).toString()) }
         assertEquals("home-again", model.state.value.openedId)
+    }
+
+    @Test
+    fun `one deleted goes though a row of it was ticked since, and closes no other opened meanwhile`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        val (first, second) = household("first") to household("second")
+        coEvery { households.refresh() } returns listOf(first, second)
+        val gone = CompletableDeferred<Unit>()
+        coEvery { households.delete(any()) } coAnswers { gone.await() }
+        val ticked = first.copy(groups = listOf(ShoppingGroup("vegetables", listOf(row.copy(checked = true)), 110.0)))
+        coEvery { households.change("first", "pepper", any()) } returns Submitted.Sent(ticked)
+        val model = HouseholdViewModel(households, mockk(relaxed = true), changeQueue())
+        model.open("first")
+
+        model.delete(first)
+        model.change("pepper", RowChange(checked = true))
+        model.open("second")
+        gone.complete(Unit)
+
+        assertEquals(listOf(second), model.state.value.lists)
+        assertEquals("second", model.state.value.openedId)
+        assertFalse(model.state.value.deleting)
+    }
+
+    @Test
+    fun `one made again leaves the form being filled in beside it as it is`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        coEvery { households.refresh() } returns listOf(household())
+        coEvery { households.make(any(), any(), any()) } returns household("home-again")
+        coEvery { households.cached() } returns emptyList()
+        val plans = mockk<MealPlanRepository>()
+        coEvery { plans.plans(any()) } returns MealPlanPage(emptyList(), 1, 1, null)
+        val model = HouseholdViewModel(households, plans, changeQueue())
+        model.startForm(listOf(adam, ewa), from = today.plusDays(7))
+
+        model.update(household())
+
+        assertEquals("home-again", model.state.value.openedId)
+        assertEquals(today.plusDays(7), model.state.value.form?.from)
     }
 
     @Test

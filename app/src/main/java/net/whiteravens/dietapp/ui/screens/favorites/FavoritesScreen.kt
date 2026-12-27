@@ -108,7 +108,7 @@ fun FavoritesScreen(
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val undoFor = undoForMillis()
     // A mark taken off is not shown while it can be taken back, nor until the server has its removal.
-    val shown = state.shownItems.filter { it.recipeId !in hidden }
+    val shown = state.shownItems.filter { (state.profileId to it.recipeId) !in hidden }
     // Read again on being shown again: a recipe opened from the list may have been marked otherwise in its view.
     WhenShownAgain(viewModel::shownAgain)
     var filtering by rememberSaveable { mutableStateOf(false) }

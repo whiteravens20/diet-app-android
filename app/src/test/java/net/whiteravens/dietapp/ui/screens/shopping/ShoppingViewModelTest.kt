@@ -125,6 +125,29 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun `why a list was not made is said of its own plan, and another plan chosen meanwhile can have its list made at once`() {
+        fun summary(id: String) = MealPlanSummary(id, "2026-10-13", 7, "balanced", Nutrition(2000.0, 100.0, 70.0, 220.0), 0.4, false)
+        coEvery { plans.plans(any(), any()) } returns MealPlanPage(listOf(summary("plan"), summary("other")), 1, 1, null)
+        coEvery { lists.cachedForPlan("other") } returns emptyList()
+        coEvery { lists.refreshForPlan("other") } returns emptyList()
+        val refused = CompletableDeferred<ShoppingList>()
+        coEvery { lists.generate("plan", null, null) } coAnswers { refused.await() }
+        val made = list("made", "2026-10-13", "2026-10-19", made = "13").copy(planId = "other")
+        coEvery { lists.generate("other", null, null) } returns made
+        val model = ShoppingViewModel(SavedStateHandle(), users, plans, lists, changeQueue())
+        model.generate()
+
+        model.selectPlan("other")
+        assertFalse(model.state.value.generating)
+        model.generate()
+        assertEquals(listOf(made), model.state.value.lists)
+        refused.completeExceptionally(ApiException(503, "UNAVAILABLE", "No."))
+
+        assertNull(model.state.value.error)
+        assertEquals(listOf(made), model.state.value.lists)
+    }
+
+    @Test
     fun `a list made for some days stands in the place of the lists that share a day with it, and is the one shown`() {
         val made = list("made", "2026-10-14", "2026-10-16", made = "13")
         coEvery { lists.generate("plan", "2026-10-14", "2026-10-16") } returns made

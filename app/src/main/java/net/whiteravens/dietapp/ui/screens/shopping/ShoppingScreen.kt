@@ -617,8 +617,9 @@ internal fun ListActions(onShare: () -> Unit, onTableAndPrint: () -> Unit, onDel
 @Composable
 private fun ListDaysDialog(plan: MealPlanSummary, parts: List<ShoppingList>, onMake: (from: String, to: String) -> Unit, onDismiss: () -> Unit) {
     val first = LocalDate.parse(plan.startDate)
-    var from by rememberSaveable { mutableStateOf(first.toString()) }
-    var to by rememberSaveable { mutableStateOf(first.plusDays(plan.durationDays - 1L).toString()) }
+    // The days of this plan: another that took its place, this one deleted elsewhere, begins with its own.
+    var from by rememberSaveable(plan.id) { mutableStateOf(first.toString()) }
+    var to by rememberSaveable(plan.id) { mutableStateOf(first.plusDays(plan.durationDays - 1L).toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.shopping_generate_title)) },

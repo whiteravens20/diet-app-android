@@ -2198,6 +2198,8 @@
     <string name="diary_adds_line">Adds %1$s kcal to the day.</string>
     <string name="diary_submit">Add to the diary</string>
     <string name="diary_edit_title">Change the entry</string>
+    <string name="diary_err_add">The entry could not be added.</string>
+    <string name="diary_err_change">The entry could not be changed.</string>
     <string name="diary_err_remove">The entry could not be removed.</string>
     <string name="diary_err_eaten">The meal could not be marked.</string>
     <string name="diary_err_rebalance">The plan\'s day could not be resized.</string>

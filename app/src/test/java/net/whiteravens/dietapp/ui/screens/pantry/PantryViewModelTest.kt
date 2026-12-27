@@ -397,6 +397,45 @@ class PantryViewModelTest {
     }
 
     @Test
+    fun `what is said to be still good is answered to its own window and pantry, and a refusal once the window is put away is said over the rows`() = runTest(main) {
+        val past = egg.copy(bestBefore = LocalDate.parse("2026-11-20"))
+        val pantry = pantry(past, oats)
+        coEvery { pantry.rows("bo") } returns listOf(milk)
+        val asked = List(2) { CompletableDeferred<PantryRow>() }
+        val answers = asked.toMutableList()
+        coEvery { pantry.keep("egg-row", null) } coAnswers { answers.removeAt(0).await() }
+        val model = PantryViewModel(pantry, users, queue, application, SavedStateHandle(), server)
+        runCurrent()
+
+        model.openKeep(past)
+        model.keep()
+        model.closeKeep()
+        runCurrent()
+        model.pickProfile("bo")
+        runCurrent()
+        model.openKeep(milk)
+        asked[0].complete(past.copy(keptPastDate = true))
+        runCurrent()
+
+        // Another profile's pantry, and the window of its row: neither is the answer's.
+        assertEquals(listOf(milk), model.state.value.rows)
+        assertEquals(milk, model.state.value.keeping)
+
+        model.closeKeep()
+        model.pickProfile("ada")
+        runCurrent()
+        model.openKeep(past)
+        model.keep()
+        model.closeKeep()
+        runCurrent()
+        asked[1].completeExceptionally(refused("INVENTORY_ITEM_NOT_FOUND"))
+        runCurrent()
+
+        assertEquals(PantryViewModel.Failure.KEEP, model.state.value.failed?.first)
+        assertNull(model.state.value.keepFailure)
+    }
+
+    @Test
     fun `a fresh row goes into the freezer from its window, in the portions typed, and the pantry is shown as the API answers it`() = runTest(main) {
         val today = LocalDate.parse("2026-11-18")
         val first = milk.copy(id = "milk-1", shown = 500.0, bestBefore = LocalDate.parse("2026-12-18"), frozen = true)

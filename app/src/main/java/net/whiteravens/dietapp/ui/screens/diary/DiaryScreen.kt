@@ -290,6 +290,8 @@ fun DiaryScreen(
                                 item {
                                     val lead = stringResource(
                                         when (what) {
+                                            DiaryViewModel.Failure.ADD -> R.string.diary_err_add
+                                            DiaryViewModel.Failure.CHANGE -> R.string.diary_err_change
                                             DiaryViewModel.Failure.REMOVE -> R.string.diary_err_remove
                                             DiaryViewModel.Failure.EATEN -> R.string.diary_err_eaten
                                             DiaryViewModel.Failure.REBALANCE -> R.string.diary_err_rebalance

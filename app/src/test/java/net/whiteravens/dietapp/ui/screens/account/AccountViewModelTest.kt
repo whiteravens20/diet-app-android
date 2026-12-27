@@ -136,6 +136,26 @@ class AccountViewModelTest {
         assertSame(refusal, model.state.value.unitError)
     }
 
+    @Test
+    fun `the account read before a unit was chosen and answered after does not put the old one back`() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val json = AppModule.json()
+        val kept = json.decodeFromString<SessionUserDto>(fixture("users-me")).toDomain()
+        val older = CompletableDeferred<SessionUser>()
+        val users = mockk<UserRepository>()
+        coEvery { users.me() } returns kept
+        coEvery { users.chooseWeightUnit("lb") } returns json.decodeFromString<SessionUserDto>(fixture("users-me-in-pounds")).toDomain()
+        val model = AccountViewModel(users, mockk(), servers(), instance(), this, changeQueue(), mockk())
+        coEvery { users.me() } coAnswers { older.await() }
+        model.pull()
+
+        model.chooseWeightUnit("lb")
+        older.complete(kept)
+
+        assertEquals("lb", model.state.value.weightUnit)
+        assertFalse(model.state.value.pulled)
+    }
+
     /** A queue with a row ticked off without a network, waiting to be sent. */
     private suspend fun waiting(): ChangeQueue = changeQueue().also { queue ->
         queue.submit(QueuedChange.ShoppingRow("list", "bread", checked = true)) { throw IOException("no network") }

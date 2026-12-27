@@ -82,6 +82,35 @@ class AiViewModelTest {
     }
 
     @Test
+    fun `a provider saved, or refused, once its form was closed leaves another form opened meanwhile as it is`() = runTest {
+        coEvery { ai.providers() } returns emptyList()
+        val asked = List(2) { CompletableDeferred<AiProviderConfig>() }
+        val answers = asked.toMutableList()
+        coEvery { ai.save(any()) } coAnswers { answers.removeAt(0).await() }
+        val model = AiViewModel(ai, users)
+        fun type(key: String) {
+            model.open()
+            model.edit { it.copy(model = "gpt-4o-mini", apiKey = key) }
+        }
+
+        type("sk-first")
+        model.save()
+        model.cancel()
+        type("sk-second")
+        asked[0].complete(openai)
+        assertEquals("sk-second", model.state.value.form?.apiKey)
+        assertFalse(model.state.value.saving)
+
+        model.save()
+        model.cancel()
+        type("sk-third")
+        asked[1].completeExceptionally(IOException("no network"))
+        assertEquals("sk-third", model.state.value.form?.apiKey)
+        assertNull(model.state.value.saveError)
+        assertFalse(model.state.value.saving)
+    }
+
+    @Test
     fun `an Ollama server is saved with its address and without a key typed for another provider`() = runTest {
         coEvery { ai.providers() } returns emptyList()
         coEvery { ai.save(any()) } returns ollama

@@ -89,7 +89,7 @@ class DiaryViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What could not be done. */
-    enum class Failure { REMOVE, EATEN, REBALANCE, COPY }
+    enum class Failure { ADD, CHANGE, REMOVE, EATEN, REBALANCE, COPY }
 
     /** What became of a copy of a day: how many entries came, from which day. */
     data class Copied(val from: LocalDate, val count: Int)
@@ -161,6 +161,9 @@ class DiaryViewModel @Inject constructor(
         /** How many times the water of the day shown changed on the server from here: the weeks in sum are read again with each. */
         val waterChanges: Int = 0,
     ) {
+        /** The day shown, and whose it is: what a change came to is said there, and not over a day gone to meanwhile. */
+        val place: Pair<String?, LocalDate> get() = profileId to date
+
         /** The window that adds an entry, as its dialogs and [EntryWindow] read it. */
         val window: EntryWindowState get() = EntryWindowState(form, scanning, sending, showProblems, refused, windowError)
 
@@ -302,6 +305,12 @@ class DiaryViewModel @Inject constructor(
 
     /** What was written and taken back while it waited: it leaves the queue unsent. */
     private val withdrawn = mutableSetOf<Long>()
+
+    /**
+     * Counts the windows of an entry, opened and put away: an answer to what one asked closes no other, and says nothing
+     * in it.
+     */
+    private var windows = 0
 
     init {
         // A window Android ended the app with comes back as it was left; the one asked for by the way here opens once.
@@ -480,9 +489,14 @@ class DiaryViewModel @Inject constructor(
 
     // ── The window that adds an entry ───────────────────────────────────────
 
+    /** This state once what the window [asked] sent is written: that window goes, and one opened since stays as it is. */
+    private fun UiState.written(asked: Int) =
+        if (asked == windows) copy(sending = false, form = null, edit = null, showProblems = false) else copy(sending = false)
+
     /** Opens the window that adds an entry, at the meal [slot]; without a network on what can be written without one. */
     fun openWindow(slot: String) {
         window.stop()
+        windows += 1
         _state.update {
             it.copy(
                 form = EntryForm(slot = slot, kind = if (it.offline) EntryKind.MEAL else EntryKind.RECIPE),
@@ -510,6 +524,7 @@ class DiaryViewModel @Inject constructor(
     /** Puts the open window away: what was typed in it goes with it, and so does an answer on its way to it. */
     fun closeWindow() {
         window.stop()
+        windows += 1
         _state.update { it.copy(form = null, edit = null, scanning = false, showProblems = false, refused = emptyMap(), windowError = null) }
     }
 
@@ -520,14 +535,15 @@ class DiaryViewModel @Inject constructor(
         val profileId = current.profileId ?: return
         if (current.sending) return
         val entry = form.entry() ?: return _state.update { it.copy(showProblems = true) }
+        val asked = windows
         _state.update { it.copy(sending = true, showProblems = true, refused = emptyMap(), windowError = null, failed = null, copied = null, resizeLeft = null) }
         viewModelScope.launch {
             attempt { diary.add(profileId, current.date, entry) }
                 .onSuccess { submitted ->
                     // Kept to be sent: shown among the entries as one of the changes waiting.
-                    _state.update { it.copy(sending = false, form = null, showProblems = false, offline = it.offline || (submitted as? Submitted.Kept)?.offline == true) }
+                    _state.update { it.written(asked).copy(offline = it.offline || (submitted as? Submitted.Kept)?.offline == true) }
                     if (submitted is Submitted.Sent) {
-                        planChanged(submitted.answer.planChange)
+                        planChanged(submitted.answer.planChange, current.place)
                         // On a day no list covers, what an ingredient or a recipe written was may come off the pantry: never by itself.
                         val written = submitted.answer.entry
                         if (written.kind == "ingredient" || written.kind == "recipe") {
@@ -535,15 +551,17 @@ class DiaryViewModel @Inject constructor(
                         }
                     }
                 }
-                .onFailure(::windowRefused)
+                .onFailure { e -> windowRefused(e, asked, Failure.ADD) }
         }
     }
 
     /**
-     * The window says why: by its fields where the API named them, a change of an entry naming the
-     * amount by the word alone, and in words of its own where it named none the window has.
+     * The window [asked] says why: by its fields where the API named them, a change of an entry naming the
+     * amount by the word alone, and in words of its own where it named none the window has. Once it is put away, the
+     * page says what could not be done ([what]).
      */
-    private fun windowRefused(e: Throwable) {
+    private fun windowRefused(e: Throwable, asked: Int, what: Failure) {
+        if (asked != windows) return _state.update { it.copy(sending = false, failed = what to e) }
         val fields = EntryField.entries.map { it.path }
         val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
             .mapKeys { (path, _) -> if (path == "quantity") EntryField.QUANTITY.path else path }
@@ -556,6 +574,7 @@ class DiaryViewModel @Inject constructor(
     /** Opens the window that changes [entry]; one that waits to be written is changed once the server has it. */
     fun openEdit(entry: DiaryEntry) {
         if (entry.id in _state.value.waitingAdditions) return
+        windows += 1
         _state.update { it.copy(edit = EntryEdit(entry), showProblems = false, refused = emptyMap(), windowError = null) }
     }
 
@@ -571,23 +590,28 @@ class DiaryViewModel @Inject constructor(
         if (current.sending) return
         if (edit.problems().isNotEmpty()) return _state.update { it.copy(showProblems = true) }
         if (!edit.changed) return closeWindow()
+        val asked = windows
         _state.update { it.copy(sending = true, showProblems = true, refused = emptyMap(), windowError = null, failed = null, copied = null, resizeLeft = null) }
         viewModelScope.launch {
             attempt { diary.change(profileId, edit.entry.id, edit.newSlot, edit.newServings, edit.newQuantity, edit.newName, edit.newNutrition) }
                 .onSuccess { submitted ->
-                    _state.update { it.copy(sending = false, edit = null, showProblems = false, offline = it.offline || (submitted as? Submitted.Kept)?.offline == true) }
-                    if (submitted is Submitted.Sent) planChanged(submitted.answer.planChange)
+                    _state.update { it.written(asked).copy(offline = it.offline || (submitted as? Submitted.Kept)?.offline == true) }
+                    if (submitted is Submitted.Sent) planChanged(submitted.answer.planChange, current.place)
                 }
-                .onFailure(::windowRefused)
+                .onFailure { e -> windowRefused(e, asked, Failure.CHANGE) }
         }
     }
 
     /** Reads the product of the entry being changed, to correct it: a version of the reader's own there already is offered instead. */
     fun lookUpForCorrection() {
         val code = _state.value.edit?.entry?.productCode ?: return
+        val asked = windows
         _state.update { it.copy(edit = it.edit?.copy(looking = true), windowError = null) }
         viewModelScope.launch {
-            attempt { diary.product(code) }
+            val read = attempt { diary.product(code) }
+            // The entry it was looked up for is put away: another being changed holds another product.
+            if (asked != windows) return@launch
+            read
                 .onSuccess { found -> _state.update { it.copy(edit = it.edit?.copy(looking = false, found = found)) } }
                 .onFailure { failure -> _state.update { it.copy(edit = it.edit?.copy(looking = false), windowError = failure) } }
         }
@@ -601,16 +625,17 @@ class DiaryViewModel @Inject constructor(
         val current = _state.value
         val edit = current.edit ?: return
         if (current.sending) return
+        val asked = windows
         _state.update { it.copy(sending = true, windowError = null, failed = null, copied = null, resizeLeft = null) }
         viewModelScope.launch {
             attempt { diary.toOwnProduct(edit.entry.id, product.id, edit.newSlot, edit.newQuantity) }
                 .onSuccess { written ->
-                    _state.update { it.copy(sending = false, edit = null, showProblems = false) }
-                    planChanged(written.planChange)
+                    _state.update { it.written(asked) }
+                    planChanged(written.planChange, current.place)
                 }
                 .onFailure { failure ->
-                    _state.update { it.copy(edit = it.edit?.copy(found = null)) }
-                    windowRefused(failure)
+                    if (asked == windows) _state.update { it.copy(edit = it.edit?.copy(found = null)) }
+                    windowRefused(failure, asked, Failure.CHANGE)
                 }
         }
     }
@@ -727,7 +752,7 @@ class DiaryViewModel @Inject constructor(
                 .onSuccess { submitted ->
                     when (submitted) {
                         is Submitted.Sent -> {
-                            rebalanced(planId, submitted.answer)
+                            rebalanced(planId, submitted.answer, current.place)
                             // On a day no list covers, what was eaten may come off the pantry, or what was taken go back.
                             pantryQuestions.ask(
                                 EatenOf.Meal(planId, meal.id),
@@ -779,10 +804,11 @@ class DiaryViewModel @Inject constructor(
 
     /** A change of the plan that asks the server, one at a time: the day is read again, and what it rebalanced said where [said]. */
     private fun ask(planId: String, said: Boolean = true, resizing: Boolean = false, block: suspend () -> Rebalanced) {
+        val on = _state.value.place
         _state.update { it.copy(changing = true, failed = null, copied = null, resizeLeft = null, rebalance = null, rebalancedPlan = null, effects = null) }
         viewModelScope.launch {
             attempt { block() }
-                .onSuccess { rebalanced(planId, it, said, resizing) }
+                .onSuccess { rebalanced(planId, it, on, said, resizing) }
                 .onFailure { e ->
                     _state.update { it.copy(changing = false, failed = Failure.REBALANCE to e) }
                     read(showLoading = false)
@@ -791,25 +817,26 @@ class DiaryViewModel @Inject constructor(
     }
 
     /**
-     * What a change of the diary did to the day of the plan it shows: an entry of today sizes it again, as a meal of
-     * one's own does there, said as a change of the plan is; the day is read again either way.
+     * What a change of the diary, made [on] a day of a profile, did to the day of the plan it shows: an entry of today
+     * sizes it again, as a meal of one's own does there, said as a change of the plan is; the day is read again either way.
      */
-    private fun planChanged(change: Rebalanced?) {
-        if (change != null) rebalanced(change.plan.id, change) else read(showLoading = false)
+    private fun planChanged(change: Rebalanced?, on: Pair<String?, LocalDate>) {
+        if (change != null) rebalanced(change.plan.id, change, on) else read(showLoading = false)
     }
 
     /**
-     * What a change of the plan left: said where it scaled a meal or did something to the lists or the freezer; a press
-     * to resize that moved nothing says what is left.
+     * What a change of the plan made [on] a day of a profile left: said there where it scaled a meal or did something to
+     * the lists or the freezer, a press to resize that moved nothing saying what is left; and not said over another day
+     * gone to before the answer came.
      */
-    private fun rebalanced(planId: String, answer: Rebalanced, said: Boolean = true, resizing: Boolean = false) {
+    private fun rebalanced(planId: String, answer: Rebalanced, on: Pair<String?, LocalDate>, said: Boolean = true, resizing: Boolean = false) {
         val rebalance = answer.rebalance
         val moved = rebalance?.takeIf { said && it.changes.isNotEmpty() }
         val effects = answer.effects?.takeIf { said }
-        // A change that did something to the lists or the freezer and sized no meal speaks of the day shown.
-        val shown = _state.value.date.toString()
-        val effectsDay = if (effects != null) answer.plan.days.firstOrNull { day -> day.date == shown } else null
+        // A change that did something to the lists or the freezer and sized no meal speaks of the day it was made on.
+        val effectsDay = if (effects != null) answer.plan.days.firstOrNull { day -> day.date == on.second.toString() } else null
         _state.update {
+            if (it.place != on) return@update it.copy(changing = false)
             it.copy(
                 changing = false,
                 rebalance = moved,
@@ -844,10 +871,12 @@ class DiaryViewModel @Inject constructor(
             attempt { diary.copy(profileId, from, current.date) }
                 .onSuccess { copied ->
                     _state.update {
+                        // The day copied into is no longer the one shown: the answer is of that day.
+                        if (it.place != current.place) return@update it.copy(copying = false)
                         it.copy(copying = false, copyOpen = false, day = copied.day, copied = Copied(from, copied.copied), readAt = System.currentTimeMillis(), offline = false)
                     }
                     // A copy into today sizes the plan's day again, as an entry does.
-                    copied.planChange?.let { rebalanced(it.plan.id, it) }
+                    copied.planChange?.let { rebalanced(it.plan.id, it, current.place) }
                 }
                 .onFailure { e -> _state.update { it.copy(copying = false, failed = Failure.COPY to e) } }
         }

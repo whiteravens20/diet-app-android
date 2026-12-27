@@ -894,6 +894,27 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `an offer put away is not brought back by another asked for from it, which is waited for no longer`() {
+        val api = mockk<DietApiService>()
+        val next = CompletableDeferred<MealSwapPreviewDto>()
+        val answers = mutableListOf(CompletableDeferred(preview), next, CompletableDeferred(preview))
+        coEvery { api.mealPlan(plan.id) } returns plan
+        coEvery { api.offerSwap(any()) } coAnswers { answers.removeAt(0).await() }
+        val model = model(api)
+        model.offerSwap(meal.id)
+        model.anotherOffer()
+        assertEquals(meal.id, model.state.value.offering)
+
+        model.dismissOffer()
+        assertNull(model.state.value.offering)
+        next.complete(preview)
+        assertNull(model.state.value.offer)
+
+        model.offerSwap(meal.id)
+        assertNotNull(model.state.value.offer)
+    }
+
+    @Test
     fun `an offer a model was asked for says why the engine picked, or that the model did, why, and the topping it named`() {
         val api = mockk<DietApiService>()
         val asking = mockk<ModelApiService>()
@@ -1351,6 +1372,42 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `a meal of one's own answered once its window was put away closes no other, and one refused then is said on the page`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        val asked = List(3) { CompletableDeferred<RebalanceResultDto>() }
+        val answers = asked.toMutableList()
+        coEvery { api.addCustomMeal(plan.id, any(), any(), any()) } coAnswers { answers.removeAt(0).await() }
+        val model = model(api)
+        val date = plan.days.first().date
+        val soup = CustomMeal("Soup", "snack", 300.0, 12.0, 8.0, 40.0, 2.0)
+        val bar = NewDiaryEntry.OfProduct("lunch", "6f1d2a40-0000-4000-8000-0000000000aa", "Granola bar", "g", 60.0, 270.0)
+
+        model.openMealWindow()
+        model.addCustomMeal(date, soup)
+        model.customMealClosed()
+        model.openMealWindow()
+        asked[0].complete(swapped)
+        // The plan has it; the window open now is another's, and is not told that it is done.
+        assertEquals(swapped.plan.revision, model.state.value.plan?.revision)
+        assertNull(model.state.value.customMeal)
+
+        model.addCustomMeal(date, soup)
+        model.customMealClosed()
+        model.openMealWindow()
+        asked[1].completeExceptionally(refused(409, "PLAN_DAY_FULL"))
+        assertNull(model.state.value.customMeal)
+        assertEquals("PLAN_DAY_FULL", (model.state.value.error as ApiException).code)
+
+        model.addMealOf(date, "snack", bar)
+        model.customMealClosed()
+        model.openMealWindow()
+        asked[2].completeExceptionally(refused(409, "PLAN_DAY_FULL"))
+        assertNull(model.mealWindowState.value.windowError)
+        assertEquals("PLAN_DAY_FULL", (model.state.value.error as ApiException).code)
+    }
+
+    @Test
     fun `a meal of one's own of a product goes as what it is of at the window's time of day, and a refusal under it names the window's field`() {
         val api = mockk<DietApiService>()
         coEvery { api.mealPlan(plan.id) } returns plan
@@ -1624,6 +1681,33 @@ class PlanDetailViewModelTest {
 
         assertNull(model.state.value.leftoverWindow?.offer)
         assertEquals("LEFTOVER_NO_DAY", (model.state.value.leftoverWindow?.error as ApiException).code)
+    }
+
+    @Test
+    fun `a leftover answered once its window was put away leaves the window of another as it is`() {
+        val api = leftoverApi()
+        val asked = List(2) { CompletableDeferred<RebalanceResultDto>() }
+        val answers = asked.toMutableList()
+        coEvery { api.putLeftover(plan.id, meal.id, any()) } coAnswers { answers.removeAt(0).await() }
+        coEvery { api.leftoverOffer(plan.id, meal.id, true) } coAnswers { awaitCancellation() }
+        val model = model(api)
+        val date = plan.days.first().date
+
+        model.openLeftover(model.shownMeal(), date)
+        model.putLeftover("lunch", 1.0)
+        model.leftoverClosed()
+        model.openLeftover(model.shownMeal(), date, fromPot = true)
+        asked[0].complete(swapped)
+        assertEquals(true, model.state.value.leftoverWindow?.fromPot)
+
+        model.leftoverClosed()
+        model.openLeftover(plan.toDomain().days.first().meals.first { it.id == meal.id }, date)
+        model.putLeftover("lunch", 1.0)
+        model.leftoverClosed()
+        model.openLeftover(plan.toDomain().days.first().meals.first { it.id == meal.id }, date, fromPot = true)
+        asked[1].completeExceptionally(refused(409, "LEFTOVER_NO_PLACE"))
+        assertNull(model.state.value.leftoverWindow?.error)
+        assertEquals("LEFTOVER_NO_PLACE", (model.state.value.error as ApiException).code)
     }
 
     @Test

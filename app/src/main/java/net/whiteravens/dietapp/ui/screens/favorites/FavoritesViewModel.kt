@@ -242,20 +242,22 @@ class FavoritesViewModel @Inject constructor(
     data class Removal(val profileId: String, val item: MarkedRecipe)
 
     /** A mark is cheap to make again: it goes at once, and is taken off once the moments to take it back are over. */
-    private val later = LaterRemoval<Removal>(viewModelScope, idOf = { it.item.recipeId }) { removal ->
+    private val later = LaterRemoval<Removal>(viewModelScope, idOf = { it.profileId to it.item.recipeId }) { removal ->
         // Once nothing else is being changed, and done before the next: a removal is never dropped for another change.
         _state.first { !it.busy }
         removeNow(removal)
         _state.first { !it.busy }
         // Out of sight until the list no longer shows it, from the server or from the changes waiting, or until a
         // failure shows it again.
-        withTimeoutOrNull(GONE_WITHIN_MILLIS) { _state.first { s -> s.failed != null || s.shownItems.none { it.recipeId == removal.item.recipeId } } }
+        withTimeoutOrNull(GONE_WITHIN_MILLIS) {
+            _state.first { s -> s.failed != null || s.profileId != removal.profileId || s.shownItems.none { it.recipeId == removal.item.recipeId } }
+        }
     }
 
     /** The mark taken off a moment ago, which can still be taken back. */
     val removedLater: StateFlow<Removal?> = later.waiting
 
-    /** The recipes whose marks are out of sight: taken off a moment ago, or sent and not answered yet. */
+    /** The marks out of sight, each by its profile and its recipe: taken off a moment ago, or sent and not answered yet. */
     val hidden: StateFlow<Set<Any>> = later.hidden
 
     /**
@@ -285,7 +287,12 @@ class FavoritesViewModel @Inject constructor(
                 .onSuccess { submitted ->
                     _state.update {
                         when (submitted) {
-                            is Submitted.Sent -> it.copy(removing = null, items = it.items.filterNot { kept -> kept.recipeId == item.recipeId }, marks = (it.marks - 1).coerceAtLeast(0))
+                            is Submitted.Sent -> {
+                                val answered = it.copy(removing = null)
+                                // Another profile picked meanwhile has its own mark of the recipe, which stays.
+                                if (it.profileId != profileId) answered
+                                else answered.copy(items = it.items.filterNot { kept -> kept.recipeId == item.recipeId }, marks = (it.marks - 1).coerceAtLeast(0))
+                            }
                             // Kept to be sent: left out of the list as one of the changes waiting.
                             is Submitted.Kept -> it.copy(removing = null, offline = it.offline || submitted.offline)
                         }

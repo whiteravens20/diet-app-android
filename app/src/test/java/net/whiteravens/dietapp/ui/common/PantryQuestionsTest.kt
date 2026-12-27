@@ -7,6 +7,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.just
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -130,6 +131,38 @@ class PantryQuestionsTest {
         questions.ask(entry, PantryQuestion.REMOVE) { done += "removed" }
         questions.close()
         assertTrue(done.isEmpty())
+        assertNull(questions.window.value)
+    }
+
+    @Test
+    fun `what a window asked for before it was put away is of its own entry alone, and another question stays open`() {
+        val questions = PantryQuestions(scope, pantry)
+        val other = EatenOf.Entry("entry-2")
+        val removed = mutableListOf<String>()
+        val asked = List(2) { CompletableDeferred<Unit>() }
+        val answers = asked.toMutableList()
+        coEvery { pantry.eaten(any()) } returns took()
+        coEvery { pantry.giveBackEaten(entry) } coAnswers { answers.removeAt(0).await() }
+
+        questions.ask(entry, PantryQuestion.REMOVE) { removed += "the first" }
+        questions.confirm()
+        questions.close()
+        questions.ask(other, PantryQuestion.REMOVE) { removed += "the other" }
+        asked[0].complete(Unit)
+        // The entry whose food is back goes; the other waits for its own answer.
+        assertEquals(listOf("the first"), removed)
+        assertEquals(other, questions.window.value?.of)
+
+        // Refused with no other window open, it comes back with why, and still removes its entry once it goes through.
+        questions.close()
+        questions.ask(entry, PantryQuestion.REMOVE) { removed += "again" }
+        questions.confirm()
+        questions.close()
+        asked[1].completeExceptionally(IOException("down"))
+        assertTrue(questions.window.value?.error is IOException)
+        coEvery { pantry.giveBackEaten(entry) } just Runs
+        questions.confirm()
+        assertEquals(listOf("the first", "again"), removed)
         assertNull(questions.window.value)
     }
 

@@ -102,6 +102,9 @@ class HouseholdViewModel @Inject constructor(
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    /** Counts the forms opened and put away: the list one asked for closes that one alone. */
+    private var forms = 0
+
     init {
         load()
         followWaiting()
@@ -130,6 +133,7 @@ class HouseholdViewModel @Inject constructor(
      * proposes its two plans and no other profile's.
      */
     fun startForm(profiles: List<Profile>, from: LocalDate = LocalDate.now(), to: LocalDate = from.plusDays(6), chosen: Map<String, String?> = emptyMap()) {
+        forms += 1
         _state.update { it.copy(form = Form(from, to, profiles, chosen = chosen), error = null) }
         profiles.forEach { readPlans(it.id) }
     }
@@ -146,7 +150,10 @@ class HouseholdViewModel @Inject constructor(
         }
     }
 
-    fun closeForm() = _state.update { it.copy(form = null) }
+    fun closeForm() {
+        forms += 1
+        _state.update { it.copy(form = null) }
+    }
 
     /** The form's first day; a last day before it follows it. */
     fun from(day: LocalDate) = _state.update { state ->
@@ -163,24 +170,27 @@ class HouseholdViewModel @Inject constructor(
         state.copy(form = state.form?.let { it.copy(chosen = it.chosen + (profileId to planId)) })
     }
 
-    /** Makes the household list the form holds; it is opened. */
+    /** Makes the household list the form holds; it is opened, and the form closes. */
     fun make() {
         val form = _state.value.form ?: return
         if (form.planIds.size < 2) return
-        made(form.planIds, form.from.toString(), form.to.toString())
+        made(form.planIds, form.from.toString(), form.to.toString(), ofForm = forms)
     }
 
-    /** Makes [list] again with the same plans and days: it replaces it, and counts what was obtained for it. */
-    fun update(list: HouseholdList) = made(list.parts.map { it.planId }, list.fromDate, list.toDate)
+    /**
+     * Makes [list] again with the same plans and days: it replaces it, and counts what was obtained for it. A form being
+     * filled in beside it stays.
+     */
+    fun update(list: HouseholdList) = made(list.parts.map { it.planId }, list.fromDate, list.toDate, ofForm = null)
 
-    private fun made(planIds: List<String>, from: String, to: String) {
+    private fun made(planIds: List<String>, from: String, to: String, ofForm: Int?) {
         if (_state.value.making) return
         viewModelScope.launch {
             _state.update { it.copy(making = true, error = null) }
             attempt { households.make(planIds, from, to) }
                 .onSuccess { made ->
                     val kept = attempt { households.cached() }.getOrDefault(emptyList())
-                    _state.update { it.copy(lists = listOf(made) + kept.filter { other -> other.id != made.id }, openedId = made.id, form = null, making = false, changed = it.changed + 1) }
+                    _state.update { it.copy(lists = listOf(made) + kept.filter { other -> other.id != made.id }, openedId = made.id, form = it.form.takeUnless { ofForm == forms }, making = false, changed = it.changed + 1) }
                 }
                 .onFailure { e -> _state.update { it.copy(making = false, offline = e is IOException, error = e) } }
         }
@@ -191,7 +201,17 @@ class HouseholdViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(deleting = true, error = null) }
             attempt { households.delete(list) }
-                .onSuccess { _state.update { it.copy(lists = it.lists - list, openedId = null, deleting = false, changed = it.changed + 1) } }
+                .onSuccess {
+                    _state.update {
+                        it.copy(
+                            // By its id: a row ticked since makes it another object. One opened meanwhile stays open.
+                            lists = it.lists.filter { other -> other.id != list.id },
+                            openedId = it.openedId.takeIf { id -> id != list.id },
+                            deleting = false,
+                            changed = it.changed + 1,
+                        )
+                    }
+                }
                 .onFailure { e -> _state.update { it.copy(deleting = false, offline = e is IOException, error = e) } }
         }
     }

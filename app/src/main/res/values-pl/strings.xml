@@ -2355,6 +2355,8 @@
     <string name="diary_adds_line">Doda do dnia %1$s kcal.</string>
     <string name="diary_submit">Dodaj do dziennika</string>
     <string name="diary_edit_title">Zmień wpis</string>
+    <string name="diary_err_add">Nie udało się dodać wpisu.</string>
+    <string name="diary_err_change">Nie udało się zmienić wpisu.</string>
     <string name="diary_err_remove">Nie udało się usunąć wpisu.</string>
     <string name="diary_err_eaten">Nie udało się oznaczyć posiłku.</string>
     <string name="diary_err_rebalance">Nie udało się dopasować porcji dnia planu.</string>

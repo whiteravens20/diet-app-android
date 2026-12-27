@@ -135,9 +135,16 @@ class AccountViewModel @Inject constructor(
             return load()
         }
         again.begun()
+        val before = _state.value.user
         viewModelScope.launch {
             attempt { users.me() }
-                .onSuccess { me -> _state.update { it.copy(user = me, pulled = false, readAt = System.currentTimeMillis(), offline = false) } }
+                .onSuccess { me ->
+                    _state.update {
+                        // A unit chosen while this was read was answered after it: the account shown is the newer.
+                        val user = if (it.user === before) me else it.user
+                        it.copy(user = user, pulled = false, readAt = System.currentTimeMillis(), offline = false)
+                    }
+                }
                 .onFailure { e -> _state.update { it.copy(pulled = false, offline = e is IOException) } }
         }
     }

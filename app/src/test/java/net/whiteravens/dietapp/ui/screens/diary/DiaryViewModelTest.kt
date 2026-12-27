@@ -1285,6 +1285,99 @@ class DiaryViewModelTest {
     }
 
     @Test
+    fun `a copy answered once another day is shown leaves that day as it was read, and says nothing under it`() {
+        val answer = CompletableDeferred<DiaryCopied>()
+        coEvery { diary.copy("a", today.minusDays(1), today) } coAnswers { answer.await() }
+        val model = model()
+        model.openCopy()
+        model.copy()
+        model.closeCopy()
+
+        model.pickDay(today.minusDays(3))
+        answer.complete(DiaryCopied(1, day(entries = listOf(entry("c")), eaten = 300.0), rebalanced(ScaleChange("m", 1.0, 0.8))))
+
+        assertEquals(today.minusDays(3).toString(), model.state.value.day?.date)
+        assertEquals(emptyList<DiaryEntry>(), model.state.value.entries)
+        assertNull(model.state.value.copied)
+        assertNull(model.state.value.rebalance)
+        assertFalse(model.state.value.copying)
+    }
+
+    @Test
+    fun `how a meal marked eaten sized its day is said on that day, and not over a day or a profile gone to before the answer`() {
+        coEvery { diary.day("a", today) } returns day(plan = plan(meal("m")))
+        val asked = List(3) { CompletableDeferred<Submitted<Rebalanced>>() }
+        val answers = asked.toMutableList()
+        coEvery { plans.setEaten("p", "m", true) } coAnswers { answers.removeAt(0).await() }
+        val sized = Submitted.Sent(rebalanced(ScaleChange("x", 1.0, 1.1)))
+        val model = model()
+
+        model.setEaten(meal("m"))
+        model.pickDay(today.minusDays(1))
+        asked[0].complete(sized)
+        assertNull(model.state.value.rebalance)
+        assertFalse(model.state.value.changing)
+
+        model.pickDay(today)
+        model.setEaten(meal("m"))
+        model.pickProfile("b")
+        asked[1].complete(sized)
+        assertNull(model.state.value.rebalance)
+
+        model.pickProfile("a")
+        model.setEaten(meal("m"))
+        asked[2].complete(sized)
+        assertEquals(sized.answer.rebalance, model.state.value.rebalance)
+    }
+
+    @Test
+    fun `an entry written once its window was put away leaves the next window as it is, and one refused then is said on the page`() {
+        val asked = List(2) { CompletableDeferred<Submitted<DiaryWritten>>() }
+        val answers = asked.toMutableList()
+        coEvery { diary.add("a", today, any()) } coAnswers { answers.removeAt(0).await() }
+        val model = model()
+
+        model.openWindow("lunch")
+        model.typeOwnMeal("Soup")
+        model.addEntry()
+        model.closeWindow()
+        model.openWindow("dinner")
+        model.typeOwnMeal("Cake")
+        asked[0].complete(Submitted.Sent(DiaryWritten(entry("e"), null)))
+
+        assertEquals("Cake", model.state.value.form?.name)
+        assertFalse(model.state.value.sending)
+
+        model.addEntry()
+        model.closeWindow()
+        model.openWindow("snack")
+        asked[1].completeExceptionally(ApiException(409, "DIARY_DAY_FULL", "No."))
+
+        assertNull(model.state.value.windowError)
+        assertEquals("snack", model.state.value.form?.slot)
+        assertEquals(DiaryViewModel.Failure.ADD, model.state.value.failed?.first)
+        assertEquals("DIARY_DAY_FULL", (model.state.value.failed?.second as ApiException).code)
+    }
+
+    @Test
+    fun `a product looked up for an entry whose window was put away does not come into the window of the next`() {
+        val milkDrunk = DiaryEntry("e", "snack", "product", "Mleko, Mlekovita", null, DiaryAmount(250.0, "ml", 250.0, "ml"), 150.0, null, false, ProductSource.OPEN_FOOD_FACTS, "5900512320359")
+        val found = CompletableDeferred<Product>()
+        coEvery { diary.product("5900512320359") } coAnswers { found.await() }
+        val model = model()
+        model.openEdit(milkDrunk)
+        model.lookUpForCorrection()
+        model.closeWindow()
+
+        model.openEdit(milkDrunk.copy(id = "f", name = "Kefir", productCode = "5901234123457"))
+        found.complete(milk)
+
+        assertEquals("f", model.state.value.edit?.entry?.id)
+        assertNull(model.state.value.edit?.found)
+        assertFalse(model.state.value.edit!!.looking)
+    }
+
+    @Test
     fun `a profile's changes that wait are shown over its own diary alone`() {
         val diaryQueue = changeQueue()
         val model = DiaryViewModel(SavedStateHandle(mapOf("profileId" to "b")), diary, users, plans, recipes, diaryQueue, server, application, mockk(relaxed = true))

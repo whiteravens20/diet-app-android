@@ -200,6 +200,7 @@ fun PantryScreen(
                                             PantryViewModel.Failure.CHANGE -> R.string.pantry_err_change
                                             PantryViewModel.Failure.REMOVE -> R.string.pantry_err_remove
                                             PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
+                                            PantryViewModel.Failure.KEEP -> R.string.pantry_err_still_good
                                         },
                                     )
                                     ErrorBanner("$lead ${errorMessage(error)}")

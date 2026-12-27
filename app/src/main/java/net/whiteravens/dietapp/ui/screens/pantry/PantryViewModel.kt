@@ -72,8 +72,8 @@ class PantryViewModel @Inject constructor(
     /** What the instance names: whether its pantry may be cleared at once among it. */
     val rules: StateFlow<InstanceRules?> = server.rules.asScreenState(viewModelScope)
 
-    /** What could not be done: something put in, a row changed, a row taken out, a row put into the freezer. */
-    enum class Failure { ADD, CHANGE, REMOVE, FREEZE }
+    /** What could not be done: something put in, a row changed, a row taken out, a row put into the freezer, a row said to be still good. */
+    enum class Failure { ADD, CHANGE, REMOVE, FREEZE, KEEP }
 
     /**
      * The window that clears the profile's pantry, while it is open: whether the freezer's packages go too, whether the
@@ -474,7 +474,11 @@ class PantryViewModel @Inject constructor(
     /** The "Nadal dobre" window put away. */
     fun closeKeep() = _state.update { it.copy(keeping = null, keepFailure = null, keepSending = false) }
 
-    /** Says the row of the window is still good, until the day typed or, without one, until its day or amount changes. */
+    /**
+     * Says the row of the window is still good, until the day typed or, without one, until its day or amount changes. Once
+     * the window is put away, the window of another row stays as it is, and the rows of another profile too; a failure is
+     * then said over the rows.
+     */
     fun keep() {
         val current = _state.value
         val row = current.keeping ?: return
@@ -482,8 +486,17 @@ class PantryViewModel @Inject constructor(
         _state.update { it.copy(keepSending = true, keepFailure = null) }
         viewModelScope.launch {
             attempt { pantry.keep(row.id, current.keepDay) }
-                .onSuccess { kept -> _state.update { it.copy(keeping = null, keepSending = false, rows = it.rows.withRow(kept)) } }
-                .onFailure { e -> _state.update { it.copy(keepSending = false, keepFailure = e) } }
+                .onSuccess { kept ->
+                    _state.update {
+                        val shown = if (it.profileId == current.profileId) it.copy(rows = it.rows.withRow(kept)) else it
+                        if (it.keeping?.id == row.id) shown.copy(keeping = null, keepSending = false) else shown
+                    }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        if (it.keeping?.id == row.id) it.copy(keepSending = false, keepFailure = e) else it.copy(failed = Failure.KEEP to e)
+                    }
+                }
         }
     }
 

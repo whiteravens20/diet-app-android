@@ -142,7 +142,10 @@ class PlanDetailViewModel @Inject constructor(
         val error: Throwable? = null,
         val sending: Boolean = false,
         val fromPot: Boolean = false,
-    )
+    ) {
+        /** Whether the window is the one of [meal], of its own portion or [fromPot]: another may be open by the time an answer comes. */
+        fun isOf(meal: Meal, fromPot: Boolean): Boolean = this.meal.id == meal.id && this.fromPot == fromPot
+    }
 
     /** Where the last leftover went: the day and time of day, and whether to the next plan. */
     data class LeftoverWent(val date: String, val slot: String, val otherPlan: Boolean)
@@ -271,6 +274,15 @@ class PlanDetailViewModel @Inject constructor(
 
     /** The read of the plan under way, which one asked for later ends: the older answer is not what is shown last. */
     private var reading: Job? = null
+
+    /** The recipe asked for in the place of a meal, on its way. */
+    private var asking: Job? = null
+
+    /**
+     * Counts the windows of a meal of one's own put away: what came of a meal is said in the window it was written in,
+     * and closes no other.
+     */
+    private var mealWindows = 0
 
     /** The meals of one's own taken back while they waited: they leave the queue unsent. */
     private val withdrawn = mutableSetOf<Long>()
@@ -491,8 +503,10 @@ class PlanDetailViewModel @Inject constructor(
     }
 
 
+    /** Puts the offer away: another recipe asked for from it is not waited for, and does not bring it back. */
     fun dismissOffer() {
-        _state.update { it.copy(offer = null) }
+        asking?.cancel()
+        _state.update { it.copy(offer = null, offering = null) }
     }
 
     /** Takes the recipe on offer, on this meal alone or with the others of its cooking. */
@@ -656,8 +670,8 @@ class PlanDetailViewModel @Inject constructor(
         _state.update { it.copy(leftoverWindow = LeftoverWindow(meal, date, fromPot = fromPot), leftoverWent = null) }
         viewModelScope.launch {
             attempt { plans.leftoverOffer(planId, meal.id, fromPot) }
-                .onSuccess { offer -> _state.update { s -> s.copy(leftoverWindow = s.leftoverWindow?.takeIf { it.meal.id == meal.id }?.copy(offer = offer)) } }
-                .onFailure { e -> _state.update { s -> s.copy(leftoverWindow = s.leftoverWindow?.takeIf { it.meal.id == meal.id }?.copy(error = e)) } }
+                .onSuccess { offer -> _state.update { s -> if (s.leftoverWindow?.isOf(meal, fromPot) == true) s.copy(leftoverWindow = s.leftoverWindow.copy(offer = offer)) else s } }
+                .onFailure { e -> _state.update { s -> if (s.leftoverWindow?.isOf(meal, fromPot) == true) s.copy(leftoverWindow = s.leftoverWindow.copy(error = e)) else s } }
         }
     }
 
@@ -683,7 +697,8 @@ class PlanDetailViewModel @Inject constructor(
                     _state.update { s ->
                         s.copy(
                             plan = changed.plan,
-                            leftoverWindow = null,
+                            // The window of another meal opened meanwhile stays open.
+                            leftoverWindow = s.leftoverWindow?.takeUnless { it.isOf(window.meal, window.fromPot) },
                             rebalance = null, changed = null, effects = null,
                             lastSwap = null, changeUndo = null,
                             leftoverWent = LeftoverWent(offer.date, slot, otherPlan = !here),
@@ -692,7 +707,11 @@ class PlanDetailViewModel @Inject constructor(
                     }
                 }
                 .onFailure { e ->
-                    _state.update { s -> s.copy(leftoverWindow = s.leftoverWindow?.copy(sending = false, error = e)) }
+                    _state.update { s ->
+                        // Said in its window, and on the page once that is put away.
+                        if (s.leftoverWindow?.isOf(window.meal, window.fromPot) == true) s.copy(leftoverWindow = s.leftoverWindow.copy(sending = false, error = e))
+                        else s.copy(error = e)
+                    }
                     if (e.isPlanChanged() || e.isNotFound()) reload()
                 }
         }
@@ -725,6 +744,7 @@ class PlanDetailViewModel @Inject constructor(
      */
     fun addCustomMeal(date: String, meal: CustomMeal, replaces: String? = null) {
         if (_state.value.changing) return
+        val asked = mealWindows
         viewModelScope.launch {
             _state.update { it.copy(changing = true, error = null, customMeal = CustomMealSent()) }
             attempt { plans.addCustomMeal(planId, date, meal, replaces) }
@@ -736,24 +756,31 @@ class PlanDetailViewModel @Inject constructor(
                                 changing = false,
                                 rebalance = submitted.answer.rebalance.shown(), changed = null, effects = submitted.answer.effects,
                                 lastSwap = null, changeUndo = submitted.answer.undo,
-                                customMeal = CustomMealSent(added = true),
+                                customMeal = it.added(asked),
                             )
                             // Kept to be sent: shown on its day as one of the changes waiting, and the window is done.
-                            is Submitted.Kept -> it.copy(changing = false, customMeal = CustomMealSent(added = true), offline = it.offline || submitted.offline)
+                            is Submitted.Kept -> it.copy(changing = false, customMeal = it.added(asked), offline = it.offline || submitted.offline)
                         }
                     }
                 }
                 .onFailure { e ->
-                    // The window says why: by its fields where the API named them.
+                    // The window says why, by its fields where the API named them; once it is put away, the page does.
                     val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
-                    _state.update { it.copy(changing = false, customMeal = CustomMealSent(refused = refused, error = e.takeIf { refused.isEmpty() })) }
+                    _state.update {
+                        if (asked != mealWindows) it.copy(changing = false, error = e)
+                        else it.copy(changing = false, customMeal = CustomMealSent(refused = refused, error = e.takeIf { refused.isEmpty() }))
+                    }
                     if (e.isPlanChanged() || e.isNotFound()) reload()
                 }
         }
     }
 
+    /** What the window of a meal of one's own is told once the meal [asked] for from it is added: that window is done. */
+    private fun UiState.added(asked: Int): CustomMealSent? = if (asked == mealWindows) CustomMealSent(added = true) else customMeal
+
     /** The window of a meal of one's own put away, or done: what came of the meal goes with it. */
     fun customMealClosed() {
+        mealWindows += 1
         _state.update { it.copy(customMeal = null) }
         closeMealWindow()
     }
@@ -778,19 +805,20 @@ class PlanDetailViewModel @Inject constructor(
      */
     fun addMealOf(date: String, slot: String, of: NewDiaryEntry, replaces: String? = null) {
         if (_state.value.changing || _mealWindow.value.sending) return
+        val asked = mealWindows
         _mealWindow.update { it.copy(sending = true, showProblems = true, refused = emptyMap(), windowError = null) }
         _state.update { it.copy(changing = true, error = null, customMeal = CustomMealSent()) }
         viewModelScope.launch {
             attempt { plans.addMealOf(planId, date, slot, of, replaces) }
                 .onSuccess { answer ->
-                    _mealWindow.update { it.copy(sending = false) }
+                    if (asked == mealWindows) _mealWindow.update { it.copy(sending = false) }
                     _state.update {
                         it.copy(
                             plan = answer.plan,
                             changing = false,
                             rebalance = answer.rebalance.shown(), changed = null, effects = answer.effects,
                             lastSwap = null, changeUndo = answer.undo,
-                            customMeal = CustomMealSent(added = true),
+                            customMeal = it.added(asked),
                         )
                     }
                 }
@@ -800,8 +828,13 @@ class PlanDetailViewModel @Inject constructor(
                     val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
                         .mapKeys { (path, _) -> path.removePrefix("of.") }
                         .filterKeys { it in fields }
-                    _mealWindow.update { it.copy(sending = false, refused = refused, windowError = e.takeIf { refused.isEmpty() }) }
-                    _state.update { it.copy(changing = false, customMeal = null) }
+                    if (asked == mealWindows) {
+                        _mealWindow.update { it.copy(sending = false, refused = refused, windowError = e.takeIf { refused.isEmpty() }) }
+                        _state.update { it.copy(changing = false, customMeal = null) }
+                    } else {
+                        // Its window was put away: the page says it.
+                        _state.update { it.copy(changing = false, error = e) }
+                    }
                     if (e.isPlanChanged()) reload()
                 }
         }
@@ -1188,7 +1221,7 @@ class PlanDetailViewModel @Inject constructor(
 
     private fun ask(mealId: String, how: SwapAsk, seen: List<String>) {
         if (_state.value.offering != null) return
-        viewModelScope.launch {
+        asking = viewModelScope.launch {
             _state.update { it.copy(offering = mealId, error = null) }
             attempt { plans.offerSwap(planId, mealId, how, seen, _state.value.swapWithPantry) }
                 .onSuccess { offer -> _state.update { it.copy(offering = null, offer = offer) } }

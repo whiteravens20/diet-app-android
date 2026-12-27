@@ -76,12 +76,15 @@ class PantryQuestions(
 
     /**
      * "Zdejmij ze spiżarni", "Oddaj do spiżarni", "Oddaj i usuń": once, a press again after a refusal taking only what
-     * is left; the entry goes once its food is back.
+     * is left; the entry goes once its food is back. What was asked for goes on where the window is put away meanwhile:
+     * its answer closes no window opened since, and removes the entry it was of and no other.
      */
     fun confirm() {
         val window = _window.value ?: return
         if (window.sending) return
-        _window.value = window.copy(sending = true, error = null)
+        val sent = window.copy(sending = true, error = null)
+        val removal = remove
+        _window.value = sent
         scope.launch {
             val of = window.of
             val done = attempt {
@@ -94,10 +97,16 @@ class PantryQuestions(
             changed()
             done
                 .onSuccess {
-                    if (window.question == PantryQuestion.REMOVE) remove?.invoke()
-                    close()
+                    if (window.question == PantryQuestion.REMOVE) removal?.invoke()
+                    if (_window.value === sent) close()
                 }
-                .onFailure { e -> _window.value = window.copy(sending = false, error = e) }
+                .onFailure { e ->
+                    // Put away meanwhile, the window comes back to say why, unless another is open.
+                    if (_window.value.let { it == null || it === sent }) {
+                        _window.value = window.copy(sending = false, error = e)
+                        remove = removal
+                    }
+                }
         }
     }
 

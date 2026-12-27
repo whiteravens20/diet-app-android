@@ -271,6 +271,7 @@ class ShoppingViewModel @Inject constructor(
                 selectedPlanId = null,
                 lists = emptyList(),
                 selectedListId = null,
+                generating = false,
                 readError = null,
                 error = null,
             )
@@ -289,7 +290,8 @@ class ShoppingViewModel @Inject constructor(
     }
 
     fun selectPlan(planId: String) {
-        _state.update { it.copy(selectedPlanId = planId, lists = emptyList(), selectedListId = null, readError = null, error = null) }
+        // A list being made of the plan before is not waited for: it is that plan's.
+        _state.update { it.copy(selectedPlanId = planId, lists = emptyList(), selectedListId = null, generating = false, readError = null, error = null) }
         opening = viewModelScope.launch {
             _state.update { it.copy(listLoading = true) }
             val cached = lists.cachedForPlan(planId).newestFirst()
@@ -333,7 +335,8 @@ class ShoppingViewModel @Inject constructor(
 
     /**
      * Makes the list of the chosen plan, or of the days from [fromDate] to [toDate] of it
-     * (yyyy-MM-dd): it stands in the place of the lists that share a day with it, and is shown.
+     * (yyyy-MM-dd): it stands in the place of the lists that share a day with it, and is shown. What comes of it is said
+     * of that plan alone, not of another chosen before the answer.
      */
     fun generate(fromDate: String? = null, toDate: String? = null) {
         val current = _state.value
@@ -344,12 +347,12 @@ class ShoppingViewModel @Inject constructor(
             attempt { lists.generate(planId, fromDate, toDate) }
                 .onSuccess { made ->
                     _state.update {
-                        if (it.selectedPlanId != planId) return@update it.copy(generating = false)
+                        if (it.selectedPlanId != planId) return@update it
                         val others = it.lists.filter { list -> list.id != made.id && !list.meets(made.fromDate, made.toDate) }
                         it.copy(generating = false, lists = (others + made).newestFirst(), selectedListId = made.id)
                     }
                 }
-                .onFailure { e -> _state.update { it.copy(generating = false, error = e) } }
+                .onFailure { e -> _state.update { if (it.selectedPlanId != planId) it else it.copy(generating = false, error = e) } }
         }
     }
 
