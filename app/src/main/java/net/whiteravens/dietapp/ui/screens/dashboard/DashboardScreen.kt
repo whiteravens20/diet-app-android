@@ -229,6 +229,7 @@ fun DashboardScreen(
                                 onOpenPlan,
                                 onNewPlan = { onNewPlan(stats.profile.id) },
                                 onTargetChanged = { viewModel.targetChanged(stats.profile.id) },
+                                weightsChanged = state.weightChanges[stats.profile.id],
                                 carbsLessFibre = rules?.carbsLessFibre?.contains(stats.profile.dietType) == true,
                                 unit = state.unit,
                                 // The pace changed with the choice: the profile and its target are read again.
@@ -339,6 +340,8 @@ private fun ProfileSummary(
     onOpenPlan: (planId: String, card: GrowingCard?) -> Unit,
     onNewPlan: () -> Unit,
     onTargetChanged: () -> Unit,
+    /** Changes with each change of the profile's weights the server has taken; null before the first. */
+    weightsChanged: Int?,
     /** The instance counts the profile's carbohydrate less its fibre (`InstanceRules.carbsLessFibre`): its target is named so. */
     carbsLessFibre: Boolean,
     unit: WeightUnit,
@@ -375,7 +378,7 @@ private fun ProfileSummary(
 
         KeepWeightCard(profile = profile, unit = unit, onDecided = onProfileChanged)
 
-        ExpenditureCard(profileId = profile.id, unit = unit, onDecided = onTargetChanged)
+        ExpenditureCard(profileId = profile.id, unit = unit, onDecided = onTargetChanged, changed = weightsChanged)
 
         water()
 
@@ -392,7 +395,7 @@ private fun ProfileSummary(
             // The plan's figures, the seven days, the split a day aims at and the favourite sets: looked at now and then.
             if (hasPlan) PlanOverviewCard(stats.overview, stats.overviewError, onOpen = onOpenPlan, onNewPlan = onNewPlan)
 
-            WeekSummaryCard(profileId = profile.id)
+            WeekSummaryCard(profileId = profile.id, changed = weightsChanged)
 
             if (target != null) {
                 AppCard {

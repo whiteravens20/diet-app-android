@@ -409,6 +409,31 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun `each change of the weights the server has taken is counted for its profile, for what is worked out from them, and one that waits once it is sent`() {
+        val users = users().also { coEvery { it.me() } returns account("kg") }
+        coEvery { weights.entries(ala.id, any()) } returns listOf(logged, earlier)
+        coEvery { weights.log(ala.id, 80.2) } returns Submitted.Sent(logged.copy(kg = 80.2))
+        coEvery { weights.delete(ala.id, any()) } returns Submitted.Sent(Unit)
+        val model = DashboardViewModel(users, plans, weights, notifications, queue, diary, units, server, pantry)
+        assertEquals(emptyMap<String, Int>(), model.state.value.weightChanges)
+
+        model.typeWeight(ala.id, "80.2")
+        model.logWeight(ala.id)
+        assertEquals(mapOf(ala.id to 1), model.state.value.weightChanges)
+        model.removeLatestWeight(ala.id)
+        assertEquals(mapOf(ala.id to 2), model.state.value.weightChanges)
+
+        val waits = QueuedChange.WeightLogged(ala.id, 80.2, "2026-10-17T07:00:00Z", "key")
+        coEvery { weights.log(ala.id, 80.2) } coAnswers { queue.submit(waits, offline) }
+        model.typeWeight(ala.id, "80.2")
+        model.logWeight(ala.id)
+        assertEquals(mapOf(ala.id to 2), model.state.value.weightChanges)
+
+        runBlocking { queue.drain { } }
+        assertEquals(mapOf(ala.id to 3), model.state.value.weightChanges)
+    }
+
+    @Test
     fun `a weight the API refuses keeps what was typed, with the reason`() {
         val users = users().also { coEvery { it.me() } returns account("kg") }
         val refusal = ApiException(404, "PROFILE_NOT_FOUND", "Profile not found.")

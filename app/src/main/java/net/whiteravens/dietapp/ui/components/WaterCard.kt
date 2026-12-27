@@ -81,6 +81,8 @@ fun WaterCard(
     /** A line with the day's water and its first amount, the rest unfolding under it, unfolded at first where [opened]. */
     short: Boolean = false,
     opened: Boolean = false,
+    /** Told once the server has another amount of the day. */
+    onChanged: () -> Unit = {},
     viewModel: WaterViewModel = hiltViewModel(key = "water-$profileId-$day"),
 ) {
     LaunchedEffect(profileId, day) { viewModel.open(profileId, day) }
@@ -91,6 +93,7 @@ fun WaterCard(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val noteClosed by viewModel.noteClosed.collectAsStateWithLifecycle()
+    LaunchedEffect(state.changes) { if (state.changes > 0) onChanged() }
     WaterCardContent(
         state,
         onAdd = { viewModel.add(it) },

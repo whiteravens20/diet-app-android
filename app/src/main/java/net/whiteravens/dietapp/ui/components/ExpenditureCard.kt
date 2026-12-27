@@ -31,16 +31,18 @@ import kotlin.math.abs
  * what the body seems to use against what the formula says, and the target that would come of it,
  * to accept or put off. A weight changing too fast to go by says so in the account's [unit], with
  * nothing to decide. Nothing in the other states. [onDecided] is told once a decision is saved, so
- * that the profile's target is read again.
+ * that the profile's target is read again. Read again itself when [changed] changes and when shown again.
  */
 @Composable
 fun ExpenditureCard(
     profileId: String,
     unit: WeightUnit,
     onDecided: () -> Unit,
+    changed: Any? = null,
     viewModel: ExpenditureViewModel = hiltViewModel(key = "expenditure-$profileId"),
 ) {
     LaunchedEffect(profileId) { viewModel.open(profileId) }
+    LaunchedEffect(changed) { if (changed != null) viewModel.read() }
     LifecycleResumeEffect(viewModel) {
         viewModel.read()
         onPauseOrDispose {}

@@ -430,12 +430,16 @@ private fun LazyListScope.day(
     val profileId = state.profileId
     val tracksWater = state.profiles.firstOrNull { it.id == profileId }?.waterTracking != false
     if (profileId != null && tracksWater && !state.ahead && !state.tooOld) {
-        item(key = "water") { WaterCard(profileId = profileId, day = state.date, onOpenProfile = { onEditProfile(profileId) }) }
+        item(key = "water") {
+            WaterCard(profileId = profileId, day = state.date, onOpenProfile = { onEditProfile(profileId) }, onChanged = viewModel::waterChanged)
+        }
     }
     // The profile's weeks in sum, from the one before today back a week at a time, folded to one line; read again when
-    // the day shown changes.
+    // the day shown changes, or its water.
     if (profileId != null) {
-        item(key = "week") { WeekSummaryCard(profileId = profileId, weeks = true, changed = state.day, folded = true) }
+        item(key = "week") {
+            WeekSummaryCard(profileId = profileId, weeks = true, changed = state.day?.let { it to state.waterChanges }, folded = true)
+        }
         // The diary of a span as files for a spreadsheet, folded at first.
         item(key = "files") { DiaryFilesCard(profileId = profileId, viewModel = viewModel) }
     }

@@ -158,6 +158,11 @@ class DashboardViewModel @Inject constructor(
         val markFailed: Throwable? = null,
         /** The profile whose day's other portions the last mark had sized again; null where it moved none. */
         val resizedFor: String? = null,
+        /**
+         * How many changes of each profile's weights the server has taken here, by the profile's id: what stands beside
+         * the weights and is worked out from them, the week in sum and the target proposed, is read again with each.
+         */
+        val weightChanges: Map<String, Int> = emptyMap(),
     ) {
         /** The plan's meals of [stats]'s day: as read, with those that wait to be sent over them. */
         fun mealsOf(stats: ProfileStats): List<DiaryPlanMeal> =
@@ -271,7 +276,7 @@ class DashboardViewModel @Inject constructor(
                     _state.update { it.copy(waitingWeights = waiting, offline = it.offline && sent.isEmpty()) }
                     sent.mapNotNull { profileOf(it.change) }.distinct().forEach { profileId ->
                         readWeightsAgain(profileId)
-                        readTargetAgain(profileId)
+                        weightsChanged(profileId)
                     }
                 }
         }
@@ -372,7 +377,7 @@ class DashboardViewModel @Inject constructor(
                     }
                     if (logged != null) {
                         readDaysAgain(profileId)
-                        readTargetAgain(profileId)
+                        weightsChanged(profileId)
                     }
                 }
                 .onFailure { e ->
@@ -420,7 +425,7 @@ class DashboardViewModel @Inject constructor(
                     }
                     if (sent) {
                         readDaysAgain(profileId)
-                        readTargetAgain(profileId)
+                        weightsChanged(profileId)
                     }
                 }
                 .onFailure { e -> changeLog(profileId) { it.copy(removing = false, problem = WeightProblem.RemoveFailed(e)) } }
@@ -447,6 +452,12 @@ class DashboardViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /** A change of [profileId]'s weights reached the server: its targets are read again, and so is what stands beside the weights. */
+    private fun weightsChanged(profileId: String) {
+        _state.update { it.copy(weightChanges = it.weightChanges + (profileId to (it.weightChanges[profileId] ?: 0) + 1)) }
+        readTargetAgain(profileId)
     }
 
     /** [profileId]'s target changed elsewhere (a correction of the real expenditure taken or dropped): it is read again. */

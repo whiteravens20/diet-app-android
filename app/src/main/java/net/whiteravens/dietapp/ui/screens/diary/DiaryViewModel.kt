@@ -158,6 +158,8 @@ class DiaryViewModel @Inject constructor(
         val copied: Copied? = null,
         /** The window that copies another day into this one is open: it closes once the copy is made. */
         val copyOpen: Boolean = false,
+        /** How many times the water of the day shown changed on the server from here: the weeks in sum are read again with each. */
+        val waterChanges: Int = 0,
     ) {
         /** The window that adds an entry, as its dialogs and [EntryWindow] read it. */
         val window: EntryWindowState get() = EntryWindowState(form, scanning, sending, showProblems, refused, windowError)
@@ -472,6 +474,9 @@ class DiaryViewModel @Inject constructor(
     }
 
     private fun UiState.left() = copy(failed = null, rebalance = null, rebalancedPlan = null, effects = null, resizeLeft = null, copied = null)
+
+    /** The day's water changed on the server: the weeks in sum count it. */
+    fun waterChanged() = _state.update { it.copy(waterChanges = it.waterChanges + 1) }
 
     // ── The window that adds an entry ───────────────────────────────────────
 

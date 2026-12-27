@@ -77,6 +77,8 @@ class WaterViewModel @Inject constructor(
         val problem: Problem? = null,
         /** The additions and removals of the day that wait to be sent, in the order they were made. */
         val waiting: List<Waiting> = emptyList(),
+        /** How many times the day's water changed on the server from here: whoever counts the day reads it again. */
+        val changes: Int = 0,
     ) {
         /** The day as shown: as read, with what waits to be sent over it. */
         val shown: WaterDay? get() = read?.let { withWaiting(it, waiting) }
@@ -115,7 +117,7 @@ class WaterViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collect { waiting ->
                     val sent = _state.value.waiting.any { before -> waiting.none { it.id == before.id } }
-                    _state.update { it.copy(waiting = waiting) }
+                    _state.update { it.copy(waiting = waiting, changes = if (sent) it.changes + 1 else it.changes) }
                     // Sent: the server has it, and the day is read as it now is.
                     if (sent) read()
                 }
@@ -157,6 +159,7 @@ class WaterViewModel @Inject constructor(
                             busy = false,
                             typed = if (typed) "" else state.typed,
                             read = (submitted as? Submitted.Sent)?.answer ?: state.read,
+                            changes = if (submitted is Submitted.Sent) state.changes + 1 else state.changes,
                         )
                     }
                 }
@@ -181,7 +184,13 @@ class WaterViewModel @Inject constructor(
             }
             attempt { water.delete(state.profileId, day, last) }
                 .onSuccess { submitted ->
-                    _state.update { it.copy(busy = false, read = (submitted as? Submitted.Sent)?.answer ?: it.read) }
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            read = (submitted as? Submitted.Sent)?.answer ?: it.read,
+                            changes = if (submitted is Submitted.Sent) it.changes + 1 else it.changes,
+                        )
+                    }
                 }
                 .onFailure { error -> _state.update { it.copy(busy = false, problem = Problem.RemoveFailed(error)) } }
         }
