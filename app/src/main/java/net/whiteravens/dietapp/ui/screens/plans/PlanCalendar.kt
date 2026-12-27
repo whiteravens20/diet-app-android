@@ -83,7 +83,8 @@ private val CELL = RoundedCornerShape(6.dp)
 /**
  * The plans of a profile as a calendar: a month at a time, Monday first. A day that a plan holds
  * says what it holds, and choosing it opens its plan at that day; a day that none holds is where a
- * new plan can begin. Each day says in words what its cell shows, to somebody who does not see it.
+ * new plan can begin, once the month is read: until then it says its date alone and begins nothing.
+ * Each day says in words what its cell shows, to somebody who does not see it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -148,6 +149,7 @@ internal fun PlanCalendar(
                             day = day,
                             inMonth = YearMonth.from(date) == calendar.month,
                             isToday = date == today,
+                            known = calendar.known,
                             onClick = { if (day != null) onOpen(day.planId, date) else onStart(date) },
                             modifier = Modifier.weight(1f),
                         )
@@ -200,7 +202,7 @@ internal fun PlanCalendar(
  * One day: its number, ringed when it is today; for a day of a plan, what it holds in kcal (a dash
  * where the plan skips it), the meals eaten and how many more plans hold it. A day more than a tenth
  * off its target is set apart by its frame and ground, which take no room from what it says. A day of the month before or after is told apart by a dashed frame
- * and a quieter colour that can still be read.
+ * and a quieter colour that can still be read. A day without a plan is [known] to be free, or is not read yet and cannot be chosen.
  */
 @Composable
 private fun DayCell(
@@ -208,6 +210,7 @@ private fun DayCell(
     day: PlanCalendarDay?,
     inMonth: Boolean,
     isToday: Boolean,
+    known: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -218,7 +221,7 @@ private fun DayCell(
         day != null -> colors.primary.copy(alpha = 0.4f)
         else -> colors.outlineVariant
     }
-    val spoken = spokenDay(date, day)
+    val spoken = spokenDay(date, day, known)
     val small = MaterialTheme.typography.labelSmall
     val quiet = colors.onSurfaceVariant
     Column(
@@ -233,7 +236,7 @@ private fun DayCell(
                 },
             )
             .then(if (inMonth) Modifier.border(1.dp, frame, CELL) else Modifier.dashedFrame(frame))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = day != null || known, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = spoken }
             .padding(GAP),
         verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -317,9 +320,9 @@ private fun Fitted(text: String, color: Color, weight: FontWeight? = null) {
 
 /** What a day says to somebody who does not see its cell. */
 @Composable
-private fun spokenDay(date: LocalDate, day: PlanCalendarDay?): String {
+private fun spokenDay(date: LocalDate, day: PlanCalendarDay?, known: Boolean): String {
     val name = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", LocalConfiguration.current.locales[0]))
-    if (day == null) return stringResource(R.string.plans_calendar_day_free, name)
+    if (day == null) return if (known) stringResource(R.string.plans_calendar_day_free, name) else name
     val others = day.plans - 1
     val more = if (others > 0) pluralStringResource(R.plurals.plans_calendar_more, others, others) else ""
     if (day.skipped) return stringResource(R.string.plans_calendar_day_skipped, name, more)

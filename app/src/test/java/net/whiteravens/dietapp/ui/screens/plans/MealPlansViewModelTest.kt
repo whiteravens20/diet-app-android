@@ -5,6 +5,7 @@ package net.whiteravens.dietapp.ui.screens.plans
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -226,6 +227,23 @@ class MealPlansViewModelTest {
         assertEquals(next.first().first() to next.last().last(), asked.last())
         assertEquals(month.plusMonths(1), model.state.value.calendar.month)
         assertEquals(setOf(next.first().first().plusDays(7)), model.state.value.calendar.days.keys)
+    }
+
+    @Test
+    fun `a day without a plan is known to be free once its month is read, not while the month before is drawn`() {
+        val next = CompletableDeferred<List<PlanCalendarDay>>()
+        val answers = ArrayDeque(listOf(CompletableDeferred(listOf(calendarDay(LocalDate.now()))), next))
+        coEvery { plans.calendar("ada", any(), any()) } coAnswers { answers.removeFirst().await() }
+        val model = MealPlansViewModel(users, plans)
+        assertTrue(model.state.value.calendar.known)
+
+        model.leaf(1)
+        assertEquals("the month before stays drawn", setOf(LocalDate.now()), model.state.value.calendar.days.keys)
+        assertFalse(model.state.value.calendar.known)
+
+        next.complete(emptyList())
+        assertTrue(model.state.value.calendar.known)
+        assertEquals(emptyMap<LocalDate, PlanCalendarDay>(), model.state.value.calendar.days)
     }
 
     @Test

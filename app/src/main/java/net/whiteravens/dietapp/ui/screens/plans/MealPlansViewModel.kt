@@ -42,10 +42,15 @@ class MealPlansViewModel @Inject constructor(
     data class Calendar(
         val month: YearMonth,
         val days: Map<LocalDate, PlanCalendarDay> = emptyMap(),
+        /** The month [days] were read for: the one before while the next is on its way, null where none was read. */
+        val read: YearMonth? = null,
         val loading: Boolean = true,
         val error: Throwable? = null,
     ) {
         val weeks: List<List<LocalDate>> get() = weeksOf(month)
+
+        /** The plans of this month are read: a day [days] do not hold is free. Until then it is only not known. */
+        val known: Boolean get() = read == month
     }
 
     data class UiState(
@@ -148,7 +153,7 @@ class MealPlansViewModel @Inject constructor(
                 syncedAt = null,
                 error = null,
                 // The month stays; its days were another profile's.
-                calendar = it.calendar.copy(days = emptyMap(), loading = true, error = null),
+                calendar = it.calendar.copy(days = emptyMap(), read = null, loading = true, error = null),
             )
         }
         list(profileId)
@@ -246,7 +251,7 @@ class MealPlansViewModel @Inject constructor(
                 .onSuccess { days ->
                     _state.update {
                         if (it.selectedProfileId != profileId || it.calendar.month != calendar.month) it
-                        else it.copy(calendar = it.calendar.copy(days = days.associateBy(PlanCalendarDay::date), loading = false))
+                        else it.copy(calendar = it.calendar.copy(days = days.associateBy(PlanCalendarDay::date), read = calendar.month, loading = false))
                     }
                 }
                 .onFailure { e ->
