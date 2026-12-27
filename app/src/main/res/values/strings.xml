@@ -2376,6 +2376,8 @@
     <string name="plans_macros_off_chip">Macros off target</string>
     <string name="plans_macros_off_hint">This day\'s share of macronutrients is far from its target. Swapping a meal shows what the new recipe would make of it.</string>
     <string name="plans_macros_lean">Too much %1$s, too little %2$s.</string>
+    <string name="plans_macros_lean_over">Too much %1$s.</string>
+    <string name="plans_macros_lean_under">Too little %1$s.</string>
     <string name="plans_macro_of_protein">protein</string>
     <string name="plans_macro_of_fat">fat</string>
     <string name="plans_macro_of_carbs">carbohydrate</string>

@@ -2849,14 +2849,19 @@ internal fun ProteinShortLine(protein: Double, target: Double, modifier: Modifie
     )
 }
 
-/** What a day off its split holds too much and too little of, and each thing that makes it so with what helps. */
+/** What a day off its split holds too much and too little of, or the one of the two that counts, and each thing that makes it so with what helps. */
 @Composable
 internal fun MacrosOffWhyLines(why: MacrosOffWhy, lessFibre: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Fact(
-            stringResource(R.string.plans_macros_lean, macroOf(why.over, lessFibre), macroOf(why.under, lessFibre)),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        val over = why.over?.let { macroOf(it, lessFibre) }
+        val under = why.under?.let { macroOf(it, lessFibre) }
+        val lean = when {
+            over != null && under != null -> stringResource(R.string.plans_macros_lean, over, under)
+            over != null -> stringResource(R.string.plans_macros_lean_over, over)
+            under != null -> stringResource(R.string.plans_macros_lean_under, under)
+            else -> null
+        }
+        lean?.let { Fact(it, color = MaterialTheme.colorScheme.onSurface) }
         why.causes.forEach { cause -> Fact("• ${causeOf(cause)}") }
     }
 }

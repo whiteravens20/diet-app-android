@@ -2542,6 +2542,8 @@
     <string name="plans_macros_off_chip">Makro poza celem</string>
     <string name="plans_macros_off_hint">Proporcje makroskładników tego dnia są daleko od celu. Zamiana posiłku pokaże, jak zmieni je nowy przepis.</string>
     <string name="plans_macros_lean">Za dużo %1$s, za mało %2$s.</string>
+    <string name="plans_macros_lean_over">Za dużo %1$s.</string>
+    <string name="plans_macros_lean_under">Za mało %1$s.</string>
     <string name="plans_macro_of_protein">białka</string>
     <string name="plans_macro_of_fat">tłuszczu</string>
     <string name="plans_macro_of_carbs">węglowodanów</string>

@@ -2094,9 +2094,13 @@ data class PlanFrozenKeptDto(
     val mostInTwoDays: Int,
 )
 
-/** What a day off its split holds too much ([over]) and too little ([under]) of, and each thing that makes it so. */
+/**
+ * What a day off its split holds too much ([over]) and too little ([under]) of, which of the two its profile's limits
+ * hold against it ([missed]: `both` | `over` | `under`; both from an API that does not say it), and each thing that
+ * makes it so.
+ */
 @Serializable
-data class MacrosOffWhyDto(val over: String, val under: String, val causes: List<MacrosOffCauseDto>)
+data class MacrosOffWhyDto(val over: String, val under: String, val missed: String = "both", val causes: List<MacrosOffCauseDto>)
 
 /** One thing that keeps a day off its split: its [kind], with what that kind names. */
 @Serializable

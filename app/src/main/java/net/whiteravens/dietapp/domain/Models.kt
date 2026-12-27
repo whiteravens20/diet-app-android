@@ -1258,8 +1258,11 @@ data class FrozenKept(
     val mostInTwoDays: Int,
 )
 
-/** What a day off its split holds too much and too little of (`protein` | `fat` | `carbs`), and each thing that makes it so. */
-data class MacrosOffWhy(val over: String, val under: String, val causes: List<MacrosOffCause>)
+/**
+ * What a day off its split holds too much and too little of (`protein` | `fat` | `carbs`), and each thing that makes it
+ * so. Null for the one of the two its profile's limits let be: more than a least, or less than a most.
+ */
+data class MacrosOffWhy(val over: String?, val under: String?, val causes: List<MacrosOffCause>)
 
 /** One thing that keeps a day off its split. */
 sealed interface MacrosOffCause {

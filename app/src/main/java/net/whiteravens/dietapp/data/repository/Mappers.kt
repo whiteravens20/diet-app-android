@@ -742,8 +742,8 @@ private fun PlanThawDto.toDomain() = Thaw(date, mealId, amount)
 
 /** A day's why as the screen says it; a cause of a kind this version does not know is left unsaid, not named as another. */
 fun MacrosOffWhyDto.toDomain() = MacrosOffWhy(
-    over = over,
-    under = under,
+    over = over.takeIf { missed != "under" },
+    under = under.takeIf { missed != "over" },
     causes = causes.mapNotNull { cause ->
         when (cause.kind) {
             "fixed" -> MacrosOffCause.Fixed(cause.share ?: 0)

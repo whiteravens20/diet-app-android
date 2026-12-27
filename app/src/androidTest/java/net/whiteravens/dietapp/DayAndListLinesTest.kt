@@ -124,6 +124,19 @@ class DayAndListLinesTest {
     }
 
     @Test
+    fun aDayOffByALimitAloneSaysTheSideThatCounts() {
+        eye.show {
+            MacrosOffWhyLines(MacrosOffWhy(over = "fat", under = null, causes = emptyList()), lessFibre = false)
+            MacrosOffWhyLines(MacrosOffWhy(over = null, under = "protein", causes = emptyList()), lessFibre = false)
+        }
+
+        eye.check("plans-macros-off-one-side") { language, lines ->
+            val said = if (language == "en") listOf("Too much fat.", "Too little protein.") else listOf("Za dużo tłuszczu.", "Za mało białka.")
+            assertEquals(said, lines.filter { it in said })
+        }
+    }
+
+    @Test
     fun thePacksSayWhatOfThePlansFoodsStaysInTheFreezerAndWhy() {
         val names = mapOf("en" to "Bacon", "pl" to "Boczek")
         eye.show { language ->
