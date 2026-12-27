@@ -24,6 +24,7 @@ import net.whiteravens.dietapp.domain.goalAdvice
 import net.whiteravens.dietapp.ui.common.Bound
 import java.time.LocalDate
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** The unit a body weight is typed and shown in; the API keeps kilograms. */
@@ -202,6 +203,23 @@ data class StandingTyped(val protein: String = "", val fat: String = "", val car
     companion object {
         /** The grams a profile keeps, or empty fields where it keeps none. */
         fun of(grams: MacroGrams?) = grams?.let { StandingTyped(it.protein.toString(), it.fat.toString(), it.carbs.toString()) } ?: StandingTyped()
+
+        /** The most whole grams come to under what they were rounded from, in kcal: half a gram of each of the three. */
+        private const val ROUNDED_AWAY = 9
+
+        /**
+         * What the targets come to [at] the figures as they are, in whole grams, and no less than its energy for their
+         * rounding: carbohydrate takes what that took away. At the least target a body may be given, grams a few kcal
+         * under it would be refused.
+         */
+        fun proposed(at: Nutrition): StandingTyped {
+            val protein = at.protein.roundToInt()
+            val fat = at.fat.roundToInt()
+            val carbs = at.carbs.roundToInt()
+            val short = at.calories - (protein * 4 + fat * 9 + carbs * 4)
+            val taken = if (short > 0 && short < ROUNDED_AWAY) ceil(short / 4).toInt() else 0
+            return StandingTyped(protein.toString(), fat.toString(), (carbs + taken).toString())
+        }
     }
 }
 
@@ -640,14 +658,11 @@ data class ProfileForm(
 
     /**
      * The targets set [now]: grams that stand begin with those typed before, or else with what the targets come to [at]
-     * the figures as they are, in whole grams.
+     * the figures as they are (`StandingTyped.proposed`).
      */
     fun inTargetsWay(now: TargetsWay, at: Nutrition?): ProfileForm = when {
         now == targetsWay -> this
-        now == TargetsWay.GRAMS && standing.empty && at != null -> copy(
-            targetsWay = now,
-            standing = StandingTyped(at.protein.roundToInt().toString(), at.fat.roundToInt().toString(), at.carbs.roundToInt().toString()),
-        )
+        now == TargetsWay.GRAMS && standing.empty && at != null -> copy(targetsWay = now, standing = StandingTyped.proposed(at))
         else -> copy(targetsWay = now)
     }
 

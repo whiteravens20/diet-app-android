@@ -450,19 +450,29 @@ class ProfileFormTest {
         val now = Nutrition(calories = 2200.0, protein = 137.6, fat = 73.3, carbs = 247.4)
 
         val grams = form.inTargetsWay(TargetsWay.GRAMS, now)
-        assertEquals(StandingTyped("138", "73", "247"), grams.standing)
+        // Rounded each by itself they come to 2197 kcal: carbohydrate takes the gram that brings them back to the target.
+        assertEquals(StandingTyped("138", "73", "248"), grams.standing)
         assertTrue(form.choseOtherwise(grams))
         // The target is what they come to; the custom diet's split stays as kept, and is not asked with.
         val asked = grams.question(WeightUnit.KG)!!
-        assertEquals(MacroGrams(138, 73, 247), asked.macroGrams)
+        assertEquals(MacroGrams(138, 73, 248), asked.macroGrams)
         assertNull(asked.customMacroSplit)
-        assertEquals(MacroGrams(138, 73, 247), grams.figures(WeightUnit.KG)!!.macroGrams)
+        assertEquals(MacroGrams(138, 73, 248), grams.figures(WeightUnit.KG)!!.macroGrams)
         assertEquals(split, grams.figures(WeightUnit.KG)!!.customMacroSplit)
         // Grams typed before stay through a way and back.
         val typed = grams.copy(standing = StandingTyped("150", "70", "200"))
         assertEquals(StandingTyped("150", "70", "200"), typed.inTargetsWay(TargetsWay.DIET, now).inTargetsWay(TargetsWay.GRAMS, now).standing)
         // A field that holds no whole number holds the form back.
         assertEquals(setOf(ProfileField.STANDING_FAT), grams.copy(standing = StandingTyped("138", "7,5", "247")).problems(WeightUnit.KG))
+    }
+
+    @Test
+    fun `grams proposed at a target come to it or a few kcal over, never under it for their rounding`() {
+        assertEquals(StandingTyped("84", "41", "124"), StandingTyped.proposed(Nutrition(calories = 1200.0, protein = 84.0, fat = 41.3, carbs = 123.0)))
+        // They come to it as they are, or are far from it for another reason than their rounding.
+        val exact = Nutrition(calories = 1200.0, protein = 75.0, fat = 40.0, carbs = 135.0)
+        assertEquals(StandingTyped("75", "40", "135"), StandingTyped.proposed(exact))
+        assertEquals(StandingTyped("75", "40", "135"), StandingTyped.proposed(exact.copy(calories = 2000.0)))
     }
 
     @Test
