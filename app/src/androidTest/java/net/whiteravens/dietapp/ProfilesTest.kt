@@ -418,7 +418,7 @@ class ProfilesTest {
         val avoided = { Instance.profile(account, profileId).optJSONObject("preferences")?.optJSONArray("excludedIngredientIds")?.length() }
         screen.waitForTheApi { avoided() == 1 }
 
-        // Its kin, the red onion, is offered to avoid as well, and taken.
+        // Its kin are offered to avoid as well. The red onion is taken and leaves the offer; the rest goes with a no.
         val asks = text(R.string.profile_avoided_kin)
         screen.waitForText(asks)
         val kin = hasText(text(R.string.pickers_add_kin, if (polish) "Cebula czerwona" else "Red onion")) and hasClickAction()
@@ -426,6 +426,8 @@ class ProfilesTest {
         screen.keepScreenshot("profiles-the-kin-of-a-food-to-avoid")
         screen.onNode(kin).performClick()
         screen.waitForTheApi { avoided() == 2 }
+        screen.waitUntil(20_000) { screen.onAllNodes(kin).fetchSemanticsNodes().isEmpty() }
+        press(text(R.string.pickers_kin_no))
         screen.waitUntil(20_000) { screen.onAllNodesWithText(asks).fetchSemanticsNodes().isEmpty() }
     }
 
