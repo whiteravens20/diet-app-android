@@ -309,6 +309,43 @@ class DaySettingsViewModelTest {
     }
 
     @Test
+    fun `settings whose answer cannot be had say why in the place of the answer before, until there is one`() = runTest(main) {
+        coEvery { plans.previewDaySettings("plan", "day", training) } throws IOException("no network")
+        val model = opened()
+        runCurrent()
+        assertEquals(noChange, model.state.value.preview)
+
+        model.setKind("training")
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+        assertTrue(model.state.value.previewError is IOException)
+        assertNull(model.state.value.preview)
+        assertFalse(model.state.value.current)
+
+        model.setKind("normal")
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+        assertNull(model.state.value.previewError)
+        assertEquals(noChange, model.state.value.preview)
+    }
+
+    @Test
+    fun `a skipped day refused without what was typed too says why`() = runTest(main) {
+        val own = asItIs.copy(calorieTarget = 100, cookTimeMinutes = 1000)
+        coEvery { plans.previewDaySettings("plan", "day", own.copy(skip = true)) } answers { throw refusal("day-settings-preview-refused") }
+        val model = opened(own)
+        runCurrent()
+
+        model.setKind(DaySettingsViewModel.SKIP)
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+
+        assertFalse(model.state.value.toCorrect)
+        assertTrue(model.state.value.previewError is ApiException)
+        coVerify(exactly = 1) { plans.previewDaySettings("plan", "day", own.copy(skip = true)) }
+    }
+
+    @Test
     fun `a skipped day keeps its kind, to come back as it was`() = runTest(main) {
         val model = opened(training)
         runCurrent()
@@ -316,6 +353,53 @@ class DaySettingsViewModelTest {
         model.setKind(DaySettingsViewModel.SKIP)
 
         assertEquals(training.copy(skip = true), model.state.value.settings)
+    }
+
+    @Test
+    fun `a day is skipped whatever was typed wrong before, the number left as the day has it`() = runTest(main) {
+        val own = asItIs.copy(calorieTarget = 1900)
+        val model = opened(own)
+        runCurrent()
+        model.setTarget("19oo")
+        assertTrue(model.state.value.toCorrect)
+
+        model.setKind(DaySettingsViewModel.SKIP)
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+
+        assertFalse(model.state.value.toCorrect)
+        assertEquals(own.copy(skip = true), asked.last())
+        assertTrue(model.state.value.current)
+        // What was typed is there again with the field.
+        model.setKind("normal")
+        assertEquals("19oo", model.state.value.target)
+        assertTrue(model.state.value.toCorrect)
+    }
+
+    @Test
+    fun `a number the API refuses of a skipped day is left as the day has it, and the day asked about again`() = runTest(main) {
+        val typed = asItIs.copy(skip = true, calorieTarget = 100, cookTimeMinutes = 1000)
+        coEvery { plans.previewDaySettings("plan", "day", typed) } answers {
+            asked += thirdArg<DaySettings>()
+            throw refusal("day-settings-preview-refused")
+        }
+        val model = opened()
+        runCurrent()
+        asked.clear()
+
+        model.setTarget("100")
+        model.setCookTime("1000")
+        model.setKind(DaySettingsViewModel.SKIP)
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+
+        assertEquals(listOf(typed, asItIs.copy(skip = true)), asked)
+        assertFalse(model.state.value.toCorrect)
+        assertTrue(model.state.value.current)
+        coEvery { plans.applyDaySettings("plan", "day", asItIs.copy(skip = true), 7, null) } returns mockk<MealPlan>()
+        model.save()
+        runCurrent()
+        coVerify(exactly = 1) { plans.applyDaySettings("plan", "day", asItIs.copy(skip = true), 7, null) }
     }
 
     @Test

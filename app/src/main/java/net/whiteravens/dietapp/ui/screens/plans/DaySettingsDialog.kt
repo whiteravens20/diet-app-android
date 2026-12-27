@@ -89,7 +89,6 @@ fun DaySettingsDialog(
     // earlier opening on the same day is not handed back before the state on the screen catches up.
     LaunchedEffect(state.saved) { viewModel.state.value.let { now -> now.saved?.let { onSaved(it, now.savedCause) } } }
     LaunchedEffect(state.stale) { if (viewModel.state.value.stale) onStale() }
-    val skipped = state.kind == DaySettingsViewModel.SKIP
 
     ScreenDialog(onDismiss) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +111,7 @@ fun DaySettingsDialog(
                 // What each kind does to the day's target: under the choice, for whoever asks.
                 var kindsOpen by rememberSaveable { mutableStateOf(false) }
                 HowItWorks(stringResource(R.string.plans_settings_kind_hint), kindsOpen) { kindsOpen = it }
-                if (!skipped) {
+                if (!state.skipped) {
                     ChoiceField(
                         label = stringResource(R.string.plans_settings_meal_count),
                         options = DaySettingsViewModel.MEAL_COUNTS,
@@ -126,7 +125,7 @@ fun DaySettingsDialog(
                         label = stringResource(R.string.plans_settings_own_target),
                         optional = true,
                         hint = stringResource(R.string.plans_settings_own_target_hint),
-                        problem = numberProblem(state.targetNotWhole, state.refused["calorieTarget"]),
+                        problem = numberProblem(state.targetNotWhole, state.refused[DaySettingsViewModel.TARGET]),
                         keyboardType = KeyboardType.Number,
                     )
                     FormField(
@@ -135,7 +134,7 @@ fun DaySettingsDialog(
                         label = stringResource(R.string.plans_settings_cook_time),
                         optional = true,
                         hint = stringResource(R.string.plans_settings_cook_time_hint),
-                        problem = numberProblem(state.cookTimeNotWhole, state.refused["cookTimeBudgetMinutes"]),
+                        problem = numberProblem(state.cookTimeNotWhole, state.refused[DaySettingsViewModel.COOK_TIME]),
                         keyboardType = KeyboardType.Number,
                     )
                     CheckRow(
@@ -149,12 +148,12 @@ fun DaySettingsDialog(
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val preview = state.preview
                     when {
-                        state.settings == null || state.refused.isNotEmpty() -> Note(stringResource(R.string.plans_settings_fix_fields))
+                        state.toCorrect -> Note(stringResource(R.string.plans_settings_fix_fields))
                         preview == null && state.previewError != null -> ErrorBanner(errorMessage(state.previewError!!))
                         preview == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                         else -> Column(Modifier.alpha(if (state.current) 1f else 0.6f).saidByItself(preview), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val spreading = state.spread && (preview.short?.days ?: 0) > 0
-                            Outcome(preview, skipped, state.week?.takeIf { it.uneven }, state.unit, spreading, carbsLessFibre = day.countedCarbs != null)
+                            Outcome(preview, state.skipped, state.week?.takeIf { it.uneven }, state.unit, spreading, carbsLessFibre = day.countedCarbs != null)
                             if (!preview.unchanged) CookingNote(preview.cooking, state.only, onOnly = viewModel::setOnly)
                             preview.short?.takeIf { it.days > 0 }?.let { short -> SpreadBox(short, state.spread, onSpread = viewModel::setSpread) }
                         }

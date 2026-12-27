@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.repository.MealPlanRepository
@@ -70,7 +71,7 @@ class DaySettingsViewModel @Inject constructor(
         val spread: Boolean = true,
         /** Why the preview could not be had, where it was not for the fields the API refused. */
         val previewError: Throwable? = null,
-        /** The fields the API refused, by the path it names them by (`calorieTarget`, `cookTimeBudgetMinutes`). */
+        /** The fields the API refused, by the path it names them by ([TARGET], [COOK_TIME]). */
         val refused: Map<String, FieldRefusal> = emptyMap(),
         val saving: Boolean = false,
         val error: Throwable? = null,
@@ -83,22 +84,33 @@ class DaySettingsViewModel @Inject constructor(
         /** A save was refused as the plan had changed: it is to be read anew. */
         val stale: Boolean = false,
     ) {
-        /** The settings on the screen, or null while a field holds what is no whole number. */
+        /**
+         * The settings on the screen, or null while a field holds what is no whole number. A day that is skipped shows no
+         * field to correct: a number typed wrong before, or refused by the API, stays as the day has it.
+         */
         val settings: DaySettings?
             get() {
                 val start = start ?: return null
-                if (targetNotWhole || cookTimeNotWhole) return null
-                val own = target.typed()!!
-                val minutes = cookTime.typed()!!
+                val own = usable(target, TARGET, start.calorieTarget) ?: return null
+                val minutes = usable(cookTime, COOK_TIME, start.cookTimeMinutes) ?: return null
                 return DaySettings(
-                    dayType = if (kind == SKIP) start.dayType else kind,
-                    skip = kind == SKIP,
+                    dayType = if (skipped) start.dayType else kind,
+                    skip = skipped,
                     mealCount = mealCount,
                     calorieTarget = own.value,
                     cookTimeMinutes = minutes.value,
                     useUpBy = useUpBy,
                 )
             }
+
+        val skipped: Boolean get() = kind == SKIP
+
+        /** What a field gives the settings: null where it has to be corrected first. */
+        private fun usable(typed: String, field: String, asTheDayHas: Int?): Typed? =
+            if (skipped && field in refused) Typed(asTheDayHas) else typed.typed() ?: Typed(asTheDayHas).takeIf { skipped }
+
+        /** A field on the screen has to be corrected before anything can be asked or saved. */
+        val toCorrect: Boolean get() = settings == null || (!skipped && refused.isNotEmpty())
 
         /** Whether the typed target, or the typed minutes, is no whole number; an empty field is none. The API says what it takes. */
         val targetNotWhole: Boolean get() = target.typed() == null
@@ -138,7 +150,12 @@ class DaySettingsViewModel @Inject constructor(
         }
     }
 
-    fun setKind(kind: String) = edit { it.copy(kind = kind) }
+    fun setKind(kind: String) {
+        // What was refused stays so under another kind: a skipped day goes without it.
+        val refused = _state.value.refused
+        edit(refused) { it.copy(kind = kind) }
+    }
+
     fun setMealCount(count: Int) = edit { it.copy(mealCount = count) }
     fun setTarget(typed: String) = edit { it.copy(target = typed) }
     fun setCookTime(typed: String) = edit { it.copy(cookTime = typed) }
@@ -184,8 +201,8 @@ class DaySettingsViewModel @Inject constructor(
         }
     }
 
-    private fun edit(change: (UiState) -> UiState) {
-        _state.update { change(it).copy(current = false, inTheWay = null, error = null, refused = emptyMap()) }
+    private fun edit(refused: Map<String, FieldRefusal> = emptyMap(), change: (UiState) -> UiState) {
+        _state.update { change(it).copy(current = false, inTheWay = null, error = null, refused = refused) }
         ask(pause = true)
     }
 
@@ -198,11 +215,21 @@ class DaySettingsViewModel @Inject constructor(
             if (pause) delay(PAUSE_MILLIS)
             attempt { plans.previewDaySettings(current.planId, current.dayId, asked) }
                 .onSuccess { preview ->
-                    _state.update { if (it.settings == asked) it.copy(preview = preview, current = true, previewError = null, refused = emptyMap()) else it }
+                    _state.update {
+                        if (it.settings != asked) it
+                        // Of a skipped day, what was refused before stays left out of what was asked.
+                        else it.copy(preview = preview, current = true, previewError = null, refused = if (it.skipped) it.refused else emptyMap())
+                    }
                 }
                 .onFailure { e ->
+                    if (_state.value.settings != asked) return@onFailure
                     val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
-                    _state.update { if (it.settings == asked) it.copy(previewError = e.takeIf { refused.isEmpty() }, refused = refused) else it }
+                    val now = _state.updateAndGet { it.copy(refused = refused) }
+                    // A skipped day goes without the number refused, and is asked about again; with none left to go, it says why.
+                    if (now.skipped && now.settings != asked) return@onFailure ask(pause = false)
+                    val why = e.takeIf { refused.isEmpty() || now.skipped }
+                    // Said in the place of the answer to the settings before, which would stand there without a word.
+                    _state.update { it.copy(previewError = why, preview = it.preview.takeIf { why == null }) }
                 }
         }
     }
@@ -248,6 +275,10 @@ class DaySettingsViewModel @Inject constructor(
 
         /** The numbers of meals a day can have. */
         val MEAL_COUNTS = listOf(2, 3, 4, 5)
+
+        /** The fields by the path the API names them by. */
+        const val TARGET = "calorieTarget"
+        const val COOK_TIME = "cookTimeBudgetMinutes"
 
         /** How long the typing has to pause before the API is asked. */
         const val PAUSE_MILLIS = 300L
