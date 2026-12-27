@@ -267,11 +267,13 @@ class ProfileFormViewModel @Inject constructor(
                         offline = true
                         return@onFailure
                     }
-                    refusedOne = true
                     val named = (e as? ApiException)?.fieldRefusals.orEmpty()
                         .mapKeys { (path, _) -> if (preferencesRoute) "preferences.$path" else path }
+                    // Of a field changed since, or gone from the form, what was refused is no longer asked for.
+                    fun still(form: ProfileForm) = ProfileRefusals.of(named, now.form).after(now.form, form)
+                    if (named.isEmpty() || !still(_state.value.form).none) refusedOne = true
                     _state.update {
-                        val answer = ProfileRefusals.of(named, it.form)
+                        val answer = still(it.form)
                         it.copy(
                             refusals = it.refusals.copy(fields = it.refusals.fields + answer.fields, kinds = it.refusals.kinds + answer.kinds),
                             error = e.takeIf { named.isEmpty() || answer.elsewhere.isNotEmpty() },
@@ -452,11 +454,11 @@ class ProfileFormViewModel @Inject constructor(
                             it.copy(saving = false, error = e)
                         } else {
                             val step = STEPS.indexOfFirst { fields -> refusals.fields.keys.any { field -> field in fields } }
-                            // What the form has no field for is said as well.
+                            // What the form has no field for, or shows none of, is said as well.
                             it.copy(
                                 saving = false,
                                 refusals = refusals,
-                                error = e.takeIf { refusals.elsewhere.isNotEmpty() },
+                                error = e.takeIf { refusals.elsewhere.isNotEmpty() || refusals.fields.keys.any { field -> !form.shows(field) } },
                                 step = if (step != -1 && step < it.step) step else it.step,
                             )
                         }

@@ -9,6 +9,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -505,6 +506,76 @@ class ProfileFormViewModelTest {
         coVerify(exactly = 0) { profiles.change(first.id, any(), setOf("age")) }
         assertEquals(setOf(ProfileField.AGE), model.state.value.marks.notNumbers)
         assertEquals(Autosave.NOT_SAVED, model.state.value.autosave)
+    }
+
+    /** The API's refusal of one field, by its path. */
+    private fun tooSmall(path: String) =
+        ApiException(400, "VALIDATION_FAILED", "Request payload failed validation.", listOf(ApiErrorIssueDto(path, "Too small", "too_small", minimum = 20.0, inclusive = true)))
+
+    @Test
+    fun `what was refused or typed wrong in a field that has left the form holds nothing back, and leaving asks nothing`() = runTest(main) {
+        val (model, first) = editing()
+        coEvery { profiles.change(first.id, any(), setOf("macroGrams")) } throws tooSmall("macroGrams.protein")
+
+        // Grams the API refuses, and then the diet's way: their fields are gone.
+        model.edit { it.copy(targetsWay = TargetsWay.GRAMS, standing = StandingTyped("5", "60", "200")) }
+        runCurrent()
+        assertEquals(setOf(ProfileField.STANDING_PROTEIN), model.state.value.refusals.fields.keys)
+        assertEquals(Autosave.NOT_SAVED, model.state.value.autosave)
+        model.edit { it.copy(targetsWay = TargetsWay.DIET) }
+        runCurrent()
+        assertEquals(ProfileRefusals(), model.state.value.refusals)
+        assertEquals(Autosave.SAVED, model.state.value.autosave)
+
+        // A limit that is no number, and then the diary alone, which has no use for one.
+        model.edit { it.copy(limits = it.limits.copy(kindPerDay = "two")) }
+        model.keep()
+        runCurrent()
+        assertEquals(Autosave.NOT_SAVED, model.state.value.autosave)
+        model.edit { it.copy(diaryOnly = true) }
+        runCurrent()
+        assertEquals(emptySet<ProfileField>(), model.state.value.marks.notNumbers)
+        assertEquals(Autosave.SAVED, model.state.value.autosave)
+
+        model.leave()
+        runCurrent()
+        assertTrue(model.state.value.left)
+        assertFalse(model.state.value.askLeaving)
+    }
+
+    @Test
+    fun `a refusal that comes once its field has left the form is not said`() = runTest(main) {
+        val (model, first) = editing()
+        val answer = CompletableDeferred<ProfileDetails>()
+        coEvery { profiles.change(first.id, any(), setOf("macroGrams")) } coAnswers { answer.await() }
+        model.edit { it.copy(targetsWay = TargetsWay.GRAMS, standing = StandingTyped("5", "60", "200")) }
+        runCurrent()
+        assertEquals(Autosave.SAVING, model.state.value.autosave)
+
+        model.edit { it.copy(targetsWay = TargetsWay.DIET) }
+        answer.completeExceptionally(tooSmall("macroGrams.protein"))
+        runCurrent()
+
+        assertEquals(ProfileRefusals(), model.state.value.refusals)
+        assertEquals(Autosave.SAVED, model.state.value.autosave)
+    }
+
+    @Test
+    fun `the custom diet's split is kept after protein per kilogram was refused, once the split is the way again`() = runTest(main) {
+        val kept = mutableListOf<ProfileDetails>()
+        val (model, first) = editing(kept)
+        coEvery { profiles.change(first.id, match { it.customProteinPerKg == 0.1 }, match { "customProteinPerKg" in it }) } throws tooSmall("customProteinPerKg")
+        model.edit { it.copy(dietType = "custom", own = it.own.copy(way = OwnWay.PER_KG, perKg = "0.1")) }
+        runCurrent()
+        assertEquals(setOf(ProfileField.PER_KG), model.state.value.refusals.fields.keys)
+
+        model.edit { it.copy(own = it.own.inWay(OwnWay.SPLIT)) }
+        runCurrent()
+
+        assertEquals("custom", kept.last().figures.dietType)
+        assertNull(kept.last().figures.customProteinPerKg)
+        assertEquals(model.state.value.form.own.split(), kept.last().figures.customMacroSplit)
+        assertEquals(Autosave.SAVED, model.state.value.autosave)
     }
 
     @Test

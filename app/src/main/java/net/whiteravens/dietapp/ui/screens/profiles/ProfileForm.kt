@@ -142,6 +142,9 @@ enum class ProfileField(val path: String) {
 
         /** The fields of the custom diet's targets, whichever way they are typed in. */
         val OWN = setOf(SPLIT, SPLIT_PROTEIN, SPLIT_FAT, SPLIT_CARBS, PER_KG, GRAMS_PROTEIN, GRAMS_FAT, GRAMS_CARBS)
+
+        /** The planner's fields, out of sight in a profile that keeps the diary alone. */
+        val PLANNERS = setOf(CONSECUTIVE_DAYS, TIMES_PER_WEEK, KIND_PER_DAY, KIND_PER_WEEK, PANTRY_COOL_DOWN)
     }
 }
 
@@ -366,26 +369,37 @@ data class ProfileForm(
     val keptWaterTargetMl: Int? = DEFAULT_WATER_TARGET_ML,
     val keptWaterReminders: Boolean = false,
 ) {
-    /** The fields that hold no number where one is needed, or what is no whole number; an empty one that may be empty is none. */
+    /**
+     * Whether the form shows [field] as it is set now. What is out of sight keeps what the profile has and holds nothing
+     * back: there is no field to correct.
+     */
+    fun shows(field: ProfileField): Boolean = when (field) {
+        ProfileField.WATER_TARGET -> waterTracking
+        in ProfileField.STANDING_FIELDS -> targetsWay == TargetsWay.GRAMS
+        in ProfileField.OWN -> targetsWay == TargetsWay.DIET && dietType == "custom" && field in own.fields
+        in ProfileField.PLANNERS -> !diaryOnly
+        else -> true
+    }
+
+    /** The fields shown that hold no number where one is needed, or what is no whole number; an empty one that may be empty is none. */
     fun problems(unit: WeightUnit): Set<ProfileField> = buildSet {
         addAll(questionProblems(unit))
         if (targetWeight.isNotBlank() && weightKg(targetWeight, keptTargetWeightKg, unit) == null) add(ProfileField.TARGET_WEIGHT)
-        // Out of sight while water is not tracked, the target holds nothing back.
-        if (waterTracking && !waterTarget.emptyOrWhole()) add(ProfileField.WATER_TARGET)
+        if (!waterTarget.emptyOrWhole()) add(ProfileField.WATER_TARGET)
         if (limits.consecutiveDays.trim().toIntOrNull() == null) add(ProfileField.CONSECUTIVE_DAYS)
         if (limits.timesPerWeek.trim().toIntOrNull() == null) add(ProfileField.TIMES_PER_WEEK)
         if (!limits.kindPerDay.emptyOrWhole()) add(ProfileField.KIND_PER_DAY)
         if (!limits.kindPerWeek.emptyOrWhole()) add(ProfileField.KIND_PER_WEEK)
         if (limits.pantryCoolDown.trim().toIntOrNull() == null) add(ProfileField.PANTRY_COOL_DOWN)
         LabelLimit.entries.forEach { limit -> labels.getValue(limit).let { if (it.on && it.grams.number() == null) add(limit.field) } }
-    }
+    }.filterTo(mutableSetOf(), ::shows)
 
     /** The body's weight the form holds, in kilograms; null while it holds no number. */
     fun bodyWeightKg(unit: WeightUnit): Double? = weightKg(weight, keptWeightKg, unit)
 
-    /** The kinds of protein whose row holds what is no whole number, with the parts that do. */
+    /** The kinds of protein whose row holds what is no whole number, with the parts that do; none while the rows are out of sight. */
     fun kindProblems(): Map<String, Set<KindPart>> =
-        limits.kindLimits.associate { it.kind to it.notWhole }.filterValues { it.isNotEmpty() }
+        if (diaryOnly) emptyMap() else limits.kindLimits.associate { it.kind to it.notWhole }.filterValues { it.isNotEmpty() }
 
     /** Those among the fields a calorie target is worked out from that hold no number, or no whole number. */
     private fun questionProblems(unit: WeightUnit): Set<ProfileField> = buildSet {
@@ -473,8 +487,12 @@ data class ProfileForm(
         )
     }
 
-    /** The limits the form holds, or null while a field of them holds no whole number. An exception with neither number is left out. */
+    /**
+     * The limits the form holds, or null while a field of them holds no whole number; one out of sight is then a new
+     * profile's own. An exception with neither number is left out.
+     */
     fun planLimits(): PlanLimits? {
+        if (diaryOnly) return keepableLimits(ProfileChoices.FIRST_LIMITS)
         val typed = limits
         if (!typed.kindPerDay.emptyOrWhole() || !typed.kindPerWeek.emptyOrWhole() || typed.kindLimits.any { it.notWhole.isNotEmpty() }) return null
         return PlanLimits(
@@ -762,15 +780,24 @@ data class ProfileRefusals(
     fun with(answer: ProfileRefusals, of: Set<ProfileField>): ProfileRefusals =
         copy(fields = fields.filterKeys { it !in of } + answer.fields.filterKeys { it in of })
 
-    /** What is left of them once the form is [now] as it was [before]: a field changed since is no longer refused. */
+    /**
+     * What is left of them once the form is [now] as it was [before]: a field changed since is no longer refused, nor
+     * is one the form shows no more.
+     */
     fun after(before: ProfileForm, now: ProfileForm): ProfileRefusals = copy(
-        fields = fields.filterKeys { field -> before.valueOf(field) == now.valueOf(field) },
-        kinds = kinds.mapValues { (kind, parts) ->
-            val then = before.limits.kindLimits.find { it.kind == kind }
-            val row = now.limits.kindLimits.find { it.kind == kind }
-            parts.filterKeys { part -> then != null && row != null && then.valueOf(part) == row.valueOf(part) }
-        }.filterValues { it.isNotEmpty() },
+        fields = fields.filterKeys { field -> before.valueOf(field) == now.valueOf(field) && (now.shows(field) || !before.shows(field)) },
+        kinds = if (now.diaryOnly && !before.diaryOnly) {
+            emptyMap()
+        } else {
+            kinds.mapValues { (kind, parts) ->
+                val then = before.limits.kindLimits.find { it.kind == kind }
+                val row = now.limits.kindLimits.find { it.kind == kind }
+                parts.filterKeys { part -> then != null && row != null && then.valueOf(part) == row.valueOf(part) }
+            }.filterValues { it.isNotEmpty() }
+        },
     )
+
+    val none: Boolean get() = fields.isEmpty() && kinds.isEmpty() && elsewhere.isEmpty()
 
     companion object {
         private val KIND_PATH = Regex("""(?:preferences\.)?kindLimits\.(\d+)\.(\w+)""")

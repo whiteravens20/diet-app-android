@@ -79,6 +79,16 @@ data class OwnTargetsTyped(
     /** Protein per kilogram where it is the way; null for the split's, and while it is no number. */
     fun perKgValue(): Double? = if (way == OwnWay.PER_KG) perKg.number() else null
 
+    /** The fields the way is typed in, with the split as a whole where it is the way. */
+    val fields: Set<ProfileField>
+        get() = when (way) {
+            OwnWay.SPLIT -> when (unit) {
+                SplitUnit.PERCENT -> setOf(ProfileField.SPLIT, ProfileField.SPLIT_PROTEIN, ProfileField.SPLIT_FAT, ProfileField.SPLIT_CARBS)
+                SplitUnit.GRAMS -> setOf(ProfileField.SPLIT, ProfileField.GRAMS_PROTEIN, ProfileField.GRAMS_FAT, ProfileField.GRAMS_CARBS)
+            }
+            OwnWay.PER_KG -> setOf(ProfileField.PER_KG, ProfileField.SPLIT_FAT)
+        }
+
     /** The fields of the way that hold no number where one is needed. */
     val notNumbers: Set<ProfileField>
         get() = when (way) {

@@ -664,6 +664,47 @@ class ProfileFormTest {
     }
 
     @Test
+    fun `a field typed wrong is a problem while the form shows it alone, and a refusal of it goes with it`() {
+        val custom = filled.copy(dietType = "custom")
+        fun own(change: (OwnTargetsTyped) -> OwnTargetsTyped): (ProfileForm) -> ProfileForm = { it.copy(own = change(it.own)) }
+        class Case(val field: ProfileField, val shown: ProfileForm, val hide: (ProfileForm) -> ProfileForm)
+        val cases = listOf(
+            Case(ProfileField.WATER_TARGET, filled.copy(waterTarget = "2,5")) { it.copy(waterTracking = false) },
+            Case(ProfileField.STANDING_FAT, filled.copy(targetsWay = TargetsWay.GRAMS, standing = StandingTyped("120", "x", "200"))) { it.copy(targetsWay = TargetsWay.DIET) },
+            Case(ProfileField.SPLIT_CARBS, custom.copy(own = custom.own.copy(percent = SplitTyped("25", "30", "x")))) { it.copy(dietType = "vegan") },
+            Case(ProfileField.SPLIT_CARBS, custom.copy(own = custom.own.copy(percent = SplitTyped("25", "30", "x")))) { it.copy(targetsWay = TargetsWay.GRAMS, standing = StandingTyped("120", "60", "200")) },
+            Case(ProfileField.SPLIT_PROTEIN, custom.copy(own = custom.own.copy(percent = SplitTyped("x", "30", "45"))), own { it.copy(unit = SplitUnit.GRAMS, grams = SplitTyped("120", "60", "200")) }),
+            Case(ProfileField.PER_KG, custom.copy(own = custom.own.copy(way = OwnWay.PER_KG, perKg = "x")), own { it.copy(way = OwnWay.SPLIT) }),
+            Case(ProfileField.TIMES_PER_WEEK, filled.copy(limits = filled.limits.copy(timesPerWeek = "x"))) { it.copy(diaryOnly = true) },
+            Case(ProfileField.KIND_PER_WEEK, filled.copy(limits = filled.limits.copy(kindPerWeek = "x"))) { it.copy(diaryOnly = true) },
+        )
+        for (case in cases) {
+            val (field, shown) = case.field to case.shown
+            val hidden = case.hide(shown)
+            assertEquals("$field shown", setOf(field), shown.problems(WeightUnit.KG))
+            assertEquals("$field hidden", emptySet<ProfileField>(), hidden.problems(WeightUnit.KG))
+            assertTrue("$field sent without it", hidden.figures(WeightUnit.KG) != null && hidden.planLimits() != null)
+            val refused = ProfileRefusals(mapOf(field to FieldRefusal.TooSmall(1.0, inclusive = true)))
+            assertEquals("$field refused while shown", refused, refused.after(shown, shown.copy(name = "Ala")))
+            assertEquals("$field refused and hidden", ProfileRefusals(), refused.after(shown, hidden))
+        }
+    }
+
+    @Test
+    fun `the exceptions of kinds of protein are judged while the plans are the profile's use alone, and a new one that keeps the diary alone begins with the first limits`() {
+        val typed = filled.copy(limits = filled.limits.copy(consecutiveDays = "x", timesPerWeek = "4", kindLimits = listOf(KindLimitTyped("fish", perWeek = "x"))))
+        assertEquals(mapOf("fish" to setOf(KindPart.WEEK)), typed.kindProblems())
+        assertNull(typed.planLimits())
+
+        val diary = typed.copy(diaryOnly = true)
+        assertEquals(emptyMap<String, Set<KindPart>>(), diary.kindProblems())
+        assertEquals(ProfileChoices.FIRST_LIMITS.copy(maxTimesPerWeekSameMeal = 4), diary.planLimits())
+        val refused = ProfileRefusals(kinds = mapOf("fish" to mapOf(KindPart.WEEK to FieldRefusal.TooBig(21.0, inclusive = true))))
+        assertEquals(refused, refused.after(typed, typed))
+        assertEquals(ProfileRefusals(), refused.after(typed, diary))
+    }
+
+    @Test
     fun `the question of what figures come to leaves out the name, the target weight and the limits, and says the risk acknowledged only where the box shows`() {
         val untitled = filled.copy(name = "", targetWeight = "heavy", limits = LimitsTyped("x", "0", "0", "0", emptyList(), "99"))
 
