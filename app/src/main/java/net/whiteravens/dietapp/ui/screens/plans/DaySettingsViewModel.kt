@@ -260,7 +260,14 @@ class DaySettingsViewModel @Inject constructor(
                     val changed = e is ApiException && e.code == "PLAN_CHANGED"
                     val refused = (e as? ApiException)?.fieldRefusals.orEmpty()
                     _state.update {
-                        it.copy(saving = false, inTheWay = needed, error = e.takeIf { needed == null && refused.isEmpty() }, stale = changed, refused = refused)
+                        it.copy(
+                            saving = false,
+                            // The limits stood in the way of the settings saved: of others chosen since they say nothing.
+                            inTheWay = needed?.takeIf { _ -> it.settings == settings },
+                            error = e.takeIf { needed == null && refused.isEmpty() },
+                            stale = changed,
+                            refused = refused,
+                        )
                     }
                     if (changed) ask(pause = false)
                 }

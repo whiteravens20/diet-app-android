@@ -6,6 +6,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -456,6 +457,29 @@ class DaySettingsViewModelTest {
         runCurrent()
 
         coVerify(exactly = 1) { plans.applyDaySettings("plan", "day", training, 7, listOf("cook_time", "same_day")) }
+    }
+
+    @Test
+    fun `the limits that stood in the way are offered for the settings saved alone, not for others chosen since`() = runTest(main) {
+        val refusal = ApiException(422, "PLAN_NEEDS_RELAXATION", "The plan cannot be filled inside its limits.")
+        every { plans.relaxationNeeded(refusal) } returns RelaxationNeeded(listOf("cook_time"), emptyList())
+        val answer = CompletableDeferred<MealPlan>()
+        coEvery { plans.applyDaySettings("plan", "day", training, 7, null) } coAnswers { answer.await() }
+        val model = opened()
+        runCurrent()
+        model.setKind("training")
+        advanceTimeBy(DaySettingsViewModel.PAUSE_MILLIS * 2)
+        runCurrent()
+        model.save()
+        runCurrent()
+
+        model.setKind("rest")
+        answer.completeExceptionally(refusal)
+        runCurrent()
+
+        assertFalse(model.state.value.saving)
+        assertNull(model.state.value.inTheWay)
+        assertNull("the refusal was of the limits, no error", model.state.value.error)
     }
 
     @Test
