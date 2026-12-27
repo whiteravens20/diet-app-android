@@ -523,7 +523,7 @@ data class AiTestConnectionRequest(
 )
 
 /**
- * Whether the provider answered, the models it lists (none for Anthropic), and what it said where it did
+ * Whether the provider answered, the models it lists, and what it said where it did
  * not; and, for OpenRouter under the choice of no retention, the providers of the model that keep no data,
  * null where that was not asked or could not be read.
  */
