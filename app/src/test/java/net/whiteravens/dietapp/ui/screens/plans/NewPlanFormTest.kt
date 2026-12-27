@@ -178,6 +178,17 @@ class NewPlanFormTest {
     }
 
     @Test
+    fun `a meal locked by hand is left out while the plan has fewer meals than when it was picked, and comes back with them`() {
+        val day = DayDraft(lockSlot = "snack", lockRecipeId = "nuts")
+
+        assertEquals(mapOf("snack" to "nuts"), day.locks(sets, planMealCount = 4, mealSlots))
+        assertEquals(emptyMap<String, String>(), day.locks(sets, planMealCount = 3, mealSlots))
+        assertNull(day.lockAmong(mealSlots.getValue(3)))
+        // The day's own number of meals goes before the plan's.
+        assertEquals(mapOf("snack" to "nuts"), day.copy(mealCount = 5).locks(sets, planMealCount = 3, mealSlots))
+    }
+
+    @Test
     fun `what the plan is made for where it differs from the profile is sent, and the plan's meals decide a day's locks`() {
         val chosen = form.copy(
             durationDays = "3",

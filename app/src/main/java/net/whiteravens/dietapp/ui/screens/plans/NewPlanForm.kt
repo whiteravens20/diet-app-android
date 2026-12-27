@@ -58,6 +58,9 @@ data class DayDraft(
 ) {
     val skipped: Boolean get() = kind == "skip"
 
+    /** The meal locked by hand on a day that has [meals]: none while the plan was given fewer since, and the same again once it has it back. */
+    fun lockAmong(meals: List<String>): String? = lockSlot?.takeIf { it in meals }
+
     /** The fields that hold what is no whole number; a skipped day shows no field, and none of its fields counts. */
     fun problems(): Set<DayField> = if (skipped) emptySet() else buildSet {
         if (!calorieTarget.emptyOrWhole()) add(DayField.CALORIE_TARGET)
@@ -76,7 +79,8 @@ data class DayDraft(
         val set = sets.find { it.id == setId }
         val locked = LinkedHashMap<String, String>()
         for (meal in meals) set?.slots?.get(meal)?.let { locked[meal] = it }
-        if (lockSlot != null && lockRecipeId != null) locked[lockSlot] = lockRecipeId
+        val lock = lockAmong(meals)
+        if (lock != null && lockRecipeId != null) locked[lock] = lockRecipeId
         return locked
     }
 }

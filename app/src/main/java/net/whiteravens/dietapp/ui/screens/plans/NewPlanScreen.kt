@@ -532,14 +532,14 @@ private fun DayOptions(
                             )
                         }
                         val slots = mealSlots[day.mealCount ?: planMealCount].orEmpty()
+                        val slot = day.lockAmong(slots)
                         ChoiceField(
                             label = stringResource(R.string.plans_advanced_lock_slot),
                             options = listOf<String?>(null) + slots,
-                            selected = day.lockSlot,
+                            selected = slot,
                             optionLabel = { slot -> slot?.let { mealTypeLabel(it) } ?: stringResource(R.string.plans_advanced_lock_none) },
                             onSelect = { slot -> onEdit { it.copy(lockSlot = slot, lockRecipeId = null) } },
                         )
-                        val slot = day.lockSlot
                         if (slot != null && liked != null) {
                             val forSlot = liked.filter { slot in it.mealTypes }
                             if (forSlot.isEmpty()) {
