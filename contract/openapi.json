@@ -1568,8 +1568,8 @@
         "tags": [
           "admin/drafts"
         ],
-        "summary": "The names this instance has given its ingredients, as the file `data/` keeps them: to carry them to another instance or repository at any time, whatever has shipped.",
-        "description": "The names this instance has given its ingredients, as the file `data/` keeps them: to carry them to another instance or repository at any time, whatever has shipped.\n\nAsked by the administrator.",
+        "summary": "The names of the catalogue's data with those this instance has given its ingredients on top, as the file `data/` keeps them: to carry them to another instance or repository at any time, whatever has shipped.",
+        "description": "The names of the catalogue's data with those this instance has given its ingredients on top, as the file `data/` keeps them: to carry them to another instance or repository at any time, whatever has shipped.\n\nAsked by the administrator.",
         "security": [
           {
             "administrator": []
@@ -8531,6 +8531,16 @@
             }
           },
           {
+            "name": "X-Client-Date",
+            "in": "header",
+            "required": false,
+            "description": "The day it is for the client, as `2026-03-01`. Without it the route goes by the server's day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -10563,7 +10573,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "maxLength": 180
+              "maxLength": 220
             }
           },
           {
@@ -14995,7 +15005,9 @@
           "soy",
           "fish",
           "shellfish",
-          "sesame"
+          "sesame",
+          "celery",
+          "mustard"
         ]
       },
       "ApiError": {
@@ -15849,6 +15861,9 @@
                   "movedToSuccessors": {
                     "type": "integer"
                   },
+                  "keptImported": {
+                    "type": "integer"
+                  },
                   "repairedProfiles": {
                     "type": "integer"
                   },
@@ -15885,6 +15900,7 @@
                   "retiredRecipes",
                   "retiredIngredients",
                   "movedToSuccessors",
+                  "keptImported",
                   "repairedProfiles",
                   "counts",
                   "hash",
@@ -20898,9 +20914,34 @@
               "null"
             ]
           },
-          "notRestored": {
-            "type": "integer",
-            "minimum": 0
+          "waiting": {
+            "type": "object",
+            "properties": {
+              "recipes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "names": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "products": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "recipes",
+              "names",
+              "products"
+            ],
+            "additionalProperties": false
+          },
+          "unreadable": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -20910,7 +20951,8 @@
           "names",
           "products",
           "version",
-          "notRestored"
+          "waiting",
+          "unreadable"
         ],
         "additionalProperties": false
       },
@@ -27652,7 +27694,7 @@
           },
           "allergens": {
             "default": [],
-            "maxItems": 9,
+            "maxItems": 11,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Allergen"
@@ -27786,7 +27828,7 @@
           },
           "allergens": {
             "default": [],
-            "maxItems": 9,
+            "maxItems": 11,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Allergen"
@@ -27900,7 +27942,7 @@
             }
           },
           "allergens": {
-            "maxItems": 9,
+            "maxItems": 11,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Allergen"
@@ -28228,7 +28270,7 @@
                 }
               },
               "allergens": {
-                "maxItems": 9,
+                "maxItems": 11,
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Allergen"
@@ -28775,6 +28817,12 @@
                   "$ref": "#/components/schemas/Cuisine"
                 }
               },
+              "allergens": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Allergen"
+                }
+              },
               "weekKinds": {
                 "type": "boolean"
               },
@@ -28793,6 +28841,7 @@
               "macroGrams",
               "macroKinds",
               "cuisines",
+              "allergens",
               "weekKinds",
               "diaryReminders",
               "goalDate",
