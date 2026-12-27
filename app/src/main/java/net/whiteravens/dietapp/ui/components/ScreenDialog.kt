@@ -17,11 +17,12 @@ import androidx.compose.ui.window.DialogProperties
 /**
  * A window over the whole screen, for work with more to it than a question. It keeps clear of the
  * system's bars and of an open keyboard, which shortens it rather than pushing it up under the
- * status bar.
+ * status bar. While it [holds], a change it asked for on its way, it is not put away: what comes of the
+ * change is the window's to hand on to the screen under it.
  */
 @Composable
-fun ScreenDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+fun ScreenDialog(onDismiss: () -> Unit, holds: Boolean = false, content: @Composable () -> Unit) {
+    Dialog(onDismissRequest = { if (!holds) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
             color = MaterialTheme.colorScheme.background,

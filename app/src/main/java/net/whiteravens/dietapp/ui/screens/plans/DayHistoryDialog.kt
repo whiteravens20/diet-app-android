@@ -75,7 +75,7 @@ fun DayHistoryDialog(
     LaunchedEffect(dayId) { viewModel.open(planId, dayId) }
     LaunchedEffect(state.changes) { if (state.changes > 0) onChanged() }
 
-    ScreenDialog(onDismiss) {
+    ScreenDialog(onDismiss, holds = state.acting) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -85,7 +85,7 @@ fun DayHistoryDialog(
                     Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                     Hint(formatDayDate(date))
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+                TextButton(onClick = onDismiss, enabled = !state.acting) { Text(stringResource(R.string.common_close)) }
             }
             if (state.loading) {
                 Hint(stringResource(R.string.history_loading))

@@ -50,7 +50,7 @@ internal fun RecipeTextDialog(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(recipeId) { viewModel.open(recipeId) }
     LaunchedEffect(state.done) { if (state.done) onDone() }
-    ScreenDialog(onDismiss) {
+    ScreenDialog(onDismiss, holds = state.saving) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.plans_reword_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -63,7 +63,7 @@ internal fun RecipeTextDialog(
                 state.refused?.let { ErrorBanner(errorMessage(it)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(onClick = onDismiss, enabled = !state.saving) { Text(stringResource(R.string.common_cancel)) }
                 Button(onClick = viewModel::save, enabled = !state.saving && !state.loading && state.loadError == null) {
                     Text(stringResource(R.string.common_save))
                 }

@@ -80,7 +80,7 @@ fun SubstituteDialog(
     // earlier opening on the same meal made is not handed back before the state on the screen catches up.
     LaunchedEffect(state.done) { viewModel.state.value.done?.let(onApplied) }
 
-    ScreenDialog(onDismiss) {
+    ScreenDialog(onDismiss, holds = state.applying) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -90,7 +90,7 @@ fun SubstituteDialog(
                     Text(stringResource(R.string.substitute_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                     Text(meal.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+                TextButton(onClick = onDismiss, enabled = !state.applying) { Text(stringResource(R.string.common_close)) }
             }
             state.error?.let { ErrorBanner(errorMessage(it)) }
 

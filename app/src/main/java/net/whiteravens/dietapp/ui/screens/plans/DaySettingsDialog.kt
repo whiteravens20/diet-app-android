@@ -90,14 +90,14 @@ fun DaySettingsDialog(
     LaunchedEffect(state.saved) { viewModel.state.value.let { now -> now.saved?.let { onSaved(it, now.savedCause) } } }
     LaunchedEffect(state.stale) { if (viewModel.state.value.stale) onStale() }
 
-    ScreenDialog(onDismiss) {
+    ScreenDialog(onDismiss, holds = state.saving) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.plans_settings_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.title())
                     Text(formatDayDate(day.date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+                TextButton(onClick = onDismiss, enabled = !state.saving) { Text(stringResource(R.string.common_close)) }
             }
             val scroll = rememberScrollState()
             Column(Modifier.weight(1f).goesAlong(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -163,7 +163,7 @@ fun DaySettingsDialog(
                 state.error?.let { ErrorBanner(errorMessage(it)) }
             }
             val cancel: @Composable (Modifier) -> Unit = { modifier ->
-                TextButton(onClick = onDismiss, modifier = modifier) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(onClick = onDismiss, modifier = modifier, enabled = !state.saving) { Text(stringResource(R.string.common_cancel)) }
             }
             val save: @Composable (Modifier) -> Unit = { modifier ->
                 Button(

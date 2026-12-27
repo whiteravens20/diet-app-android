@@ -75,7 +75,7 @@ fun DayWaysDialog(
     LaunchedEffect(state.stale) { if (viewModel.state.value.stale) onStale() }
     var only by rememberSaveable(day.id) { mutableStateOf(false) }
 
-    ScreenDialog(onDismiss) {
+    ScreenDialog(onDismiss, holds = state.taking) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -86,7 +86,7 @@ fun DayWaysDialog(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).title(),
                 )
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+                TextButton(onClick = onDismiss, enabled = !state.taking) { Text(stringResource(R.string.common_close)) }
             }
             Note(stringResource(R.string.plans_ways_intro))
             if (state.loading) {
