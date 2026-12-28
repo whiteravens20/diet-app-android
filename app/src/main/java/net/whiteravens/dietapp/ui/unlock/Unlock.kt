@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.unlock
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import androidx.biometric.AuthenticationRequest
 import androidx.biometric.AuthenticationRequest.Biometric.Fallback
 import androidx.biometric.AuthenticationRequest.Biometric.Strength
@@ -52,7 +53,8 @@ class Unlock @Inject constructor(
     @ApplicationScope private val application: CoroutineScope,
 ) {
     private val gate = UnlockGate(
-        now = { System.currentTimeMillis() + UnlockStandIn.clockShift() },
+        // The time since the phone started, its sleep counted: the phone's clock can be set back by whoever holds it.
+        now = { SystemClock.elapsedRealtime() + UnlockStandIn.clockShift() },
         canAsk = device::canAsk,
         voided = device::voided,
     )

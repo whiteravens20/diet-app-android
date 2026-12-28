@@ -19,4 +19,13 @@ class UnlockReachTest {
         assertTrue(background.any { it.name == "NotificationsWorker.kt" } && background.any { it.name == "WaterReminderReceiver.kt" })
         assertEquals(emptyList<String>(), background.filter { "ui.unlock" in it.readText() || "UnlockGate" in it.readText() }.map { it.name })
     }
+
+    @Test
+    fun `how long the application was away is told by the time since the phone started, not by a clock somebody can set back`() {
+        val unlock = File("src/main/java/net/whiteravens/dietapp/ui/unlock").walkTopDown()
+            .filter { it.extension == "kt" }.associate { it.name to it.readText() }
+
+        assertTrue("SystemClock.elapsedRealtime()" in unlock.getValue("Unlock.kt"))
+        assertEquals(emptySet<String>(), unlock.filterValues { "currentTimeMillis" in it }.keys)
+    }
 }
