@@ -315,8 +315,6 @@ private fun CodeField(value: String, onValueChange: (String) -> Unit, label: Str
     )
 }
 
-/** The most characters of a code, or of a recovery code, the API takes. */
-
 @Composable
 private fun Buttons(submit: String, enabled: Boolean, onSubmit: () -> Unit, busy: Boolean, onCancel: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
