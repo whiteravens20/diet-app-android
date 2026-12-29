@@ -10,7 +10,9 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.data.config.ServerConfigStore
@@ -28,6 +30,7 @@ import net.whiteravens.dietapp.data.remote.WeighRequest
 import net.whiteravens.dietapp.data.remote.apiCall
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.testing.fixture
+import net.whiteravens.dietapp.ui.common.Press
 import okhttp3.Dispatcher as CallDispatcher
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -36,6 +39,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -170,6 +174,24 @@ class NetworkStackTest {
                 }
                 return backend.dispatch(request)
             }
+        }
+    }
+
+    @Test
+    fun `what the application reads comes once no press is under way`() = runBlocking {
+        server.dispatcher = backend(refresh = { refused(401, "INVALID_REFRESH_TOKEN") })
+        val stack = stack(Held(Session("access", "refresh-1")))
+        Press.began()
+        try {
+            val read = GlobalScope.async { stack.api.me() }
+            delay(300)
+            assertFalse("the answer came under the press", read.isCompleted)
+
+            Press.ended()
+            withTimeout(5_000) { read.await() }
+            Unit
+        } finally {
+            Press.ended()
         }
     }
 

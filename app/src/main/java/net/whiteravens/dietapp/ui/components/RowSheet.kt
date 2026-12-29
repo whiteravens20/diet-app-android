@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import net.whiteravens.dietapp.ui.common.hearsPresses
 
 /** What a row of a list opened from the bottom of the screen, while it is there. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +88,7 @@ fun RowSheet(
         DoneWithTheKeyboard(goes = state.sheet.isAnimationRunning && state.sheet.targetValue == SheetValue.Hidden)
         // The sheet has the cards' colour: a small fill on it takes its tone as on a card.
         CompositionLocalProvider(LocalOnCard provides true) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.hearsPresses().padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -32,6 +32,7 @@ import net.whiteravens.dietapp.data.update.Updates
 import net.whiteravens.dietapp.domain.Palette
 import net.whiteravens.dietapp.notify.Taps
 import net.whiteravens.dietapp.ui.common.Returns
+import net.whiteravens.dietapp.ui.common.hearsPresses
 import net.whiteravens.dietapp.ui.navigation.DietAppRoot
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import net.whiteravens.dietapp.ui.unlock.Gate
@@ -96,7 +97,7 @@ class MainActivity : ComponentActivity() {
             val read by palette.collectAsStateWithLifecycle()
             read?.let { scheme ->
                 DietAppTheme(palette = scheme) {
-                    Surface(Modifier.fillMaxSize()) {
+                    Surface(Modifier.fillMaxSize().hearsPresses()) {
                         // Nothing of the account is composed until the gate opens: its screens and what they read wait.
                         val gate by unlock.state.collectAsStateWithLifecycle()
                         val openNotifications by taps.openNotifications.collectAsStateWithLifecycle()

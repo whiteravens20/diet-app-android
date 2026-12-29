@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import net.whiteravens.dietapp.ui.common.hearsPresses
 
 /**
  * A window over the whole screen, for work with more to it than a question. It keeps clear of the
@@ -24,7 +25,7 @@ import androidx.compose.ui.window.DialogProperties
 fun ScreenDialog(onDismiss: () -> Unit, holds: Boolean = false, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = { if (!holds) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            Modifier.fillMaxSize().hearsPresses().windowInsetsPadding(WindowInsets.safeDrawing),
             color = MaterialTheme.colorScheme.background,
         ) {
             // A window lies on no card, whatever composed it: its small fills take the tone off a card (fillApart).

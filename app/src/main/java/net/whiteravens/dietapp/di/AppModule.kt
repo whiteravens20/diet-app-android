@@ -23,6 +23,7 @@ import net.whiteravens.dietapp.data.auth.UnlockDevice
 import net.whiteravens.dietapp.data.config.LocalNetworkAccess
 import net.whiteravens.dietapp.data.config.PhoneLocalNetworkAccess
 import net.whiteravens.dietapp.data.local.CacheDatabase
+import net.whiteravens.dietapp.data.remote.AnswersAfterPress
 import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
 import net.whiteravens.dietapp.data.remote.ClientHeaders
@@ -30,6 +31,7 @@ import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.ModelApiService
 import net.whiteravens.dietapp.data.remote.PLACEHOLDER_BASE
 import net.whiteravens.dietapp.data.remote.RefreshApiService
+import net.whiteravens.dietapp.ui.common.Press
 import okhttp3.Dispatcher
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -108,6 +110,7 @@ object AppModule {
     ): OkHttpClient =
         base.newBuilder()
             .addInterceptor(authInterceptor)
+            .addInterceptor(AnswersAfterPress(Press::over))
             .authenticator(tokenAuthenticator)
             .build()
 

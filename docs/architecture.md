@@ -69,7 +69,11 @@ produces — it never computes nutrition itself. The backend is the single sourc
   or goes inside a list says that its height is changing, and the cards under it go along with it
   rather than move on their own and trail behind (`ui/components/ListMotion.kt`). A press that
   opens a fold has the screen go along with it, as far as what the fold holds needs to be seen
-  and no further than its line at the top (`ui/components/GoingAlong.kt`). Every text goes
+  and no further than its line at the top (`ui/components/GoingAlong.kt`). A button that moves
+  away under a finger is not pressed, so what was read is handed over once no press is under way,
+  after a second at the most (`ui/common/Press.kt`, `data/remote/AnswersAfterPress.kt`): the
+  application's window and the windows over it hear of the finger, and one that scrolls holds
+  nothing back. Every text goes
   through the app's `Text` (`ui/components/Text.kt`): it holds a Polish word of one letter to the
   next, and a run of words that the app's texts hold together but that is longer than a whole
   line breaks at its places rather than inside a word or a number (`ui/common/LooseRuns.kt`):
