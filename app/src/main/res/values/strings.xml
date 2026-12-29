@@ -2693,7 +2693,7 @@
     <string name="week_macros">Protein %1$s · fat %2$s · %3$s</string>
     <string name="week_trend">Weight: %1$s a week.</string>
     <string name="week_water_no_target">Water: %1$s a day on average.</string>
-    <string name="week_trend_none">The weight\'s trend shows after at least 3\u00A0weighings within 14\u00A0days.</string>
+    <string name="week_trend_none">The weight\'s trend shows after at least 3\u00A0weighings within 28\u00A0days, the first and the last at least 14\u00A0days apart.</string>
     <string name="week_reaches">At this pace the weight reaches %1$s around %2$s.</string>
     <string name="week_leads_away">At this pace the weight comes no nearer %1$s.</string>
     <string name="week_out_of_sight">At this pace the weight reaches %1$s in more than two years.</string>

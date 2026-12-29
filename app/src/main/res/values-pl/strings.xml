@@ -2867,7 +2867,7 @@
     <string name="week_macros">Białko %1$s · tłuszcz %2$s · %3$s</string>
     <string name="week_trend">Waga: %1$s na tydzień.</string>
     <string name="week_water_no_target">Woda: średnio %1$s dziennie.</string>
-    <string name="week_trend_none">Trend wagi pojawi się po co najmniej 3\u00A0ważeniach w ciągu 14\u00A0dni.</string>
+    <string name="week_trend_none">Trend wagi pojawi się po co najmniej 3\u00A0ważeniach w\u00A0ciągu 28\u00A0dni, gdy pierwsze od ostatniego dzieli co najmniej 14\u00A0dni.</string>
     <string name="week_reaches">Przy tym tempie waga dojdzie do %1$s około %2$s.</string>
     <string name="week_leads_away">Przy tym tempie waga nie zbliża się do %1$s.</string>
     <string name="week_out_of_sight">Przy tym tempie waga dojdzie do %1$s dopiero za ponad dwa lata.</string>
