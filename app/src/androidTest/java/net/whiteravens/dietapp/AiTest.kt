@@ -81,7 +81,7 @@ class AiTest {
         screen.onNodeWithText(text(R.string.account_ai_test)).performScrollTo().performClick()
         val said = Instance.testProvider(account, JSONObject().put("provider", "ollama").put("baseUrl", INSTANCE_OLLAMA).put("model", "llama3.1:8b"))
         assertFalse(said.getBoolean("ok"))
-        show(said.getString("error"), timeoutMillis = 40_000)
+        show(text(R.string.account_ai_test_failed, said.getString("error")), timeoutMillis = 40_000)
         screen.keepScreenshot("ai-provider-tested")
 
         screen.onNodeWithText(text(R.string.account_ai_save)).performScrollTo().performClick()

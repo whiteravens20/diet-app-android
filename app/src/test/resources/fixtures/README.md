@@ -45,7 +45,8 @@ from API 0.19.0, captured on 2026-10-16;
 `ai-providers-key-unreadable.json` (the stored key damaged in the instance's database first),
 `ai-provider-saved.json`, `ai-provider-ollama-saved.json`, `ai-provider-replaced.json`,
 `ai-provider-host-not-allowed.json`, `ai-provider-unknown.json`, `ai-test-connected.json` (an Ollama
-server standing in for a model), `ai-test-host-not-allowed.json`,
+server standing in for a model), `ai-test-not-connected.json` (an Ollama server that is not there, as the
+screens' tests met it on CI on 2026-12-29),
 `ai-test-anthropic-without-a-model.json`, `ai-quota-off.json`, `ai-quota-admin.json`,
 `ai-quota-byok.json`, `ai-quota-instance-used-up.json` (the instance's monthly limit lowered under
 what it had used, for the one call), `users-me-ai-admin.json` and

@@ -179,13 +179,16 @@ class AiRepositoryTest {
     }
 
     @Test
-    fun `an Ollama server the instance does not allow is refused with its code`() {
+    fun `an Ollama server the instance does not allow is refused with its code, saved or only tested`() {
         server.enqueue(answer(400, "ai-provider-host-not-allowed"))
+        server.enqueue(answer(400, "ai-provider-host-not-allowed"))
+        val ai = repository()
+        val entry = ProviderSetup("ollama", "llama3.1:8b", null, "http://192.0.2.10:11434", 0)
 
-        val refused = runCatching { runBlocking { repository().save(ProviderSetup("ollama", "llama3.1:8b", null, "http://192.0.2.10:11434", 0)) } }
-            .exceptionOrNull() as ApiException
+        val saved = runCatching { runBlocking { ai.save(entry) } }.exceptionOrNull() as ApiException
+        val tested = runCatching { runBlocking { ai.test(entry) } }.exceptionOrNull() as ApiException
 
-        assertEquals("OLLAMA_HOST_NOT_ALLOWED", refused.code)
+        assertEquals(listOf("OLLAMA_HOST_NOT_ALLOWED", "OLLAMA_HOST_NOT_ALLOWED"), listOf(saved.code, tested.code))
     }
 
     @Test
@@ -206,27 +209,27 @@ class AiRepositoryTest {
     @Test
     fun `a connection is tested with the key or the address alone and the model where one is typed, and the provider's answer is read as it came`() {
         server.enqueue(answer(201, "ai-test-connected"))
-        server.enqueue(answer(201, "ai-test-host-not-allowed"))
+        server.enqueue(answer(201, "ai-test-not-connected"))
         server.enqueue(answer(201, "ai-test-anthropic-without-a-model"))
         val ai = repository()
 
         val connected = runBlocking { ai.test(ProviderSetup("ollama", "mock-queue", null, "http://mockai:11434", 0)) }
-        val notAllowed = runBlocking { ai.test(ProviderSetup("ollama", "", null, "http://192.0.2.10:11434", 0)) }
+        val notThere = runBlocking { ai.test(ProviderSetup("ollama", "", null, "http://ollama:11434", 0)) }
         val noModel = runBlocking { ai.test(ProviderSetup("anthropic", "", "sk-ant-typed-on-the-phone", null, 0)) }
 
         val first = server.takeRequest()
         assertEquals("POST", first.method)
         assertEquals("/api/ai/test", first.requestUrl!!.encodedPath)
         assertEquals(json.parseToJsonElement("""{"provider":"ollama","baseUrl":"http://mockai:11434","model":"mock-queue"}"""), sent(first))
-        assertEquals(json.parseToJsonElement("""{"provider":"ollama","baseUrl":"http://192.0.2.10:11434"}"""), sent(server.takeRequest()))
+        assertEquals(json.parseToJsonElement("""{"provider":"ollama","baseUrl":"http://ollama:11434"}"""), sent(server.takeRequest()))
         assertEquals(json.parseToJsonElement("""{"provider":"anthropic","apiKey":"sk-ant-typed-on-the-phone"}"""), sent(server.takeRequest()))
         assertEquals(
             ConnectionTest(true, listOf("mock-401", "mock-500", "mock-empty", "mock-garbage", "mock-html", "mock-huge", "mock-queue", "mock-slow"), null),
             connected,
         )
         assertEquals(
-            ConnectionTest(false, emptyList(), "Ollama host \"192.0.2.10:11434\" is not allowed. It must match OLLAMA_BASE_URL or an entry in OLLAMA_ALLOWED_HOSTS."),
-            notAllowed,
+            ConnectionTest(false, emptyList(), "getaddrinfo EAI_AGAIN ollama"),
+            notThere,
         )
         assertEquals(ConnectionTest(false, emptyList(), "Model id required to probe Anthropic."), noModel)
     }

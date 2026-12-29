@@ -295,7 +295,8 @@ private fun ProviderFormFields(state: AiViewModel.UiState, form: ProviderForm, a
         state.tested?.let { tested ->
             Text(
                 when {
-                    !tested.ok -> tested.error ?: stringResource(R.string.error_generic)
+                    // The provider's own words, or the network's: said to be that, whatever language they are in.
+                    !tested.ok -> tested.error?.let { stringResource(R.string.account_ai_test_failed, it) } ?: stringResource(R.string.error_generic)
                     tested.models.isEmpty() -> stringResource(R.string.account_ai_test_ok)
                     else -> stringResource(R.string.account_ai_test_ok_models)
                 },

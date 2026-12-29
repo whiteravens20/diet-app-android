@@ -1210,6 +1210,7 @@
     <string name="account_ai_test">Test connection</string>
     <string name="account_ai_testing">Testing…</string>
     <string name="account_ai_test_ok">Connected.</string>
+    <string name="account_ai_test_failed">The connection failed. Details: %1$s</string>
     <string name="account_ai_test_ok_models">Connected. Choose one of the models it lists.</string>
     <string name="account_ai_remove">Remove</string>
     <string name="account_ai_remove_named">Remove %1$s</string>
