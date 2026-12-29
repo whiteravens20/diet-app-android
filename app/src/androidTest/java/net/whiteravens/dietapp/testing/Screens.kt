@@ -229,6 +229,12 @@ fun ComposeTestRule.pressTheBackArrow() {
     onNodeWithContentDescription(text(R.string.common_back)).performClick()
 }
 
+/** Presses the phone's own way back once the window in front, the app's or a dialog's, has the focus ([awaitTheWindowInFront]). */
+fun ComposeTestRule.pressBack() {
+    awaitTheWindowInFront()
+    Espresso.pressBack()
+}
+
 /**
  * Puts the keyboard away, as a person does before reaching for what lies under it, and waits until
  * the window in front, the app's or a dialog's, no longer has it. An open keyboard shortens the

@@ -27,7 +27,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -39,6 +38,7 @@ import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.openTab
 import net.whiteravens.dietapp.testing.openTheDashboardsMore
 import net.whiteravens.dietapp.testing.plural
+import net.whiteravens.dietapp.testing.pressBack
 import net.whiteravens.dietapp.testing.shown
 import net.whiteravens.dietapp.testing.signIn
 import net.whiteravens.dietapp.testing.text
@@ -301,7 +301,7 @@ class WideScreenTest {
         }
 
         // Going back leaves the settings, with the list on the screen there is nothing to go back to within them.
-        Espresso.pressBack()
+        screen.pressBack()
         screen.waitForText(text(R.string.about_title))
     }
 

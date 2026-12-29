@@ -401,8 +401,10 @@ class DiaryTest {
         screen.startSignedIn(account)
         openTheDiary()
 
-        // Beside the date: a window, the day before already picked.
-        screen.onNode(hasText(text(R.string.diary_copy_title)) and hasClickAction()).performClick()
+        // Beside the date, which comes once the profiles are read: a window, the day before already picked.
+        val copy = hasText(text(R.string.diary_copy_title)) and hasClickAction()
+        screen.scrollTo(copy)
+        screen.onNode(copy).performClick()
         val (before, after) = text(R.string.diary_copy_button, "\u0000").split("\u0000")
         val button = hasClickAction() and hasText(before, substring = true) and hasText(after, substring = true)
         screen.waitUntil(10_000) { screen.onAllNodes(button).fetchSemanticsNodes().isNotEmpty() }
