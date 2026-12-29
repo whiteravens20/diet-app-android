@@ -72,6 +72,12 @@ class HouseholdViewModel @Inject constructor(
         val planIds: List<String> get() = profiles.mapNotNull { choiceOf(it.id) }
     }
 
+    /**
+     * What went wrong: [why], and the first and the last day of the list it is of, where no form open says them: one made
+     * again, or one whose form was put away before the answer came.
+     */
+    data class Failure(val why: Throwable, val days: Pair<String, String>? = null)
+
     data class UiState(
         /** The account's household lists, the newest first. */
         val lists: List<HouseholdList> = emptyList(),
@@ -86,10 +92,12 @@ class HouseholdViewModel @Inject constructor(
         val updating: Set<String> = emptySet(),
         /** The changes of household lists' rows that wait to be sent, the oldest first. */
         val waitingRows: List<QueuedChange.HouseholdRow> = emptyList(),
-        val error: Throwable? = null,
+        val failure: Failure? = null,
         /** How many household lists were made or deleted here: the plans' own lists of their days changed with them. */
         val changed: Int = 0,
     ) {
+        val error: Throwable? get() = failure?.why
+
         val opened: HouseholdList? get() = lists.firstOrNull { it.id == openedId }
 
         /** The list opened with the changes of its rows that wait to be sent over what was read. */
@@ -117,15 +125,15 @@ class HouseholdViewModel @Inject constructor(
             if (kept.isNotEmpty()) _state.update { it.copy(lists = kept) }
             attempt { households.refresh() }
                 .onSuccess { read -> _state.update { it.copy(lists = read, offline = false, openedId = it.openedId?.takeIf { id -> read.any { list -> list.id == id } }) } }
-                .onFailure { e -> _state.update { it.copy(offline = e is IOException, error = e.takeIf { _ -> e !is IOException }) } }
+                .onFailure { e -> _state.update { it.copy(offline = e is IOException, failure = Failure(e).takeIf { _ -> e !is IOException }) } }
         }
     }
 
     /** Opens [id], or closes the list opened where it is that one. */
-    fun open(id: String?) = _state.update { it.copy(openedId = id?.takeIf { opened -> opened != it.openedId }, error = null) }
+    fun open(id: String?) = _state.update { it.copy(openedId = id?.takeIf { opened -> opened != it.openedId }, failure = null) }
 
     /** Opens [id] whatever is opened, as a plan's part asks. */
-    fun show(id: String) = _state.update { it.copy(openedId = id, error = null) }
+    fun show(id: String) = _state.update { it.copy(openedId = id, failure = null) }
 
     /**
      * Opens the form for [profiles], from [from] through [to] (today and the six days after it unless said), and reads
@@ -134,7 +142,7 @@ class HouseholdViewModel @Inject constructor(
      */
     fun startForm(profiles: List<Profile>, from: LocalDate = LocalDate.now(), to: LocalDate = from.plusDays(6), chosen: Map<String, String?> = emptyMap()) {
         forms += 1
-        _state.update { it.copy(form = Form(from, to, profiles, chosen = chosen), error = null) }
+        _state.update { it.copy(form = Form(from, to, profiles, chosen = chosen), failure = null) }
         profiles.forEach { readPlans(it.id) }
     }
 
@@ -152,7 +160,7 @@ class HouseholdViewModel @Inject constructor(
 
     fun closeForm() {
         forms += 1
-        _state.update { it.copy(form = null) }
+        _state.update { it.copy(form = null, failure = null) }
     }
 
     /** The form's first day; a last day before it follows it. */
@@ -181,25 +189,35 @@ class HouseholdViewModel @Inject constructor(
      * Makes [list] again with the same plans and days: it replaces it, and counts what was obtained for it. A form being
      * filled in beside it stays.
      */
-    fun update(list: HouseholdList) = made(list.parts.map { it.planId }, list.fromDate, list.toDate, ofForm = null)
+    fun update(list: HouseholdList) = made(list.parts.map { it.planId }, list.fromDate, list.toDate, again = list.id)
 
-    private fun made(planIds: List<String>, from: String, to: String, ofForm: Int?) {
+    /** Makes a list for the form [ofForm] counts, or in the place of the one [again] names. */
+    private fun made(planIds: List<String>, from: String, to: String, ofForm: Int? = null, again: String? = null) {
         if (_state.value.making) return
         viewModelScope.launch {
-            _state.update { it.copy(making = true, error = null) }
+            _state.update { it.copy(making = true, failure = null) }
             attempt { households.make(planIds, from, to) }
                 .onSuccess { made ->
                     val kept = attempt { households.cached() }.getOrDefault(emptyList())
-                    _state.update { it.copy(lists = listOf(made) + kept.filter { other -> other.id != made.id }, openedId = made.id, form = it.form.takeUnless { ofForm == forms }, making = false, changed = it.changed + 1) }
+                    _state.update {
+                        it.copy(
+                            lists = listOf(made) + kept.filter { other -> other.id != made.id },
+                            // Opened as the form it was asked for in closes, or in the place of the one it replaced: another opened meanwhile stays.
+                            openedId = if (ofForm == forms || (again != null && again == it.openedId)) made.id else it.openedId,
+                            form = it.form.takeUnless { ofForm == forms },
+                            making = false,
+                            changed = it.changed + 1,
+                        )
+                    }
                 }
-                .onFailure { e -> _state.update { it.copy(making = false, offline = e is IOException, error = e) } }
+                .onFailure { e -> _state.update { it.copy(making = false, offline = e is IOException, failure = Failure(e, Pair(from, to).takeUnless { ofForm == forms })) } }
         }
     }
 
     fun delete(list: HouseholdList) {
         if (_state.value.deleting) return
         viewModelScope.launch {
-            _state.update { it.copy(deleting = true, error = null) }
+            _state.update { it.copy(deleting = true, failure = null) }
             attempt { households.delete(list) }
                 .onSuccess {
                     _state.update {
@@ -212,7 +230,7 @@ class HouseholdViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { e -> _state.update { it.copy(deleting = false, offline = e is IOException, error = e) } }
+                .onFailure { e -> _state.update { it.copy(deleting = false, offline = e is IOException, failure = Failure(e)) } }
         }
     }
 
@@ -221,7 +239,7 @@ class HouseholdViewModel @Inject constructor(
         val id = _state.value.openedId ?: return
         if (change.isEmpty || itemId in _state.value.updating) return
         viewModelScope.launch {
-            _state.update { it.copy(updating = it.updating + itemId, error = null) }
+            _state.update { it.copy(updating = it.updating + itemId, failure = null) }
             attempt { households.change(id, itemId, change) }
                 .onSuccess { submitted ->
                     _state.update {
@@ -231,7 +249,7 @@ class HouseholdViewModel @Inject constructor(
                         }
                     }
                 }
-                .onFailure { e -> _state.update { it.copy(updating = it.updating - itemId, error = e) } }
+                .onFailure { e -> _state.update { it.copy(updating = it.updating - itemId, failure = Failure(e)) } }
         }
     }
 

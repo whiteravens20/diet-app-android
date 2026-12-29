@@ -194,12 +194,58 @@ class HouseholdViewModelTest {
         val plans = mockk<MealPlanRepository>()
         coEvery { plans.plans(any()) } returns MealPlanPage(emptyList(), 1, 1, null)
         val model = HouseholdViewModel(households, plans, changeQueue())
+        model.open("home")
         model.startForm(listOf(adam, ewa), from = today.plusDays(7))
 
         model.update(household())
 
         assertEquals("home-again", model.state.value.openedId)
         assertEquals(today.plusDays(7), model.state.value.form?.from)
+    }
+
+    @Test
+    fun `one made again opens where the one it replaced is still open, and takes the place of no other`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        val (first, second) = household("first") to household("second")
+        coEvery { households.refresh() } returns listOf(first, second)
+        coEvery { households.cached() } returns listOf(second)
+        val made = CompletableDeferred<HouseholdList>()
+        coEvery { households.make(any(), any(), any()) } coAnswers { made.await() }
+        val model = HouseholdViewModel(households, mockk(relaxed = true), changeQueue())
+        model.open("first")
+
+        model.update(first)
+        model.open("second")
+        made.complete(household("again"))
+
+        assertEquals("second", model.state.value.openedId)
+        assertEquals(listOf("again", "second"), model.state.value.lists.map { it.id })
+    }
+
+    @Test
+    fun `why the list of a form put away was not made is said with its days, and of the form open as it is`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        coEvery { households.refresh() } returns emptyList()
+        val answers = ArrayDeque(List(2) { CompletableDeferred<HouseholdList>() })
+        val waiting = answers.toList()
+        coEvery { households.make(any(), any(), any()) } coAnswers { answers.removeFirst().await() }
+        val plans = mockk<MealPlanRepository>()
+        coEvery { plans.plans(any()) } answers { MealPlanPage(listOf(plan(if (firstArg<String>() == "adam") "adams" else "ewas", today)), 1, 1, null) }
+        val model = HouseholdViewModel(households, plans, changeQueue())
+        model.startForm(listOf(adam, ewa), from = today, to = today.plusDays(1))
+        model.make()
+        model.closeForm()
+
+        model.startForm(listOf(adam, ewa), from = today.plusDays(2), to = today.plusDays(3))
+        waiting[0].completeExceptionally(IOException("offline"))
+        assertEquals(today.toString() to today.plusDays(1).toString(), model.state.value.failure?.days)
+
+        model.make()
+        waiting[1].completeExceptionally(IOException("offline"))
+        assertTrue(model.state.value.error is IOException)
+        assertNull(model.state.value.failure?.days)
+        model.closeForm()
+        assertNull(model.state.value.failure)
     }
 
     @Test

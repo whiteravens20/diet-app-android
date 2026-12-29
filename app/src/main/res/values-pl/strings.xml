@@ -11,6 +11,7 @@
 
     <!-- Common -->
     <string name="common_retry">Spróbuj ponownie</string>
+    <string name="common_about">%1$s: %2$s</string>
     <string name="pull_to_read">Odśwież</string>
     <string name="common_optional">opcjonalnie</string>
     <string name="common_undo">Cofnij</string>
