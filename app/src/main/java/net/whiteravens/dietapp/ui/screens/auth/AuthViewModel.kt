@@ -19,6 +19,7 @@ import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.SignInResult
 import net.whiteravens.dietapp.ui.common.asScreenState
 import net.whiteravens.dietapp.ui.common.attempt
+import net.whiteravens.dietapp.ui.components.CheckFailure
 import javax.inject.Inject
 
 /**
@@ -51,8 +52,8 @@ class AuthViewModel @Inject constructor(
         val secondStep: String? = null,
         /** A submission waiting for the anti-abuse check, while the check is shown. */
         val awaitingCheck: Submission? = null,
-        /** The check could not be solved. */
-        val checkFailed: Boolean = false,
+        /** Why the check gave no answer, after one that did not. */
+        val checkFailed: CheckFailure? = null,
         /** A link to set a new password was asked for; whether the address has an account is not said. */
         val resetSent: Boolean = false,
         /** A sign-up was asked for with the password typed twice differently: nothing was sent. */
@@ -120,7 +121,7 @@ class AuthViewModel @Inject constructor(
 
     /** Back to signing in, from a request for a new password. */
     fun leavePasswordReset() {
-        _state.update { it.copy(resetSent = false, error = null, checkFailed = false) }
+        _state.update { it.copy(resetSent = false, error = null, checkFailed = null) }
     }
 
     /** The check's answer: the submission that waited for it goes on with it. */
@@ -130,8 +131,8 @@ class AuthViewModel @Inject constructor(
         send(waiting, token)
     }
 
-    fun checkFailed() {
-        _state.update { it.copy(awaitingCheck = null, checkFailed = true) }
+    fun checkFailed(why: CheckFailure) {
+        _state.update { it.copy(awaitingCheck = null, checkFailed = why) }
     }
 
     fun checkDismissed() {
@@ -156,7 +157,7 @@ class AuthViewModel @Inject constructor(
     private fun submit(submission: Submission) {
         if (_state.value.busy) return
         if (checkSiteKey.value != null) {
-            _state.update { it.copy(awaitingCheck = submission, error = null, checkFailed = false) }
+            _state.update { it.copy(awaitingCheck = submission, error = null, checkFailed = null) }
         } else {
             send(submission, checkToken = null)
         }
@@ -183,7 +184,7 @@ class AuthViewModel @Inject constructor(
     private fun busyWhile(block: suspend () -> Unit) {
         if (_state.value.busy) return
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, error = null, checkFailed = false) }
+            _state.update { it.copy(busy = true, error = null, checkFailed = null) }
             attempt { block() }
                 .onSuccess { _state.update { it.copy(busy = false) } }
                 .onFailure { e -> _state.update { it.copy(busy = false, error = e) } }

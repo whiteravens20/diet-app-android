@@ -19,9 +19,11 @@ import net.whiteravens.dietapp.data.repository.AuthRepository
 import net.whiteravens.dietapp.data.repository.ServerRepository
 import net.whiteravens.dietapp.domain.InstanceRules
 import net.whiteravens.dietapp.domain.SignInResult
+import net.whiteravens.dietapp.ui.components.CheckFailure
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -103,6 +105,19 @@ class AuthViewModelTest {
 
         coVerify { auth.requestPasswordReset(EMAIL, "token") }
         assertTrue(model.state.value.resetSent)
+    }
+
+    @Test
+    fun `a check without an answer says why and sends nothing, till the next is asked for`() {
+        val model = model(siteKey = "site-key")
+        for (why in CheckFailure.entries) {
+            model.signIn(EMAIL, "Long-Enough-Passw0rd")
+            assertNull(model.state.value.checkFailed)
+            model.checkFailed(why)
+            assertEquals(why, model.state.value.checkFailed)
+            assertNull(model.state.value.awaitingCheck)
+        }
+        coVerify(exactly = 0) { auth.signIn(any(), any(), any()) }
     }
 
     @Test

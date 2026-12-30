@@ -42,6 +42,12 @@ class AntiAbuseCheckPageTest {
     }
 
     @Test
+    fun `the page says so where Cloudflare's script cannot be fetched, which draws nothing at all`() {
+        val page = checkPage("1x00000000000000000000AA", CheckSize.FLEXIBLE)
+        assertTrue(page, Regex("""<script src="https://challenges\.cloudflare\.com/[^>]*\sonerror="location\.href = 'dietapp-check://unread'"></script>""").containsMatchIn(page))
+    }
+
+    @Test
     fun `the page says how high the widget is drawn whenever that changes`() {
         val page = checkPage("1x00000000000000000000AA", CheckSize.FLEXIBLE)
         assertTrue(page, page.contains("new ResizeObserver("))

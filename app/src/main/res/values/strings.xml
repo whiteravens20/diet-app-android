@@ -84,6 +84,7 @@
     <string name="auth_second_step_title">Two-step sign-in</string>
     <string name="auth_second_step_body">Enter the six-digit code from your authenticator app. If you do not have your phone, enter one of your recovery codes.</string>
     <string name="auth_check_title">A quick check</string>
+    <string name="auth_check_not_loaded">Cloudflare\'s check could not be loaded, and the form cannot be sent without it. Check your connection, and if this phone blocks ads, allow challenges.cloudflare.com.</string>
     <string name="auth_create_account_button">Create account</string>
     <string name="auth_no_account">No account yet? Create one</string>
     <string name="auth_has_account">Already have an account? Sign in</string>

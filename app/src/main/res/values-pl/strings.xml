@@ -79,6 +79,7 @@
     <string name="auth_second_step_title">Logowanie dwuetapowe</string>
     <string name="auth_second_step_body">Wpisz sześciocyfrowy kod z aplikacji uwierzytelniającej. Jeśli nie masz telefonu, wpisz jeden z kodów zapasowych.</string>
     <string name="auth_check_title">Krótkie sprawdzenie</string>
+    <string name="auth_check_not_loaded">Nie udało się wczytać sprawdzenia Cloudflare, a\u00A0bez niego nie da się wysłać formularza. Sprawdź połączenie, a\u00A0jeśli telefon blokuje reklamy, zezwól na challenges.cloudflare.com.</string>
     <string name="auth_create_account_button">Załóż konto</string>
     <string name="auth_no_account">Nie masz konta? Załóż je</string>
     <string name="auth_has_account">Masz już konto? Zaloguj się</string>

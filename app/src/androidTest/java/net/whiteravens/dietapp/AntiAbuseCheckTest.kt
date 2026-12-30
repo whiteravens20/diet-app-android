@@ -19,7 +19,9 @@ import androidx.test.espresso.ViewAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.whiteravens.dietapp.testing.airplaneMode
 import net.whiteravens.dietapp.testing.awaitTheKeyboard
+import net.whiteravens.dietapp.testing.hasShownText
 import net.whiteravens.dietapp.testing.keepScreenshot
 import net.whiteravens.dietapp.testing.putKeyboardAway
 import net.whiteravens.dietapp.testing.shownAddress
@@ -56,6 +58,7 @@ class AntiAbuseCheckTest {
 
     @After
     fun stop() {
+        screen.airplaneMode(false)
         runCatching { server.shutdown() }
     }
 
@@ -84,7 +87,7 @@ class AntiAbuseCheckTest {
     }
 
     /** The server chosen as a person chooses it, and a sign-up sent, which the check stops. */
-    private fun signUpUntilTheCheck() {
+    private fun signUpUntilTheCheck(beforeIt: () -> Unit = {}) {
         // Its version, named on the screen, says that its config has been read.
         val button = text(R.string.server_label, shownAddress)
         screen.waitForText(button)
@@ -101,9 +104,9 @@ class AntiAbuseCheckTest {
         screen.onNodeWithText(text(R.string.auth_password)).performTextInput("Check-Test-Passw0rd")
         screen.onNodeWithText(text(R.string.auth_repeat_password)).performTextInput("Check-Test-Passw0rd")
         screen.putKeyboardAway()
+        beforeIt()
         // The card's title reads the same as its button.
         screen.onNode(hasText(text(R.string.auth_create_account_button)) and hasClickAction()).performScrollTo().performClick()
-        screen.waitForText(text(R.string.auth_check_title))
     }
 
     /** What the check's page measures: its widget's place, and how wide and tall the page is against its view. */
@@ -133,6 +136,7 @@ class AntiAbuseCheckTest {
         // Cloudflare's test key that passes by itself.
         serve("1x00000000000000000000AA")
         signUpUntilTheCheck()
+        screen.waitForText(text(R.string.auth_check_title))
         screen.keepScreenshot("sign-up-the-check")
 
         val signUp = signUps.poll(60, TimeUnit.SECONDS)
@@ -148,6 +152,7 @@ class AntiAbuseCheckTest {
         // Cloudflare's test key that always asks for a click: the widget stays to be measured.
         serve("3x00000000000000000000FF")
         signUpUntilTheCheck()
+        screen.waitForText(text(R.string.auth_check_title))
 
         var drawn: JSONObject? = null
         screen.waitUntil(60_000) {
@@ -171,6 +176,19 @@ class AntiAbuseCheckTest {
         assertTrue(page.toString(), page.getDouble("scrollHeight") <= page.getDouble("innerHeight"))
         screen.keepScreenshot("sign-up-the-check-drawn")
         screen.onNodeWithText(text(R.string.common_cancel)).performClick()
+    }
+
+    @Test
+    fun aCheckThatCannotBeLoadedIsSaidOnTheFormInThePlaceOfAnEmptyWindow() {
+        serve("1x00000000000000000000AA")
+        // The server is on the phone itself and answers without a network; Cloudflare does not.
+        signUpUntilTheCheck(beforeIt = { screen.airplaneMode(true) })
+
+        screen.waitForText(text(R.string.auth_check_not_loaded))
+        screen.onNodeWithText(text(R.string.auth_check_title)).assertDoesNotExist()
+        screen.onNode(hasShownText(text(R.string.auth_check_not_loaded))).performScrollTo()
+        screen.keepScreenshot("sign-up-the-check-not-loaded")
+        assertTrue("a sign-up went without the check", signUps.isEmpty())
     }
 
     private companion object {

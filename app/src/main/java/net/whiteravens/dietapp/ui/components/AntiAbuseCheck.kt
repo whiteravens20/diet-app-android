@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,14 @@ import kotlinx.serialization.json.JsonPrimitive
 import net.whiteravens.dietapp.R
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/** Why the check gave no answer, and what is said of it. */
+enum class CheckFailure(@StringRes val said: Int) {
+    NOT_SOLVED(R.string.error_code_turnstile_failed),
+
+    /** Cloudflare's script could not be fetched: no network, a blocker of ads, a filter of names. */
+    NOT_LOADED(R.string.auth_check_not_loaded),
+}
+
 /**
  * Cloudflare Turnstile, the anti-abuse check the server asks of a sign-up or a sign-in, solved in
  * a WebView as on the web application's pages, with the server's site key. Cloudflare gives no
@@ -40,7 +49,7 @@ fun AntiAbuseCheckDialog(
     siteKey: String,
     serverUrl: String,
     onToken: (String) -> Unit,
-    onFailed: () -> Unit,
+    onFailed: (CheckFailure) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val token by rememberUpdatedState(onToken)
@@ -62,7 +71,7 @@ fun AntiAbuseCheckDialog(
                         modifier = Modifier.fillMaxWidth().height(height),
                         factory = { context ->
                             val view = WebView(context)
-                            showCheck(view, checkPage(siteKey, size), origin(serverUrl), { token(it) }, { failed() }) { drawn ->
+                            showCheck(view, checkPage(siteKey, size), origin(serverUrl), { token(it) }, { failed(it) }) { drawn ->
                                 height = checkHeight(size, drawn)
                             }
                             view
@@ -119,7 +128,8 @@ internal fun checkPage(siteKey: String, size: CheckSize): String {
             }).observe(check);
           }
         </script>
-        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=shown" async defer></script>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=shown" async defer
+          onerror="location.href = '$ANSWER_SCHEME://unread'"></script>
         </head><body style="margin:0"><div id="check"></div></body></html>
     """.trimIndent()
 }
@@ -137,7 +147,7 @@ private fun showCheck(
     page: String,
     origin: String,
     onToken: (String) -> Unit,
-    onFailed: () -> Unit,
+    onFailed: (CheckFailure) -> Unit,
     onDrawn: (Dp) -> Unit,
 ) {
     // The check runs Cloudflare's script, which reaches no file and no content of the phone.
@@ -157,8 +167,9 @@ private fun showCheck(
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val answer = request.url.takeIf { request.isForMainFrame && it.scheme == ANSWER_SCHEME }
             when (answer?.host) {
-                "solved" -> answer?.fragment?.takeIf { it.isNotEmpty() }?.let(onToken) ?: onFailed()
-                "failed" -> onFailed()
+                "solved" -> answer?.fragment?.takeIf { it.isNotEmpty() }?.let(onToken) ?: onFailed(CheckFailure.NOT_SOLVED)
+                "failed" -> onFailed(CheckFailure.NOT_SOLVED)
+                "unread" -> onFailed(CheckFailure.NOT_LOADED)
                 // How high the widget is drawn, in the page's pixels, which are dp.
                 "height" -> answer?.fragment?.toIntOrNull()?.takeIf { it > 0 }?.let { onDrawn(it.dp) }
             }

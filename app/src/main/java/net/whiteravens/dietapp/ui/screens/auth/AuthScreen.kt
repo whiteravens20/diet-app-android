@@ -42,6 +42,7 @@ import net.whiteravens.dietapp.ui.components.AntiAbuseCheckDialog
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppMark
+import net.whiteravens.dietapp.ui.components.CheckFailure
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.GuardedCard
 import net.whiteravens.dietapp.ui.components.SecondStepCodeField
@@ -231,9 +232,7 @@ fun AuthScreen(serverVersion: ServerVersion, viewModel: AuthViewModel = hiltView
                 }
             }
             state.error?.let { ErrorBanner(errorMessage(it), Modifier.padding(top = 12.dp)) }
-            if (state.checkFailed) {
-                ErrorBanner(stringResource(R.string.error_code_turnstile_failed), Modifier.padding(top = 12.dp))
-            }
+            state.checkFailed?.let { ErrorBanner(stringResource(it.said), Modifier.padding(top = 12.dp)) }
             Button(
                 onClick = {
                     if (registerMode) viewModel.register(email, password, displayName)
@@ -309,7 +308,7 @@ private fun PasswordResetCard(
     sent: Boolean,
     busy: Boolean,
     error: Throwable?,
-    checkFailed: Boolean,
+    checkFailed: CheckFailure?,
     onSubmit: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -355,7 +354,7 @@ private fun PasswordResetCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 error?.let { ErrorBanner(errorMessage(it), Modifier.padding(top = 12.dp)) }
-                if (checkFailed) ErrorBanner(stringResource(R.string.error_code_turnstile_failed), Modifier.padding(top = 12.dp))
+                checkFailed?.let { ErrorBanner(stringResource(it.said), Modifier.padding(top = 12.dp)) }
                 Button(
                     onClick = onSubmit,
                     enabled = !busy && email.isNotBlank(),
