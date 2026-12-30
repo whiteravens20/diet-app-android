@@ -80,6 +80,7 @@ internal fun HouseholdCard(state: HouseholdViewModel.UiState, profiles: List<Pro
             } else {
                 HouseholdForm(form, state.making, viewModel)
             }
+            state.readFailed?.let { ErrorBanner(errorMessage(it)) }
             state.failure?.let { failure ->
                 val why = errorMessage(failure.why)
                 ErrorBanner(failure.days?.let { (from, to) -> stringResource(R.string.common_about, formatDates(from, to), why) } ?: why)

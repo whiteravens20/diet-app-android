@@ -92,7 +92,10 @@ class HouseholdViewModel @Inject constructor(
         val updating: Set<String> = emptySet(),
         /** The changes of household lists' rows that wait to be sent, the oldest first. */
         val waitingRows: List<QueuedChange.HouseholdRow> = emptyList(),
+        /** Why something was not done. */
         val failure: Failure? = null,
+        /** Why the lists could not be read, with a network there to read them over. */
+        val readFailed: Throwable? = null,
         /** How many household lists were made or deleted here: the plans' own lists of their days changed with them. */
         val changed: Int = 0,
     ) {
@@ -124,8 +127,8 @@ class HouseholdViewModel @Inject constructor(
             val kept = attempt { households.cached() }.getOrDefault(emptyList())
             if (kept.isNotEmpty()) _state.update { it.copy(lists = kept) }
             attempt { households.refresh() }
-                .onSuccess { read -> _state.update { it.copy(lists = read, offline = false, openedId = it.openedId?.takeIf { id -> read.any { list -> list.id == id } }) } }
-                .onFailure { e -> _state.update { it.copy(offline = e is IOException, failure = Failure(e).takeIf { _ -> e !is IOException }) } }
+                .onSuccess { read -> _state.update { it.copy(lists = read, offline = false, readFailed = null, openedId = it.openedId?.takeIf { id -> read.any { list -> list.id == id } }) } }
+                .onFailure { e -> _state.update { it.copy(offline = e is IOException, readFailed = e.takeIf { _ -> e !is IOException }) } }
         }
     }
 

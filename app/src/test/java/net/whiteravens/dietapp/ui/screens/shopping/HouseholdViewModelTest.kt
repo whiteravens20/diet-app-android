@@ -249,6 +249,22 @@ class HouseholdViewModelTest {
     }
 
     @Test
+    fun `lists that could not be read say so until they are, apart from what was not done`() {
+        val households = mockk<HouseholdListRepository>(relaxed = true)
+        val refusal = ApiException(500, "INTERNAL_ERROR", "No.")
+        coEvery { households.cached() } returns emptyList()
+        coEvery { households.refresh() } throws refusal andThen listOf(household())
+        val model = HouseholdViewModel(households, mockk(relaxed = true), changeQueue())
+        assertEquals(refusal, model.state.value.readFailed)
+        assertNull(model.state.value.failure)
+
+        model.load()
+
+        assertNull(model.state.value.readFailed)
+        assertEquals(listOf("home"), model.state.value.lists.map { it.id })
+    }
+
+    @Test
     fun `a row ticked without a network shows as ticked and waiting, and a refusal of making one is said`() {
         val households = mockk<HouseholdListRepository>(relaxed = true)
         coEvery { households.cached() } returns listOf(household())
