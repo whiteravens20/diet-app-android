@@ -3,7 +3,6 @@
 package net.whiteravens.dietapp
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -15,7 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import net.whiteravens.dietapp.ui.components.menuScroll
+import net.whiteravens.dietapp.ui.components.DropdownMenu
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +34,7 @@ class MenuScrollTest {
             DietAppTheme {
                 Surface {
                     Box {
-                        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
+                        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                             (1..40).forEach { item -> DropdownMenuItem(text = { Text("Item $item") }, onClick = { open = false }) }
                         }
                     }

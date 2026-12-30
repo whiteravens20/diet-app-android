@@ -88,6 +88,7 @@ import net.whiteravens.dietapp.ui.common.dietTypeLabel
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatHour
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.common.hearsPresses
 import net.whiteravens.dietapp.ui.common.noteText
 import net.whiteravens.dietapp.ui.common.weightAmount
 import net.whiteravens.dietapp.ui.common.numberProblem
@@ -224,7 +225,7 @@ internal fun <T> ChoiceField(
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth()
                 .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         )
-        ExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }, modifier = Modifier.hearsPresses()) {
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(optionLabel(option)) },

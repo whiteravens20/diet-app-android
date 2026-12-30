@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.formatDate
+import net.whiteravens.dietapp.ui.common.hearsPresses
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -143,6 +144,7 @@ private fun Day(
             },
         )
         DatePickerDialog(
+            modifier = Modifier.hearsPresses(),
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(

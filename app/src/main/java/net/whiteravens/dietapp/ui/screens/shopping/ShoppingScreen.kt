@@ -25,12 +25,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,10 +69,11 @@ import net.whiteravens.dietapp.ui.common.errorMessage
 import net.whiteravens.dietapp.ui.common.formatDate
 import net.whiteravens.dietapp.ui.common.formatDates
 import net.whiteravens.dietapp.ui.common.formatNumber
+import net.whiteravens.dietapp.ui.components.AlertDialog
+import net.whiteravens.dietapp.ui.components.DropdownMenu
 import net.whiteravens.dietapp.ui.components.OpenedOf
 import net.whiteravens.dietapp.ui.components.OpensSign
 import net.whiteravens.dietapp.ui.components.ROW_SIDE
-import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.HowItWorks
@@ -598,7 +597,7 @@ internal fun ListActions(onShare: () -> Unit, onTableAndPrint: () -> Unit, onDel
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.shopping_list_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()

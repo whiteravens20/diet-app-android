@@ -11,7 +11,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +27,7 @@ import androidx.core.graphics.drawable.toBitmap
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.domain.RecipeSource
 import net.whiteravens.dietapp.ui.common.formatNumber
-import net.whiteravens.dietapp.ui.components.menuScroll
+import net.whiteravens.dietapp.ui.components.DropdownMenu
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.Text
@@ -232,7 +231,7 @@ fun RecipeShareMenu(recipe: SharedRecipe) {
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.Share, contentDescription = chooser)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.recipe_share_text)) },
                 leadingIcon = { Icon(AppIcons.Share, contentDescription = null) },

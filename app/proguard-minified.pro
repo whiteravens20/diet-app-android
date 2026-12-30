@@ -75,7 +75,7 @@
 -keep class net.whiteravens.dietapp.ui.components.AppScreenKt { *** AppScreen(...); }
 -keep class net.whiteravens.dietapp.ui.components.ScreenDialogKt { *** ScreenDialog(...); }
 -keep class net.whiteravens.dietapp.ui.components.MacroRingKt { *** MacroRing*(...); *** MacroLegend(...); }
--keep class net.whiteravens.dietapp.ui.components.MenuScrollKt { *** menuScroll(...); }
+-keep class net.whiteravens.dietapp.ui.components.WindowsKt { *** AlertDialog(...); *** DropdownMenu(...); }
 -keep class net.whiteravens.dietapp.ui.components.FieldRow { *; }
 -keep class net.whiteravens.dietapp.ui.components.DateFieldKt { *** DateField(...); *** getDAY_AND_CLEAR(); }
 -keep class net.whiteravens.dietapp.domain.OwnRecipeKt { *** getDIFFICULTIES(); }

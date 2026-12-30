@@ -3,6 +3,7 @@
 package net.whiteravens.dietapp
 
 import android.os.SystemClock
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.whiteravens.dietapp.ui.common.Press
 import net.whiteravens.dietapp.ui.common.hearsPresses
+import net.whiteravens.dietapp.ui.components.AlertDialog
+import net.whiteravens.dietapp.ui.components.DropdownMenu
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.theme.DietAppTheme
 import org.junit.Assert.assertEquals
@@ -93,6 +96,29 @@ class PressComesThroughTest {
     @Test
     fun inAWindowOverIt() {
         compose.setContent { DietAppTheme { ScreenDialog({}) { UnderWhatIsRead() } } }
+
+        aPressInTheMiddleOfWhichItComes()
+    }
+
+    @Test
+    fun inAWindowWithAQuestion() {
+        compose.setContent { DietAppTheme { AlertDialog(onDismissRequest = {}, confirmButton = {}, text = { UnderWhatIsRead() }) } }
+
+        aPressInTheMiddleOfWhichItComes()
+    }
+
+    @Test
+    fun inAMenu() {
+        compose.setContent {
+            DietAppTheme {
+                Box {
+                    DropdownMenu(expanded = true, onDismissRequest = {}) {
+                        if (there) Spacer(Modifier.height(100.dp))
+                        Button(onClick = { presses++ }, modifier = Modifier.testTag("button")) { Text("Press") }
+                    }
+                }
+            }
+        }
 
         aPressInTheMiddleOfWhichItComes()
     }

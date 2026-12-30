@@ -34,12 +34,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -93,8 +91,9 @@ import net.whiteravens.dietapp.domain.MacroKinds
 import net.whiteravens.dietapp.domain.MealTopping
 import net.whiteravens.dietapp.domain.ThawFood
 import net.whiteravens.dietapp.domain.ThawParcel
+import net.whiteravens.dietapp.ui.components.AlertDialog
+import net.whiteravens.dietapp.ui.components.DropdownMenu
 import net.whiteravens.dietapp.ui.components.ReadFailed
-import net.whiteravens.dietapp.ui.components.menuScroll
 import net.whiteravens.dietapp.ui.components.AppIcons
 import net.whiteravens.dietapp.ui.components.EatenPantryDialog
 import net.whiteravens.dietapp.ui.components.FreezingTips
@@ -1065,7 +1064,7 @@ private fun PlanActions(onTableAndPrint: () -> Unit, onApplySet: (() -> Unit)?, 
         IconButton(onClick = { open = true }) {
             Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.plans_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()
@@ -1546,7 +1545,7 @@ private fun DayChanges(
 /** The ways to change a day, each by what it is called, in the menu its options open: a pick closes the menu first. */
 @Composable
 internal fun DayChangesMenu(ways: List<Pair<Int, () -> Unit>>, expanded: Boolean, onDismiss: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, scrollState = menuScroll(expanded)) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         ways.forEach { (label, action) ->
             DropdownMenuItem(
                 text = { Text(stringResource(label)) },
@@ -2150,7 +2149,7 @@ private fun MealChanges(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = menuScroll(open)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun pick(action: () -> Unit) {
                 open = false
                 action()

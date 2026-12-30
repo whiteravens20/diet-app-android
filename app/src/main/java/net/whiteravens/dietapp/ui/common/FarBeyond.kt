@@ -2,7 +2,7 @@
 
 package net.whiteravens.dietapp.ui.common
 
-import androidx.compose.material3.AlertDialog
+import net.whiteravens.dietapp.ui.components.AlertDialog
 import net.whiteravens.dietapp.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
