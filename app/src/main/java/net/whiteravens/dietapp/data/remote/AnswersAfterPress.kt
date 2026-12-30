@@ -14,11 +14,13 @@ import okhttp3.Response
  * later, and a quick second press would send it twice.
  */
 class AnswersAfterPress(private val pressOver: suspend () -> Unit) : Interceptor {
-    override fun intercept(chain: Interceptor.Chain): Response {
-        val answer = chain.proceed(chain.request())
-        if (chain.request().reads) runBlocking { pressOver() }
-        return answer
-    }
+    override fun intercept(chain: Interceptor.Chain): Response =
+        try {
+            chain.proceed(chain.request())
+        } finally {
+            // That there is no answer is said on the screen as well, and moves it as an answer does.
+            if (chain.request().reads) runBlocking { pressOver() }
+        }
 
     private val Request.reads: Boolean
         get() = method == "GET" || READ_BY_POST.any(url.encodedPath::endsWith)
