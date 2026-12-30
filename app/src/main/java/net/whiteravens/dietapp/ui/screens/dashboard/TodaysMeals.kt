@@ -205,8 +205,8 @@ private fun NextMealCard(
                             }
                         }
                     }
-                    if (drawn > 0.dp && meal.recipeId != null) {
-                        DishSketch(dishOf(meal.dish), colors.fill, colors.line, Modifier.align(Alignment.BottomEnd).size(width = drawn, height = 92.dp))
+                    if (drawn > 0.dp) {
+                        DishSketch(dishOf(meal.recipeId, meal.dish), colors.fill, colors.line, Modifier.align(Alignment.BottomEnd).size(width = drawn, height = 92.dp))
                     }
                 }
                 failed?.let { ErrorLine(errorMessage(it)) }
@@ -289,7 +289,7 @@ private fun SmallMealCard(meal: DiaryPlanMeal, waits: Boolean, beside: Boolean, 
         val press = Modifier.clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen).calledWhereCut(meal.name, alone = false)
         if (beside) {
             Row(press.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DishSketch(dishOf(meal.dish), colors.fill, colors.line, Modifier.size(width = 60.dp, height = 44.dp).alpha(back))
+                DishSketch(dishOf(meal.recipeId, meal.dish), colors.fill, colors.line, Modifier.size(width = 60.dp, height = 44.dp).alpha(back))
                 Column(Modifier.weight(1f)) {
                     time()
                     words()
@@ -298,7 +298,7 @@ private fun SmallMealCard(meal: DiaryPlanMeal, waits: Boolean, beside: Boolean, 
         } else {
             Column(press.fillMaxWidth().padding(SMALL_PADDING)) {
                 time()
-                DishSketch(dishOf(meal.dish), colors.fill, colors.line, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(46.dp).alpha(back))
+                DishSketch(dishOf(meal.recipeId, meal.dish), colors.fill, colors.line, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(46.dp).alpha(back))
                 Spacer(Modifier.weight(1f))
                 words()
             }

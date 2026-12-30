@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import net.whiteravens.dietapp.domain.MEAL_TYPES
 import net.whiteravens.dietapp.domain.Palette
 
@@ -13,7 +14,13 @@ import net.whiteravens.dietapp.domain.Palette
  * The colours of a time of day: the [ground] of a meal's card, the [ink] of the small words on it, and the two colours
  * of the dish drawn on it, that of what the dish holds ([fill]) and that of its [line].
  */
-data class MealColors(val ground: Color, val ink: Color, val fill: Color, val line: Color)
+data class MealColors(val ground: Color, val ink: Color, val fill: Color, val line: Color) {
+    /** The ground of what the diary holds at that time of day beside the plan's meals: the same colour, laid thinner on a [card]'s own. */
+    fun pale(card: Color): Color = ground.copy(alpha = 0.45f).compositeOver(card)
+
+    /** The edge of such a card, which its pale ground needs to stand off the screen's: a line's width of the drawing's colour, as on the web. */
+    val edge: Color get() = line.copy(alpha = 0.25f)
+}
 
 /**
  * The times of a day, each in its colours: amber in the morning, green at noon, coral in the afternoon, violet in the

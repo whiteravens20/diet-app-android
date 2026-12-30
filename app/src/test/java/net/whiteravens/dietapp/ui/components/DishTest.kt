@@ -19,8 +19,9 @@ class DishTest {
 
     @Test
     fun `each kind of dish the API's contract names has a drawing of its own, but a plate of none of the others`() {
-        assertEquals(kinds.toSet() - "plate", Dish.entries.map { it.name.lowercase() }.toSet())
-        assertEquals(Dish.entries.toSet(), (kinds - "plate").map(::dishOf).toSet())
+        val drawn = Dish.entries.toSet() - Dish.OWN
+        assertEquals(kinds.toSet() - "plate", drawn.map { it.name.lowercase() }.toSet())
+        assertEquals(drawn, (kinds - "plate").map { dishOf(it) }.toSet())
     }
 
     @Test
@@ -28,5 +29,13 @@ class DishTest {
         assertEquals(Dish.SALAD, dishOf("plate"))
         assertEquals(Dish.SALAD, dishOf("dumplings"))
         assertEquals(Dish.SALAD, dishOf(null))
+        assertEquals(Dish.SALAD, dishOf("own"))
+    }
+
+    @Test
+    fun `a meal of no recipe, one's own, has a laid plate and no dish, one of a recipe its dish`() {
+        assertEquals(Dish.OWN, dishOf(recipeId = null, kind = null))
+        assertEquals(Dish.SOUP, dishOf(recipeId = "r", kind = "soup"))
+        assertEquals(Dish.SALAD, dishOf(recipeId = "r", kind = null))
     }
 }

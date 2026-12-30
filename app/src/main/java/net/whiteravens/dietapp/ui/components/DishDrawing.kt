@@ -44,6 +44,9 @@ enum class Dish(@param:DrawableRes val line: Int, @param:DrawableRes val fill: I
     EGGS(R.drawable.dish_eggs_line, R.drawable.dish_eggs_fill),
     PULSES(R.drawable.dish_pulses_line, R.drawable.dish_pulses_fill),
     GRAINS(R.drawable.dish_grains_line, R.drawable.dish_grains_fill),
+
+    /** Of a meal of one's own, whose food nobody said: a plate laid for a meal with nothing on it. No server names it. */
+    OWN(R.drawable.dish_own_line, R.drawable.dish_own_fill),
 }
 
 /**
@@ -51,7 +54,10 @@ enum class Dish(@param:DrawableRes val line: Int, @param:DrawableRes val fill: I
  * vegetables, cheese), one this version does not know and one an older instance does not name have the bowl of vegetables,
  * which passes for no food the dish may not hold.
  */
-fun dishOf(kind: String?): Dish = Dish.entries.firstOrNull { it.name.equals(kind, ignoreCase = true) } ?: Dish.SALAD
+fun dishOf(kind: String?): Dish = Dish.entries.firstOrNull { it != Dish.OWN && it.name.equals(kind, ignoreCase = true) } ?: Dish.SALAD
+
+/** The drawing for a meal: that of its recipe's [kind] of dish, or the laid plate where it is of no recipe ([recipeId] null). */
+fun dishOf(recipeId: String?, kind: String?): Dish = if (recipeId == null) Dish.OWN else dishOf(kind)
 
 /**
  * Where the web's window of a recipe has the drawing of its kind of dish: a field with the drawing in it, both in the

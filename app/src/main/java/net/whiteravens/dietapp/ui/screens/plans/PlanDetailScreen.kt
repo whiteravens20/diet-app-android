@@ -1731,9 +1731,9 @@ internal fun MealCard(
                                 onHold = { onHold(!meal.portionHeld) },
                             )
                         }
-                        if (!large && !meal.custom) {
+                        if (!large) {
                             DishSketch(
-                                dishOf(meal.dish),
+                                dishOf(meal.recipeId.takeUnless { meal.custom }, meal.dish),
                                 colors.fill,
                                 colors.line,
                                 Modifier.padding(end = 10.dp).size(width = 84.dp, height = 58.dp).alpha(if (meal.eaten) 0.55f else 1f),
@@ -1832,28 +1832,11 @@ internal fun sameAgainHint(meal: Meal): String? =
  * it comes to and that it is the diary's, which changes and removes it. A press opens the diary of
  * that day, [onOpen], where the day has come.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
-    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp), called = "${mealTypeLabel(entry.slot)}: ${entry.name}") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LabelChip(mealTypeLabel(entry.slot))
-            PlainChip(stringResource(R.string.plans_from_diary_chip))
-            if (entry.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
-        }
-        Text(
-            entry.name,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        Text(
-            entryLine(entry),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp).saidAs(entryLine(entry, inFull = true)),
-        )
+internal fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
+    BesideTheMeals(entry.slot, entry.name, entryLine(entry), entryLine(entry, inFull = true), onOpen) {
+        PlainChip(stringResource(R.string.plans_from_diary_chip))
+        if (entry.estimated) LabelChip(stringResource(R.string.plans_estimated_chip))
     }
 }
 
@@ -1861,30 +1844,53 @@ private fun DiaryEntryCard(entry: DiaryEntry, onOpen: (() -> Unit)?) {
  * A meal eaten that day from another plan of the profile, where the diary's entries stand: its time of the day, that
  * it is another plan's, its name and what it comes to. A press opens it in its plan.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OtherPlanMealCard(other: EatenElsewhere, onOpen: () -> Unit) {
     val meal = other.meal
-    AppCard(onClick = onOpen, modifier = Modifier.padding(start = 24.dp), called = "${mealTypeLabel(meal.slot)}: ${meal.name}") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LabelChip(mealTypeLabel(meal.slot))
-            PlainChip(stringResource(R.string.plans_from_other_plan_chip))
+    val kcal = meal.calories?.let { held(stringResource(R.string.diary_meal_kcal, formatNumber(it.roundToInt()))) }
+    BesideTheMeals(
+        meal.slot,
+        meal.name,
+        listOfNotNull(kcal, entryMacros(other.macros)).joinToString(DOT),
+        listOfNotNull(kcal, entryMacros(other.macros, inFull = true)).joinToString(DOT),
+        onOpen,
+    ) { PlainChip(stringResource(R.string.plans_from_other_plan_chip)) }
+}
+
+/**
+ * The card of what a day held beside this plan's meals, under those of its time of day ([slot]) and in their colour,
+ * paler: when it was eaten and where it is from ([chips]), its [name], and what it comes to in one [line], which a
+ * screen reader has with its words in full ([said]).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BesideTheMeals(slot: String, name: String, line: String, said: String, onOpen: (() -> Unit)?, chips: @Composable () -> Unit) {
+    val colors = LocalDayColors.current.of(slot)
+    val time = mealTypeLabel(slot)
+    val called = Modifier.calledWhereCut("$time: $name", alone = false)
+    val content = @Composable {
+        // A chip on the colour takes the bright tone, as one on a meal's card does.
+        CompositionLocalProvider(LocalOnCard provides false) {
+            Column((if (onOpen != null) called else Modifier).fillMaxWidth().padding(12.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(time, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = colors.ink)
+                    chips()
+                }
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                Text(line, style = MaterialTheme.typography.bodySmall, color = colors.ink, modifier = Modifier.padding(top = 4.dp).saidAs(said))
+            }
         }
-        Text(
-            meal.name,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        val kcal = meal.calories?.let { held(stringResource(R.string.diary_meal_kcal, formatNumber(it.roundToInt()))) }
-        Text(
-            listOfNotNull(kcal, entryMacros(other.macros)).joinToString(DOT),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp).saidAs(listOfNotNull(kcal, entryMacros(other.macros, inFull = true)).joinToString(DOT)),
-        )
     }
+    val modifier = Modifier.padding(start = 24.dp).fillMaxWidth()
+    val ground = colors.pale(MaterialTheme.colorScheme.surfaceContainerLow)
+    val words = MaterialTheme.colorScheme.onSurface
+    val edge = BorderStroke(1.dp, colors.edge)
+    if (onOpen == null) Surface(modifier, MaterialTheme.shapes.large, ground, words, border = edge, content = content)
+    else Surface(onOpen, modifier, shape = MaterialTheme.shapes.large, color = ground, contentColor = words, border = edge, content = content)
 }
 
 /** From how far off its plan's portion a meal's portion is worth a mark of its own on the card: a tenth. */

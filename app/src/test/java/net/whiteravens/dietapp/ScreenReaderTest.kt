@@ -46,8 +46,7 @@ class ScreenReaderTest {
         "ProfileFields.kt" to "kcal(c.dailyTarget)",
         "AccountScreen.kt" to "user.displayName",
         "PlanDetailScreen.kt" to "formatDayDate(day.date)",
-        "PlanDetailScreen.kt" to "entry.name",
-        "PlanDetailScreen.kt" to "meal.name",
+        "PlanDetailScreen.kt" to "name",
         "ProfileFields.kt" to "value",
         // What a week and a day's change come to, set large as a figure is.
         "WeekSummaryCard.kt" to "stringResource(R.string.week_eaten",

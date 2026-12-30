@@ -4,6 +4,7 @@ package net.whiteravens.dietapp.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import net.whiteravens.dietapp.domain.Palette
 import net.whiteravens.dietapp.ui.components.scaleTrack
@@ -131,6 +132,19 @@ class PalettesTest {
         // The drawing's line and the button are told from the card, the card from the ground.
         assertEquals(emptyList<String>(), short(3.0) { s, c -> listOf(Triple("the drawing's line", c.line, c.ground), Triple("the button", s.primary, c.ground)) })
         assertEquals(emptyList<String>(), short(1.07) { s, c -> listOf(Triple("the card", c.ground, s.background)) })
+        // What the diary holds beside the meals, on the same colour paler: its words, and the edge that parts it from the ground.
+        assertEquals(
+            emptyList<String>(),
+            short(4.5) { s, c -> c.pale(s.surfaceContainerLow).let { pale -> listOf(Triple("the entry's name", s.onSurface, pale), Triple("the entry's small words", c.ink, pale)) } },
+        )
+        assertEquals(
+            emptyList<String>(),
+            short(1.3) { s, c ->
+                val pale = c.pale(s.surfaceContainerLow)
+                val edge = c.edge.compositeOver(pale)
+                listOf(Triple("the entry's edge on the ground", edge, s.background), Triple("the entry's edge on its card", edge, pale))
+            },
+        )
     }
 
     @Test
