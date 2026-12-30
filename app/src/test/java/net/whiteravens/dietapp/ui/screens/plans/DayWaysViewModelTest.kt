@@ -84,9 +84,31 @@ class DayWaysViewModelTest {
 
         assertTrue(viewModel.state.value.stale)
         assertNull(viewModel.state.value.taken)
+        // Told of the way it was, for its card to say it.
+        assertEquals("b", viewModel.state.value.notTaken?.first)
+        assertEquals("PLAN_CHANGED", (viewModel.state.value.notTaken?.second as ApiException).code)
 
         viewModel.take("a")
 
         assertSame(taken, viewModel.state.value.taken)
+        assertNull(viewModel.state.value.notTaken)
+    }
+
+    @Test
+    fun `a model that did not weigh the ways leaves them as they came, and says so until it is asked again`() {
+        val refusal = ApiException(429, "AI_MONTHLY_LIMIT_REACHED", "No more.")
+        coEvery { plans.dayWays("plan", "day", true) } throws refusal andThen model
+        val viewModel = opened()
+
+        viewModel.weigh()
+
+        assertEquals(refusal, viewModel.state.value.weighFailed)
+        assertSame(engine, viewModel.state.value.ways)
+        assertNull(viewModel.state.value.error)
+
+        viewModel.weigh()
+
+        assertNull(viewModel.state.value.weighFailed)
+        assertSame(model, viewModel.state.value.ways)
     }
 }

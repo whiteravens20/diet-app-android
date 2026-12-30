@@ -38,7 +38,12 @@ class DayWaysViewModel @Inject constructor(
         val taking: Boolean = false,
         /** Whether the account has a model to ask; null until that is known. */
         val aiOn: Boolean? = null,
+        /** Why no ways could be worked out. */
         val error: Throwable? = null,
+        /** Why a model did not weigh them. */
+        val weighFailed: Throwable? = null,
+        /** The offer of a way that was not taken, and why. */
+        val notTaken: Pair<String, Throwable>? = null,
         /** The plan with the way taken: the window is done. */
         val taken: MealPlan? = null,
         /** A way was refused: the plan may have changed under the offer, and is to be read anew. */
@@ -69,10 +74,10 @@ class DayWaysViewModel @Inject constructor(
         val current = _state.value
         if (current.busy || current.aiOn != true) return
         viewModelScope.launch {
-            _state.update { it.copy(weighing = true, error = null) }
+            _state.update { it.copy(weighing = true, weighFailed = null, notTaken = null) }
             attempt { plans.dayWays(current.planId, current.dayId, weigh = true) }
                 .onSuccess { ways -> _state.update { it.copy(ways = ways, weighing = false) } }
-                .onFailure { e -> _state.update { it.copy(weighing = false, error = e) } }
+                .onFailure { e -> _state.update { it.copy(weighing = false, weighFailed = e) } }
         }
     }
 
@@ -80,11 +85,11 @@ class DayWaysViewModel @Inject constructor(
         val current = _state.value
         if (current.busy) return
         viewModelScope.launch {
-            _state.update { it.copy(taking = true, error = null) }
+            _state.update { it.copy(taking = true, weighFailed = null, notTaken = null) }
             attempt { plans.takeDayWay(current.planId, current.dayId, offer, together) }
                 .onSuccess { plan -> _state.update { it.copy(taking = false, taken = plan) } }
                 // The offer was for the plan as it was: where it changed, the plan is read anew.
-                .onFailure { e -> _state.update { it.copy(taking = false, error = e, stale = true) } }
+                .onFailure { e -> _state.update { it.copy(taking = false, notTaken = offer to e, stale = true) } }
         }
     }
 }

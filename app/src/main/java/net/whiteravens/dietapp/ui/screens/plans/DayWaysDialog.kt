@@ -44,6 +44,7 @@ import net.whiteravens.dietapp.ui.components.AiOffNote
 import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.ErrorBanner
+import net.whiteravens.dietapp.ui.components.ErrorLine
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import kotlin.math.roundToInt
@@ -111,7 +112,10 @@ fun DayWaysDialog(
                 ListNote(day.listed)
                 CookingNote(ways.cooking, only, onOnly = { only = it })
                 if (ways.ways.isEmpty()) Text(stringResource(R.string.plans_ways_none), style = MaterialTheme.typography.bodyMedium)
-                ways.ways.forEachIndexed { index, way -> Way(index, way, target, busy = state.busy) { viewModel.take(way.offer, together = !only && ways.cooking?.changes?.isNotEmpty() == true) } }
+                ways.ways.forEachIndexed { index, way ->
+                    val failed = state.notTaken?.takeIf { (offer, _) -> offer == way.offer }?.second
+                    Way(index, way, target, busy = state.busy, failed = failed) { viewModel.take(way.offer, together = !only && ways.cooking?.changes?.isNotEmpty() == true) }
+                }
 
                 // How asking a model went, said where the ways are and read out.
                 Column(Modifier.saidAsItChanges(ways.weighed to ways.fallbackReason)) {
@@ -124,6 +128,7 @@ fun DayWaysDialog(
                     TextButton(onClick = viewModel::weigh, enabled = state.aiOn == true && !state.busy) {
                         Text(stringResource(if (state.weighing) R.string.weigh_asking else R.string.weigh_ask))
                     }
+                    state.weighFailed?.let { ErrorLine(errorMessage(it)) }
                     if (state.aiOn == false) AiOffNote(onTurnAiOn) else Note(stringResource(R.string.weigh_tooltip))
                 }
             }
@@ -134,13 +139,15 @@ fun DayWaysDialog(
 /** One other way to fill the day: its meals, those that stay marked, what the day would hold, the packs the plan would leave, and a model's sentence on it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Way(index: Int, way: DayWay, target: String, busy: Boolean, onTake: () -> Unit) {
+private fun Way(index: Int, way: DayWay, target: String, busy: Boolean, failed: Throwable?, onTake: () -> Unit) {
     AppCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.plans_ways_way, (index + 1).toString()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).title())
                 FilledTonalButton(onClick = onTake, enabled = !busy) { Text(stringResource(R.string.plans_ways_take)) }
             }
+            // Under the button pressed: over the ways it would be out of sight.
+            failed?.let { ErrorLine(errorMessage(it)) }
             way.reason?.let { AiMark(stringResource(R.string.ai_mark_weighed, it), spelledOut = true) }
             way.meals.forEach { meal ->
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
