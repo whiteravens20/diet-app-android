@@ -34,7 +34,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 enum class CheckFailure(@StringRes val said: Int) {
     NOT_SOLVED(R.string.error_code_turnstile_failed),
 
-    /** Cloudflare's script could not be fetched: no network, a blocker of ads, a filter of names. */
+    /** Cloudflare's script did not come, or came empty: no network, a blocker of ads, a filter of names. */
     NOT_LOADED(R.string.auth_check_not_loaded),
 }
 
@@ -127,9 +127,10 @@ internal fun checkPage(siteKey: String, size: CheckSize): String {
               location.href = '$ANSWER_SCHEME://height#' + Math.ceil(check.getBoundingClientRect().height);
             }).observe(check);
           }
+          function unread() { location.href = '$ANSWER_SCHEME://unread'; }
         </script>
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=shown" async defer
-          onerror="location.href = '$ANSWER_SCHEME://unread'"></script>
+          onerror="unread()" onload="window.turnstile || unread()"></script>
         </head><body style="margin:0"><div id="check"></div></body></html>
     """.trimIndent()
 }

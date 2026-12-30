@@ -42,9 +42,11 @@ class AntiAbuseCheckPageTest {
     }
 
     @Test
-    fun `the page says so where Cloudflare's script cannot be fetched, which draws nothing at all`() {
+    fun `the page says so where Cloudflare's script cannot be fetched or comes empty, which draws nothing at all`() {
         val page = checkPage("1x00000000000000000000AA", CheckSize.FLEXIBLE)
-        assertTrue(page, Regex("""<script src="https://challenges\.cloudflare\.com/[^>]*\sonerror="location\.href = 'dietapp-check://unread'"></script>""").containsMatchIn(page))
+        assertTrue(page, page.contains("function unread() { location.href = 'dietapp-check://unread'; }"))
+        // A blocker may answer with an empty file, which loads and brings nothing with it.
+        assertTrue(page, Regex("""<script src="https://challenges\.cloudflare\.com/[^>]*\sonerror="unread\(\)" onload="window\.turnstile \|\| unread\(\)"></script>""").containsMatchIn(page))
     }
 
     @Test
