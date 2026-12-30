@@ -483,7 +483,7 @@ class PantryViewModel @Inject constructor(
         val current = _state.value
         val row = current.keeping ?: return
         if (current.keepSending) return
-        _state.update { it.copy(keepSending = true, keepFailure = null) }
+        _state.update { it.copy(keepSending = true, keepFailure = null, failed = null) }
         viewModelScope.launch {
             attempt { pantry.keep(row.id, current.keepDay) }
                 .onSuccess { kept ->

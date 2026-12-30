@@ -401,7 +401,7 @@ class PantryViewModelTest {
         val past = egg.copy(bestBefore = LocalDate.parse("2026-11-20"))
         val pantry = pantry(past, oats)
         coEvery { pantry.rows("bo") } returns listOf(milk)
-        val asked = List(2) { CompletableDeferred<PantryRow>() }
+        val asked = List(3) { CompletableDeferred<PantryRow>() }
         val answers = asked.toMutableList()
         coEvery { pantry.keep("egg-row", null) } coAnswers { answers.removeAt(0).await() }
         val model = PantryViewModel(pantry, users, queue, application, SavedStateHandle(), server)
@@ -433,6 +433,11 @@ class PantryViewModelTest {
 
         assertEquals(PantryViewModel.Failure.KEEP, model.state.value.failed?.first)
         assertNull(model.state.value.keepFailure)
+
+        // Said again, it is no longer told that it failed.
+        model.openKeep(past)
+        model.keep()
+        assertNull(model.state.value.failed)
     }
 
     @Test
