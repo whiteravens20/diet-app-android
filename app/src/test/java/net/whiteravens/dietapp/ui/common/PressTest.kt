@@ -41,10 +41,11 @@ class PressTest {
     fun `a finger that stays down is waited for a second and no longer`() = runTest {
         Press.began()
         val waiting = launch { Press.over() }
-        advanceTimeBy(Press.LONGEST_MILLIS)
+        // The second is counted from the press, by a clock of its own, which has gone on a little by now.
+        advanceTimeBy(Press.LONGEST_MILLIS - 100)
         assertFalse(waiting.isCompleted)
 
-        runCurrent()
+        advanceTimeBy(200)
         assertTrue(waiting.isCompleted)
     }
 }

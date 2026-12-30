@@ -10,6 +10,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * The press under way. A button that moves between the finger's going down and up is not pressed: a finger never holds
@@ -17,22 +19,27 @@ import kotlinx.coroutines.withTimeoutOrNull
  * by itself and may move the screen therefore waits for the press to be [over] first.
  */
 object Press {
-    /** How long a press is waited for, in milliseconds: a finger held down longer presses no button. */
+    /** How long a press is waited for from its beginning, in milliseconds: a finger held down longer presses no button. */
     const val LONGEST_MILLIS = 1_000L
 
-    private val underWay = MutableStateFlow(false)
+    /** When the finger went down; null while nothing is pressed. */
+    private val since = MutableStateFlow<TimeMark?>(null)
 
     fun began() {
-        underWay.value = true
+        since.value = TimeSource.Monotonic.markNow()
     }
 
     fun ended() {
-        underWay.value = false
+        since.value = null
     }
 
-    /** Comes back once nothing is pressed: at once where nothing is, and after [LONGEST_MILLIS] at the most. */
+    /**
+     * Comes back once nothing is pressed: at once where nothing is, and [LONGEST_MILLIS] after the finger went down at the
+     * most. A thumb that rests on the screen holds back nothing that comes later.
+     */
     suspend fun over() {
-        withTimeoutOrNull(LONGEST_MILLIS) { underWay.first { pressed -> !pressed } }
+        val down = since.value ?: return
+        withTimeoutOrNull(LONGEST_MILLIS - down.elapsedNow().inWholeMilliseconds) { since.first { it == null } }
     }
 }
 
