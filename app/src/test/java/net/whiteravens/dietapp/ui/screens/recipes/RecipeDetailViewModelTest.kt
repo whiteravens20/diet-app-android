@@ -125,6 +125,8 @@ class RecipeDetailViewModelTest {
         assertEquals(refusal, model.state.value.deleteFailed)
         assertFalse(model.state.value.deleted)
         assertFalse(model.state.value.deleting)
+        model.failureSeen()
+        assertNull(model.state.value.deleteFailed)
     }
 
     @Test

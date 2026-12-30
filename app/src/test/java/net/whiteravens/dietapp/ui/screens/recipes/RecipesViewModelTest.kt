@@ -330,6 +330,8 @@ class RecipesViewModelTest {
         model.submit("mine")
 
         assertEquals(refusal, model.state.value.submitted!!.exceptionOrNull())
+        model.outcomeSeen()
+        assertNull(model.state.value.submitted)
     }
 
     @Test

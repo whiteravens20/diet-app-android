@@ -16,15 +16,15 @@ import androidx.compose.ui.unit.dp
 import net.whiteravens.dietapp.R
 import net.whiteravens.dietapp.ui.common.UNDO_FOR_MILLIS
 
-/** What was removed a moment ago, and the way to take it back while it waits to be sent. */
+/** What was removed a moment ago, and the way to take it back while it waits to be sent: a card at the foot ([Foot]). */
 @Composable
-fun RemovedBar(name: String, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+fun RemovedBar(name: String, onUndo: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         // The button goes under the words where they need the line, as with a large font.
         NameAndTrail(

@@ -30,6 +30,7 @@ import net.whiteravens.dietapp.testing.changeQueue
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -244,8 +245,9 @@ class HouseholdViewModelTest {
         waiting[1].completeExceptionally(IOException("offline"))
         assertTrue(model.state.value.error is IOException)
         assertNull(model.state.value.failure?.days)
-        model.closeForm()
+        model.failureSeen()
         assertNull(model.state.value.failure)
+        assertNotNull(model.state.value.form)
     }
 
     @Test

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +63,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -162,6 +162,8 @@ import net.whiteravens.dietapp.ui.components.AppCard
 import net.whiteravens.dietapp.ui.components.CheckRow
 import net.whiteravens.dietapp.ui.components.ErrorBanner
 import net.whiteravens.dietapp.ui.components.Folded
+import net.whiteravens.dietapp.ui.components.Foot
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.LIST_PANE
 import net.whiteravens.dietapp.ui.components.LabelChip
 import net.whiteravens.dietapp.ui.components.NameAndTrail
@@ -548,9 +550,9 @@ fun PlanDetailScreen(
         )
     }
 
-    // The card of a rebalance stands over the end of the list: the list ends that much higher, so
-    // that nothing of it stays under the card.
-    var cardHeight by remember { mutableIntStateOf(0) }
+    // The cards at the foot stand over the end of the list: the list ends that much higher, so
+    // that nothing of it stays under them.
+    var footHeight by remember { mutableIntStateOf(0) }
     val shownCard = state.rebalance != null || state.lastSwap != null || state.notice != null || state.leftoverWent != null ||
         state.effects != null || state.changed != null || state.changeUndo != null
     // Where the last leftover went, said by the card at the foot of the plan.
@@ -558,7 +560,7 @@ fun PlanDetailScreen(
         val (day, meal) = eatenWhen(went.date, went.slot)
         stringResource(if (went.otherPlan) R.string.plans_leftover_done_other_plan else R.string.plans_leftover_done, day, meal)
     }
-    val underCard = if (shownCard) with(LocalDensity.current) { cardHeight.toDp() + 16.dp } else 0.dp
+    val underCard = if (footHeight > 0) with(LocalDensity.current) { footHeight.toDp() + 16.dp } else 0.dp
     // What the plan is, over its days: the head of its list, or of the list of its days beside the day open.
     val planItems: LazyListScope.() -> Unit = planItems@{
         item {
@@ -576,34 +578,18 @@ fun PlanDetailScreen(
             }
         }
 
-        state.error?.let {
+        // Why a plan could not be read stands in its place; why a change of it was not made, at the foot of the screen.
+        state.error?.takeIf { plan == null }?.let {
             item {
                 Column {
                     ErrorBanner(errorMessage(it))
-                    if (plan == null) {
-                        Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
-                            Text(stringResource(R.string.common_retry))
-                        }
+                    Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
+                        Text(stringResource(R.string.common_retry))
                     }
                 }
             }
         }
         if (state.offline) item { OfflineAsOf(state.readAt, works = R.string.offline_plan_works) }
-        // A re-roll refused for something the user can allow: asked again with it allowed.
-        state.refused?.let { refused ->
-            item {
-                OutlinedButton(onClick = viewModel::allowRefused, enabled = !busy) {
-                    Text(
-                        stringResource(
-                            if (refused.allow == PlanDetailViewModel.INCLUDE_PAST) R.string.plans_include_past_and_retry else R.string.plans_drop_lock_and_retry,
-                        ),
-                    )
-                }
-            }
-        }
-        state.inTheWay?.let { inTheWay ->
-            item { InTheWayBox(inTheWay.needed, busy = busy, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay) }
-        }
 
         if (plan == null) {
             if (state.loading) {
@@ -853,8 +839,33 @@ fun PlanDetailScreen(
             }
         }
     }
-    // What a change of the plan left to say, at the foot of the plan or of the day open beside its days.
-    val card: @Composable BoxScope.() -> Unit = {
+    // Why a change of the plan was not made, over what the last one left to say: at the foot of the plan, or of the day
+    // open beside its days.
+    val changesSaid: @Composable ColumnScope.() -> Unit = {
+        val refused = state.refused
+        state.error?.takeIf { plan != null }?.let { error ->
+            OutcomeCard(
+                errorMessage(error),
+                onClose = viewModel::failureSeen,
+                // A re-roll refused for something the user can allow is asked for again with it allowed.
+                way = refused?.let {
+                    {
+                        TextButton(onClick = viewModel::allowRefused, enabled = !busy) {
+                            Text(
+                                stringResource(
+                                    if (it.allow == PlanDetailViewModel.INCLUDE_PAST) R.string.plans_include_past_and_retry else R.string.plans_drop_lock_and_retry,
+                                ),
+                            )
+                        }
+                    }
+                },
+            )
+        }
+        state.inTheWay?.let { inTheWay ->
+            Surface(shape = MaterialTheme.shapes.medium, shadowElevation = 6.dp) {
+                InTheWayBox(inTheWay.needed, busy = busy, onLetGiveWay = viewModel::letGiveWay, onCancel = viewModel::dismissInTheWay)
+            }
+        }
         if (shownCard) {
             // The day it speaks of: of the swap, of the first meal sized, or of the change answered with the plan.
             val about = state.lastSwap?.mealId ?: state.rebalance?.changes?.firstOrNull()?.mealId
@@ -884,10 +895,10 @@ fun PlanDetailScreen(
                     viewModel.dismissRebalance()
                     viewModel.leftoverWentSeen()
                 },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).onSizeChanged { cardHeight = it.height },
             )
         }
     }
+    val foot: @Composable BoxScope.() -> Unit = { Foot(onHeight = { footHeight = it }, cards = changesSaid) }
     val wide = wideWindow()
     val days = rememberLazyListState()
     // The day open is in sight in the list of the days beside it, from wherever it was chosen.
@@ -942,7 +953,7 @@ fun PlanDetailScreen(
                                 ) {
                                     dayItems()
                                 }
-                                card()
+                                foot()
                             }
                         },
                     )
@@ -959,7 +970,7 @@ fun PlanDetailScreen(
                     }
                 }
             }
-            if (!wide) card()
+            if (!wide) foot()
         }
     }
     val historyDay = historyFor?.let { id -> plan?.days?.firstOrNull { it.id == id } }

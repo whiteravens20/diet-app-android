@@ -434,9 +434,15 @@ class PantryViewModelTest {
         assertEquals(PantryViewModel.Failure.KEEP, model.state.value.failed?.first)
         assertNull(model.state.value.keepFailure)
 
-        // Said again, it is no longer told that it failed.
+        // Said again, it is no longer told that it failed; nor once that is put away.
         model.openKeep(past)
         model.keep()
+        assertNull(model.state.value.failed)
+        model.closeKeep()
+        asked[2].completeExceptionally(refused("INVENTORY_ITEM_NOT_FOUND"))
+        runCurrent()
+        assertEquals(PantryViewModel.Failure.KEEP, model.state.value.failed?.first)
+        model.failureSeen()
         assertNull(model.state.value.failed)
     }
 

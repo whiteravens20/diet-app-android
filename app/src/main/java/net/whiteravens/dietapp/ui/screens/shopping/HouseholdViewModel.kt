@@ -132,6 +132,9 @@ class HouseholdViewModel @Inject constructor(
         }
     }
 
+    /** Why something was not done is put away. */
+    fun failureSeen() = _state.update { it.copy(failure = null) }
+
     /** Opens [id], or closes the list opened where it is that one. */
     fun open(id: String?) = _state.update { it.copy(openedId = id?.takeIf { opened -> opened != it.openedId }, failure = null) }
 

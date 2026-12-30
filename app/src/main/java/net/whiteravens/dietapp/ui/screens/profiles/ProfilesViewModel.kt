@@ -187,6 +187,9 @@ class ProfilesViewModel @Inject constructor(
         load()
     }
 
+    /** Why a change was not made is put away. */
+    fun failureSeen() = _state.update { it.copy(error = null) }
+
     fun delete(profile: ProfileDetails) {
         if (_state.value.deleting) return
         _state.update { it.copy(deleting = true, error = null) }

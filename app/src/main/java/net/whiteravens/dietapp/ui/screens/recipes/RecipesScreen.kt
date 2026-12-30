@@ -73,13 +73,14 @@ import kotlin.math.roundToInt
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.BESIDE_THE_NAME
 import net.whiteravens.dietapp.ui.components.DishSketch
+import net.whiteravens.dietapp.ui.components.Foot
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.growingCard
 import net.whiteravens.dietapp.ui.components.heightWithTheName
 import net.whiteravens.dietapp.ui.components.nameOf
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.recipeNameStyle
-import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.theme.mealColorsOf
 
@@ -162,114 +163,116 @@ fun RecipesScreen(
 
     val mine = state.tab == RecipesViewModel.Tab.MINE
     AppScreen(title = stringResource(R.string.nav_recipes), note = stringResource(R.string.recipes_subtitle)) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = screenPadding(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
-                item {
-                    // A recipe drafted by a model is of a profile: there is none to draft for without one.
-                    OwnRecipeButtons(drafts = !state.profiles.isNullOrEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
-                }
-                item {
-                    TabRow(selectedTabIndex = state.tab.ordinal) {
-                        Tab(selected = !mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.LIBRARY) }, text = { Text(stringResource(R.string.recipes_tab_library)) })
-                        Tab(selected = mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.MINE) }, text = { Text(stringResource(R.string.recipes_tab_mine)) })
-                    }
-                }
-                if (!mine) {
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
                     item {
-                        SearchAndFilters(
-                            query,
-                            onQuery = { viewModel.query.value = it },
-                            atWork = state.filter.atWork,
-                            narrowed = state.filter.narrowed,
-                            onFilter = { filtering = true },
-                            onClear = viewModel::clearFilters,
-                        )
+                        // A recipe drafted by a model is of a profile: there is none to draft for without one.
+                        OwnRecipeButtons(drafts = !state.profiles.isNullOrEmpty(), aiOn = state.aiOn, onWrite = onWrite, onDraft = { drafting = true }, onTurnAiOn = onTurnAiOn)
                     }
-                }
-                state.submitted?.let { sent ->
                     item {
-                        Text(
-                            sent.exceptionOrNull()?.let { stringResource(R.string.recipes_submit_failed) + " " + errorMessage(it) } ?: stringResource(R.string.recipes_submit_done),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (sent.isSuccess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                            modifier = Modifier.saidByItself(sent),
-                        )
+                        TabRow(selectedTabIndex = state.tab.ordinal) {
+                            Tab(selected = !mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.LIBRARY) }, text = { Text(stringResource(R.string.recipes_tab_library)) })
+                            Tab(selected = mine, onClick = { viewModel.selectTab(RecipesViewModel.Tab.MINE) }, text = { Text(stringResource(R.string.recipes_tab_mine)) })
+                        }
                     }
-                }
-
-                when {
-                    state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(113.dp)) }
-
-                    state.error != null && state.items.isEmpty() -> item {
-                        Column {
-                            ErrorBanner(errorMessage(state.error!!))
-                            Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
-                            }
+                    if (!mine) {
+                        item {
+                            SearchAndFilters(
+                                query,
+                                onQuery = { viewModel.query.value = it },
+                                atWork = state.filter.atWork,
+                                narrowed = state.filter.narrowed,
+                                onFilter = { filtering = true },
+                                onClear = viewModel::clearFilters,
+                            )
                         }
                     }
 
-                    state.items.isEmpty() && mine -> item {
-                        EmptyState(
-                            icon = AppIcons.Restaurant,
-                            title = stringResource(R.string.recipes_mine_empty_title),
-                            description = stringResource(R.string.recipes_mine_empty),
-                        )
-                    }
+                    when {
+                        state.loading -> items(4) { Skeleton(Modifier.fillMaxWidth().height(113.dp)) }
 
-                    state.items.isEmpty() -> item {
-                        Text(
-                            stringResource(
-                                when {
-                                    state.filter.favoriteIngredients -> R.string.recipes_none_favorites
-                                    state.filter.narrowed || state.filter.search.isNotBlank() -> R.string.recipes_none_filtered
-                                    else -> R.string.recipes_none_at_all
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    else -> {
-                        state.error?.let { item { ErrorBanner(errorMessage(it)) } }
-                        items(state.items, key = { it.id }) { recipe -> RowMotion {
-                                RecipeCard(
-                                    recipe,
-                                    onOpen = { card -> onOpenRecipe(recipe.id, Listed(recipe, state.profiles?.map { it.name }), card) },
-                                    mine = mine,
-                                    busy = state.changing != null,
-                                    onSubmit = { submitting = recipe.id },
-                                    onDelete = { deleting = recipe.id },
-                                    chosen = if (beside) recipe.id == open else null,
-                                )
-                            }
-                        }
-                        if (state.loadingMore) {
-                            item {
-                                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        state.error != null && state.items.isEmpty() -> item {
+                            Column {
+                                ErrorBanner(errorMessage(state.error!!))
+                                Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
                                 }
                             }
                         }
-                        // The next page that could not be read is asked for again where it would have come.
-                        state.moreError?.let { error ->
-                            item {
-                                Column {
-                                    ErrorBanner(errorMessage(error))
-                                    Button(onClick = viewModel::loadMore, modifier = Modifier.padding(top = 12.dp)) {
-                                        Text(stringResource(R.string.common_retry))
+
+                        state.items.isEmpty() && mine -> item {
+                            EmptyState(
+                                icon = AppIcons.Restaurant,
+                                title = stringResource(R.string.recipes_mine_empty_title),
+                                description = stringResource(R.string.recipes_mine_empty),
+                            )
+                        }
+
+                        state.items.isEmpty() -> item {
+                            Text(
+                                stringResource(
+                                    when {
+                                        state.filter.favoriteIngredients -> R.string.recipes_none_favorites
+                                        state.filter.narrowed || state.filter.search.isNotBlank() -> R.string.recipes_none_filtered
+                                        else -> R.string.recipes_none_at_all
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
+                        else -> {
+                            items(state.items, key = { it.id }) { recipe -> RowMotion {
+                                    RecipeCard(
+                                        recipe,
+                                        onOpen = { card -> onOpenRecipe(recipe.id, Listed(recipe, state.profiles?.map { it.name }), card) },
+                                        mine = mine,
+                                        busy = state.changing != null,
+                                        onSubmit = { submitting = recipe.id },
+                                        onDelete = { deleting = recipe.id },
+                                        chosen = if (beside) recipe.id == open else null,
+                                    )
+                                }
+                            }
+                            if (state.loadingMore) {
+                                item {
+                                    Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                    }
+                                }
+                            }
+                            // The next page that could not be read is asked for again where it would have come.
+                            state.moreError?.let { error ->
+                                item {
+                                    Column {
+                                        ErrorBanner(errorMessage(error))
+                                        Button(onClick = viewModel::loadMore, modifier = Modifier.padding(top = 12.dp)) {
+                                            Text(stringResource(R.string.common_retry))
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                }
+            }
+            Foot {
+                // A recipe that could not be deleted. A list that could not be read says so in its place.
+                state.error?.takeIf { state.items.isNotEmpty() }?.let { OutcomeCard(errorMessage(it), viewModel::outcomeSeen) }
+                state.submitted?.let { sent ->
+                    OutcomeCard(
+                        sent.exceptionOrNull()?.let { stringResource(R.string.recipes_submit_failed) + " " + errorMessage(it) } ?: stringResource(R.string.recipes_submit_done),
+                        viewModel::outcomeSeen,
+                        ok = sent.isSuccess,
+                    )
                 }
             }
         }

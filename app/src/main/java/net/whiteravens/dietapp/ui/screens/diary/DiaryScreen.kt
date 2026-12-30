@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.RadioButton
@@ -127,12 +126,14 @@ import net.whiteravens.dietapp.ui.components.NamedButton
 import net.whiteravens.dietapp.ui.components.Reading
 import net.whiteravens.dietapp.ui.components.ScaleBar
 import net.whiteravens.dietapp.ui.components.dayScale
+import net.whiteravens.dietapp.ui.components.Foot
 import net.whiteravens.dietapp.ui.components.macroScale
 import net.whiteravens.dietapp.ui.components.saidAs
 import net.whiteravens.dietapp.ui.components.saidByItself
 import net.whiteravens.dietapp.ui.components.OutlinedField
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.goesAlong
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.screens.profiles.dayKindLabel
@@ -208,10 +209,11 @@ fun DiaryScreen(
     // A product of one's own being written, and the camera: over the window that adds an entry.
     EntryWindowOverlays(state.window, viewModel.window)
 
-    // The card of a rebalance stands over the end of the list: the list ends that much higher, so
-    // that nothing of it stays under the card.
-    var cardHeight by remember { mutableIntStateOf(0) }
-    val underCard = if (state.rebalance != null) with(LocalDensity.current) { cardHeight.toDp() + 16.dp } else 0.dp
+    // What a change came to stands over the end of the list until it is put away: the list ends that much higher, so
+    // that nothing of it stays covered. The bar of a removal goes by itself.
+    var footHeight by remember { mutableIntStateOf(0) }
+    val stays = state.rebalance != null || state.effects != null || state.failed != null
+    val underCard = if (stays) with(LocalDensity.current) { footHeight.toDp() + 16.dp } else 0.dp
     AppScreen(title = stringResource(R.string.diary_title), onBack = onBack, note = stringResource(R.string.diary_subhead)) {
         Box(Modifier.fillMaxSize()) {
             PullToRead(state.pulled, viewModel::pull) {
@@ -286,21 +288,6 @@ fun DiaryScreen(
                                     )
                                 }
                             }
-                            state.failed?.let { (what, error) ->
-                                item {
-                                    val lead = stringResource(
-                                        when (what) {
-                                            DiaryViewModel.Failure.ADD -> R.string.diary_err_add
-                                            DiaryViewModel.Failure.CHANGE -> R.string.diary_err_change
-                                            DiaryViewModel.Failure.REMOVE -> R.string.diary_err_remove
-                                            DiaryViewModel.Failure.EATEN -> R.string.diary_err_eaten
-                                            DiaryViewModel.Failure.REBALANCE -> R.string.diary_err_rebalance
-                                            DiaryViewModel.Failure.COPY -> R.string.diary_err_copy
-                                        },
-                                    )
-                                    ErrorBanner("$lead ${errorMessage(error)}")
-                                }
-                            }
                             when {
                                 state.loading -> item { Skeleton(Modifier.fillMaxWidth().height(220.dp)) }
 
@@ -321,24 +308,37 @@ fun DiaryScreen(
                     }
                 }
             }
-            if (state.rebalance != null || state.effects != null) {
-                RebalanceCard(
-                    rebalance = state.rebalance,
-                    day = state.rebalancedDay,
-                    notice = null,
-                    busy = state.changing,
-                    onUndo = viewModel::undoRebalance,
-                    onRest = viewModel::spread,
-                    onDismiss = viewModel::dismissRebalance,
-                    effects = state.effects,
-                    onOpenList = onOpenList,
-                    onShowDay = { date -> state.rebalancedPlan?.let { onOpenPlan(it, date) } },
-                    onHistory = { historyOpen = true }.takeIf { state.day?.plan?.dayId != null },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).onSizeChanged { cardHeight = it.height },
-                )
-            }
-            removed?.let { removal ->
-                RemovedBar(removal.entry.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            Foot(onHeight = { footHeight = it }) {
+                // A day that could not be copied is said in the window it is copied from.
+                state.failed?.takeUnless { (what, _) -> what == DiaryViewModel.Failure.COPY && state.copyOpen }?.let { (what, error) ->
+                    val lead = stringResource(
+                        when (what) {
+                            DiaryViewModel.Failure.ADD -> R.string.diary_err_add
+                            DiaryViewModel.Failure.CHANGE -> R.string.diary_err_change
+                            DiaryViewModel.Failure.REMOVE -> R.string.diary_err_remove
+                            DiaryViewModel.Failure.EATEN -> R.string.diary_err_eaten
+                            DiaryViewModel.Failure.REBALANCE -> R.string.diary_err_rebalance
+                            DiaryViewModel.Failure.COPY -> R.string.diary_err_copy
+                        },
+                    )
+                    OutcomeCard("$lead ${errorMessage(error)}", viewModel::failureSeen)
+                }
+                if (state.rebalance != null || state.effects != null) {
+                    RebalanceCard(
+                        rebalance = state.rebalance,
+                        day = state.rebalancedDay,
+                        notice = null,
+                        busy = state.changing,
+                        onUndo = viewModel::undoRebalance,
+                        onRest = viewModel::spread,
+                        onDismiss = viewModel::dismissRebalance,
+                        effects = state.effects,
+                        onOpenList = onOpenList,
+                        onShowDay = { date -> state.rebalancedPlan?.let { onOpenPlan(it, date) } },
+                        onHistory = { historyOpen = true }.takeIf { state.day?.plan?.dayId != null },
+                    )
+                }
+                removed?.let { removal -> RemovedBar(removal.entry.name, viewModel::keepRemoved) }
             }
         }
     }

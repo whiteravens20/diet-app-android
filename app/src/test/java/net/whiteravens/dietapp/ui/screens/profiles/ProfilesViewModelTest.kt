@@ -228,6 +228,8 @@ class ProfilesViewModelTest {
 
         assertEquals(emptyList<String>(), model.state.value.preferencesOf(kept).cuisines)
         assertSame(refusal, model.state.value.error)
+        model.failureSeen()
+        assertNull(model.state.value.error)
     }
 
     @Test

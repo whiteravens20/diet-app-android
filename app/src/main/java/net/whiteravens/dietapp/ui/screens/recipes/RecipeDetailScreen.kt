@@ -90,6 +90,8 @@ import net.whiteravens.dietapp.ui.screens.recipes.RecipeDetailViewModel.ProfileM
 import net.whiteravens.dietapp.ui.components.DOT
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
+import net.whiteravens.dietapp.ui.components.Foot
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import java.io.IOException
@@ -151,106 +153,108 @@ fun RecipeDetailScreen(
             }
         },
     ) {
-        PullToRead(state.pulled, viewModel::pull) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = screenPadding(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.deleteFailed?.let { item { ErrorBanner(stringResource(R.string.recipes_delete_failed)) } }
-                state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(state.pulled, viewModel::pull) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.readAt?.takeIf { state.offline }?.let { readAt -> item { OfflineAsOf(readAt) } }
 
-                state.error?.let {
-                    item {
-                        Column {
-                            ErrorBanner(errorMessage(it))
-                            Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
+                    state.error?.let {
+                        item {
+                            Column {
+                                ErrorBanner(errorMessage(it))
+                                Button(onClick = viewModel::load, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
+                                }
                             }
                         }
                     }
-                }
 
-                // Where the web's window has it: the drawing of the recipe's kind of dish under its name. While the recipe is
-                // read, the drawing's field keeps its place.
-                if (recipe != null || state.error == null) {
-                    item(key = "dish") { DishDrawing(recipe?.let { dishOf(it.dish) }, mealColorsOf(recipe?.mealTypes.orEmpty()), from) }
-                }
+                    // Where the web's window has it: the drawing of the recipe's kind of dish under its name. While the recipe is
+                    // read, the drawing's field keeps its place.
+                    if (recipe != null || state.error == null) {
+                        item(key = "dish") { DishDrawing(recipe?.let { dishOf(it.dish) }, mealColorsOf(recipe?.mealTypes.orEmpty()), from) }
+                    }
 
-                if (recipe == null) {
-                    if (state.loading) skeletonItems()
-                    return@LazyColumn
-                }
+                    if (recipe == null) {
+                        if (state.loading) skeletonItems()
+                        return@LazyColumn
+                    }
 
-                // The amounts below are those of the recipe as written: what the meal takes is another number.
-                if (portion != null) {
-                    item {
-                        val ofTheRecipe = pluralStringResource(R.plurals.plans_portion_recipe, recipe.servings, recipe.servings)
-                        Text(
-                            if (sameServings(recipe.servings, portion)) {
-                                stringResource(if (whole) R.string.recipe_portion_whole_same else R.string.recipe_portion_meal_same, ofTheRecipe)
-                            } else {
-                                stringResource(
-                                    if (whole) R.string.recipe_portion_whole else R.string.recipe_portion_meal,
-                                    ofTheRecipe,
-                                    servingsWord(portion),
+                    // The amounts below are those of the recipe as written: what the meal takes is another number.
+                    if (portion != null) {
+                        item {
+                            val ofTheRecipe = pluralStringResource(R.plurals.plans_portion_recipe, recipe.servings, recipe.servings)
+                            Text(
+                                if (sameServings(recipe.servings, portion)) {
+                                    stringResource(if (whole) R.string.recipe_portion_whole_same else R.string.recipe_portion_meal_same, ofTheRecipe)
+                                } else {
+                                    stringResource(
+                                        if (whole) R.string.recipe_portion_whole else R.string.recipe_portion_meal,
+                                        ofTheRecipe,
+                                        servingsWord(portion),
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    item(key = "recipe") {
+                        val prefs = state.prefsProfile
+                        // What the profiles say of the recipe takes its place by their names until it is read.
+                        val named = if (state.marksRead) null else listed?.profiles
+                        val profiles = if (prefs != null) state.profiles.map { it.figures.name } else named.orEmpty()
+                        RecipeBody(
+                            recipe,
+                            marks = {
+                                if (state.marksRead || named != null) {
+                                    Marks(
+                                        named?.map { ProfileMark(it, it, sentiment = null) } ?: state.shownMarks,
+                                        state.waitingProfiles,
+                                        read = named == null,
+                                        marking = state.marking != null,
+                                        failed = state.markFailed,
+                                        onToggle = viewModel::toggleMark,
+                                    )
+                                } else {
+                                    // How many there are is not known: as high as one row of them.
+                                    Skeleton(Modifier.padding(vertical = 8.dp).fillMaxWidth(0.6f).height(32.dp))
+                                }
+                            },
+                            prefsFor = {
+                                PrefsFor(
+                                    profiles,
+                                    chosen = state.profiles.indexOfFirst { it.id == prefs?.id },
+                                    read = prefs != null,
+                                    saving = state.savingPrefs,
+                                    failed = state.prefsFailed,
+                                    onPick = { viewModel.pickPrefsProfile(state.profiles[it].id) },
                                 )
                             },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineMarks = if (profiles.isEmpty()) {
+                                null
+                            } else {
+                                { line ->
+                                    LineMarks(
+                                        line.name,
+                                        favourite = prefs != null && line.ingredientId in prefs.preferences.favoriteIngredientIds,
+                                        avoided = prefs != null && line.ingredientId in prefs.preferences.excludedIngredientIds,
+                                        read = prefs != null,
+                                        saving = state.savingPrefs,
+                                        onToggle = { avoid -> viewModel.toggleIngredient(line.ingredientId, avoid) },
+                                    )
+                                }
+                            },
                         )
                     }
                 }
-
-                item(key = "recipe") {
-                    val prefs = state.prefsProfile
-                    // What the profiles say of the recipe takes its place by their names until it is read.
-                    val named = if (state.marksRead) null else listed?.profiles
-                    val profiles = if (prefs != null) state.profiles.map { it.figures.name } else named.orEmpty()
-                    RecipeBody(
-                        recipe,
-                        marks = {
-                            if (state.marksRead || named != null) {
-                                Marks(
-                                    named?.map { ProfileMark(it, it, sentiment = null) } ?: state.shownMarks,
-                                    state.waitingProfiles,
-                                    read = named == null,
-                                    marking = state.marking != null,
-                                    failed = state.markFailed,
-                                    onToggle = viewModel::toggleMark,
-                                )
-                            } else {
-                                // How many there are is not known: as high as one row of them.
-                                Skeleton(Modifier.padding(vertical = 8.dp).fillMaxWidth(0.6f).height(32.dp))
-                            }
-                        },
-                        prefsFor = {
-                            PrefsFor(
-                                profiles,
-                                chosen = state.profiles.indexOfFirst { it.id == prefs?.id },
-                                read = prefs != null,
-                                saving = state.savingPrefs,
-                                failed = state.prefsFailed,
-                                onPick = { viewModel.pickPrefsProfile(state.profiles[it].id) },
-                            )
-                        },
-                        lineMarks = if (profiles.isEmpty()) {
-                            null
-                        } else {
-                            { line ->
-                                LineMarks(
-                                    line.name,
-                                    favourite = prefs != null && line.ingredientId in prefs.preferences.favoriteIngredientIds,
-                                    avoided = prefs != null && line.ingredientId in prefs.preferences.excludedIngredientIds,
-                                    read = prefs != null,
-                                    saving = state.savingPrefs,
-                                    onToggle = { avoid -> viewModel.toggleIngredient(line.ingredientId, avoid) },
-                                )
-                            }
-                        },
-                    )
-                }
             }
+            Foot { state.deleteFailed?.let { OutcomeCard(stringResource(R.string.recipes_delete_failed), viewModel::failureSeen) } }
         }
     }
 }

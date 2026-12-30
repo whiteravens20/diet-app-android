@@ -1195,6 +1195,36 @@ class PlansTest {
     }
 
     @Test
+    fun aChangeThatIsRefusedIsSaidWhereItWasPressedHoweverFarDownThePlan() {
+        val account = Instance.newAccount()
+        val profileId = Instance.newProfile(account)
+        val planId = Instance.newPlan(account, profileId, days = 1)
+        val (mealId, title) = Instance.mealAt(account, planId, 0, "dinner")
+        screen.startSignedIn(account)
+        screen.openTab(text(R.string.tab_meal_plans))
+        val card = formatDate(LocalDate.now().toString())
+        screen.scrollToText(card, substring = true)
+        screen.onNodeWithText(card, substring = true).performClick()
+        val change = hasContentDescription(text(R.string.plans_action_for, text(R.string.plans_change_meal), title))
+        screen.scrollTo(change)
+
+        // The day's last meal is marked eaten on another device, which this screen has not heard of: no dish comes in its place.
+        Instance.eatElsewhere(account, planId, mealId)
+        screen.onAllNodes(change)[0].performClick()
+        screen.onNodeWithText(text(R.string.plans_swap)).performClick()
+
+        val why = hasShownText(text(R.string.error_code_meal_eaten))
+        screen.waitUntil(20_000) { screen.onAllNodes(why).fetchSemanticsNodes().isNotEmpty() }
+        screen.onNode(why).assertIsDisplayed()
+        screen.onAllNodes(change)[0].assertIsDisplayed()
+        screen.keepScreenshot("plans-a-change-refused")
+
+        // It stays until it is put away.
+        screen.onNode(hasText(text(R.string.common_close)) and hasClickAction()).performClick()
+        screen.waitUntil(20_000) { screen.onAllNodes(why).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun theSwapsThatWouldUseUpWhatAPlanOpensAreFoundUnderItsPacksAndOneIsTaken() {
         val account = Instance.newAccount()
         val profileId = Instance.newProfile(account)

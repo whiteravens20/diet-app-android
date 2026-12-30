@@ -690,6 +690,9 @@ class DiaryViewModel @Inject constructor(
     /** The window put away: the pantry stays as it is, and an entry asked about stays. */
     fun closePantry() = pantryQuestions.close()
 
+    /** Why a change was not made is put away. */
+    fun failureSeen() = _state.update { it.copy(failed = null) }
+
     /** Takes the removal back: the entry stays, and nothing is sent. */
     fun keepRemoved() = later.undo()
 

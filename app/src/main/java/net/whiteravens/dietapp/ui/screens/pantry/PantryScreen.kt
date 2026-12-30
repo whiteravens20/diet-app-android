@@ -113,6 +113,8 @@ import net.whiteravens.dietapp.ui.common.weightLabel
 import net.whiteravens.dietapp.ui.common.formatNumber
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
+import net.whiteravens.dietapp.ui.components.Foot
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.RowMotion
 import net.whiteravens.dietapp.ui.components.ScreenDialog
 import net.whiteravens.dietapp.ui.components.screenPadding
@@ -191,21 +193,6 @@ fun PantryScreen(
                                     }
                                 }
                             }
-                            // Something put in that did not go in is said in the window it was put in with.
-                            state.failed?.takeUnless { (what, _) -> what == PantryViewModel.Failure.ADD && state.addWindow }?.let { (what, error) ->
-                                item {
-                                    val lead = stringResource(
-                                        when (what) {
-                                            PantryViewModel.Failure.ADD -> R.string.pantry_err_add
-                                            PantryViewModel.Failure.CHANGE -> R.string.pantry_err_change
-                                            PantryViewModel.Failure.REMOVE -> R.string.pantry_err_remove
-                                            PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
-                                            PantryViewModel.Failure.KEEP -> R.string.pantry_err_still_good
-                                        },
-                                    )
-                                    ErrorBanner("$lead ${errorMessage(error)}")
-                                }
-                            }
                             // The rows first: what is put in is put in in a window over them.
                             item {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -281,8 +268,21 @@ fun PantryScreen(
                     }
                 }
             }
-            removed?.let { removal ->
-                RemovedBar(removal.row.name, viewModel::keepRemoved, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            Foot {
+                // Something put in that did not go in is said in the window it was put in with.
+                state.failed?.takeUnless { (what, _) -> what == PantryViewModel.Failure.ADD && state.addWindow }?.let { (what, error) ->
+                    val lead = stringResource(
+                        when (what) {
+                            PantryViewModel.Failure.ADD -> R.string.pantry_err_add
+                            PantryViewModel.Failure.CHANGE -> R.string.pantry_err_change
+                            PantryViewModel.Failure.REMOVE -> R.string.pantry_err_remove
+                            PantryViewModel.Failure.FREEZE -> R.string.pantry_err_freeze
+                            PantryViewModel.Failure.KEEP -> R.string.pantry_err_still_good
+                        },
+                    )
+                    OutcomeCard("$lead ${errorMessage(error)}", viewModel::failureSeen)
+                }
+                removed?.let { removal -> RemovedBar(removal.row.name, viewModel::keepRemoved) }
             }
         }
     }

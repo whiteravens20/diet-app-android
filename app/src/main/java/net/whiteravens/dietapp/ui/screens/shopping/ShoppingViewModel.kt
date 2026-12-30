@@ -198,6 +198,9 @@ class ShoppingViewModel @Inject constructor(
     /** Reads again what could not be read: the profiles where they were not, else the profile's plans and the chosen plan's lists. */
     fun retry() = readAnew()
 
+    /** Why something was not done is put away. */
+    fun failureSeen() = _state.update { it.copy(error = null) }
+
     /** Reads the profiles, the profile's plans and the chosen plan's lists again at once, the screen pulled down. */
     fun pull() {
         if (_state.value.loading || _state.value.pulled) return

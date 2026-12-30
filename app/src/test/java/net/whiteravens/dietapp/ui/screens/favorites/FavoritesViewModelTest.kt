@@ -209,6 +209,8 @@ class FavoritesViewModelTest {
 
         assertEquals(FavoritesViewModel.Failure.REMOVE to gone, model.state.value.failed)
         assertEquals(emptyList<MarkedRecipe>(), model.state.value.items)
+        model.failureSeen()
+        assertNull(model.state.value.failed)
     }
 
     @Test

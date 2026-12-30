@@ -545,6 +545,10 @@ class DiaryViewModelTest {
         coEvery { diary.remove("a", "e") } throws ApiException(500, "SERVER", "No.")
         model.remove(entry("e"))
         assertEquals(DiaryViewModel.Failure.REMOVE, model.state.value.failed?.first)
+        model.failureSeen()
+        assertNull(model.state.value.failed)
+        model.remove(entry("e"))
+        assertEquals(DiaryViewModel.Failure.REMOVE, model.state.value.failed?.first)
 
         val yesterday = today.minusDays(1)
         model.pickDay(yesterday)

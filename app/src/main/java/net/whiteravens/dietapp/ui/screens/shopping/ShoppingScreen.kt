@@ -104,6 +104,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.platform.LocalHapticFeedback
 import net.whiteravens.dietapp.ui.components.AppScreen
 import net.whiteravens.dietapp.ui.components.ChoiceChip
+import net.whiteravens.dietapp.ui.components.Foot
+import net.whiteravens.dietapp.ui.components.OutcomeCard
 import net.whiteravens.dietapp.ui.components.screenPadding
 import net.whiteravens.dietapp.ui.components.title
 import net.whiteravens.dietapp.ui.components.toggled
@@ -261,272 +263,280 @@ fun ShoppingScreen(
 
     val busy = state.generating || state.deleting
     AppScreen(title = stringResource(R.string.nav_shopping), note = stringResource(R.string.shopping_subtitle)) {
-        PullToRead(
-            state.pulled,
-            {
-                viewModel.pull()
-                household.load()
-            },
-        ) {
-            LazyColumn(
-                state = rows,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = screenPadding(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        Box(Modifier.fillMaxSize()) {
+            PullToRead(
+                state.pulled,
+                {
+                    viewModel.pull()
+                    household.load()
+                },
             ) {
-                // The profiles to choose among, where there is more than one.
-                if (state.profiles.size > 1) item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.profiles, key = { it.id }) { profile ->
-                            ChoiceChip(
-                                selected = profile.id == state.selectedProfileId,
-                                onClick = { viewModel.selectProfile(profile.id) },
-                                label = { Text(profile.name) },
-                            )
-                        }
-                    }
-                }
-                if (state.plans.isNotEmpty()) {
-                    item {
+                LazyColumn(
+                    state = rows,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = screenPadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // The profiles to choose among, where there is more than one.
+                    if (state.profiles.size > 1) item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(state.plans, key = { it.id }) { plan ->
+                            items(state.profiles, key = { it.id }) { profile ->
                                 ChoiceChip(
-                                    selected = plan.id == state.selectedPlanId,
-                                    onClick = { viewModel.selectPlan(plan.id) },
-                                    label = { Text(pluralStringResource(R.plurals.plans_card_title, plan.durationDays, formatDate(plan.startDate), plan.durationDays)) },
+                                    selected = profile.id == state.selectedProfileId,
+                                    onClick = { viewModel.selectProfile(profile.id) },
+                                    label = { Text(profile.name) },
                                 )
                             }
                         }
                     }
-                }
-                // A plan made together buys a shared dish as one pot: its own list takes this person's plate alone.
-                state.plan?.let { plan -> plan.joint?.takeIf { state.profiles.size > 1 && state.shown?.household == null }?.let { joint -> plan to joint } }
-                    ?.let { (plan, joint) ->
-                        item(key = "joint-note") { JointListNote(joint.profileName, enabled = !households.offline) { together(plan, joint) } }
-                    }
-
-                // What could not be read is read again on asking; what could not be done is done again by its own control.
-                state.readError?.let { error ->
-                    item {
-                        Column {
-                            ErrorBanner(errorMessage(error))
-                            Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
-                                Text(stringResource(R.string.common_retry))
-                            }
-                        }
-                    }
-                }
-                state.error?.let { item { ErrorBanner(errorMessage(it)) } }
-                if (state.offline) item { OfflineAsOf(state.readAt) }
-
-                when {
-                    state.plans.isEmpty() && state.selectedProfileId != null && state.readError == null -> item {
-                        EmptyState(
-                            icon = AppIcons.ShoppingCart,
-                            title = stringResource(R.string.shopping_no_plans),
-                            description = stringResource(R.string.shopping_no_plans_body),
-                        )
-                    }
-
-                    state.listLoading && state.lists.isEmpty() -> items(2) {
-                        Skeleton(Modifier.fillMaxWidth().height(120.dp))
-                    }
-
-                    state.lists.isEmpty() && state.selectedPlanId != null && state.readError == null -> item {
-                        EmptyState(
-                            icon = AppIcons.ShoppingCart,
-                            title = stringResource(R.string.shopping_no_lists_title),
-                            description = stringResource(R.string.shopping_no_lists),
-                            cta = {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Button(onClick = { viewModel.generate() }, enabled = !busy && !state.offline) {
-                                        val words = stringResource(R.string.shopping_make_list)
-                                        if (state.generating) RingFor(words, MaterialTheme.colorScheme.onPrimary) else Text(words)
-                                    }
-                                    TextButton(onClick = { choosingDays = true }, enabled = !busy && !state.offline) {
-                                        Text(stringResource(R.string.shopping_choose_days))
-                                    }
-                                }
-                            },
-                        )
-                    }
-
-                    else -> state.shown?.let { list ->
-                        if (state.lists.size > 1) {
-                            item(key = "lists") {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(state.lists, key = { it.id }) { other ->
-                                        ChoiceChip(
-                                            selected = other.id == list.id,
-                                            onClick = { viewModel.selectList(other.id) },
-                                            label = { Text(formatDates(other.fromDate, other.toDate)) },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        item(key = "list") {
-                            val words = listWords(list)
-                            ListHeader(
-                                list,
-                                findShown = findShown,
-                                onFind = { open ->
-                                    // Closed, it gives the whole list back.
-                                    if (!open) find = ""
-                                    findOpen = open
-                                    focusFind = open
-                                },
-                                onShare = { shareText(context, words.title, listText(list, words), chooser) },
-                                onTableAndPrint = { web.open("shopping-lists") },
-                                onDelete = { deleting = list.id }.takeUnless { state.offline || busy },
-                            )
-                        }
-                        if (findShown) {
-                            item(key = "find") {
-                                val field = remember { FocusRequester() }
-                                // Opened by the magnifier to be typed in.
-                                LaunchedEffect(focusFind) {
-                                    if (focusFind) {
-                                        runCatching { field.requestFocus() }
-                                        focusFind = false
-                                    }
-                                }
-                                OutlinedField(
-                                    value = find,
-                                    onValueChange = { find = it },
-                                    label = { Text(stringResource(R.string.shopping_find_entry)) },
-                                    placeholder = { Text(stringResource(R.string.shopping_find_entry_placeholder)) },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                    modifier = Modifier.fillMaxWidth().focusRequester(field),
-                                )
-                            }
-                        }
-                        // A part of a household list says so, with the way to the whole list.
-                        list.household?.let { part ->
-                            item(key = "household-part") {
-                                AppCard {
-                                    Text(stringResource(R.string.shopping_part_of, formatList(part.profiles)), style = MaterialTheme.typography.bodyMedium)
-                                    TextButton(
-                                        onClick = {
-                                            household.show(part.id)
-                                            scope.launch { rows.scrollToKey(HOUSEHOLD_CARD) }
-                                        },
-                                    ) { Text(stringResource(R.string.shopping_open_household)) }
-                                }
-                            }
-                        }
-                        if (list.stale) {
-                            item(key = "stale") {
-                                AppCard {
-                                    Text(stringResource(R.string.shopping_stale), style = MaterialTheme.typography.bodyMedium)
-                                    if (!state.offline) {
-                                        Text(
-                                            stringResource(R.string.shopping_stale_hint),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(top = 4.dp),
-                                        )
-                                        Button(
-                                            onClick = { viewModel.update(list) },
-                                            enabled = !busy,
-                                            modifier = Modifier.padding(top = 8.dp),
-                                        ) { Text(stringResource(R.string.shopping_stale_update)) }
-                                    }
-                                }
-                            }
-                        }
-                        // Stock the list counts at home that has passed its day since: an updated list counts it no more.
-                        if (list.groups.any { group -> group.items.any { it.pastInPantry } }) {
-                            item(key = "past-in-pantry") {
-                                PastInPantryBanner(
-                                    onUpdate = { viewModel.update(list) }.takeIf { !state.offline && !list.stale },
-                                    busy = busy,
-                                )
-                            }
-                        }
-                        val everyItem = list.groups.flatMap { it.items }
-                        if (everyItem.any { it.packsStand }) {
-                            item(key = "packs") { HowItWorks(stringResource(R.string.shopping_packs_hint), packsHow) { packsHow = it } }
-                        }
-                        val wanted = find.trim().lowercase()
-                        val groups = if (wanted.isEmpty()) list.groups
-                        else list.groups.map { group -> group.copy(items = group.items.filter { wanted in it.name.lowercase() }) }.filter { it.items.isNotEmpty() }
-                        if (groups.isEmpty()) {
-                            item(key = "none") {
-                                Text(stringResource(R.string.shopping_find_entry_none, find.trim()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        groups.forEach { group ->
-                            item(key = "header-${group.category}") {
-                                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom) {
-                                    Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
-                                    // What the whole aisle comes to, whatever part of it is looked for.
-                                    val aisle = list.groups.first { it.category == group.category }
-                                    Text(
-                                        stringResource(R.string.shopping_aisle_energy, formatNumber(aisle.estimatedCalories.roundToInt())),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (state.plans.isNotEmpty()) {
+                        item {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(state.plans, key = { it.id }) { plan ->
+                                    ChoiceChip(
+                                        selected = plan.id == state.selectedPlanId,
+                                        onClick = { viewModel.selectPlan(plan.id) },
+                                        label = { Text(pluralStringResource(R.plurals.plans_card_title, plan.durationDays, formatDate(plan.startDate), plan.durationDays)) },
                                     )
                                 }
                             }
-                            item(key = "group-${group.category}") {
-                                AppCard(padding = PaddingValues(vertical = 6.dp)) {
-                                    group.items.forEach { item ->
-                                        key(item.id) {
-                                            ShoppingItemRow(
-                                                item = item,
-                                                busy = item.id in state.updating,
-                                                // A row is changed without a network as well: the change waits to be sent.
-                                                readOnly = busy,
-                                                waiting = item.id in state.waitingItems,
-                                                onChange = { change -> viewModel.change(item.id, change) },
-                                                onOpen = { openedRow = item.id },
+                        }
+                    }
+                    // A plan made together buys a shared dish as one pot: its own list takes this person's plate alone.
+                    state.plan?.let { plan -> plan.joint?.takeIf { state.profiles.size > 1 && state.shown?.household == null }?.let { joint -> plan to joint } }
+                        ?.let { (plan, joint) ->
+                            item(key = "joint-note") { JointListNote(joint.profileName, enabled = !households.offline) { together(plan, joint) } }
+                        }
+
+                    // What could not be read is read again on asking; what could not be done is said at the foot.
+                    state.readError?.let { error ->
+                        item {
+                            Column {
+                                ErrorBanner(errorMessage(error))
+                                Button(onClick = viewModel::retry, modifier = Modifier.padding(top = 12.dp)) {
+                                    Text(stringResource(R.string.common_retry))
+                                }
+                            }
+                        }
+                    }
+                    if (state.offline) item { OfflineAsOf(state.readAt) }
+
+                    when {
+                        state.plans.isEmpty() && state.selectedProfileId != null && state.readError == null -> item {
+                            EmptyState(
+                                icon = AppIcons.ShoppingCart,
+                                title = stringResource(R.string.shopping_no_plans),
+                                description = stringResource(R.string.shopping_no_plans_body),
+                            )
+                        }
+
+                        state.listLoading && state.lists.isEmpty() -> items(2) {
+                            Skeleton(Modifier.fillMaxWidth().height(120.dp))
+                        }
+
+                        state.lists.isEmpty() && state.selectedPlanId != null && state.readError == null -> item {
+                            EmptyState(
+                                icon = AppIcons.ShoppingCart,
+                                title = stringResource(R.string.shopping_no_lists_title),
+                                description = stringResource(R.string.shopping_no_lists),
+                                cta = {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Button(onClick = { viewModel.generate() }, enabled = !busy && !state.offline) {
+                                            val words = stringResource(R.string.shopping_make_list)
+                                            if (state.generating) RingFor(words, MaterialTheme.colorScheme.onPrimary) else Text(words)
+                                        }
+                                        TextButton(onClick = { choosingDays = true }, enabled = !busy && !state.offline) {
+                                            Text(stringResource(R.string.shopping_choose_days))
+                                        }
+                                    }
+                                },
+                            )
+                        }
+
+                        else -> state.shown?.let { list ->
+                            if (state.lists.size > 1) {
+                                item(key = "lists") {
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(state.lists, key = { it.id }) { other ->
+                                            ChoiceChip(
+                                                selected = other.id == list.id,
+                                                onClick = { viewModel.selectList(other.id) },
+                                                label = { Text(formatDates(other.fromDate, other.toDate)) },
                                             )
                                         }
                                     }
                                 }
                             }
-                        }
-                        // Asked of the list once its rows are read: what it could do without, and the model's word on it.
-                        item(key = "proposals") {
-                            ListProposalsPanel(
-                                found = state.shownProposals,
-                                asking = state.askingProposals,
-                                aiOn = state.aiOn,
-                                enabled = !state.offline && !busy,
-                                listFrom = list.fromDate,
-                                onAsk = viewModel::findProposals,
-                                onOpenPlanAt = { day -> onOpenPlan(list.planId, day) },
-                                onTurnAiOn = onTurnAiOn,
-                            )
-                        }
-                        // A list for some of the plan's days, under the rows: the rows are what the screen is for.
-                        if (state.plan != null && !state.offline) {
-                            item(key = "generate") {
-                                TextButton(onClick = { choosingDays = true }, enabled = !busy) {
-                                    Text(stringResource(if (state.generating) R.string.shopping_generating else R.string.shopping_generate_title))
+                            item(key = "list") {
+                                val words = listWords(list)
+                                ListHeader(
+                                    list,
+                                    findShown = findShown,
+                                    onFind = { open ->
+                                        // Closed, it gives the whole list back.
+                                        if (!open) find = ""
+                                        findOpen = open
+                                        focusFind = open
+                                    },
+                                    onShare = { shareText(context, words.title, listText(list, words), chooser) },
+                                    onTableAndPrint = { web.open("shopping-lists") },
+                                    onDelete = { deleting = list.id }.takeUnless { state.offline || busy },
+                                )
+                            }
+                            if (findShown) {
+                                item(key = "find") {
+                                    val field = remember { FocusRequester() }
+                                    // Opened by the magnifier to be typed in.
+                                    LaunchedEffect(focusFind) {
+                                        if (focusFind) {
+                                            runCatching { field.requestFocus() }
+                                            focusFind = false
+                                        }
+                                    }
+                                    OutlinedField(
+                                        value = find,
+                                        onValueChange = { find = it },
+                                        label = { Text(stringResource(R.string.shopping_find_entry)) },
+                                        placeholder = { Text(stringResource(R.string.shopping_find_entry_placeholder)) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                        modifier = Modifier.fillMaxWidth().focusRequester(field),
+                                    )
+                                }
+                            }
+                            // A part of a household list says so, with the way to the whole list.
+                            list.household?.let { part ->
+                                item(key = "household-part") {
+                                    AppCard {
+                                        Text(stringResource(R.string.shopping_part_of, formatList(part.profiles)), style = MaterialTheme.typography.bodyMedium)
+                                        TextButton(
+                                            onClick = {
+                                                household.show(part.id)
+                                                scope.launch { rows.scrollToKey(HOUSEHOLD_CARD) }
+                                            },
+                                        ) { Text(stringResource(R.string.shopping_open_household)) }
+                                    }
+                                }
+                            }
+                            if (list.stale) {
+                                item(key = "stale") {
+                                    AppCard {
+                                        Text(stringResource(R.string.shopping_stale), style = MaterialTheme.typography.bodyMedium)
+                                        if (!state.offline) {
+                                            Text(
+                                                stringResource(R.string.shopping_stale_hint),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(top = 4.dp),
+                                            )
+                                            Button(
+                                                onClick = { viewModel.update(list) },
+                                                enabled = !busy,
+                                                modifier = Modifier.padding(top = 8.dp),
+                                            ) { Text(stringResource(R.string.shopping_stale_update)) }
+                                        }
+                                    }
+                                }
+                            }
+                            // Stock the list counts at home that has passed its day since: an updated list counts it no more.
+                            if (list.groups.any { group -> group.items.any { it.pastInPantry } }) {
+                                item(key = "past-in-pantry") {
+                                    PastInPantryBanner(
+                                        onUpdate = { viewModel.update(list) }.takeIf { !state.offline && !list.stale },
+                                        busy = busy,
+                                    )
+                                }
+                            }
+                            val everyItem = list.groups.flatMap { it.items }
+                            if (everyItem.any { it.packsStand }) {
+                                item(key = "packs") { HowItWorks(stringResource(R.string.shopping_packs_hint), packsHow) { packsHow = it } }
+                            }
+                            val wanted = find.trim().lowercase()
+                            val groups = if (wanted.isEmpty()) list.groups
+                            else list.groups.map { group -> group.copy(items = group.items.filter { wanted in it.name.lowercase() }) }.filter { it.items.isNotEmpty() }
+                            if (groups.isEmpty()) {
+                                item(key = "none") {
+                                    Text(stringResource(R.string.shopping_find_entry_none, find.trim()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            groups.forEach { group ->
+                                item(key = "header-${group.category}") {
+                                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom) {
+                                        Text(categoryLabel(group.category), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).title())
+                                        // What the whole aisle comes to, whatever part of it is looked for.
+                                        val aisle = list.groups.first { it.category == group.category }
+                                        Text(
+                                            stringResource(R.string.shopping_aisle_energy, formatNumber(aisle.estimatedCalories.roundToInt())),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                item(key = "group-${group.category}") {
+                                    AppCard(padding = PaddingValues(vertical = 6.dp)) {
+                                        group.items.forEach { item ->
+                                            key(item.id) {
+                                                ShoppingItemRow(
+                                                    item = item,
+                                                    busy = item.id in state.updating,
+                                                    // A row is changed without a network as well: the change waits to be sent.
+                                                    readOnly = busy,
+                                                    waiting = item.id in state.waitingItems,
+                                                    onChange = { change -> viewModel.change(item.id, change) },
+                                                    onOpen = { openedRow = item.id },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // Asked of the list once its rows are read: what it could do without, and the model's word on it.
+                            item(key = "proposals") {
+                                ListProposalsPanel(
+                                    found = state.shownProposals,
+                                    asking = state.askingProposals,
+                                    aiOn = state.aiOn,
+                                    enabled = !state.offline && !busy,
+                                    listFrom = list.fromDate,
+                                    onAsk = viewModel::findProposals,
+                                    onOpenPlanAt = { day -> onOpenPlan(list.planId, day) },
+                                    onTurnAiOn = onTurnAiOn,
+                                )
+                            }
+                            // A list for some of the plan's days, under the rows: the rows are what the screen is for.
+                            if (state.plan != null && !state.offline) {
+                                item(key = "generate") {
+                                    TextButton(onClick = { choosingDays = true }, enabled = !busy) {
+                                        Text(stringResource(if (state.generating) R.string.shopping_generating else R.string.shopping_generate_title))
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                // The household lists, under the plan's list: one list from the plans of several profiles, the one opened
-                // under them.
-                if (state.profiles.size > 1) {
-                    item(key = HOUSEHOLD_CARD) { HouseholdCard(households, state.profiles, household) }
-                    households.shown?.let { list ->
-                        householdList(
-                            list,
-                            households,
-                            onChange = household::change,
-                            onOpenRow = { openedHouseholdRow = it },
-                            onUpdate = { household.update(list) },
-                            onShare = { words -> shareText(context, words.title, householdText(list, words), chooser) },
-                            onTableAndPrint = { web.open("shopping-lists") },
-                            onDelete = { deletingHousehold = list.id }.takeUnless { households.offline || households.making || households.deleting },
-                        )
+                    // The household lists, under the plan's list: one list from the plans of several profiles, the one opened
+                    // under them.
+                    if (state.profiles.size > 1) {
+                        item(key = HOUSEHOLD_CARD) { HouseholdCard(households, state.profiles, household) }
+                        households.shown?.let { list ->
+                            householdList(
+                                list,
+                                households,
+                                onChange = household::change,
+                                onOpenRow = { openedHouseholdRow = it },
+                                onUpdate = { household.update(list) },
+                                onShare = { words -> shareText(context, words.title, householdText(list, words), chooser) },
+                                onTableAndPrint = { web.open("shopping-lists") },
+                                onDelete = { deletingHousehold = list.id }.takeUnless { households.offline || households.making || households.deleting },
+                            )
+                        }
                     }
+                }
+            }
+            Foot {
+                state.error?.let { OutcomeCard(errorMessage(it), viewModel::failureSeen) }
+                households.failure?.let { failure ->
+                    val why = errorMessage(failure.why)
+                    OutcomeCard(failure.days?.let { (from, to) -> stringResource(R.string.common_about, formatDates(from, to), why) } ?: why, household::failureSeen)
                 }
             }
         }

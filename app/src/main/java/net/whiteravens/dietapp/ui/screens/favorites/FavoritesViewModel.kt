@@ -268,6 +268,9 @@ class FavoritesViewModel @Inject constructor(
         later.remove(Removal(_state.value.profileId ?: return, item), after)
     }
 
+    /** Why a change was not made is put away. */
+    fun failureSeen() = _state.update { it.copy(failed = null) }
+
     /** Takes the removal back: the mark stays, and nothing is sent. */
     fun keepRemoved() = later.undo()
 

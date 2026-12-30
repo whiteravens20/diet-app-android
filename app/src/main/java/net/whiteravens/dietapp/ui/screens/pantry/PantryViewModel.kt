@@ -557,6 +557,9 @@ class PantryViewModel @Inject constructor(
         if (row.id in _state.value.waitingAdditions) later.removeAtOnce(removal) else later.remove(removal, after)
     }
 
+    /** Why a change was not made is put away. */
+    fun failureSeen() = _state.update { it.copy(failed = null) }
+
     /** Takes the removal back: the row stays, and nothing is sent. */
     fun keepRemoved() = later.undo()
 

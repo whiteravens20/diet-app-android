@@ -425,6 +425,11 @@ object Instance {
         return (0 until meals.length()).map(meals::getJSONObject).any { it.getString("mealType") == slot && !it.isNull("leftover") }
     }
 
+    /** Marks a meal of a plan as eaten, as another device of the account would. */
+    fun eatElsewhere(account: Account, planId: String, mealId: String) {
+        call("PATCH", "meal-plans/$planId/meals/$mealId/eaten", JSONObject().put("eaten", true), account.accessToken)
+    }
+
     /** Whether a meal of a plan is marked eaten, as the plan answers now. */
     fun mealEaten(account: Account, planId: String, mealId: String): Boolean {
         val days = call("GET", "meal-plans/$planId", token = account.accessToken).getJSONArray("days")

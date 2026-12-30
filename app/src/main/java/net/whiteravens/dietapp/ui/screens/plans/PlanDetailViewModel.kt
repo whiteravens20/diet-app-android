@@ -1125,6 +1125,11 @@ class PlanDetailViewModel @Inject constructor(
         }
     }
 
+    /** Why a change was not made is put away, with the way it could be asked for again. */
+    fun failureSeen() {
+        _state.update { it.copy(error = null, refused = null) }
+    }
+
     /** Asks for the refused re-roll again, with what it was refused for allowed. */
     fun allowRefused() {
         val refused = _state.value.refused ?: return

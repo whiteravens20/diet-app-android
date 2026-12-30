@@ -180,6 +180,9 @@ class RecipeDetailViewModel @Inject constructor(
         }
     }
 
+    /** Why the recipe was not deleted is put away. */
+    fun failureSeen() = _state.update { it.copy(deleteFailed = null) }
+
     /**
      * Deletes the recipe, one of the account's own: the plans that hold it keep it, and a suggestion
      * of it stays with the curators. Asked once at a time.

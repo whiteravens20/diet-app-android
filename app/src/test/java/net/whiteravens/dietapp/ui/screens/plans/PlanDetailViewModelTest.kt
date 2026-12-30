@@ -1187,6 +1187,22 @@ class PlanDetailViewModelTest {
     }
 
     @Test
+    fun `why a change was not made is put away with the way it could be asked for again`() {
+        val api = mockk<DietApiService>()
+        coEvery { api.mealPlan(plan.id) } returns plan
+        coEvery { api.regeneratePlan(plan.id, any()) } throws refused(400, "LOCKED_RECIPE_INELIGIBLE")
+        val model = model(api)
+        model.reroll(Reroll())
+        assertEquals("LOCKED_RECIPE_INELIGIBLE", (model.state.value.error as ApiException).code)
+
+        model.failureSeen()
+
+        assertNull(model.state.value.error)
+        assertNull(model.state.value.refused)
+        assertEquals(plan.id, model.state.value.plan?.id)
+    }
+
+    @Test
     fun `a re-roll that could only go outside the plan's limits says what stands in the way, and is asked again with them let give way in their order`() {
         val api = mockk<DietApiService>()
         val asked = mutableListOf<RegenerateRequest>()

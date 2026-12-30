@@ -192,6 +192,9 @@ class ShoppingViewModelTest {
 
         assertEquals(refused, model.state.value.error)
         assertNull(model.state.value.readError)
+        model.failureSeen()
+        assertNull(model.state.value.error)
+        assertEquals(listOf(early, later), model.state.value.lists)
     }
 
     @Test

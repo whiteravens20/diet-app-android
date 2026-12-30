@@ -274,6 +274,9 @@ class RecipesViewModel @Inject constructor(
         }
     }
 
+    /** What a recipe's removal or its suggestion came to is put away. */
+    fun outcomeSeen() = _state.update { it.copy(error = null, submitted = null) }
+
     /** Deletes a recipe of one's own; the plans that hold it keep it. */
     fun delete(id: String) = change(id) {
         attempt { recipes.delete(id) }
