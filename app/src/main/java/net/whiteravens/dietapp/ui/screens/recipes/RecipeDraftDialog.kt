@@ -29,6 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -224,7 +227,19 @@ private fun Target(
 ) {
     Column {
         CheckRow(label, hint = said.takeIf { on }, checked = on) { onOn(it) }
-        if (on) Slider(value = value, onValueChange = onValue, valueRange = range, steps = steps)
+        if (on) {
+            Slider(
+                value = value,
+                onValueChange = onValue,
+                valueRange = range,
+                steps = steps,
+                // Read by its name and its amount: by itself a slider is a share of its length, of nothing named.
+                modifier = Modifier.semantics {
+                    contentDescription = label
+                    stateDescription = said
+                },
+            )
+        }
     }
 }
 

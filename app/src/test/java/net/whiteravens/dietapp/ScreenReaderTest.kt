@@ -104,6 +104,15 @@ class ScreenReaderTest {
         assertEquals(0, unnamedPresses("Row(Modifier.clickable(role = Role.Button) { open() })\nRow(Modifier.clickable(\n    enabled = on,\n    role = Role.Button,\n    onClick = open,\n))"))
     }
 
+    private val slider = Regex("""(?<![\w.])(Range)?Slider\(""")
+
+    /** By itself a slider is read as a share of its length, of nothing named. */
+    @Test
+    fun `every slider is read by its name and its amount`() {
+        val unnamed = sources.associate { file -> file.name to calls(file.readText(), slider).count { "contentDescription = " !in it || "stateDescription = " !in it } }
+        assertEquals(emptyMap<String, Int>(), unnamed.filterValues { it > 0 })
+    }
+
     private val liveRegion = Regex("""\bliveRegion\s*=""")
 
     /** A region marked as live is not said as it comes, nor as a text in it changes: `saidByItself` says why, and has it said. */
