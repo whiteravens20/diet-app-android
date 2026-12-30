@@ -185,10 +185,56 @@ class SubstituteViewModelTest {
         assertFalse(model.state.value.suggesting)
         late.completeExceptionally(IOException("no network"))
         advanceUntilIdle()
-        assertNull(model.state.value.error)
+        assertNull(model.state.value.suggestFailed)
 
         model.suggest()
         advanceUntilIdle()
+        assertEquals(ghee, model.state.value.to)
+    }
+
+    @Test
+    fun `what the user picks while a model is asked stays picked`() = runTest(scheduler) {
+        val late = CompletableDeferred<SuggestedSubstitute>()
+        coEvery { plans.suggestSubstitute("plan", "meal", "butter") } coAnswers { late.await() }
+        val model = opened()
+        model.pickLine("butter")
+        model.suggest()
+        runCurrent()
+
+        model.pickSubstitute(oil)
+        assertFalse(model.state.value.suggesting)
+        late.complete(SuggestedSubstitute(ghee, pick = "note", reason = "Keeps the taste.", fallbackReason = null))
+        advanceUntilIdle()
+
+        assertEquals(oil, model.state.value.to)
+        assertEquals(listOf("oil"), asked.map { it.toIngredientId })
+    }
+
+    @Test
+    fun `that a model suggested nothing is told apart from a substitution that failed, and goes once one is picked or it answers`() = runTest(scheduler) {
+        val failure = IOException("no network")
+        coEvery { plans.suggestSubstitute("plan", "meal", "butter") } throws failure
+        val model = opened()
+        model.pickLine("butter")
+        model.suggest()
+        advanceUntilIdle()
+        assertEquals(failure, model.state.value.suggestFailed)
+        assertNull(model.state.value.error)
+        assertNull(model.state.value.to)
+
+        model.pickSubstitute(oil)
+        assertNull(model.state.value.suggestFailed)
+
+        // Asked again with one picked, which stays when nothing comes of it.
+        model.suggest()
+        advanceUntilIdle()
+        assertEquals(failure, model.state.value.suggestFailed)
+        assertEquals(oil, model.state.value.to)
+
+        coEvery { plans.suggestSubstitute("plan", "meal", "butter") } returns SuggestedSubstitute(ghee, pick = "note", reason = "Keeps the taste.", fallbackReason = null)
+        model.suggest()
+        advanceUntilIdle()
+        assertNull(model.state.value.suggestFailed)
         assertEquals(ghee, model.state.value.to)
     }
 

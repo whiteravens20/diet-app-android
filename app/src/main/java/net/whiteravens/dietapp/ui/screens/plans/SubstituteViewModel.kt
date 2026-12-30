@@ -56,6 +56,8 @@ class SubstituteViewModel @Inject constructor(
         /** What a model picked for the line that leaves, with its note, or why the engine did. */
         val suggested: SuggestedSubstitute? = null,
         val suggesting: Boolean = false,
+        /** Why a model suggested nothing for the line. */
+        val suggestFailed: Throwable? = null,
         /** The ingredient that comes in its place. */
         val to: IngredientChoice? = null,
         val preview: SubstitutionPreview? = null,
@@ -67,6 +69,7 @@ class SubstituteViewModel @Inject constructor(
         /** The substitution is kept to this meal, whatever else of its cooking there is. */
         val only: Boolean = false,
         val applying: Boolean = false,
+        /** Why what the substitution does could not be asked for, or why it was not made. */
         val error: Throwable? = null,
         /** The plan the substitution left: the window is done. */
         val done: Rebalanced? = null,
@@ -117,6 +120,7 @@ class SubstituteViewModel @Inject constructor(
                 searchFailed = null,
                 suggested = null,
                 suggesting = false,
+                suggestFailed = null,
                 to = null,
                 preview = null,
                 acceptChange = false,
@@ -149,18 +153,25 @@ class SubstituteViewModel @Inject constructor(
         val fromId = current.fromId ?: return
         if (current.suggesting || current.aiOn != true) return
         suggesting = viewModelScope.launch {
-            _state.update { it.copy(suggesting = true, suggested = null, error = null) }
+            _state.update { it.copy(suggesting = true, suggested = null, suggestFailed = null) }
             attempt { plans.suggestSubstitute(current.planId, current.mealId, fromId) }
                 .onSuccess { suggested ->
                     _state.update { it.copy(suggesting = false, suggested = suggested) }
-                    pickSubstitute(suggested.ingredient)
+                    take(suggested.ingredient)
                 }
-                .onFailure { e -> _state.update { it.copy(suggesting = false, error = e) } }
+                .onFailure { e -> _state.update { it.copy(suggesting = false, suggestFailed = e) } }
         }
     }
 
-    /** The ingredient that comes in the place of the line: what that does to the meal is asked for at once. */
+    /** The ingredient the user picks stays picked: what a model is still asked for is not waited for. */
     fun pickSubstitute(ingredient: IngredientChoice) {
+        suggesting?.cancel()
+        _state.update { it.copy(suggesting = false, suggestFailed = null) }
+        take(ingredient)
+    }
+
+    /** The ingredient that comes in the place of the line: what that does to the meal is asked for at once. */
+    private fun take(ingredient: IngredientChoice) {
         val fromId = _state.value.fromId ?: return
         _state.update { it.copy(to = ingredient, preview = null, previewing = true, acceptChange = false, error = null) }
         preview(fromId, ingredient)

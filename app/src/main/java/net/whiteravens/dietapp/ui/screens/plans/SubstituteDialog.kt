@@ -92,7 +92,6 @@ fun SubstituteDialog(
                 }
                 TextButton(onClick = onDismiss, enabled = !state.applying) { Text(stringResource(R.string.common_close)) }
             }
-            state.error?.let { ErrorBanner(errorMessage(it)) }
 
             Text(stringResource(R.string.substitute_step_pick), style = MaterialTheme.typography.titleSmall, modifier = Modifier.title())
             meal.lines.forEach { line ->
@@ -122,6 +121,8 @@ fun SubstituteDialog(
                 }
                 if (state.aiOn == false) AiOffNote(onTurnAiOn)
                 else Note(stringResource(R.string.substitute_tooltip_ai_suggest))
+                // A failure is said beside what was pressed: over the window's lines it would be out of sight.
+                state.suggestFailed?.let { ErrorBanner(errorMessage(it)) }
                 state.suggested?.let { suggested ->
                     suggested.fallbackReason?.let { reason -> fallbackText(reason)?.let { Note(it, MaterialTheme.colorScheme.tertiary) } }
                     suggested.reason?.let { Note(stringResource(R.string.substitute_ai_reason, it), MaterialTheme.colorScheme.onSurface) }
@@ -168,6 +169,7 @@ fun SubstituteDialog(
                             enabled = state.aiOn == true,
                         )
                         ListNote(listed)
+                        state.error?.let { ErrorBanner(errorMessage(it)) }
                         Button(onClick = viewModel::apply, enabled = state.canApply, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(if (state.applying) R.string.substitute_applying else R.string.substitute_apply))
                         }
