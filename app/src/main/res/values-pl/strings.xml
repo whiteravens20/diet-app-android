@@ -2699,7 +2699,7 @@
     <string name="plans_estimated_chip">≈ szacunek</string>
     <string name="plans_from_diary_chip">z dziennika</string>
     <string name="plans_from_other_plan_chip">z\u00A0innego planu</string>
-    <string name="plans_custom_estimated_note">Własny posiłek: makroskładników, których nie wpisano, jest szacunek z celu dnia.</string>
+    <string name="plans_custom_estimated_note">Własny posiłek: makroskładniki, których nie wpisano, oszacowano z celu dnia.</string>
     <string name="plans_custom_macros_optional">Wystarczą kalorie. Czego nie wpiszesz, to oszacujemy z celu dnia i oznaczymy ≈.</string>
     <string name="plans_custom_total_estimated">Posiłek doda do dnia: %1$s kcal. Brakujące makroskładniki zostaną oszacowane z celu dnia.</string>
     <string-array name="plans_cooking_day_for">
