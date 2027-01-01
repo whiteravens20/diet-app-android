@@ -75,6 +75,8 @@ class RecipeShareTest {
         ).map { page.indexOf(it) }
         assertTrue("every part is there: $order", order.all { it >= 0 })
         assertEquals(order.sorted(), order)
+        // A heading goes with what stands under it: alone at the foot of a page it would head nothing.
+        assertTrue(Regex("h2 \\{[^}]*break-after: avoid;").containsMatchIn(page))
     }
 
     @Test

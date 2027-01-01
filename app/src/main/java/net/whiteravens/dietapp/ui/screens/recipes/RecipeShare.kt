@@ -125,7 +125,7 @@ body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.4; color: #000
 header { display: flex; align-items: center; gap: 6pt; padding-bottom: 6pt; margin-bottom: 16pt; border-bottom: 1pt solid #000; font-size: 11pt; font-weight: 700; }
 header img { width: 22pt; height: 22pt; }
 h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 16pt; }
-h2 { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt; margin: 0 0 4pt; padding-bottom: 2pt; border-bottom: 0.5pt solid #999; }
+h2 { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt; margin: 0 0 4pt; padding-bottom: 2pt; border-bottom: 0.5pt solid #999; break-after: avoid; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 16pt; }
 td { padding: 3pt 0; border-bottom: 0.5pt solid #ddd; vertical-align: top; }
 td small { display: block; font-size: 8.5pt; color: #555; }
