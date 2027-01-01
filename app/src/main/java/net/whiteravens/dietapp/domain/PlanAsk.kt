@@ -52,7 +52,7 @@ data class DayAsk(
     /** `normal` | `rest` | `training` as chosen; null for a day that takes the kind of the profile's week, or the date's setting in the diary. */
     val dayType: String? = null,
     val cookTimeMinutes: Int? = null,
-    /** Recipes using what expires by the day come first. */
+    /** Recipes using what expires by the day are preferred. */
     val useUpBy: Boolean = false,
     /** The recipe each of the day's meals is given before the plan is made, by meal. */
     val locks: Map<String, String> = emptyMap(),

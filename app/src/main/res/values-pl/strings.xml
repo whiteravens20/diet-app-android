@@ -2069,7 +2069,7 @@
     <string name="plans_settings_cook_time">Maks. czas gotowania (min)</string>
     <string name="plans_settings_cook_time_hint">Puste: bez limitu. Dania dłuższe niż nowy limit zostaną wylosowane od nowa.</string>
     <string name="plans_settings_use_up">Zużyj żywność z krótką datą</string>
-    <string name="plans_settings_use_up_hint">Niezjedzone posiłki dnia zostaną wylosowane od nowa, z przepisami zużywającymi to, co w spiżarni kończy się do tego dnia.</string>
+    <string name="plans_settings_use_up_hint">Niezjedzone posiłki dnia zostaną wylosowane od nowa. Pierwszeństwo mają przepisy zużywające to, co w spiżarni kończy się do tego dnia, ale nie każdy nowy posiłek to zużyje.</string>
     <string name="plans_settings_fix_fields">Popraw zaznaczone pola, żeby zobaczyć, co się zmieni.</string>
     <string name="plans_settings_unchanged">Nic się nie zmieni.</string>
     <string name="plans_settings_skip_note">Dzień zostanie pominięty: zostaną tylko zjedzone posiłki, a dzień nie będzie liczony jako niedobór ani do średnich planu.</string>
@@ -2119,14 +2119,14 @@
     <string name="plans_settings_line_rest">Dzień odpoczynku: cel około 15% niższy niż zwykły dzień tego tygodnia.</string>
     <string name="plans_settings_line_own_target">Własny cel dnia: %1$s kcal.</string>
     <string name="plans_settings_line_cook_time">Przepisy do %1$d min.</string>
-    <string name="plans_settings_line_use_up">Najpierw przepisy zużywające żywność z krótką datą.</string>
+    <string name="plans_settings_line_use_up">Pierwszeństwo mają przepisy zużywające żywność z krótką datą.</string>
     <string name="plans_fate_stays">zostaje bez zmian</string>
     <string name="plans_fate_stays_eaten">zostaje, jest zjedzony</string>
     <string name="plans_fate_stays_own">zostaje, to Twój własny posiłek</string>
     <string name="plans_fate_stays_leftover">zostaje, to resztka</string>
     <string name="plans_fate_resized">to samo danie w nowej porcji</string>
     <string name="plans_fate_redrawn_cook_time">nowy przepis: obecny trwa dłużej niż limit</string>
-    <string name="plans_fate_redrawn_use_up">nowy przepis, który zużyje żywność z krótką datą</string>
+    <string name="plans_fate_redrawn_use_up">nowy przepis, z pierwszeństwem dla żywności z krótką datą</string>
     <string name="plans_fate_removed_fewer">znika: dzień ma mniej posiłków</string>
     <string name="plans_fate_removed_skipped">znika: dzień jest pominięty</string>
     <string name="plans_fate_added">dochodzi</string>
@@ -2561,7 +2561,7 @@
         <item quantity="many">Dzień ma %1$s\u00A0posiłków, mniej niż inne dni planu, więc mniej dań wyrównuje proporcje. Dodaj posiłek w\u00A0„Ustawienia dnia…”.</item>
         <item quantity="other">Dzień ma %1$s\u00A0posiłku, mniej niż inne dni planu, więc mniej dań wyrównuje proporcje. Dodaj posiłek w\u00A0„Ustawienia dnia…”.</item>
     </plurals>
-    <string name="plans_macros_cause_use_up">Dzień zużywa żywność z\u00A0krótką datą, więc jego przepisy są dobrane pod nią, a\u00A0nie pod proporcje.</string>
+    <string name="plans_macros_cause_use_up">Dzień ma zużyć żywność z\u00A0krótką datą, więc jego przepisy są dobrane także pod nią, nie tylko pod proporcje.</string>
     <plurals name="plans_macros_cause_by_hand">
         <item quantity="one">Jeden posiłek tego dnia wybrano ręcznie: zamiana, ulubione albo danie spoza diety.</item>
         <item quantity="few">%1$s\u00A0posiłki tego dnia wybrano ręcznie: zamiana, ulubione albo danie spoza diety.</item>

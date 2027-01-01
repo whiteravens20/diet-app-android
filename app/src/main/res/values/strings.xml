@@ -1923,7 +1923,7 @@
     <string name="plans_settings_cook_time">Most cooking time (min)</string>
     <string name="plans_settings_cook_time_hint">Empty: no limit. Dishes that take longer than a new limit are drawn anew.</string>
     <string name="plans_settings_use_up">Use up what is about to expire</string>
-    <string name="plans_settings_use_up_hint">The day\'s meals not yet eaten are drawn anew, with recipes that use up what the pantry has to use by this day.</string>
+    <string name="plans_settings_use_up_hint">The day\'s meals not yet eaten are drawn anew. Recipes that use up what the pantry has to use by this day are preferred, but not every new meal will use it.</string>
     <string name="plans_settings_fix_fields">Correct the fields that are marked to see what changes.</string>
     <string name="plans_settings_unchanged">Nothing changes.</string>
     <string name="plans_settings_skip_note">The day is skipped: only the meals eaten stay, and the day counts neither as a shortfall nor in the plan\'s averages.</string>
@@ -1969,14 +1969,14 @@
     <string name="plans_settings_line_rest">A rest day: its target is about 15% less than a usual day of its week.</string>
     <string name="plans_settings_line_own_target">The day\'s own target: %1$s kcal.</string>
     <string name="plans_settings_line_cook_time">Recipes of %1$d min at most.</string>
-    <string name="plans_settings_line_use_up">Recipes that use up what is about to expire come first.</string>
+    <string name="plans_settings_line_use_up">Recipes that use up what is about to expire are preferred.</string>
     <string name="plans_fate_stays">stays as it is</string>
     <string name="plans_fate_stays_eaten">stays: it was eaten</string>
     <string name="plans_fate_stays_own">stays: it is your own meal</string>
     <string name="plans_fate_stays_leftover">stays: it is a leftover</string>
     <string name="plans_fate_resized">the same dish in a new portion</string>
     <string name="plans_fate_redrawn_cook_time">a new recipe: this one takes longer than the limit</string>
-    <string name="plans_fate_redrawn_use_up">a new recipe that uses up what is about to expire</string>
+    <string name="plans_fate_redrawn_use_up">a new recipe, with a preference for what is about to expire</string>
     <string name="plans_fate_removed_fewer">goes: the day has fewer meals</string>
     <string name="plans_fate_removed_skipped">goes: the day is skipped</string>
     <string name="plans_fate_added">added</string>
@@ -2393,7 +2393,7 @@
         <item quantity="one">The day has %1$s meal, fewer than the plan\'s other days, so fewer dishes balance the split. Add a meal in “Day settings…”.</item>
         <item quantity="other">The day has %1$s meals, fewer than the plan\'s other days, so fewer dishes balance the split. Add a meal in “Day settings…”.</item>
     </plurals>
-    <string name="plans_macros_cause_use_up">The day uses up food that goes off soon, so its recipes are chosen for that, not for the split.</string>
+    <string name="plans_macros_cause_use_up">The day is set to use up food that goes off soon, so its recipes are chosen for that as well, not for the split alone.</string>
     <plurals name="plans_macros_cause_by_hand">
         <item quantity="one">One meal of the day was chosen by hand: a swap, a favourite or a dish off the diet.</item>
         <item quantity="other">%1$s meals of the day were chosen by hand: a swap, a favourite or a dish off the diet.</item>
