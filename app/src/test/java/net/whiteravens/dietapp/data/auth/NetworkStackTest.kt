@@ -90,8 +90,8 @@ class NetworkStackTest {
         runCatching { server.shutdown() }
     }
 
-    /** The session as the token store holds it, null when signed out, and the id it was saved with. */
-    private class Held(var session: Session?, var sessionId: String? = null)
+    /** The session as the token store holds it, null when signed out, the id it was saved with, and the key of its refresh token. */
+    private class Held(var session: Session?, var sessionId: String? = null, var refreshKey: String? = "key-of-refresh-1")
 
     /** The clients as the application wires them; [ended] counts the sessions the stack ended. */
     private class Stack(val api: DietApiService, val auth: AuthApiService, val codes: BrowserCodes, val ended: AtomicInteger)
@@ -103,7 +103,9 @@ class NetworkStackTest {
             val pair = firstArg<AuthTokens>()
             held.session = Session(pair.accessToken, pair.refreshToken)
             held.sessionId = secondArg()
+            held.refreshKey = "key-of-${pair.refreshToken}"
         }
+        coEvery { tokens.refreshKey() } answers { held.refreshKey }
         coEvery { tokens.clear() } answers { held.session = null }
         val ended = AtomicInteger()
         val sessionEnd = mockk<SessionEnd>()
@@ -353,6 +355,77 @@ class NetworkStackTest {
         runBlocking { runCatching { apiCall(json) { stack(held).api.me() } } }
 
         assertNotNull(held.session)
+    }
+
+    @Test
+    fun `a refresh whose answer was lost is asked for again with the same key, and the session goes on`() {
+        val held = aRunOutSession()
+        val asked = Collections.synchronizedList(mutableListOf<Pair<String?, String>>())
+        val lost = AtomicInteger(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.path == "/api/auth/refresh" -> {
+                    asked += request.getHeader("Idempotency-Key") to request.body.readUtf8()
+                    if (lost.getAndDecrement() > 0) MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+                    else refreshed("refresh-2")
+                }
+                request.getHeader("Authorization") == "Bearer run-out" -> refused(401, "INVALID_ACCESS_TOKEN")
+                else -> answer("users-me")
+            }
+        }
+        val stack = stack(held)
+
+        // The request that needed the token fails, and the session stays for the next one.
+        assertTrue(runBlocking { runCatching { apiCall(json) { stack.api.me() } } }.isFailure)
+        assertEquals(Session("run-out", "refresh-1"), held.session)
+        runBlocking { apiCall(json) { stack.api.me() } }
+
+        assertEquals(List(2) { "key-of-refresh-1" to """{"refreshToken":"refresh-1"}""" }, asked)
+        assertEquals("refresh-2", held.session?.refreshToken)
+        assertEquals(0, stack.ended.get())
+    }
+
+    @Test
+    fun `a code for the browser whose answer was lost leaves its key to the refresh that comes next`() {
+        val held = Held(Session("access-1", "refresh-1"))
+        val keys = Collections.synchronizedList(mutableListOf<String?>())
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                keys += request.getHeader("Idempotency-Key")
+                return MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+            }
+        }
+
+        assertNull(stack(held).codes.next())
+
+        assertEquals(setOf<String?>("key-of-refresh-1"), keys.toSet())
+        assertEquals("key-of-refresh-1", held.refreshKey)
+    }
+
+    @Test
+    fun `a change that OkHttp sends again by itself goes with the same key`() {
+        val keys = Collections.synchronizedList(mutableListOf<String?>())
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.method == "GET" -> answer("users-me")
+                else -> {
+                    keys += request.getHeader("Idempotency-Key")
+                    if (keys.size == 1) MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+                    else MockResponse().setHeader("Content-Type", "application/json").setBody("""{"updated":0}""")
+                }
+            }
+        }
+        val stack = stack(Held(Session("access", "refresh-1")))
+
+        runBlocking {
+            // A connection that was used before: a break on it is taken for its own, and the request is sent again.
+            apiCall(json) { stack.api.me() }
+            apiCall(json) { stack.api.readAllNotifications() }
+        }
+
+        assertEquals(2, keys.size)
+        assertNotNull(keys.first())
+        assertEquals(keys.first(), keys.last())
     }
 
     @Test

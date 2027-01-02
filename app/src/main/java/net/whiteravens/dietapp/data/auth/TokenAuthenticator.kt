@@ -27,7 +27,9 @@ import kotlin.concurrent.withLock
  *   here hold the slots of their client, and a refresh that needed one would wait for ever. A
  *   request that waited while another refreshed takes the token that one got;
  * - only a 401 to the refresh ends the session ([SessionEnd]). Any other answer, an answer that
- *   cannot be read, or none, fails the request and keeps the session for the next one.
+ *   cannot be read, or none, fails the request and keeps the session for the next one. Where none
+ *   came, the backend may have used the token up all the same: shown again with the same key
+ *   ([TokenStore.refreshKey]), it is given the same next pair.
  */
 @Singleton
 class TokenAuthenticator @Inject constructor(
@@ -54,7 +56,7 @@ class TokenAuthenticator @Inject constructor(
         // Another request rotated the pair while this one waited.
         if (session.accessToken != failedToken) return session.accessToken
         val answer = try {
-            refreshApi.refresh(RefreshRequest(session.refreshToken)).execute()
+            refreshApi.refresh(runBlocking { tokens.refreshKey() }, RefreshRequest(session.refreshToken)).execute()
         } catch (e: Exception) {
             return null
         }

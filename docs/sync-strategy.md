@@ -140,6 +140,11 @@ Keystore holds. An OkHttp interceptor attaches the access token, and an authenti
 refreshes it on a 401 that says it is no good. A session that ends, signed out or refused a
 refresh, takes the tokens and every copy with it; signing out while changes wait asks first.
 
+A refresh token is used once, and the answer with the next pair can be lost: shown again, the
+token would pass for a stolen one, and the session would end. So each refresh token is used
+with one key, kept beside it until the next pair is there (`TokenStore.refreshKey`). Shown with
+it again within a day, the token is given the same next pair.
+
 ## What is never synced
 
 Nutrition math. The app never computes calories or macros: it shows the values the backend

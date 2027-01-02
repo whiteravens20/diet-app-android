@@ -27,7 +27,7 @@ class BrowserCodes @Inject constructor(
     fun next(): String? = turns.lock.withLock {
         val session = runBlocking { tokens.current() } ?: return null
         val answer = try {
-            refreshApi.browserCode(RefreshRequest(session.refreshToken)).execute()
+            refreshApi.browserCode(runBlocking { tokens.refreshKey() }, RefreshRequest(session.refreshToken)).execute()
         } catch (e: Exception) {
             return null
         }

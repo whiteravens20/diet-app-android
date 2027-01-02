@@ -15,6 +15,8 @@ import net.whiteravens.dietapp.data.remote.AuthTokens
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -83,6 +85,24 @@ class TokenStoreTest {
             prefs[stringPreferencesKey("refresh_token")] = REFRESH
         }
         assertNull(TokenStore(data, sealer).current())
+    }
+
+    @Test
+    fun `a refresh token has one key for as long as it is the session's, and the next one another`() = runBlocking {
+        val store = TokenStore(data, sealer)
+
+        store.save(tokens(ACCESS, REFRESH), SESSION)
+        val first = store.refreshKey()
+        assertNotNull(first)
+        assertEquals(first, store.refreshKey())
+        assertEquals(first, TokenStore(data, sealer).refreshKey())
+
+        store.save(tokens("access-2", "refresh-2"), SESSION)
+        assertNotNull(store.refreshKey())
+        assertNotEquals(first, store.refreshKey())
+
+        store.clear()
+        assertNull(store.refreshKey())
     }
 
     @Test

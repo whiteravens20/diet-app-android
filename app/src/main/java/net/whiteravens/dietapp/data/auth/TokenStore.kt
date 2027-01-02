@@ -17,6 +17,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import net.whiteravens.dietapp.data.remote.AuthTokens
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,8 +35,9 @@ data class PendingRevocation(val refreshToken: String, val server: String)
  * The pair is written atomically on login/refresh and cleared on sign-out;
  * observers of [session] see sign-in state reactively. Every token is kept
  * sealed ([Sealer]): the file holds none of them, and a pair that cannot be
- * opened again is no session. Beside the pair is the id of the session it
- * belongs to, which is no token: it names the session, and opens nothing.
+ * opened again is no session. Beside the pair are the id of the session it
+ * belongs to and the key its refresh token is used with, which are no tokens:
+ * without the pair neither opens anything.
  */
 @Singleton
 class TokenStore internal constructor(
@@ -59,17 +61,25 @@ class TokenStore internal constructor(
             prefs[ACCESS_TOKEN] = sealer.seal(ACCESS_TOKEN.name, tokens.accessToken)
             prefs[REFRESH_TOKEN] = sealer.seal(REFRESH_TOKEN.name, tokens.refreshToken)
             if (sessionId != null) prefs[SESSION_ID] = sessionId else prefs.remove(SESSION_ID)
+            prefs[REFRESH_KEY] = UUID.randomUUID().toString()
         }
     }
 
     /** The id of the session the phone is signed in to, as the account's list of sessions names it; null where the server did not say. */
     suspend fun sessionId(): String? = store.data.first()[SESSION_ID]
 
+    /**
+     * The key the refresh token is used with, the same for as long as that is the session's: a use of it whose answer was
+     * lost is known to the server by it when it comes again. Null for a pair an earlier version kept.
+     */
+    suspend fun refreshKey(): String? = store.data.first()[REFRESH_KEY]
+
     suspend fun clear() {
         store.edit { prefs ->
             prefs.remove(ACCESS_TOKEN)
             prefs.remove(REFRESH_TOKEN)
             prefs.remove(SESSION_ID)
+            prefs.remove(REFRESH_KEY)
         }
     }
 
@@ -118,6 +128,7 @@ class TokenStore internal constructor(
         private val ACCESS_TOKEN = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         private val SESSION_ID = stringPreferencesKey("session_id")
+        private val REFRESH_KEY = stringPreferencesKey("refresh_key")
 
         /** Where an earlier version kept the one session it had to revoke, and its server. */
         private val PENDING_REVOCATION = stringPreferencesKey("pending_revocation")
