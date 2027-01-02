@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.AdminAccess
 import net.whiteravens.dietapp.domain.AiDataPolicies
@@ -56,7 +57,7 @@ class AiRepositoryTest {
     private fun repository(): AiRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys())
         return AiRepository(AppModule.api(client, json), AppModule.modelApi(client, json), json)
     }
 

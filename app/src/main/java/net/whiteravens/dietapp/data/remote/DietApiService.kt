@@ -191,7 +191,7 @@ interface DietApiService {
      * is answered with the weight the first request logged.
      */
     @POST("weights")
-    suspend fun logWeight(@Header("Idempotency-Key") key: String?, @Body body: LogWeightRequest): WeightEntryDto
+    suspend fun logWeight(@Header(CHANGE_KEY) key: String?, @Body body: LogWeightRequest): WeightEntryDto
 
     /** Removes a logged weight; answered 204. */
     @DELETE("weights/{id}")
@@ -208,7 +208,7 @@ interface DietApiService {
      * [key] within a week, it writes nothing and is answered as the first one was.
      */
     @POST("water")
-    suspend fun addWater(@Header("Idempotency-Key") key: String?, @Body body: AddWaterRequest): WaterDayDto
+    suspend fun addWater(@Header(CHANGE_KEY) key: String?, @Body body: AddWaterRequest): WaterDayDto
 
     /** Removes an entry of water written by mistake; answers its day as it then is. */
     @DELETE("water/{id}")
@@ -287,7 +287,7 @@ interface DietApiService {
 
     /** Writes an entry; sent again with the same [key], it is answered with the entry the first request wrote. */
     @POST("diary/entries")
-    suspend fun addDiaryEntry(@Header("Idempotency-Key") key: String?, @Body body: CreateDiaryEntryRequest): DiaryEntryDto
+    suspend fun addDiaryEntry(@Header(CHANGE_KEY) key: String?, @Body body: CreateDiaryEntryRequest): DiaryEntryDto
 
     /**
      * Changes an entry: its meal, or how much of it there was, which changes its figures in proportion;
@@ -302,7 +302,7 @@ interface DietApiService {
 
     /** Copies what was eaten on one day into another; sent again with the same [key], it copies nothing. */
     @POST("diary/copy")
-    suspend fun copyDiaryDay(@Header("Idempotency-Key") key: String?, @Body body: CopyDiaryDayRequest): DiaryCopyResultDto
+    suspend fun copyDiaryDay(@Header(CHANGE_KEY) key: String?, @Body body: CopyDiaryDayRequest): DiaryCopyResultDto
 
     // ── Products ────────────────────────────────────────────────────────────
 
@@ -353,7 +353,7 @@ interface DietApiService {
      * with the same [key], it is answered with that row as it is now and adds nothing.
      */
     @POST("inventory")
-    suspend fun addToPantry(@Header("Idempotency-Key") key: String?, @Body body: UpsertInventoryItemRequest): InventoryItemDto
+    suspend fun addToPantry(@Header(CHANGE_KEY) key: String?, @Body body: UpsertInventoryItemRequest): InventoryItemDto
 
     /** Changes a row of the pantry; answers it as it is kept now. */
     @PATCH("inventory/{id}")
@@ -427,7 +427,7 @@ interface DietApiService {
      */
     @POST("inventory/{id}/freeze")
     suspend fun freezePantryRow(
-        @Header("Idempotency-Key") key: String?,
+        @Header(CHANGE_KEY) key: String?,
         @Path("id") id: String,
         @Body body: FreezePantryRowRequest,
     ): List<InventoryItemDto>
@@ -610,7 +610,7 @@ interface DietApiService {
     suspend fun addCustomMeal(
         @Path("id") id: String,
         @Path("date") date: String,
-        @Header("Idempotency-Key") key: String?,
+        @Header(CHANGE_KEY) key: String?,
         @Body body: AddCustomMealRequest,
     ): RebalanceResultDto
 

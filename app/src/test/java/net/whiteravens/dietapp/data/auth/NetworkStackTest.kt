@@ -20,6 +20,7 @@ import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.AuthTokens
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.data.remote.ClientHeaders
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.LoginRequest
@@ -115,7 +116,7 @@ class NetworkStackTest {
         val context = mockk<Context>()
         every { context.getString(R.string.api_language) } returns "pl"
 
-        val plain = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context)).newBuilder()
+        val plain = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys()).newBuilder()
             .dispatcher(CallDispatcher(threads))
             .build()
         val turns = RefreshTurns()
@@ -458,7 +459,7 @@ class NetworkStackTest {
         val config = mockk<ServerConfigStore>()
         val context = mockk<Context>()
 
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context))
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys())
 
         assertEquals(30_000, client.callTimeoutMillis)
     }
@@ -468,7 +469,7 @@ class NetworkStackTest {
         val config = mockk<ServerConfigStore>()
         val context = mockk<Context>()
 
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context))
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys())
 
         assertEquals(10_000, client.readTimeoutMillis)
     }
@@ -478,7 +479,7 @@ class NetworkStackTest {
         val config = mockk<ServerConfigStore>()
         val context = mockk<Context>()
 
-        val client = AppModule.modelClient(AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context)))
+        val client = AppModule.modelClient(AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys()))
 
         assertEquals(120_000, client.callTimeoutMillis)
         assertEquals(120_000, client.readTimeoutMillis)
@@ -491,7 +492,7 @@ class NetworkStackTest {
         val context = mockk<Context>()
         every { context.getString(R.string.api_language) } returns "pl"
         // The other calls' limits cut to a second, so that an answer two seconds in the coming outlasts them.
-        val short = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context)).newBuilder()
+        val short = AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys()).newBuilder()
             .callTimeout(1, TimeUnit.SECONDS)
             .readTimeout(1, TimeUnit.SECONDS)
             .build()
@@ -572,7 +573,7 @@ class NetworkStackTest {
         coEvery { config.current() } returns ""
         val context = mockk<Context>()
         every { context.getString(R.string.api_language) } returns "pl"
-        val api = AppModule.authApi(AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context)), json)
+        val api = AppModule.authApi(AppModule.baseOkHttp(BaseUrlInterceptor(config), ClientHeaders(context), ChangeKeys()), json)
 
         val failure = runCatching { runBlocking { api.config() } }.exceptionOrNull()
 

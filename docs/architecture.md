@@ -129,7 +129,9 @@ produces — it never computes nutrition itself. The backend is the single sourc
   `ModelApiService` for the routes on which the server waits for an AI provider, given two
   minutes, and `AuthApiService` for the calls without a token. Its DTOs are held by the
   unit tests to a copy of the contract the API publishes, in `contract/`, and
-  `ApiException` types the API's envelope of a refusal.
+  `ApiException` types the API's envelope of a refusal. `ChangeKeys` puts a key on every
+  change, by which the API makes it once though its answer was lost and it comes again
+  (`docs/sync-strategy.md`).
 - `data/config/` keeps the server's address, and the address of its web application, where
   the app opens in the browser what it leaves to it, the colour scheme the app is drawn in:
   one chosen on the phone, else the account's, which every answer about the account says, the

@@ -7,6 +7,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import kotlinx.serialization.json.jsonObject
 import net.whiteravens.dietapp.domain.NewOwnProduct
@@ -41,7 +42,7 @@ class ProductRepositoryTest {
     private fun repository(): ProductRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return ProductRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), json)
+        return ProductRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys()), json), json)
     }
 
     private fun answer(status: Int, body: String) =

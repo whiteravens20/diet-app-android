@@ -26,6 +26,7 @@ import net.whiteravens.dietapp.data.local.CacheDatabase
 import net.whiteravens.dietapp.data.remote.AnswersAfterPress
 import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.data.remote.ClientHeaders
 import net.whiteravens.dietapp.data.remote.DietApiService
 import net.whiteravens.dietapp.data.remote.ModelApiService
@@ -85,10 +86,15 @@ object AppModule {
     @Provides
     @Singleton
     @Unauthenticated
-    fun baseOkHttp(baseUrlInterceptor: BaseUrlInterceptor, clientHeaders: ClientHeaders): OkHttpClient =
+    fun baseOkHttp(
+        baseUrlInterceptor: BaseUrlInterceptor,
+        clientHeaders: ClientHeaders,
+        changeKeys: ChangeKeys,
+    ): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(baseUrlInterceptor)
             .addInterceptor(clientHeaders)
+            .addInterceptor(changeKeys)
             // A call that takes longer is given up, so that nothing waits on a server for ever.
             .callTimeout(30, TimeUnit.SECONDS)
             // An answer that stops coming for this long is given up.

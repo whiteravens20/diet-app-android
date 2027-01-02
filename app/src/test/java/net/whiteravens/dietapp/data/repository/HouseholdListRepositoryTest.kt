@@ -17,6 +17,7 @@ import net.whiteravens.dietapp.data.local.CachedShoppingList
 import net.whiteravens.dietapp.data.local.HouseholdListDao
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.data.remote.ShoppingListDto
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.Drained
@@ -101,7 +102,7 @@ class HouseholdListRepositoryTest {
     private fun repository(kept: Kept = Kept(), lists: Lists = Lists(), queue: ChangeQueue = changeQueue()): HouseholdListRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return HouseholdListRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), kept, lists, json, queue)
+        return HouseholdListRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys()), json), kept, lists, json, queue)
     }
 
     private fun answer(status: Int, name: String) =

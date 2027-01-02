@@ -15,6 +15,7 @@ import net.whiteravens.dietapp.data.config.AppearanceStore
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.testing.MemoryKeptReads
 import net.whiteravens.dietapp.testing.clientHeaders
@@ -58,7 +59,7 @@ class UserRepositoryTest {
     private fun client(): OkHttpClient {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
+        return AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys())
     }
 
     private fun answer(name: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(fixture(name))

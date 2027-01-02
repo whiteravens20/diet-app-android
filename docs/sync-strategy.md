@@ -123,6 +123,16 @@ it is written, so the window says so and leads to a meal of one's own.
 7. The cache's tables are migrated from one version to the next, the schema of each kept in
    `app/schemas/`, so that an update keeps the changes waiting.
 
+## Changes whose answer was lost
+
+An answer can be lost after the server made the change. OkHttp then sends the request again by
+itself, a `POST` as well, when a connection it had used before breaks; and whoever is told that
+the server could not be reached presses again. So every change goes out with a key
+(`Idempotency-Key`), the queue's own or one made for it (`data/remote/ChangeKeys.kt`), and the
+server makes it once however many times it comes. A change that nothing answered keeps its key
+for the same one asked for again within two minutes, and until another change was answered: by
+then the screen shows how things stand, and the same asked for again is another change.
+
 ## Auth
 
 Access + refresh tokens live in `DataStore`, sealed with AES-GCM under a key the Android

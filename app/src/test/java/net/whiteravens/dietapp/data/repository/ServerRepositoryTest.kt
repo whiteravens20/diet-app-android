@@ -12,6 +12,7 @@ import net.whiteravens.dietapp.BuildConfig
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.AuthApiService
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.BreakfastsOffer
 import net.whiteravens.dietapp.domain.InstanceRules
@@ -62,7 +63,7 @@ class ServerRepositoryTest {
     private fun repository(): ServerRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return ServerRepository(AppModule.authApi(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), json)
+        return ServerRepository(AppModule.authApi(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys()), json), json)
     }
 
     private fun asked(): ServerVersion {

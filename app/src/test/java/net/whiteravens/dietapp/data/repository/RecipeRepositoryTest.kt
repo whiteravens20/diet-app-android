@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.FieldRefusal
 import net.whiteravens.dietapp.domain.IngredientChoice
@@ -50,7 +51,7 @@ class RecipeRepositoryTest {
     private fun repository(): RecipeRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys())
         return RecipeRepository(AppModule.api(client, json), AppModule.modelApi(client, json), json)
     }
 

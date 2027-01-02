@@ -18,6 +18,7 @@ import net.whiteravens.dietapp.data.local.CachedPlanList
 import net.whiteravens.dietapp.data.local.CachedShoppingList
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.data.sync.ChangeQueue
 import net.whiteravens.dietapp.data.sync.Drained
 import net.whiteravens.dietapp.data.sync.QueuedChange
@@ -91,7 +92,7 @@ class ShoppingListRepositoryTest {
     ): ShoppingListRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys())
         return ShoppingListRepository(AppModule.api(client, json), AppModule.modelApi(client, json), cache, written, queue, work)
     }
 

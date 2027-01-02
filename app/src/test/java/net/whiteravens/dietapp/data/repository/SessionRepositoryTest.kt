@@ -11,6 +11,7 @@ import net.whiteravens.dietapp.data.auth.TokenStore
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.ApiException
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.AccountSession
 import net.whiteravens.dietapp.testing.clientHeaders
@@ -48,7 +49,7 @@ class SessionRepositoryTest {
     private fun repository(): SessionRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        return SessionRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders()), json), tokens, sessionEnd, json)
+        return SessionRepository(AppModule.api(AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys()), json), tokens, sessionEnd, json)
     }
 
     private fun answer(status: Int, name: String) =

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.whiteravens.dietapp.data.config.ServerConfigStore
 import net.whiteravens.dietapp.data.remote.BaseUrlInterceptor
+import net.whiteravens.dietapp.data.remote.ChangeKeys
 import net.whiteravens.dietapp.data.remote.ProfileDto
 import net.whiteravens.dietapp.di.AppModule
 import net.whiteravens.dietapp.domain.LabelLimits
@@ -55,7 +56,7 @@ class ProfileRepositoryTest {
     private fun repository(): ProfileRepository {
         val config = mockk<ServerConfigStore>()
         coEvery { config.current() } returns server.url("/api/").toString()
-        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders())
+        val client = AppModule.baseOkHttp(BaseUrlInterceptor(config), clientHeaders(), ChangeKeys())
         return ProfileRepository(AppModule.api(client, json), json)
     }
 
